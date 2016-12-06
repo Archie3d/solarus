@@ -1,5 +1,13 @@
 __________________________
 
+Solarus 1.5.2 (2016-12-06)
+__________________________
+
+This release only contains changes in the Solarus Quest Editor.
+There are no changes in the engine source code.
+
+__________________________
+
 Solarus 1.5.1 (2016-11-29)
 __________________________
 
