@@ -73,6 +73,8 @@ std::vector<std::string> temporary_files_;
  * You normally don't need to change this, it should have been set correctly
  * at compilation time to a value that depends on the target system.
  *
+ * Note: The directory must be specified in platform-dependent notation.
+ *
  * \param solarus_write_dir The directory where the engine can write files,
  * relative to the base write directory.
  */
@@ -84,6 +86,9 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
       "The Solarus write directory is already set");
 
   solarus_write_dir_ = solarus_write_dir;
+
+  // Obtain the platform-dependent directory separator.
+  const auto dirsep = PHYSFS_getDirSeparator();
 
   // Obtain the base write directory to use.
   const auto base_write_dir = get_base_write_dir();
@@ -103,7 +108,7 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
         + base_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
-  const auto full_write_dir = base_write_dir + "/" + solarus_write_dir;
+  const auto full_write_dir = base_write_dir + dirsep + solarus_write_dir;
   if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
     const auto errcode = PHYSFS_getLastErrorCode();
     Debug::die(std::string("Cannot set engine write directory to '")
@@ -123,6 +128,8 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
  *
  * Only one quest can be open at a time.
  * If a quest is already open, it is automatically closed.
+ *
+ * Note: If the quest path is a directory, it must be specified in platform-dependent notation.
  *
  * \param program_name Program name passed as first command-line argument.
  * Necessary for the quest file management system.
@@ -148,15 +155,18 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
   // Allow physfs to follow symbolic links.
   PHYSFS_permitSymbolicLinks(true);
 
+  // Obtain the platform-dependent directory separator.
+  const auto dirsep = PHYSFS_getDirSeparator();
+
   // Mount all known quest path variations in the physfs virtual filesystem.
   const std::string base_dir = PHYSFS_getBaseDir();
   for (auto &dir : {quest_path,
-                    quest_path + "/data",
-                    quest_path + "/data.solarus",
-                    quest_path + "/data.solarus.zip",
-                    base_dir + "/" + quest_path + "/data",
-                    base_dir + "/" + quest_path + "/data.solarus",
-                    base_dir + "/" + quest_path + "/data.solarus.zip"}) {
+                    quest_path + dirsep + "data",
+                    quest_path + dirsep + "data.solarus",
+                    quest_path + dirsep + "data.solarus.zip",
+                    base_dir + dirsep + quest_path + dirsep + "data",
+                    base_dir + dirsep + quest_path + dirsep + "data.solarus",
+                    base_dir + dirsep + quest_path + dirsep + "data.solarus.zip"}) {
     if (!PHYSFS_mount(dir.c_str(), "/", 1)) {
       const auto errcode = PHYSFS_getLastErrorCode();
       if (errcode != PHYSFS_ERR_NOT_FOUND
@@ -246,6 +256,8 @@ SOLARUS_API bool quest_exists() {
  * is to access files independently of their real file location
  * (in the quest write directory, in the data directory or in the data archive).
  *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name The file to look for.
  * \return Where it is actually located, or LOCATION_NONE if not found.
  */
@@ -273,6 +285,9 @@ SOLARUS_API DataFileLocation data_file_get_location(
 /**
  * \brief Returns whether a file or directory exists
  * in the quest data directory or in the quest write directory.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name A file name relative to the quest data directory,
  * to the current language directory or to Solarus write directory.
  * \param language_specific \c true if the file is relative to the current
@@ -289,6 +304,9 @@ SOLARUS_API bool data_file_exists(
 
 /**
  * \brief Returns a file name after resolving whether it is a language-specific one.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name The file name possibly relative to the current language.
  * \param language_specific \c true if the file name is relative to the current language.
  * \return \c The actual file name.
@@ -315,6 +333,9 @@ SOLARUS_API std::string get_actual_file_name(
 
 /**
  * \brief Opens a data file an loads its content into memory.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name Name of the file to open.
  * \return The content of the file.
  */
@@ -373,6 +394,9 @@ SOLARUS_API std::string data_file_read(
 
 /**
  * \brief Opens a data file an loads its content into memory.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name Name of the file to open.
  * \param language_specific \c true if the file is specific to the current language.
  * \return The content of the file.
@@ -386,6 +410,9 @@ SOLARUS_API std::string data_file_read(
 
 /**
  * \brief Saves a buffer into a data file.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name Name of the file to write, relative to Solarus write directory.
  * \param buffer The buffer to save.
  *
@@ -425,6 +452,9 @@ SOLARUS_API void data_file_save(
 
 /**
  * \brief Removes a file from the write directory.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name Name of the file to delete, relative to the Solarus
  * write directory.
  * \return \c true in case of success.
@@ -440,6 +470,9 @@ SOLARUS_API bool data_file_delete(const std::string& file_name) {
 
 /**
  * \brief Creates a directory in the write directory.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param dir_name Name of the directory to delete, relative to the Solarus
  * write directory.
  * \return \c true in case of success.
@@ -456,6 +489,9 @@ SOLARUS_API bool data_file_mkdir(const std::string& dir_name) {
 /**
  * \brief Returns whether a directory exists in the quest data directory or
  * in Solarus write directory and is a directory.
+ *
+ * Note: The file must be specified in platform-independent notation.
+ *
  * \param file_name A file name relative to the quest data directory
  * or to Solarus write directory.
  * \return \c true if this file exists and is a directory.
@@ -480,6 +516,9 @@ SOLARUS_API bool data_file_is_dir(const std::string& file_name) {
 
 /**
  * \brief Lists files of a directory.
+ *
+ * Note: The directory must be specified in platform-independent notation.
+ *
  * \param dir_path Name of the directory to list, relative to the quest data
  * directory or to the write directory.
  * \return The files and directories in this directory.
@@ -507,6 +546,9 @@ SOLARUS_API std::vector<std::string> data_file_list_dir(
 
 /**
  * \brief Returns the directory where the engine can write files.
+ *
+ * Note: The directory is returned in platform-dependent notation.
+ *
  * \returns The directory where the engine can write files, relative to the
  * base write directory.
  */
@@ -517,6 +559,9 @@ SOLARUS_API const std::string& get_solarus_write_dir() {
 /**
  * \brief Returns the subdirectory where files specific to the quest are
  * saved, like savegames and configuration files.
+ *
+ * Note: The directory is returned in platform-dependent notation.
+ *
  * \return The quest write directory, relative to the Solarus write directory,
  * or an empty string if it has not been set yet.
  */
@@ -532,6 +577,8 @@ SOLARUS_API const std::string& get_quest_write_dir() {
  * configuration files.
  * This directory should typically be named like your quest, to be sure other
  * quests will not interfere.
+ *
+ * Note: The directory must be specified in platform-dependent notation.
  *
  * \param quest_write_dir The quest write directory, relative to the Solarus
  * write directory.
@@ -551,12 +598,15 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
 
   quest_write_dir_ = quest_write_dir;
 
+  // Obtain the platform-dependent directory separator.
+  const auto dirsep = PHYSFS_getDirSeparator();
+
   // Obtain the base write directory to use.
   const auto base_write_dir = get_base_write_dir();
 
   // Reset the write directory to the engine write directory
   // so that we can create the new quest subdirectory.
-  const auto full_write_dir = base_write_dir + "/" + solarus_write_dir_;
+  const auto full_write_dir = base_write_dir + dirsep + solarus_write_dir_;
   if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
     const auto errcode = PHYSFS_getLastErrorCode();
     Debug::die(std::string("Cannot set engine write directory to '")
@@ -574,7 +624,7 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
     }
 
     // Set the write directory to this new place.
-    const auto full_write_dir = base_write_dir + "/" + solarus_write_dir_ + "/" + quest_write_dir;
+    const auto full_write_dir = base_write_dir + dirsep + solarus_write_dir_ + dirsep + quest_write_dir;
     if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
       const auto errcode = PHYSFS_getLastErrorCode();
       Debug::die(std::string("Cannot set quest write directory to '")
@@ -593,13 +643,22 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
 
 /**
  * \brief Returns the absolute path of the quest write directory.
+ *
+ * Note: The directory is returned in platform-dependent notation.
+ *
+ * \returns The directory where the quest can write files, relative to the
+ * engine write directory.
  */
 SOLARUS_API std::string get_full_quest_write_dir() {
-  return get_base_write_dir() + "/" + get_solarus_write_dir() + "/" + get_quest_write_dir();
+  const auto dirsep = PHYSFS_getDirSeparator();
+  return get_base_write_dir() + dirsep + get_solarus_write_dir() + dirsep + get_quest_write_dir();
 }
 
 /**
  * \brief Returns the privileged base write directory, depending on the OS.
+ *
+ * Note: The directory is returned in platform-dependent notation.
+ *
  * \return The base write directory.
  */
 SOLARUS_API std::string get_base_write_dir() {
@@ -623,6 +682,9 @@ SOLARUS_API std::string get_base_write_dir() {
 
 /**
  * \brief Creates a temporary file with the specified content and closes it.
+ *
+ * Note: The file is returned in platform-dependent notation.
+ *
  * \param content Content of the file to create.
  * \return Full name of the file created, or an empty string in case of failure.
  */
