@@ -50,7 +50,7 @@ std::string quest_path_;
 
 /**
  * \brief Directory where the engine can write files,
- * relative to the user's home.
+ * relative to the base write directory.
  */
 std::string solarus_write_dir_;
 
@@ -85,19 +85,29 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
 
   solarus_write_dir_ = solarus_write_dir;
 
-  // First check that we can write in a directory.
-  if (!PHYSFS_setWriteDir(get_base_write_dir().c_str())) {
-     Debug::die(std::string("Cannot write in user directory '")
-         + get_base_write_dir().c_str() + "': " + PHYSFS_getLastError());
+  // Obtain the base write directory to use.
+  const auto base_write_dir = get_base_write_dir();
+
+  // First check that we can write in the base write directory.
+  if (!PHYSFS_setWriteDir(base_write_dir.c_str())) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    Debug::die(std::string("Cannot write in base write directory '")
+        + base_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
-  // Create the directory.
-  PHYSFS_mkdir(solarus_write_dir.c_str());
+  // Create the engine write directory inside of the base write directory.
+  if (!PHYSFS_mkdir(solarus_write_dir.c_str())) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    Debug::die(std::string("Cannot create engine write directory '")
+        + solarus_write_dir + "' inside of base write directory '"
+        + base_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
+  }
 
-  const std::string& full_write_dir = get_base_write_dir() + "/" + solarus_write_dir;
+  const auto full_write_dir = base_write_dir + "/" + solarus_write_dir;
   if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
-    Debug::die(std::string("Cannot set Solarus write directory to '")
-        + full_write_dir + "': " + PHYSFS_getLastError());
+    const auto errcode = PHYSFS_getLastErrorCode();
+    Debug::die(std::string("Cannot set engine write directory to '")
+        + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
   // The quest subdirectory may be new, create it if needed.
@@ -125,36 +135,39 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
     close_quest();
   }
 
-  if (program_name.empty()) {
-    PHYSFS_init(nullptr);
-  }
-  else {
-    PHYSFS_init(program_name.c_str());
+  // Initialize physfs library
+  const auto prog_name = program_name.empty() ? nullptr : program_name.c_str();
+  if (!PHYSFS_init(prog_name)) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    Debug::die(std::string("Cannot initialize physfS library: ")
+        + PHYSFS_getErrorByCode(errcode));
   }
 
   quest_path_ = quest_path;
 
-  //Allow physfs to follow symbolic links
+  // Allow physfs to follow symbolic links.
   PHYSFS_permitSymbolicLinks(true);
 
-  //quest path is a file, try to open it directly
-  PHYSFS_addToSearchPath(quest_path.c_str(),1);
+  // Mount all known quest path variations in the physfs virtual filesystem.
+  const std::string base_dir = PHYSFS_getBaseDir();
+  for (auto &dir : {quest_path,
+                    quest_path + "/data",
+                    quest_path + "/data.solarus",
+                    quest_path + "/data.solarus.zip",
+                    base_dir + "/" + quest_path + "/data",
+                    base_dir + "/" + quest_path + "/data.solarus",
+                    base_dir + "/" + quest_path + "/data.solarus.zip"}) {
+    if (!PHYSFS_mount(dir.c_str(), "/", 1)) {
+      const auto errcode = PHYSFS_getLastErrorCode();
+      if (errcode != PHYSFS_ERR_NOT_FOUND
+	    && errcode != PHYSFS_ERR_BAD_FILENAME) { // expected errors are non-fatal
+        Debug::die(std::string("Cannot mount quest path '")
+            + dir + ": " + PHYSFS_getErrorByCode(errcode));
+      }
+    }
+  }
 
-  //quest path is a folder or anything else, do as usual
-  std::string dir_quest_path = quest_path + "/data";
-  std::string archive_quest_path_1 = quest_path + "/data.solarus";
-  std::string archive_quest_path_2 = quest_path + "/data.solarus.zip";
-
-  const std::string& base_dir = PHYSFS_getBaseDir();
-  PHYSFS_addToSearchPath(dir_quest_path.c_str(), 1);   // data directory
-  PHYSFS_addToSearchPath(archive_quest_path_1.c_str(), 1); // data.solarus archive
-  PHYSFS_addToSearchPath(archive_quest_path_2.c_str(), 1); // data.solarus.zip archive
-  PHYSFS_addToSearchPath((base_dir + "/" + dir_quest_path).c_str(), 1);
-  PHYSFS_addToSearchPath((base_dir + "/" + archive_quest_path_1).c_str(), 1);
-  PHYSFS_addToSearchPath((base_dir + "/" + archive_quest_path_2).c_str(), 1);
-
-
-  // Set the engine root write directory.
+  // Set the engine write directory.
   set_solarus_write_dir(SOLARUS_WRITE_DIR);
 
   if (!quest_exists()) {
@@ -185,7 +198,11 @@ SOLARUS_API void close_quest() {
   solarus_write_dir_ = "";
   quest_write_dir_ = "";
 
-  PHYSFS_deinit();
+  if (!PHYSFS_deinit()) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    Debug::die(std::string("Cannot deinitialize physfS library: ")
+        + PHYSFS_getErrorByCode(errcode));
+  }
 }
 
 /**
@@ -304,25 +321,53 @@ SOLARUS_API std::string get_actual_file_name(
 SOLARUS_API std::string data_file_read(
     const std::string& file_name
 ) {
-  // Open the file.
+  // Check if the file exists.
   SOLARUS_REQUIRE(PHYSFS_exists(file_name.c_str()),
       std::string("Data file '") + file_name + "' does not exist"
   );
-  SOLARUS_REQUIRE(!PHYSFS_isDirectory(file_name.c_str()),
-      std::string("Data file '") + file_name + "' is a directory"
+
+  // Check if the file is a regular file.
+  PHYSFS_Stat stat;
+  if (!PHYSFS_stat(file_name.c_str(), &stat)) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot stat file '") + file_name + "': "
+        + PHYSFS_getErrorByCode(errcode)
+    );
+  }
+  SOLARUS_REQUIRE(!stat.filetype != PHYSFS_FILETYPE_REGULAR,
+      std::string("Data file '") + file_name + "' is not a regular file"
   );
+
+  // Try to open the file for reading.
   PHYSFS_file* file = PHYSFS_openRead(file_name.c_str());
-  SOLARUS_REQUIRE(file != nullptr,
-      std::string("Cannot open data file '") + file_name + "'"
-  );
+  if (file == nullptr) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot open data file '") + file_name + "' for reading: "
+        + PHYSFS_getErrorByCode(errcode)
+    );
+  }
 
-  // Load it into memory.
-  size_t size =  static_cast<size_t>(PHYSFS_fileLength(file));
+  // Read the file into memory.
+  size_t size = static_cast<size_t>(PHYSFS_fileLength(file));
   std::vector<char> buffer(size);
+  if (PHYSFS_readBytes(file, buffer.data(), size) < 0) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot read data file '") + file_name + "': "
+        + PHYSFS_getErrorByCode(errcode)
+    );
+  }
 
-  PHYSFS_read(file, buffer.data(), 1, (PHYSFS_uint32) size);
-  PHYSFS_close(file);
-
+  // Close the file before returning the data read.
+  if (!PHYSFS_close(file)) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot close data file '") + file_name + "': "
+        + PHYSFS_getErrorByCode(errcode)
+    );
+  }
   return std::string(buffer.data(), size);
 }
 
@@ -349,20 +394,33 @@ SOLARUS_API void data_file_save(
     const std::string& file_name,
     const std::string& buffer
 ) {
-  // open the file to write
+  // Try to open the file for writing.
   PHYSFS_file* file = PHYSFS_openWrite(file_name.c_str());
   if (file == nullptr) {
-    Debug::die(std::string("Cannot open file '") + file_name
-        + "' for writing: " + PHYSFS_getLastError()
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot open data file '") + file_name + "' for writing: "
+        + PHYSFS_getErrorByCode(errcode)
     );
   }
 
-  // save the memory buffer
-  if (PHYSFS_write(file, buffer.data(), (PHYSFS_uint32) buffer.size(), 1) == -1) {
-    Debug::die(std::string("Cannot write file '") + file_name + "': "
-        + PHYSFS_getLastError());
+  // Save the memory buffer into the data file.
+  if (PHYSFS_writeBytes(file, buffer.data(), buffer.size()) < 0) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot write data file '") + file_name + "': "
+        + PHYSFS_getErrorByCode(errcode)
+    );
   }
-  PHYSFS_close(file);
+
+  // Close the file before returning.
+  if (!PHYSFS_close(file)) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot close data file '") + file_name + "': "
+        + PHYSFS_getErrorByCode(errcode)
+    );
+  }
 }
 
 /**
@@ -404,8 +462,20 @@ SOLARUS_API bool data_file_mkdir(const std::string& dir_name) {
  */
 SOLARUS_API bool data_file_is_dir(const std::string& file_name) {
 
-  return PHYSFS_exists(file_name.c_str()) &&
-      PHYSFS_isDirectory(file_name.c_str());
+  if (!PHYSFS_exists(file_name.c_str())) {
+    return false;
+  }
+
+  // Check if the file is a directory and return the result.
+  PHYSFS_Stat stat;
+  if (!PHYSFS_stat(file_name.c_str(), &stat)) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    SOLARUS_REQUIRE(false,
+        std::string("Cannot stat file '") + file_name + "': "
+        + PHYSFS_getErrorByCode(errcode)
+    );
+  }
+  return stat.filetype == PHYSFS_FILETYPE_DIRECTORY;
 }
 
 /**
@@ -471,30 +541,53 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
   if (!quest_write_dir_.empty()) {
     // There was already a previous quest subdirectory: remove it from the
     // search path.
-    PHYSFS_removeFromSearchPath(PHYSFS_getWriteDir());
+    const auto write_dir = PHYSFS_getWriteDir();
+    if (!PHYSFS_unmount(write_dir)) {
+      const auto errcode = PHYSFS_getLastErrorCode();
+      Debug::die(std::string("Cannot unmount write directory '")
+          + write_dir + "': " + PHYSFS_getErrorByCode(errcode));
+    }
   }
 
   quest_write_dir_ = quest_write_dir;
 
-  // Reset the write directory to the Solarus directory
+  // Obtain the base write directory to use.
+  const auto base_write_dir = get_base_write_dir();
+
+  // Reset the write directory to the engine write directory
   // so that we can create the new quest subdirectory.
-  std::string full_write_dir = get_base_write_dir() + "/" + solarus_write_dir_;
+  const auto full_write_dir = base_write_dir + "/" + solarus_write_dir_;
   if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
-    Debug::die(std::string("Cannot set Solarus write directory to '")
-        + full_write_dir + "': " + PHYSFS_getLastError());
+    const auto errcode = PHYSFS_getLastErrorCode();
+    Debug::die(std::string("Cannot set engine write directory to '")
+        + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
   if (!quest_write_dir.empty()) {
     // Create the quest subdirectory (if not existing)
     // in the Solarus write directory.
-    PHYSFS_mkdir(quest_write_dir.c_str());
+    if (!PHYSFS_mkdir(quest_write_dir.c_str())) {
+      const auto errcode = PHYSFS_getLastErrorCode();
+      Debug::die(std::string("Cannot create quest write directory '")
+          + quest_write_dir + "' inside of engine write directory '"
+          + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
+    }
 
     // Set the write directory to this new place.
-    full_write_dir = get_base_write_dir() + "/" + solarus_write_dir_ + "/" + quest_write_dir;
-    PHYSFS_setWriteDir(full_write_dir.c_str());
+    const auto full_write_dir = base_write_dir + "/" + solarus_write_dir_ + "/" + quest_write_dir;
+    if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
+      const auto errcode = PHYSFS_getLastErrorCode();
+      Debug::die(std::string("Cannot set quest write directory to '")
+          + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
+    }
 
     // Also allow the quest to read savegames, settings and data files there.
-    PHYSFS_addToSearchPath(PHYSFS_getWriteDir(), 0);
+    const auto write_dir = PHYSFS_getWriteDir();
+    if (!PHYSFS_mount(write_dir, "/", 0)) {
+      const auto errcode = PHYSFS_getLastErrorCode();
+      Debug::die(std::string("Cannot mount quest write directory '")
+          + write_dir + ": " + PHYSFS_getErrorByCode(errcode));
+    }
   }
 }
 
@@ -521,6 +614,9 @@ SOLARUS_API std::string get_base_write_dir() {
           SDL_free(base_path);
           return path;
 #else
+  // TODO: PHYSFS_getUserDir() is deprecated and the suggested PHYSFS_getPrefDir()
+  // function is not a direct drop-in replacement. With the new function, end-users will
+  // likely require to move their savegames to a new location.
   return std::string(PHYSFS_getUserDir());
 #endif
 }
