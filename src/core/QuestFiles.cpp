@@ -129,7 +129,7 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
  * Only one quest can be open at a time.
  * If a quest is already open, it is automatically closed.
  *
- * Note: If the quest path is a directory, it must be specified in platform-dependent notation.
+ * Note: The quest path must be specified in platform-dependent notation.
  *
  * \param program_name Program name passed as first command-line argument.
  * Necessary for the quest file management system.
@@ -170,7 +170,7 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
     if (!PHYSFS_mount(dir.c_str(), "/", 1)) {
       const auto errcode = PHYSFS_getLastErrorCode();
       if (errcode != PHYSFS_ERR_NOT_FOUND
-	    && errcode != PHYSFS_ERR_BAD_FILENAME) { // expected errors are non-fatal
+          && errcode != PHYSFS_ERR_BAD_FILENAME) { // expected errors are non-fatal
         Debug::die(std::string("Cannot mount quest path '")
             + dir + ": " + PHYSFS_getErrorByCode(errcode));
       }
@@ -344,30 +344,26 @@ SOLARUS_API std::string data_file_read(
 ) {
   // Check if the file exists.
   SOLARUS_REQUIRE(PHYSFS_exists(file_name.c_str()),
-      std::string("Data file '") + file_name + "' does not exist"
-  );
+      std::string("Data file '") + file_name + "' does not exist");
 
-  // Check if the file is a regular file.
+  // Check if the file is a regular file or a symbolic link.
   PHYSFS_Stat stat;
   if (!PHYSFS_stat(file_name.c_str(), &stat)) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot stat file '") + file_name + "': "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot stat file '")
+        + file_name + "': " + PHYSFS_getErrorByCode(errcode));
   }
-  SOLARUS_REQUIRE(!stat.filetype != PHYSFS_FILETYPE_REGULAR,
-      std::string("Data file '") + file_name + "' is not a regular file"
-  );
+  SOLARUS_REQUIRE(stat.filetype == PHYSFS_FILETYPE_REGULAR
+                  || stat.filetype == PHYSFS_FILETYPE_SYMLINK,
+      std::string("Data file '") + file_name
+      + "' is not a regular file or symbolic link");
 
   // Try to open the file for reading.
   PHYSFS_file* file = PHYSFS_openRead(file_name.c_str());
   if (file == nullptr) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot open data file '") + file_name + "' for reading: "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot open data file '")
+        + file_name + "' for reading: " + PHYSFS_getErrorByCode(errcode));
   }
 
   // Read the file into memory.
@@ -375,19 +371,15 @@ SOLARUS_API std::string data_file_read(
   std::vector<char> buffer(size);
   if (PHYSFS_readBytes(file, buffer.data(), size) < 0) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot read data file '") + file_name + "': "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot read data file '")
+        + file_name + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
   // Close the file before returning the data read.
   if (!PHYSFS_close(file)) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot close data file '") + file_name + "': "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot close data file '")
+        + file_name + "': " + PHYSFS_getErrorByCode(errcode));
   }
   return std::string(buffer.data(), size);
 }
@@ -425,28 +417,22 @@ SOLARUS_API void data_file_save(
   PHYSFS_file* file = PHYSFS_openWrite(file_name.c_str());
   if (file == nullptr) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot open data file '") + file_name + "' for writing: "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot open data file '")
+        + file_name + "' for writing: " + PHYSFS_getErrorByCode(errcode));
   }
 
   // Save the memory buffer into the data file.
   if (PHYSFS_writeBytes(file, buffer.data(), buffer.size()) < 0) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot write data file '") + file_name + "': "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot write data file '")
+        + file_name + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
   // Close the file before returning.
   if (!PHYSFS_close(file)) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot close data file '") + file_name + "': "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot close data file '")
+        + file_name + "': " + PHYSFS_getErrorByCode(errcode));
   }
 }
 
@@ -506,10 +492,8 @@ SOLARUS_API bool data_file_is_dir(const std::string& file_name) {
   PHYSFS_Stat stat;
   if (!PHYSFS_stat(file_name.c_str(), &stat)) {
     const auto errcode = PHYSFS_getLastErrorCode();
-    SOLARUS_REQUIRE(false,
-        std::string("Cannot stat file '") + file_name + "': "
-        + PHYSFS_getErrorByCode(errcode)
-    );
+    Debug::die(std::string("Cannot stat file '")
+        + file_name + "': " + PHYSFS_getErrorByCode(errcode));
   }
   return stat.filetype == PHYSFS_FILETYPE_DIRECTORY;
 }
