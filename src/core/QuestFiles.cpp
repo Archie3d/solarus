@@ -264,6 +264,9 @@ SOLARUS_API bool quest_exists() {
 SOLARUS_API DataFileLocation data_file_get_location(
     const std::string& file_name) {
 
+  // Obtain the platform-dependent directory separator.
+  const auto dirsep = PHYSFS_getDirSeparator();
+
   const char* path_ptr = PHYSFS_getRealDir(file_name.c_str());
   std::string path = path_ptr == nullptr ? "" : path_ptr;
   if (path.empty()) {
@@ -275,7 +278,8 @@ SOLARUS_API DataFileLocation data_file_get_location(
     return DataFileLocation::LOCATION_WRITE_DIRECTORY;
   }
 
-  if (path.rfind("/data") == path.size() - 5) {
+  const auto dirsep_ss = std::string(dirsep);
+  if (path.rfind(dirsep_ss + "data") == path.size() - dirsep_ss.size() - 4) {
     return DataFileLocation::LOCATION_DATA_DIRECTORY;
   }
 
