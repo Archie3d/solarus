@@ -50,6 +50,9 @@ enum class DataFileLocation {
   LOCATION_WRITE_DIRECTORY,
 };
 
+// Platform-dependent directory separator.
+SOLARUS_API const std::string& get_dirsep();
+
 // Initialization.
 SOLARUS_API bool open_quest(
     const std::string& program_name,

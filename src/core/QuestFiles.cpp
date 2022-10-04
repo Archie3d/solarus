@@ -43,9 +43,17 @@ namespace QuestFiles {
 namespace {
 
 /**
+ * \brief Platform-dependent directory separator.
+ * For example, this is '\' on Windows and '/' on Unix. The separator
+ * may be more than one character, depending on the platform.
+ */
+const std::string dirsep_ = PHYSFS_getDirSeparator();
+
+/**
  * \brief Path of the data/ directory, the data.solarus archive
  * or the data.solarus.zip archive,
- * absolute or relative to the current directory. */
+ * absolute or relative to the current directory.
+ */
 std::string quest_path_;
 
 /**
@@ -87,9 +95,6 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
 
   solarus_write_dir_ = solarus_write_dir;
 
-  // Obtain the platform-dependent directory separator.
-  const auto dirsep = PHYSFS_getDirSeparator();
-
   // Obtain the base write directory to use.
   const auto base_write_dir = get_base_write_dir();
 
@@ -108,7 +113,7 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
         + base_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
-  const auto full_write_dir = base_write_dir + dirsep + solarus_write_dir;
+  const auto full_write_dir = base_write_dir + dirsep_ + solarus_write_dir;
   if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
     const auto errcode = PHYSFS_getLastErrorCode();
     Debug::die(std::string("Cannot set engine write directory to '")
@@ -122,6 +127,13 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
 }
 
 } // Anonymous namespace
+
+/**
+ * \brief Returns the platform-dependent directory separator.
+ */
+SOLARUS_API const std::string& get_dirsep() {
+  return dirsep_;
+}
 
 /**
  * \brief Opens a quest.
@@ -155,18 +167,15 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
   // Allow physfs to follow symbolic links.
   PHYSFS_permitSymbolicLinks(true);
 
-  // Obtain the platform-dependent directory separator.
-  const auto dirsep = PHYSFS_getDirSeparator();
-
   // Mount all known quest path variations in the physfs virtual filesystem.
   const std::string base_dir = PHYSFS_getBaseDir();
   for (auto &dir : {quest_path,
-                    quest_path + dirsep + "data",
-                    quest_path + dirsep + "data.solarus",
-                    quest_path + dirsep + "data.solarus.zip",
-                    base_dir + dirsep + quest_path + dirsep + "data",
-                    base_dir + dirsep + quest_path + dirsep + "data.solarus",
-                    base_dir + dirsep + quest_path + dirsep + "data.solarus.zip"}) {
+                    quest_path + dirsep_ + "data",
+                    quest_path + dirsep_ + "data.solarus",
+                    quest_path + dirsep_ + "data.solarus.zip",
+                    base_dir + dirsep_ + quest_path + dirsep_ + "data",
+                    base_dir + dirsep_ + quest_path + dirsep_ + "data.solarus",
+                    base_dir + dirsep_ + quest_path + dirsep_ + "data.solarus.zip"}) {
     if (!PHYSFS_mount(dir.c_str(), "/", 1)) {
       const auto errcode = PHYSFS_getLastErrorCode();
       if (errcode != PHYSFS_ERR_NOT_FOUND
@@ -264,9 +273,6 @@ SOLARUS_API bool quest_exists() {
 SOLARUS_API DataFileLocation data_file_get_location(
     const std::string& file_name) {
 
-  // Obtain the platform-dependent directory separator.
-  const auto dirsep = PHYSFS_getDirSeparator();
-
   const char* path_ptr = PHYSFS_getRealDir(file_name.c_str());
   std::string path = path_ptr == nullptr ? "" : path_ptr;
   if (path.empty()) {
@@ -278,8 +284,7 @@ SOLARUS_API DataFileLocation data_file_get_location(
     return DataFileLocation::LOCATION_WRITE_DIRECTORY;
   }
 
-  const auto dirsep_ss = std::string(dirsep);
-  if (path.rfind(dirsep_ss + "data") == path.size() - dirsep_ss.size() - 4) {
+  if (path.rfind(dirsep_ + "data") == path.size() - dirsep_.size() - 4) {
     return DataFileLocation::LOCATION_DATA_DIRECTORY;
   }
 
@@ -586,15 +591,12 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
 
   quest_write_dir_ = quest_write_dir;
 
-  // Obtain the platform-dependent directory separator.
-  const auto dirsep = PHYSFS_getDirSeparator();
-
   // Obtain the base write directory to use.
   const auto base_write_dir = get_base_write_dir();
 
   // Reset the write directory to the engine write directory
   // so that we can create the new quest subdirectory.
-  const auto full_write_dir = base_write_dir + dirsep + solarus_write_dir_;
+  const auto full_write_dir = base_write_dir + dirsep_ + solarus_write_dir_;
   if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
     const auto errcode = PHYSFS_getLastErrorCode();
     Debug::die(std::string("Cannot set engine write directory to '")
@@ -612,7 +614,7 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
     }
 
     // Set the write directory to this new place.
-    const auto full_write_dir = base_write_dir + dirsep + solarus_write_dir_ + dirsep + quest_write_dir;
+    const auto full_write_dir = base_write_dir + dirsep_ + solarus_write_dir_ + dirsep_ + quest_write_dir;
     if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
       const auto errcode = PHYSFS_getLastErrorCode();
       Debug::die(std::string("Cannot set quest write directory to '")
@@ -638,8 +640,7 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
  * engine write directory.
  */
 SOLARUS_API std::string get_full_quest_write_dir() {
-  const auto dirsep = PHYSFS_getDirSeparator();
-  return get_base_write_dir() + dirsep + get_solarus_write_dir() + dirsep + get_quest_write_dir();
+  return get_base_write_dir() + dirsep_ + get_solarus_write_dir() + dirsep_ + get_quest_write_dir();
 }
 
 /**
