@@ -17,6 +17,7 @@
 #include "solarus/core/Arguments.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
+#include "solarus/core/Logger.h"
 #include "solarus/core/QuestFiles.h"
 #include "solarus/core/QuestProperties.h"
 #include "solarus/lua/LuaContext.h"
@@ -57,14 +58,19 @@ const std::string dirsep_ = PHYSFS_getDirSeparator();
 std::string quest_path_;
 
 /**
+ * \brief Platform-dependent base write directory (absolute path).
+ */
+std::string base_write_dir_;
+
+/**
  * \brief Directory where the engine can write files,
  * relative to the base write directory.
  */
-std::string solarus_write_dir_;
+std::string engine_write_dir_;
 
 /**<
  * \brief Write directory of the current quest,
- * relative to solarus_write_dir.
+ * relative to the engine write directory.
  */
 std::string quest_write_dir_;
 
@@ -74,55 +80,67 @@ std::string quest_write_dir_;
 std::vector<std::string> temporary_files_;
 
 /**
- * \brief Sets the directory where the engine can write files.
+ * \brief Initializes the platform-dependent base write directory (absolute path).
  *
- * Initially, this directory is set to the preprocessor constant
- * SOLARUS_WRITE_DIR (by default ".solarus").
+ * Note: This function also sets the physfs active write directory
+ * to the base write directory.
+ */
+void initialize_base_write_dir() {
+
+#if defined(SOLARUS_BASE_WRITE_DIR)
+  base_write_dir_ = SOLARUS_BASE_WRITE_DIR;
+#elif defined(SOLARUS_OSX) || defined(SOLARUS_IOS)
+  base_write_dir_ = get_user_application_support_directory();
+#elif defined(ANDROID)
+  base_write_dir_ = PHYSFS_getPrefDir("org.solarus-games.solarus", "solarus");
+#else
+  // TODO: PHYSFS_getUserDir() is deprecated and the suggested PHYSFS_getPrefDir()
+  // function is not a direct drop-in replacement. With the new function, end-users will
+  // likely require to move their savegames to a new location.
+  base_write_dir_ = PHYSFS_getUserDir();
+#endif
+
+  // Set the physfs write directory to the base write directory.
+  // This also checks that we can write in it.
+  if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
+    const auto errcode = PHYSFS_getLastErrorCode();
+    Debug::die(std::string("Cannot set base write directory to '")
+        + base_write_dir_ + "': " + PHYSFS_getErrorByCode(errcode));
+  }
+}
+
+/**
+ * \brief Initializes the directory where the engine can write files.
+ *
+ * This directory is set to the SOLARUS_WRITE_DIR macro (by default ".solarus").
  * You normally don't need to change this, it should have been set correctly
  * at compilation time to a value that depends on the target system.
  *
- * Note: The directory must be specified in platform-dependent notation.
- *
- * \param solarus_write_dir The directory where the engine can write files,
- * relative to the base write directory.
+ * Note: This function also sets the physfs active write directory
+ * to the engine write directory.
  */
-void set_solarus_write_dir(const std::string& solarus_write_dir) {
+void initialize_engine_write_dir() {
 
-  // This setting never changes at runtime.
-  // Allowing to change it would be complex and we don't need that.
-  SOLARUS_REQUIRE(solarus_write_dir_.empty(),
-      "The Solarus write directory is already set");
+  // Initialize the base write directory.
+  initialize_base_write_dir();
 
-  solarus_write_dir_ = solarus_write_dir;
-
-  // Obtain the base write directory to use.
-  const auto base_write_dir = get_base_write_dir();
-
-  // First check that we can write in the base write directory.
-  if (!PHYSFS_setWriteDir(base_write_dir.c_str())) {
-    const auto errcode = PHYSFS_getLastErrorCode();
-    Debug::die(std::string("Cannot write in base write directory '")
-        + base_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
-  }
+  engine_write_dir_ = SOLARUS_WRITE_DIR;
 
   // Create the engine write directory inside of the base write directory.
-  if (!PHYSFS_mkdir(solarus_write_dir.c_str())) {
+  if (!PHYSFS_mkdir(engine_write_dir_.c_str())) {
     const auto errcode = PHYSFS_getLastErrorCode();
     Debug::die(std::string("Cannot create engine write directory '")
-        + solarus_write_dir + "' inside of base write directory '"
-        + base_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
+        + engine_write_dir_ + "' inside of base write directory '"
+        + base_write_dir_ + "': " + PHYSFS_getErrorByCode(errcode));
   }
 
-  const auto full_write_dir = base_write_dir + dirsep_ + solarus_write_dir;
-  if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
+  // Set the physfs write directory to the engine write directory.
+  // This also checks that we can write in it.
+  const auto full_engine_write_dir = base_write_dir_ + dirsep_ + engine_write_dir_;
+  if (!PHYSFS_setWriteDir(full_engine_write_dir.c_str())) {
     const auto errcode = PHYSFS_getLastErrorCode();
     Debug::die(std::string("Cannot set engine write directory to '")
-        + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
-  }
-
-  // The quest subdirectory may be new, create it if needed.
-  if (!quest_write_dir_.empty()) {
-    set_quest_write_dir(quest_write_dir_);
+        + full_engine_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
   }
 }
 
@@ -162,10 +180,10 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
         + PHYSFS_getErrorByCode(errcode));
   }
 
-  quest_path_ = quest_path;
-
   // Allow physfs to follow symbolic links.
   PHYSFS_permitSymbolicLinks(true);
+
+  quest_path_ = quest_path;
 
   // Mount all known quest path variations in the physfs virtual filesystem.
   const std::string base_dir = PHYSFS_getBaseDir();
@@ -185,9 +203,6 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
       }
     }
   }
-
-  // Set the engine write directory.
-  set_solarus_write_dir(SOLARUS_WRITE_DIR);
 
   if (!quest_exists()) {
     return false;
@@ -214,7 +229,6 @@ SOLARUS_API void close_quest() {
   remove_temporary_files();
 
   quest_path_ = "";
-  solarus_write_dir_ = "";
   quest_write_dir_ = "";
 
   if (!PHYSFS_deinit()) {
@@ -280,7 +294,7 @@ SOLARUS_API DataFileLocation data_file_get_location(
     return DataFileLocation::LOCATION_NONE;
   }
 
-  if (!get_quest_write_dir().empty() && path == PHYSFS_getWriteDir()) {
+  if (!quest_write_dir_.empty() && path == PHYSFS_getWriteDir()) {
     return DataFileLocation::LOCATION_WRITE_DIRECTORY;
   }
 
@@ -298,7 +312,7 @@ SOLARUS_API DataFileLocation data_file_get_location(
  * Note: The file must be specified in platform-independent notation.
  *
  * \param file_name A file name relative to the quest data directory,
- * to the current language directory or to Solarus write directory.
+ * to the current language directory or to quest write directory.
  * \param language_specific \c true if the file is relative to the current
  * language directory.
  * \return \c true if this file exists.
@@ -414,7 +428,7 @@ SOLARUS_API std::string data_file_read(
  *
  * Note: The file must be specified in platform-independent notation.
  *
- * \param file_name Name of the file to write, relative to Solarus write directory.
+ * \param file_name Name of the file to write, relative to quest write directory.
  * \param buffer The buffer to save.
  *
  */
@@ -450,7 +464,7 @@ SOLARUS_API void data_file_save(
  *
  * Note: The file must be specified in platform-independent notation.
  *
- * \param file_name Name of the file to delete, relative to the Solarus
+ * \param file_name Name of the file to delete, relative to the quest
  * write directory.
  * \return \c true in case of success.
  */
@@ -468,7 +482,7 @@ SOLARUS_API bool data_file_delete(const std::string& file_name) {
  *
  * Note: The file must be specified in platform-independent notation.
  *
- * \param dir_name Name of the directory to delete, relative to the Solarus
+ * \param dir_name Name of the directory to delete, relative to the quest
  * write directory.
  * \return \c true in case of success.
  */
@@ -483,12 +497,12 @@ SOLARUS_API bool data_file_mkdir(const std::string& dir_name) {
 
 /**
  * \brief Returns whether a directory exists in the quest data directory or
- * in Solarus write directory and is a directory.
+ * in the quest write directory and is a directory.
  *
  * Note: The file must be specified in platform-independent notation.
  *
  * \param file_name A file name relative to the quest data directory
- * or to Solarus write directory.
+ * or to the quest write directory.
  * \return \c true if this file exists and is a directory.
  */
 SOLARUS_API bool data_file_is_dir(const std::string& file_name) {
@@ -513,7 +527,7 @@ SOLARUS_API bool data_file_is_dir(const std::string& file_name) {
  * Note: The directory must be specified in platform-independent notation.
  *
  * \param dir_path Name of the directory to list, relative to the quest data
- * directory or to the write directory.
+ * directory or to the quest write directory.
  * \return The files and directories in this directory.
  * Returns an empty list if there is no such directory
  * or if the directory is empty.
@@ -538,24 +552,12 @@ SOLARUS_API std::vector<std::string> data_file_list_dir(
 }
 
 /**
- * \brief Returns the directory where the engine can write files.
- *
- * Note: The directory is returned in platform-dependent notation.
- *
- * \returns The directory where the engine can write files, relative to the
- * base write directory.
- */
-SOLARUS_API const std::string& get_solarus_write_dir() {
-  return solarus_write_dir_;
-}
-
-/**
  * \brief Returns the subdirectory where files specific to the quest are
  * saved, like savegames and configuration files.
  *
  * Note: The directory is returned in platform-dependent notation.
  *
- * \return The quest write directory, relative to the Solarus write directory,
+ * \return The quest write directory, relative to the engine write directory,
  * or an empty string if it has not been set yet.
  */
 SOLARUS_API const std::string& get_quest_write_dir() {
@@ -573,7 +575,10 @@ SOLARUS_API const std::string& get_quest_write_dir() {
  *
  * Note: The directory must be specified in platform-dependent notation.
  *
- * \param quest_write_dir The quest write directory, relative to the Solarus
+ * Note: This function also sets the physfs active write directory
+ * to the quest write directory.
+ *
+ * \param quest_write_dir The quest write directory, relative to the engine
  * write directory.
  */
 SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
@@ -591,34 +596,27 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
 
   quest_write_dir_ = quest_write_dir;
 
-  // Obtain the base write directory to use.
-  const auto base_write_dir = get_base_write_dir();
+  // Initialize the engine write directory.
+  initialize_engine_write_dir();
 
-  // Reset the write directory to the engine write directory
-  // so that we can create the new quest subdirectory.
-  const auto full_write_dir = base_write_dir + dirsep_ + solarus_write_dir_;
-  if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
-    const auto errcode = PHYSFS_getLastErrorCode();
-    Debug::die(std::string("Cannot set engine write directory to '")
-        + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
-  }
+  if (!quest_write_dir_.empty()) {
+    const auto full_engine_write_dir = base_write_dir_ + dirsep_ + engine_write_dir_;
 
-  if (!quest_write_dir.empty()) {
     // Create the quest subdirectory (if not existing)
-    // in the Solarus write directory.
-    if (!PHYSFS_mkdir(quest_write_dir.c_str())) {
+    // in the engine write directory.
+    if (!PHYSFS_mkdir(quest_write_dir_.c_str())) {
       const auto errcode = PHYSFS_getLastErrorCode();
       Debug::die(std::string("Cannot create quest write directory '")
-          + quest_write_dir + "' inside of engine write directory '"
-          + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
+          + quest_write_dir_ + "' inside of engine write directory '"
+          + full_engine_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
     }
 
     // Set the write directory to this new place.
-    const auto full_write_dir = base_write_dir + dirsep_ + solarus_write_dir_ + dirsep_ + quest_write_dir;
-    if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
+    const auto full_quest_write_dir = full_engine_write_dir + dirsep_ + quest_write_dir_;
+    if (!PHYSFS_setWriteDir(full_quest_write_dir.c_str())) {
       const auto errcode = PHYSFS_getLastErrorCode();
       Debug::die(std::string("Cannot set quest write directory to '")
-          + full_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
+          + full_quest_write_dir + "': " + PHYSFS_getErrorByCode(errcode));
     }
 
     // Also allow the quest to read savegames, settings and data files there.
@@ -628,6 +626,8 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
       Debug::die(std::string("Cannot mount quest write directory '")
           + write_dir + ": " + PHYSFS_getErrorByCode(errcode));
     }
+
+    Logger::info(std::string("Quest write directory: ") + full_quest_write_dir);
   }
 }
 
@@ -636,37 +636,10 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
  *
  * Note: The directory is returned in platform-dependent notation.
  *
- * \returns The directory where the quest can write files, relative to the
- * engine write directory.
+ * \returns The directory where the quest can write files (absolute path).
  */
 SOLARUS_API std::string get_full_quest_write_dir() {
-  return get_base_write_dir() + dirsep_ + get_solarus_write_dir() + dirsep_ + get_quest_write_dir();
-}
-
-/**
- * \brief Returns the privileged base write directory, depending on the OS.
- *
- * Note: The directory is returned in platform-dependent notation.
- *
- * \return The base write directory.
- */
-SOLARUS_API std::string get_base_write_dir() {
-
-#if defined(SOLARUS_BASE_WRITE_DIR)
-  return SOLARUS_BASE_WRITE_DIR;
-#elif defined(SOLARUS_OSX) || defined(SOLARUS_IOS)
-  return get_user_application_support_directory();
-#elif defined(ANDROID)
-          char *base_path = SDL_GetPrefPath("org.solarus-games.solarus", "solarus");
-          std::string path(base_path);
-          SDL_free(base_path);
-          return path;
-#else
-  // TODO: PHYSFS_getUserDir() is deprecated and the suggested PHYSFS_getPrefDir()
-  // function is not a direct drop-in replacement. With the new function, end-users will
-  // likely require to move their savegames to a new location.
-  return std::string(PHYSFS_getUserDir());
-#endif
+  return base_write_dir_ + dirsep_ + engine_write_dir_ + dirsep_ + quest_write_dir_;
 }
 
 /**
