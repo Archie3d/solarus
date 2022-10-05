@@ -120,7 +120,7 @@ int LuaContext::file_api_open(lua_State* l) {
             "Cannot open file for writing: no write directory was specified in quest.dat");
       }
 
-      file_path = QuestFiles::get_full_quest_write_dir() + "/" + file_name;
+      file_path = QuestFiles::get_full_quest_write_dir() + QuestFiles::get_dirsep() + file_name;
     }
     else {
       // Reading a file.
@@ -137,7 +137,7 @@ int LuaContext::file_api_open(lua_State* l) {
 
       case QuestFiles::DataFileLocation::LOCATION_WRITE_DIRECTORY:
         // Found in the quest write directory.
-        file_path = QuestFiles::get_full_quest_write_dir() + "/" + file_name;
+        file_path = QuestFiles::get_full_quest_write_dir() + QuestFiles::get_dirsep() + file_name;
         break;
 
       case QuestFiles::DataFileLocation::LOCATION_DATA_DIRECTORY:
