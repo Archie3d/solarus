@@ -18,6 +18,7 @@
 #define SOLARUS_SOUND_H
 
 #include "solarus/core/Common.h"
+#include <cstdint>
 #include <string>
 #include <list>
 #include <map>
