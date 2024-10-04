@@ -51,7 +51,5 @@ find_package_handle_standard_args(GLM
   VERSION_VAR GLM_VERSION_STRING
 )
 
-# Enable GLM experimental extensions for GLM 0.9.9.0 to 0.9.9.3
-if(GLM_VERSION_STRING VERSION_GREATER_EQUAL 0.9.9.0 AND GLM_VERSION_STRING VERSION_LESS_EQUAL 0.9.9.3)
-  add_definitions(-DGLM_ENABLE_EXPERIMENTAL)
-endif()
+# Enable GLM experimental extensions
+add_definitions(-DGLM_ENABLE_EXPERIMENTAL)
