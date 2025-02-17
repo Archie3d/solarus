@@ -24,7 +24,7 @@
 
 variables:
   IMAGE_REPOSITORY: registry.gitlab.com/solarus-games/solarus-devops
-  IMAGE_VERSION: 20241005
+  IMAGE_VERSION: 20250217
   GIT_DEPTH: 10
 
 stages:
