@@ -74,12 +74,12 @@ The following libraries are required to compile and execute Solarus:
 - Modplug (0.8.8.4 or greater)
 - Lua 5.1 or LuaJIT 2.0 (LuaJIT is recommended)
 - Physfs
-- Qt5 (only if you build the Solarus GUI too)
+- Qt6 (only if you build the Solarus GUI too)
 
 Note that another library is directly embedded in the source code: `snes_spc`,
 an SPC (Nintendo SNES) music decoding library.
 
-#### About Qt5
+#### About Qt
 
 You only need Qt if you want to build the Solarus GUI.
 If you want to disable the build of the Solarus GUI, set the CMake variable
@@ -108,10 +108,26 @@ variable `SOLARUS_GL_ES` to `ON` at the configuration step.
 ### Linux
 
 Just install the corresponding packages.
-For example, in Ubuntu or Debian:
+For example, in Ubuntu, Debian or any Debian derivative:
 
 ```bash
-build-essential cmake pkg-config libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libluajit-5.1-dev libphysfs-dev libopenal-dev libvorbis-dev libmodplug-dev qtbase5-dev qttools5-dev qttools5-dev-tools libglm-dev
+apt update
+apt install --no-install-recommends \
+    build-essential \
+    cmake \
+    pkgconf \
+    libsdl2-dev \
+    libsdl2-image-dev \
+    libsdl2-ttf-dev \
+    libglm-dev \
+    libluajit-5.1-dev \
+    libphysfs-dev \
+    libopenal-dev \
+    libvorbis-dev \
+    libmodplug-dev \
+    qt6-base-dev \
+    qt6-base-dev-tools \
+    qt6-tools-dev
 ```
 
 ### macOS users
