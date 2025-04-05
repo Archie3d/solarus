@@ -114,11 +114,8 @@ stages:
 # directory to create inside the package (default: `solarus`). Jobs must
 # define an `ARCH` variable with the MinGW target architecture for packaging.
 # Possible values are `i686` (32-bit) or `x86_64` (64-bit). Jobs must also
-# define a `PACKAGE_PREFIX` variable with a prefix for the package name.
-#
-# The generated packages are named `<package-prefix>-<commit-hash>.zip` for
-# non-releases (based on commits) or `<package-prefix>-<tag-name>.solarus` for
-# releases (based on tags). In addition, text files are converted for Windows.
+# define `PACKAGE_NAME`, `PACKAGE_PLATFORM` and `PACKAGE_ARCH` variables with
+# a name, platform and architecture for building the package filename.
 #------------------------------------------------------------------------------
 
 .mingw-package:
@@ -128,7 +125,7 @@ stages:
     BASE_DIR: solarus
   script:
     - PACKAGE_REF=${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
-    - PACKAGE=$PACKAGE_PREFIX-$PACKAGE_REF.zip
+    - PACKAGE=$PACKAGE_NAME-$PACKAGE_REF-$PACKAGE_PLATFORM-$PACKAGE_ARCH.zip
     - FILES=()
     - for f in $BINARIES; do [[ -f $f ]] && FILES+=("$f"); done
     - mingw_make_pkg.sh $ARCH $PACKAGE $BASE_DIR "${FILES[@]}"
@@ -148,7 +145,7 @@ stages:
   artifacts:
     name: $CI_JOB_NAME
     paths:
-      - $PACKAGE_PREFIX-*.zip
+      - $PACKAGE_NAME-*-$PACKAGE_PLATFORM-$PACKAGE_ARCH.zip
     expire_in: 1 month
 
 #------------------------------------------------------------------------------
@@ -236,7 +233,9 @@ mingw-x64-package:
     - mingw-x64-install
   variables:
     ARCH: x86_64
-    PACKAGE_PREFIX: solarus-player-x64
+    PACKAGE_NAME: solarus-player
+    PACKAGE_PLATFORM: windows
+    PACKAGE_ARCH: x64
     BINARIES: >-
       staging/bin/libsolarus.dll staging/bin/libsolarus-gui.dll
       staging/bin/solarus-run.exe staging/bin/solarus-launcher.exe
@@ -255,7 +254,9 @@ mingw-x64-min-package:
     - mingw-x64-install
   variables:
     ARCH: x86_64
-    PACKAGE_PREFIX: solarus-minimal-x64
+    PACKAGE_NAME: solarus-minimal
+    PACKAGE_PLATFORM: windows
+    PACKAGE_ARCH: x64
     BINARIES: >-
       staging/bin/libsolarus.dll
       staging/bin/solarus-run.exe
@@ -270,7 +271,9 @@ mingw-x86-package:
     - mingw-x86-install
   variables:
     ARCH: i686
-    PACKAGE_PREFIX: solarus-player-x86
+    PACKAGE_NAME: solarus-player
+    PACKAGE_PLATFORM: windows
+    PACKAGE_ARCH: x86
     BINARIES: >-
       staging/bin/libsolarus.dll staging/bin/libsolarus-gui.dll
       staging/bin/solarus-run.exe staging/bin/solarus-launcher.exe
@@ -291,7 +294,9 @@ mingw-x86-min-package:
     - mingw-x86-install
   variables:
     ARCH: i686
-    PACKAGE_PREFIX: solarus-minimal-x86
+    PACKAGE_NAME: solarus-minimal
+    PACKAGE_PLATFORM: windows
+    PACKAGE_ARCH: x86
     BINARIES: >-
       staging/bin/libsolarus.dll
       staging/bin/solarus-run.exe
