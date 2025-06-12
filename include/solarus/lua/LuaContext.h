@@ -1162,6 +1162,8 @@ class LuaContext {
       door_api_set_cannot_open_sound,
       stairs_api_get_direction,
       stairs_api_is_inner,
+      stairs_api_get_subtype,
+      stairs_api_set_subtype,
       shop_treasure_api_get_cannot_buy_sound,
       shop_treasure_api_set_cannot_buy_sound,
       pickable_api_get_followed_entity,
