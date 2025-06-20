@@ -4,12 +4,24 @@ add_library(solarus "")
 include(cmake/SolarusLibrarySources.cmake)
 
 # Add additional public/private sources for Apple systems
-if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+if(APPLE)
   target_sources(solarus
     PUBLIC
       "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/core/AppleInterface.h"
     PRIVATE
       "${CMAKE_CURRENT_SOURCE_DIR}/src/core/AppleInterface.mm"
+  )
+endif()
+
+if(WIN32)
+  file(TO_NATIVE_PATH "../../images/solarus_icon.ico" ICON_PATH)
+  configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/core/libsolarus.rc.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/src/core/libsolarus.rc"
+  )
+  target_sources(solarus
+    PRIVATE
+      "${CMAKE_CURRENT_BINARY_DIR}/src/core/libsolarus.rc"
   )
 endif()
 
@@ -68,7 +80,7 @@ set_target_properties(solarus PROPERTIES
 )
 
 # Include additional configuration for macOS build and deployment
-if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+if(APPLE)
   include(cmake/macOS/macOSBuild.cmake)
 endif()
 
