@@ -11,7 +11,7 @@ set(SOLARUS_DEFAULT_QUEST "." CACHE STRING "Path to the quest to launch if none 
 # If blank it will be set depending on the OS (typically the user's home directory).
 set(SOLARUS_BASE_WRITE_DIR "" CACHE STRING "Base directory where to write files, if blank it will be set depending on the OS (typically the user's home directory).")
 
-if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+if(APPLE)
   # Directory where to write savegames and other files saved by quests.
   set(SOLARUS_INITIAL_WRITE_DIR "Solarus")
   # The native macOS OpenAL already handles device changes, no need for OpenAL extensions.
