@@ -14,10 +14,11 @@ target_include_directories(glad
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
-target_compile_options(glad
-  PRIVATE
-    "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>"
-)
+if(${CMAKE_CXX_COMPILER_ID} STREQUAL "GNU" OR
+   ${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang" OR
+   ${CMAKE_CXX_COMPILER_ID} STREQUAL "AppleClang")
+  target_compile_options(glad PRIVATE "-w")
+endif()
 
 set_target_properties(glad
   PROPERTIES

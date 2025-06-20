@@ -28,10 +28,11 @@ target_include_directories(snes_spc
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-target_compile_options(snes_spc
-  PRIVATE
-    "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>"
-)
+if(${CMAKE_CXX_COMPILER_ID} STREQUAL "GNU" OR
+   ${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang" OR
+   ${CMAKE_CXX_COMPILER_ID} STREQUAL "AppleClang")
+  target_compile_options(snes_spc PRIVATE "-w")
+endif()
 
 set_target_properties(snes_spc
   PROPERTIES
