@@ -19,10 +19,11 @@ target_include_directories(hqx
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-target_compile_options(hqx
-  PRIVATE
-    "$<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>"
-)
+if(${CMAKE_CXX_COMPILER_ID} STREQUAL "GNU" OR
+   ${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang" OR
+   ${CMAKE_CXX_COMPILER_ID} STREQUAL "AppleClang")
+  target_compile_options(hqx PRIVATE "-w")
+endif()
 
 set_target_properties(hqx
   PROPERTIES
