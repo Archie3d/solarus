@@ -1,15 +1,26 @@
 # Declare the "solarus" library target and its public/private sources
 # Note: will be STATIC or SHARED depending on BUILD_SHARED_LIBS=<ON|OFF>
-add_library(solarus "")
+add_library(solarus)
 include(cmake/SolarusLibrarySources.cmake)
 
 # Add additional public/private sources for Apple systems
-if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+if(APPLE)
   target_sources(solarus
     PUBLIC
       "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/core/AppleInterface.h"
     PRIVATE
       "${CMAKE_CURRENT_SOURCE_DIR}/src/core/AppleInterface.mm"
+  )
+endif()
+
+if(WIN32)
+  configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/libsolarus.rc.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/res/libsolarus.rc"
+  )
+  target_sources(solarus
+    PRIVATE
+      "${CMAKE_CURRENT_BINARY_DIR}/res/libsolarus.rc"
   )
 endif()
 
@@ -68,7 +79,7 @@ set_target_properties(solarus PROPERTIES
 )
 
 # Include additional configuration for macOS build and deployment
-if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+if(APPLE)
   include(cmake/macOS/macOSBuild.cmake)
 endif()
 
