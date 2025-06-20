@@ -1,8 +1,14 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.12...4.0)
 
-project(solarus-engine VERSION 2.0.2)
+project(solarus VERSION 2.0.2 LANGUAGES C CXX)
 
-# Organize targets into folders for compatible generators, e.g. Xcode and Visual Studio.
+string(TIMESTAMP SOLARUS_BUILD_YEAR "%Y")
+set(SOLARUS_DESCRIPTION "A lightweight, multiplatform, free and open-source 2D game engine.")
+set(SOLARUS_ORGANIZATION "Solarus Labs")
+set(SOLARUS_ORGANIZATION_DOMAIN "solarus-games.org")
+set(SOLARUS_COPYRIGHT "© 2006-${SOLARUS_BUILD_YEAR} ${SOLARUS_ORGANIZATION}")
+set(SOLARUS_HOMEPAGE_URL "https://${SOLARUS_ORGANIZATION_DOMAIN}")
+
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 include(cmake/AddGitRevision.cmake)
