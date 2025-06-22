@@ -23,7 +23,7 @@
 #ifndef SOLARUS_COMMON_H
 #define SOLARUS_COMMON_H
 
-#include "solarus/core/config.h"
+#include "solarus/config.h"
 
 /**
  * \cond doxygen_ignore
