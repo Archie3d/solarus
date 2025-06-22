@@ -12,6 +12,7 @@ install(DIRECTORY
   "${CMAKE_CURRENT_BINARY_DIR}/include/solarus"  # For config.h.
   "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus"
   DESTINATION ${SOLARUS_HEADERS_INSTALL_DESTINATION}
+  FILES_MATCHING PATTERN "*.h" PATTERN "*.inl"
 )
 
 # Install the data directory for the library.
