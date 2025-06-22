@@ -12,14 +12,7 @@ endif()
 include(CheckIncludeFiles)
 check_include_files(unistd.h SOLARUS_HAVE_UNISTD_H)
 
-# Define SOLARUS_HAVE_OPENGL to indicate if OpenGL is supported.
-# Otherwise OpenGL ES is used.
-if(OPENGL_FOUND)
-  set(SOLARUS_HAVE_OPENGL 1)
-endif()
-
 configure_file(
-  ${CMAKE_CURRENT_SOURCE_DIR}/cmake/config.h.in
-  ${CMAKE_CURRENT_BINARY_DIR}/include/solarus/core/config.h
-  @ONLY
+  "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/config.h.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/include/solarus/config.h"
 )
