@@ -4,5 +4,4 @@
 
 #cmakedefine SOLARUS_GIT_REVISION "${SOLARUS_GIT_REVISION}"
 
-#cmakedefine SOLARUS_HAVE_MKSTEMP 1
-#cmakedefine SOLARUS_HAVE_UNISTD_H 1
+#cmakedefine SOLARUS_USE_MKSTEMP 1

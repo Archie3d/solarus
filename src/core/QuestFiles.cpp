@@ -21,11 +21,15 @@
 #include "solarus/core/QuestProperties.h"
 #include "solarus/lua/LuaContext.h"
 #include <physfs.h>
+#include <filesystem>
 #include <fstream>
-#include <cstdlib>  // exit(), mkstemp(), tmpnam()
-#include <cstdio>   // remove()
-#ifdef SOLARUS_HAVE_UNISTD_H
-#  include <unistd.h>  // close()
+
+#ifdef SOLARUS_USE_MKSTEMP
+#include <cstdlib>  // mkstemp()
+#include <cstring>  // strcpy()
+#include <unistd.h>  // close()
+#else
+#include <cstdio>  // tmpnam()
 #endif
 
 #ifdef __ANDROID__
@@ -34,7 +38,7 @@
 #endif
 
 #if defined(SOLARUS_OSX) || defined(SOLARUS_IOS)
-#   include "solarus/core/AppleInterface.h"
+#include "solarus/core/AppleInterface.h"
 #endif
 
 namespace Solarus {
@@ -563,9 +567,11 @@ SOLARUS_API std::string create_temporary_file(const std::string& content) {
   // Determine the name of our temporary file.
   std::string file_name;
 
-#ifdef SOLARUS_HAVE_MKSTEMP
-  // mkstemp+close is safer than tmpnam, but POSIX only.
-  char name_template[] = "/tmp/solarus.XXXXXX";
+#ifdef SOLARUS_USE_MKSTEMP
+  auto tmpl = std::filesystem::temp_directory_path() /= "solarus.XXXXXX";
+  auto tmpl_str = tmpl.string();
+  char name_template[tmpl_str.length() + 1];
+  std::strcpy(name_template, tmpl_str.c_str());
   int file_descriptor = mkstemp(name_template);
   if (file_descriptor == -1) {
     // Failure.
@@ -607,7 +613,7 @@ SOLARUS_API bool remove_temporary_files() {
 
   bool success = true;
   for (const std::string& file_name: temporary_files_) {
-    if (std::remove(file_name.c_str()) != 0) {
+    if (std::filesystem::remove(file_name.c_str()) != 0) {
       success = false;
     }
   }
