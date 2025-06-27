@@ -17,9 +17,11 @@ list(APPEND TEST_SOURCES
 # Wrapper for add_test() to set root build path if we are in Windows
 function(_add_test)
   add_test(${ARGN})
-  if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows")
+  if(WIN32)
+    # CTest needs to be able to find the Solarus DLL library.
+    # Therefore, CMAKE_BINARY_DIR must be used and not CMAKE_CURRENT_BINARY_DIR.
     set_tests_properties(${ARGV0} PROPERTIES
-      ENVIRONMENT "PATH=${CMAKE_CURRENT_BINARY_DIR}\\;$ENV{PATH}"
+      ENVIRONMENT "PATH=${CMAKE_BINARY_DIR}\\;$ENV{PATH}"
     )
   endif()
 endfunction(_add_test)
