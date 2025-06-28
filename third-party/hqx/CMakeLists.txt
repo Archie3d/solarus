@@ -1,4 +1,7 @@
-# Add hqx as a library.
+cmake_minimum_required(VERSION 3.12...4.0)
+
+project(hqx LANGUAGES C)
+
 add_library(hqx STATIC)
 
 # Note: 'hqx.c' implements a command-line tool which is not required for Solarus.
@@ -19,15 +22,13 @@ target_include_directories(hqx
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-if(${CMAKE_CXX_COMPILER_ID} STREQUAL "GNU" OR
-   ${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang" OR
-   ${CMAKE_CXX_COMPILER_ID} STREQUAL "AppleClang")
+if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|AppleClang|Clang)$")
   target_compile_options(hqx PRIVATE "-w")
 endif()
 
 set_target_properties(hqx
   PROPERTIES
-    FOLDER "third_party"
+    FOLDER "third-party"
     POSITION_INDEPENDENT_CODE ON
 )
 
@@ -35,7 +36,7 @@ install(
   FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hqx.h"
   DESTINATION
-    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third_party"
+    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third-party"
 )
 
 add_library(HQX::HQX ALIAS hqx)

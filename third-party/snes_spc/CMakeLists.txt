@@ -1,4 +1,7 @@
-# Add snes_spc as a library.
+cmake_minimum_required(VERSION 3.12...4.0)
+
+project(snes_spc LANGUAGES CXX)
+
 add_library(snes_spc STATIC)
 
 target_sources(snes_spc
@@ -28,15 +31,13 @@ target_include_directories(snes_spc
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-if(${CMAKE_CXX_COMPILER_ID} STREQUAL "GNU" OR
-   ${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang" OR
-   ${CMAKE_CXX_COMPILER_ID} STREQUAL "AppleClang")
+if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|AppleClang|Clang)$")
   target_compile_options(snes_spc PRIVATE "-w")
 endif()
 
 set_target_properties(snes_spc
   PROPERTIES
-    FOLDER "third_party"
+    FOLDER "third-party"
     POSITION_INDEPENDENT_CODE ON
 )
 
@@ -44,7 +45,7 @@ install(
   FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/spc.h"
   DESTINATION
-    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third_party"
+    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third-party"
 )
 
 add_library(SNES_SPC::SNES_SPC ALIAS snes_spc)
