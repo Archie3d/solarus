@@ -36,4 +36,4 @@ if(SOLARUS_PROFILING)
 endif()
 
 # These dependencies are managed internally.
-add_subdirectory(third_party)
+add_subdirectory(third-party)
