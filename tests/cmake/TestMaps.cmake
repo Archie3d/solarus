@@ -1,4 +1,4 @@
-# List of maps of the testing quest that are unit tests to be run
+# List of maps in the testing quest to be considered as unit tests.
 list(APPEND LUA_TEST_MAPS
   "all_entities"
   "basic_test"
@@ -215,14 +215,14 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1917_set_tileset_int"
 )
 
-# Test that should succeed when there are non-fatal errors
+# List of maps in the testing quest to be considered as unit tests that pass with non-fatal errors.
 list(APPEND LUA_TEST_MAPS_NON_FATAL
   "bugs/1015_crash_scrolling_to_invalid_layer/map_1"
   "bugs/1299_crash_invalid_tile_pattern"
   "bugs/1402_sol_sprite_create_invalid"
 )
 
-# Tests that require showing the window
+# List of maps in the testing quest to be considered as unit tests that require a display window.
 list(APPEND LUA_TEST_MAPS_REQUIRE_WINDOW
   "bugs/1200_create_shader_from_source"
   "bugs/1210_shader_scaling_factor"
