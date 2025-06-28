@@ -1,4 +1,7 @@
-# Add Glad as a library.
+cmake_minimum_required(VERSION 3.12...4.0)
+
+project(glad LANGUAGES C)
+
 add_library(glad STATIC)
 
 target_sources(glad
@@ -14,15 +17,13 @@ target_include_directories(glad
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
-if(${CMAKE_CXX_COMPILER_ID} STREQUAL "GNU" OR
-   ${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang" OR
-   ${CMAKE_CXX_COMPILER_ID} STREQUAL "AppleClang")
+if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|AppleClang|Clang)$")
   target_compile_options(glad PRIVATE "-w")
 endif()
 
 set_target_properties(glad
   PROPERTIES
-    FOLDER "third_party"
+    FOLDER "third-party"
     POSITION_INDEPENDENT_CODE ON
 )
 
@@ -31,7 +32,7 @@ install(
     "${CMAKE_CURRENT_SOURCE_DIR}/include/glad"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/KHR"
   DESTINATION
-    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third_party"
+    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third-party"
 )
 
 add_library(Glad::Glad ALIAS glad)
