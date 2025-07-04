@@ -37,9 +37,4 @@
  */
 #cmakedefine SOLARUS_GIT_REVISION "${SOLARUS_GIT_REVISION}"
 
-/**
- * @brief Whether to use mkstemp() for generating temporary file names.
- */
-#cmakedefine SOLARUS_USE_MKSTEMP 1
-
 #endif

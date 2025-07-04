@@ -109,6 +109,14 @@
  */
 
 /**
+ * \def SOLARUS_APP_ID
+ * \brief Application ID for the window system on Linux/Wayland.
+ */
+#ifndef SOLARUS_APP_ID
+#  define SOLARUS_APP_ID "org.solarus-games.solarus"
+#endif
+
+/**
  * \def SOLARUS_DEFAULT_QUEST
  * \brief Path of the quest to run is none is specified at runtime.
  */
@@ -153,4 +161,3 @@
 #endif
 
 #endif
-
