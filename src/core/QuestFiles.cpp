@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/core/Arguments.h"
+#include "solarus/core/Common.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/QuestFiles.h"
@@ -541,7 +542,7 @@ SOLARUS_API std::string get_base_write_dir() {
 #elif defined(SOLARUS_OSX) || defined(SOLARUS_IOS)
   return get_user_application_support_directory();
 #elif defined(__ANDROID__)
-          char *base_path = SDL_GetPrefPath("org.solarus-games.solarus", "solarus");
+          char *base_path = SDL_GetPrefPath(SOLARUS_APP_ID_ORG, "solarus");
           std::string path(base_path);
           SDL_free(base_path);
           return path;

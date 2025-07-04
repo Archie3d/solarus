@@ -130,6 +130,18 @@ if(LUAJIT_FOUND AND NOT TARGET Lua::LuaJIT)
     INTERFACE_INCLUDE_DIRECTORIES "${LUAJIT_INCLUDE_DIR}"
     INTERFACE_COMPILE_OPTIONS "${LUAJIT_DEFINITIONS}"
   )
+
+  if(APPLE AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
+    if(XCODE)
+      set_target_properties(Lua::LuaJIT PROPERTIES
+        "XCODE_ATTRIBUTE_LINKER_FLAGS[arch=x86_64]" "-pagezero_size 10000 -image_base 100000000"
+      )
+    else()
+      target_link_libraries(Lua::LuaJIT
+        PUBLIC -pagezero_size 10000 -image_base 100000000
+      )
+    endif()
+  endif()
 endif()
 
 # mark cache variables as advanced

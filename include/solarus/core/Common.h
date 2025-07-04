@@ -109,6 +109,14 @@
  */
 
 /**
+ * \def SOLARUS_APP_ID_ORG
+ * \brief Organization for constructing an Application ID for Solarus components.
+ */
+#ifndef SOLARUS_APP_ID_ORG
+#  define SOLARUS_APP_ID_ORG "org.solarus_games.solarus"
+#endif
+
+/**
  * \def SOLARUS_DEFAULT_QUEST
  * \brief Path of the quest to run is none is specified at runtime.
  */

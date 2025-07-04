@@ -45,7 +45,7 @@ install(
   FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/spc.h"
   DESTINATION
-    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third-party"
+    "${CMAKE_INSTALL_INCLUDEDIR}/solarus/third-party"
 )
 
 add_library(SNES_SPC::SNES_SPC ALIAS snes_spc)

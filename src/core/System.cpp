@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/audio/Sound.h"
+#include "solarus/core/Common.h"
 #include "solarus/core/FontResource.h"
 #include "solarus/core/InputEvent.h"
 #include "solarus/core/Logger.h"
@@ -63,8 +64,8 @@ void System::initialize(const Arguments& args, ResourceProvider& resource_provid
   }
 
   // Set AppID that SDL should report on Wayland and X11.
-  setenv("SDL_VIDEO_X11_WMCLASS", SOLARUS_APP_ID ".Runner", 1);
-  setenv("SDL_VIDEO_WAYLAND_WMCLASS", SOLARUS_APP_ID ".Runner", 1);
+  setenv("SDL_VIDEO_X11_WMCLASS", SOLARUS_APP_ID_ORG ".Runner", 1);
+  setenv("SDL_VIDEO_WAYLAND_WMCLASS", SOLARUS_APP_ID_ORG ".Runner", 1);
 #endif
 
   // configure a game controller database file if it exists

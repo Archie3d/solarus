@@ -233,8 +233,8 @@ standard subdirectories of this install prefix, i.e. `bin`, `lib` and `include`.
 
 If you need finer-grained customization, the name of these three subdirectories
 can also be changed in CMake.
-For this, set the variables `SOLARUS_EXECUTABLE_INSTALL_DESTINATION`,
-`SOLARUS_LIBRARY_INSTALL_DESTINATION` and `SOLARUS_HEADERS_INSTALL_DESTINATION`.
+For this, set the variables `CMAKE_INSTALL_BINDIR`,
+`CMAKE_INSTALL_LIBDIR` and `CMAKE_INSTALL_INCLUDEDIR`.
 
 ## Running a quest
 
@@ -285,10 +285,10 @@ If you are compiling on an Apple Silicon architecture, Solarus will by default
 still compile an Intel x86_64 binary for better compatibility.
 But for this to work, you need all your dependencies to be also x86_64.
 Alternatively, you can also build an actual Apple Silicen (arm64)
-binary by using the SOLARUS_ARCH CMake variable as follows:
+binary by using the `CMAKE_OSX_ARCHITECTURES` CMake variable as follows:
 
 ```bash
-cmake -DSOLARUS_ARCH=arm64 ..
+cmake -DCMAKE_OSX_ARCHITECTURES=arm64 ..
 ```
 
 #### Deploy on macOS
