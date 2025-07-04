@@ -32,7 +32,7 @@ install(
     "${CMAKE_CURRENT_SOURCE_DIR}/include/glad"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/KHR"
   DESTINATION
-    "${SOLARUS_HEADERS_INSTALL_DESTINATION}/solarus/third-party"
+    "${CMAKE_INSTALL_INCLUDEDIR}/solarus/third-party"
 )
 
 add_library(Glad::Glad ALIAS glad)

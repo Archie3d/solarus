@@ -24,7 +24,7 @@ Their source files can be found [here](https://gitlab.com/solarus-games/solarus-
 
 **Author:** Olivier Cléro
 
-- `images/solarus_logo.png`
+- `branding/logo.svg`
 
 ## Testing quest
 

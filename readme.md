@@ -1,5 +1,5 @@
 <div align="center">
-<img alt="Solarus logo" src="images/solarus_logo.svg" width="400" style="margin-bottom: 2em;"/>
+<img alt="Solarus logo" src="branding/logo.svg" width="400" style="margin-bottom: 2em;"/>
 </div>
 
 # Solarus
@@ -11,7 +11,7 @@
 
 More information can be found in the [official website](https://www.solarus-games.org), including downloads, games, news, tutorials and more.
 
-![Sample quest screenshot](images/solarus_screenshot.png)
+![Sample quest screenshot](branding/screenshot.png)
 
 | Application                  | Description                  |
 | ---------------------------- | ---------------------------- |

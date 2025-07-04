@@ -16,7 +16,7 @@ target_link_libraries(solarus-run
 )
 
 install(TARGETS solarus-run
-  RUNTIME DESTINATION "${SOLARUS_EXECUTABLE_INSTALL_DESTINATION}"
+  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
 )
 
 if(WIN32)
@@ -44,6 +44,6 @@ endif()
 
 if(UNIX AND NOT APPLE)
   install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/man/solarus-run.6"
-    DESTINATION "${SOLARUS_MANUAL_INSTALL_DESTINATION}/man6"
+    DESTINATION "${CMAKE_INSTALL_MANDIR}/man6"
   )
 endif()
