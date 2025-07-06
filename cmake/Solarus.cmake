@@ -13,19 +13,19 @@ target_sources(solarus
 
 target_link_libraries(solarus
   PUBLIC
-    Glad::Glad
-    SNES_SPC::SNES_SPC
-    HQX::HQX
-    SDL2::Core
-    SDL2::Image
-    SDL2::TTF
-    GLM::GLM
+    SDL2::SDL2
+    SDL2_image::SDL2_image
+    SDL2_ttf::SDL2_ttf
+    glm::glm
     OpenAL::OpenAL
     PhysFS::PhysFS
     Vorbis::File
     Vorbis::Vorbis
     Ogg::Ogg
     ModPlug::ModPlug
+    Glad::Glad
+    SNES_SPC::SNES_SPC
+    HQX::HQX
 )
 
 target_include_directories(solarus
@@ -37,6 +37,7 @@ target_include_directories(solarus
 
 target_compile_definitions(solarus
   PUBLIC
+    GLM_ENABLE_EXPERIMENTAL
     $<$<BOOL:${SOLARUS_FILE_LOGGING}>:SOLARUS_FILE_LOGGING>
     $<$<BOOL:${SOLARUS_GL_ES}>:SOLARUS_GL_ES>
     $<$<BOOL:${SOLARUS_APP_ID_ORG}>:SOLARUS_APP_ID_ORG=\"${SOLARUS_APP_ID_ORG}\">

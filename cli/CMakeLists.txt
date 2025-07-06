@@ -12,7 +12,7 @@ target_sources(solarus-run
 target_link_libraries(solarus-run
   PUBLIC
     solarus
-    SDL2::Main
+    SDL2::SDL2main
 )
 
 install(TARGETS solarus-run
