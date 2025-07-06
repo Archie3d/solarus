@@ -90,9 +90,6 @@ find_package_handle_standard_args(GLM
 if(GLM_FOUND)
   set(GLM_INCLUDE_DIRS ${GLM_INCLUDE_DIR})
   set(GLM_DEFINITIONS ${PC_GLM_CFLAGS_OTHER})
-
-  # enable GLM experimental extensions
-  list(APPEND GLM_DEFINITIONS "-DGLM_ENABLE_EXPERIMENTAL")
 endif()
 
 # create an imported target for GLM

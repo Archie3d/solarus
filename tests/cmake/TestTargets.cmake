@@ -38,7 +38,7 @@ foreach(TEST_SOURCE IN LISTS TEST_SOURCES)
   target_link_libraries("${TEST_TARGET}"
     PUBLIC
       solarus-testing
-      SDL2::Main
+      SDL2::SDL2main
   )
 
   if(TEST_NAME STREQUAL "lua-map")
