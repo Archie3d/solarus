@@ -16,9 +16,9 @@ target_link_libraries(solarus
     Glad::Glad
     SNES_SPC::SNES_SPC
     HQX::HQX
-    SDL2::Core
-    SDL2::Image
-    SDL2::TTF
+    SDL2::SDL2
+    SDL2_image::SDL2_image
+    SDL2_ttf::SDL2_ttf
     GLM::GLM
     OpenAL::OpenAL
     PhysFS::PhysFS
@@ -37,6 +37,7 @@ target_include_directories(solarus
 
 target_compile_definitions(solarus
   PUBLIC
+    GLM_ENABLE_EXPERIMENTAL
     $<$<BOOL:${SOLARUS_GL_ES}>:SOLARUS_GL_ES>
     $<$<BOOL:${SOLARUS_APP_ID}>:SOLARUS_APP_ID=\"${SOLARUS_APP_ID}\">
     $<$<BOOL:${SOLARUS_WRITE_DIR}>:SOLARUS_WRITE_DIR=\"${SOLARUS_WRITE_DIR}\">
