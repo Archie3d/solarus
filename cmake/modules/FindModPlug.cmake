@@ -94,9 +94,9 @@ if(MODPLUG_FOUND)
   set(MODPLUG_DEFINITIONS ${PC_MODPLUG_CFLAGS_OTHER})
 endif()
 
-# check for uint8_t type size to detect stdint.h and add compiler definition
-include(CheckTypeSize)
-check_type_size(uint8_t SIZEOF_UINT8_T)
+# check for stdint.h header and add compiler definition
+include(CheckIncludeFiles)
+check_include_files(stdint.h HAVE_STDINT_H)
 if(HAVE_STDINT_H)
   list(APPEND MODPLUG_DEFINITIONS "-DHAVE_STDINT_H")
 endif()
