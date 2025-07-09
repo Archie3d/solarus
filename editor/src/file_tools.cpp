@@ -40,42 +40,21 @@ namespace {
 /**
  * @brief Determines the path to the Solarus Quest Editor assets directory.
  *
- * If the macro SOLARUSEDITOR_ASSETS_DIR is defined, it is used as the only
+ * If the macro SOLARUS_EDITOR_ASSETS_DIR is defined, it is used as the only
  * path for searching. Otherwise, the strategy below is used instead.
  *
  * The directory "assets" is searched in the following paths in this order:
  * - The directory containing the executable.
- * - The source path (macro SOLARUSEDITOR_SOURCE_PATH)
- *   (useful for developer builds).
- * - The install path (macro SOLARUSEDITOR_DATADIR_PATH).
+ * - The data install directory (macro SOLARUS_EDITOR_DATA_DIR).
  */
 void initialize_assets() {
   QStringList potential_paths;
 
-#ifdef SOLARUSEDITOR_ASSETS_DIR
-  potential_paths << SOLARUSEDITOR_ASSETS_DIR;
+#ifdef SOLARUS_EDITOR_ASSETS_DIR
+  potential_paths << SOLARUS_EDITOR_ASSETS_DIR;
 #else
-  const QString& executable_path = QCoreApplication::applicationDirPath();
-
-  // Try the current directory first.
-  potential_paths << executable_path + "/assets";
-
-#ifdef SOLARUSEDITOR_BINDIR_PATH
-  // Try the source path if we are not running the installed executable.
-  bool running_installed_executable = (executable_path == SOLARUSEDITOR_BINDIR_PATH);
-#ifdef SOLARUSEDITOR_SOURCE_PATH
-  if (!running_installed_executable) {
-    potential_paths << SOLARUSEDITOR_SOURCE_PATH "/assets";
-  }
-#endif
-
-  // Try the install path if we are running the installed executable.
-#ifdef SOLARUSEDITOR_DATADIR_PATH
-  if (running_installed_executable) {
-    potential_paths << SOLARUSEDITOR_DATADIR_PATH "/assets";
-  }
-#endif
-#endif
+  potential_paths << QCoreApplication::applicationDirPath() + "/assets";
+  potential_paths << SOLARUS_EDITOR_DATA_DIR "/assets";
 #endif
 
   assets_path_initialized = true;

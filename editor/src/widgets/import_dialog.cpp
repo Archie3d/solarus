@@ -124,7 +124,7 @@ void ImportDialog::browse_source_quest() {
         this,
         tr("Select a quest where to import from"),
         initial_value,
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
         QFileDialog::ShowDirsOnly | QFileDialog::DontUseNativeDialog
 #else
         QFileDialog::ShowDirsOnly

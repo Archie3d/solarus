@@ -1532,7 +1532,7 @@ void MapEditor::export_to_image() {
         QString("%1/%2.png").arg(get_quest().get_root_path(), map_id_without_dirs),
         tr("PNG image (*.png)"),
         nullptr,
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
         QFileDialog::DontUseNativeDialog
 #else
         QFileDialog::Options()

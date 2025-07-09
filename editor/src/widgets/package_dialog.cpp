@@ -116,7 +116,7 @@ void PackageDialog::start_file_selection() {
         save_path,
         tr("Solarus Packages (*.solarus)"),
         nullptr,
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
         QFileDialog::DontUseNativeDialog
 #else
         QFileDialog::Options()

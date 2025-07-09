@@ -19,7 +19,7 @@
 #include "new_quest_builder.h"
 #include "quest.h"
 #include "quest_properties.h"
-#include "version.h"
+#include <solarus/core/Common.h>
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -50,7 +50,7 @@ static void create_blank_quest(const QString& quest_path) {
     // A very minimal version is created. Updating properties overwrites it.
     QTextStream out(&quest_file);
     out << QString("quest{ solarus_version = \"%1\", title = \"%2\", }\n")
-      .arg(SOLARUSEDITOR_VERSION_WITHOUT_PATCH, QApplication::tr("Untitled Quest"));
+      .arg(SOLARUS_VERSION_WITHOUT_PATCH, QApplication::tr("Untitled Quest"));
     quest_file.close();
   } else {
     throw EditorException(QApplication::tr(

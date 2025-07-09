@@ -1,25 +1,15 @@
-cmake_minimum_required(VERSION 3.10)
+message(STATUS "Building Solarus Editor")
 
-project(solarus-quest-editor VERSION 2.0.2)
+set(SOLARUS_EDITOR_APP_ID "org.solarus-games.solarus-editor")
+set(SOLARUS_EDITOR_APP_DISPLAY_NAME "Solarus Editor")
+set(SOLARUS_EDITOR_DESCRIPTION "Integrated development environment for Solarus.")
 
-include(cmake/AddOptions.cmake)
-include(cmake/AddConfigurationVars.cmake)
-include(cmake/AddMetadata.cmake)
-include(cmake/AddCompilationFlags.cmake)
-include(cmake/AddDependencies.cmake)
-include(cmake/AddIncludeDirectories.cmake)
-include(cmake/AddGeneratedHeaders.cmake)
-include(cmake/AddSourceFiles.cmake)
-include(cmake/AddQtFiles.cmake)
-include(cmake/AddEditorExecutable.cmake)
-include(cmake/AddInstallTargets.cmake)
-include(cmake/AddUninstallTargets.cmake)
+set(SOLARUS_EDITOR_ASSETS_DIR "" CACHE STRING "Custom directory for the Solarus Editor assets. The default is typically in the data install destination.")
 
-# Platform specific configuration for build and deployment.
-if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-  include(cmake/macOS/macOSBuild.cmake)
-elseif(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
-  include(cmake/win32/Win32Build.cmake)
-elseif(UNIX AND NOT APPLE)
-  include(cmake/linux/LinuxBuild.cmake)
-endif() 
+message(STATUS "Using custom Solarus Editor assets directory: \"${SOLARUS_EDITOR_ASSETS_DIR}\"")
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
+include(cmake/SolarusEditorTarget.cmake)
