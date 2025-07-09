@@ -1,5 +1,5 @@
 <div align="center" style="margin-bottom: 3em;">
-<img alt="Solarus  Quest Editor logo" src="images/logo.svg" width="500px"/>
+<img alt="Solarus  Quest Editor logo" src="branding/logo.svg" width="500px"/>
 </div>
 
 # Solarus Editor
@@ -12,8 +12,8 @@ quests for the [Solarus engine](https://gitlab.com/solarus-games/solarus).
 This software is written in C++ with Qt.
 
 <div align="center" style="padding: 1em;">
-  <a href="images/screenshot.png">
-    <img alt="Solarus  Quest Editor logo" src="images/screenshot.png" width="600px"/>
+  <a href="branding/screenshot.png">
+    <img alt="Solarus  Quest Editor logo" src="branding/screenshot.png" width="600px"/>
   </a>
 </div>
 

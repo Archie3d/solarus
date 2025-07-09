@@ -114,7 +114,7 @@ SettingsDialog::SettingsDialog(QWidget *parent) :
          QString(),
          QString(),
          nullptr,
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
          QFileDialog::DontUseNativeDialog
 #else
          QFileDialog::Options()
@@ -359,7 +359,7 @@ void SettingsDialog::browse_working_directory() {
     this,
     tr("Working directory"),
     ui.working_directory_field->text(),
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
     QFileDialog::ShowDirsOnly | QFileDialog::DontUseNativeDialog
 #else
     QFileDialog::ShowDirsOnly

@@ -647,7 +647,7 @@
   <customwidget>
    <class>SolarusEditor::ResourceSelector</class>
    <extends>QComboBox</extends>
-   <header>include/widgets/resource_selector.h</header>
+   <header>widgets/resource_selector.h</header>
   </customwidget>
   <customwidget>
    <class>SolarusEditor::PlainTextEdit</class>

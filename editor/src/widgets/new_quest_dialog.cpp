@@ -363,7 +363,7 @@ bool NewQuestDialog::next_button_enabled(int page_index) const {
 void NewQuestDialog::on_browse_button_clicked() {
 
   const QFileDialog::Options mode = QFileDialog::Options(
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
       QFileDialog::Option::ShowDirsOnly | QFileDialog::Option::DontUseNativeDialog
 #else
       QFileDialog::Option::ShowDirsOnly

@@ -15,39 +15,27 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef SOLARUSEDITOR_CONFIG_H
+#define SOLARUSEDITOR_CONFIG_H
+
 /**
  * @brief AppID to report to the window system on Linux/Wayland.
  *
  * Also used as the macOS bundle identifier.
  */
-#define SOLARUSEDITOR_APP_ID "${SOLARUSEDITOR_APP_ID}"
+#define SOLARUS_EDITOR_APP_ID "${SOLARUS_EDITOR_APP_ID}"
 
 /**
  * @brief Application display name.
  */
-#define SOLARUSEDITOR_APP_DISPLAY_NAME "${SOLARUSEDITOR_APP_DISPLAY_NAME}"
-
-/**
- * @brief Executable name.
- */
-#define SOLARUSEDITOR_EXECUTABLE_NAME "${SOLARUSEDITOR_EXECUTABLE_NAME}"
+#define SOLARUS_EDITOR_APP_DISPLAY_NAME "${SOLARUS_EDITOR_APP_DISPLAY_NAME}"
 
 /**
  * @brief General application metadata.
  */
-#define SOLARUSEDITOR_ORGANISATION "${SOLARUSEDITOR_ORGANISATION}"
-#define SOLARUSEDITOR_COPYRIGHT "${SOLARUSEDITOR_COPYRIGHT}"
-#define SOLARUSEDITOR_WEBSITE "${SOLARUSEDITOR_WEBSITE}"
+#define SOLARUS_EDITOR_ORGANIZATION "${SOLARUS_ORGANIZATION}"
+#define SOLARUS_EDITOR_ORGANIZATION_DOMAIN "${SOLARUS_ORGANIZATION_DOMAIN}"
+#define SOLARUS_EDITOR_COPYRIGHT "${SOLARUS_COPYRIGHT}"
+#define SOLARUS_EDITOR_HOMEPAGE_URL "${SOLARUS_HOMEPAGE_URL}"
 
-/**
- * @brief Whether to disable GUI native dialogs.
- */
-#cmakedefine01 SOLARUSEDITOR_NO_NATIVE_DIALOGS
-
-/**
- * @brief Install paths to help find the application assets.
- */
-#cmakedefine SOLARUSEDITOR_SOURCE_PATH "${SOLARUSEDITOR_SOURCE_PATH}"
-#cmakedefine SOLARUSEDITOR_BINDIR_PATH "${SOLARUSEDITOR_BINDIR_PATH}"
-#cmakedefine SOLARUSEDITOR_DATADIR_PATH "${SOLARUSEDITOR_DATADIR_PATH}"
-#cmakedefine SOLARUSEDITOR_ASSETS_DIR "${SOLARUSEDITOR_ASSETS_DIR}"
+#endif
