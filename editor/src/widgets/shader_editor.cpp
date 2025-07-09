@@ -711,7 +711,7 @@ void ShaderEditor::browse_source_file(WhichGlslEditor which) {
           directory,
           tr("GLSL shader file (*.glsl)"),
           nullptr,
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
           QFileDialog::DontUseNativeDialog
 #else
           QFileDialog::Options()

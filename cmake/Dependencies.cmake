@@ -26,3 +26,35 @@ if(SOLARUS_PROFILING)
 endif()
 
 add_subdirectory(third-party)
+
+if(SOLARUS_BUILD_EDITOR OR SOLARUS_BUILD_LAUNCHER)
+  find_package(Qt6 "6.8" REQUIRED COMPONENTS Core Gui OpenGL OpenGLWidgets Widgets)
+
+  # Find Qt6LinguistTools within the host path when set.
+  # This is required for cross compilation with Qt6 as the module is
+  # absent in the target install tree.
+  find_package(Qt6LinguistTools QUIET)
+  if(NOT Qt6LinguistTools_FOUND AND QT_HOST_PATH)
+    find_package(Qt6LinguistTools
+      PATHS "${QT_HOST_PATH}" "${QT_HOST_PATH}/lib/cmake"
+      NO_CMAKE_FIND_ROOT_PATH NO_DEFAULT_PATH QUIET
+    )
+  endif()
+  if(NOT Qt6LinguistTools_FOUND)
+    message(FATAL_ERROR "Required package Qt6LinguistTools could not be found.")
+  endif()
+
+  if(SOLARUS_GUI_QLEMENTINE_DIR)
+    FetchContent_Declare(qlementine
+      SOURCE_DIR "${SOLARUS_GUI_QLEMENTINE_DIR}"
+      EXCLUDE_FROM_ALL
+    )
+  else()
+    FetchContent_Declare(qlementine
+      GIT_REPOSITORY https://github.com/oclero/qlementine.git
+      GIT_TAG        73d1f490e1942c8c140d764844c9d31a1ef0206c
+      EXCLUDE_FROM_ALL
+    )
+  endif()
+  FetchContent_MakeAvailable(qlementine)
+endif()

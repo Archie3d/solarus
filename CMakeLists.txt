@@ -5,6 +5,7 @@ project(solarus VERSION 2.0.2 LANGUAGES C CXX)
 include(CheckFunctionExists)
 include(CheckCXXSymbolExists)
 include(CheckIncludeFiles)
+include(FetchContent)
 
 # Configure global project metadata.
 string(TIMESTAMP SOLARUS_BUILD_YEAR "%Y")
@@ -29,6 +30,9 @@ option(SOLARUS_CODE_COVERAGE "Build with code coverage instrumentation." OFF)
 option(SOLARUS_PROFILING "Build with easy_profiler support." OFF)
 option(SOLARUS_GAMECONTROLLERDB_INSTALL "Install bundled SDL Game Controller database file." ON)
 
+# Configure GUI components build-time options.
+option(SOLARUS_GUI_NO_NATIVE_DIALOGS "Build without native OS dialogs support in GUI components." OFF)
+
 # Configure customizable Solarus engine build-time definitions.
 set(SOLARUS_APP_ID "" CACHE STRING "Custom Application ID for the window system on Linux/Wayland. The default is typically \"org.solarus-games.solarus\".")
 set(SOLARUS_BASE_WRITE_DIR "" CACHE STRING "Custom base directory for writing files. The default is typically the user's home directory.")
@@ -36,6 +40,9 @@ set(SOLARUS_WRITE_DIR "" CACHE STRING "Custom directory for writing savegames, r
 set(SOLARUS_DEFAULT_QUEST "" CACHE STRING "Custom default file or directory of a quest to launch if none is specified at runtime. The default is the current directory.")
 set(SOLARUS_DEFAULT_QUEST_WIDTH "" CACHE STRING "Custom default width in pixels for the quest screen display. The default is typically 320px.")
 set(SOLARUS_DEFAULT_QUEST_HEIGHT "" CACHE STRING "Custom default height in pixels for the quest screen display. The default is typically 240px.")
+
+# Configure customizable GUI components definitions.
+set(SOLARUS_GUI_QLEMENTINE_DIR "" CACHE STRING "Custom Qlementine directory for GUI components. The default is to fetch Qlementine from its online repository.")
 
 # Global project configuration, only applied when configuring as a top-level project.
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
@@ -57,6 +64,16 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
   set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
   include(CTest)
+endif()
+
+# Check minimum CMake version required when building the editor or launcher components.
+if(SOLARUS_BUILD_EDITOR OR SOLARUS_BUILD_LAUNCHER)
+  if(CMAKE_VERSION VERSION_LESS "3.14")
+    message(FATAL_ERROR
+      "Building the Solarus Editor or Solarus Launcher component requires CMake version "
+      "3.14 or higher. The current CMake version is ${CMAKE_VERSION}."
+    )
+  endif()
 endif()
 
 # Get current Git repository revision (short hash of current HEAD).
@@ -95,12 +112,14 @@ message(STATUS "Build with OpenAL extensions for audio device reconnection: ${SO
 message(STATUS "Build with code coverage instrumentation: ${SOLARUS_CODE_COVERAGE}")
 message(STATUS "Build with easy_profiler support: ${SOLARUS_PROFILING}")
 message(STATUS "Install bundled SDL Game Controller database file: ${SOLARUS_GAMECONTROLLERDB_INSTALL}")
+message(STATUS "Build without native OS dialogs support in GUI components: ${SOLARUS_GUI_NO_NATIVE_DIALOGS}")
 message(STATUS "Using custom Application ID for the window system on Linux/Wayland: \"${SOLARUS_APP_ID}\"")
 message(STATUS "Using custom base write directory: \"${SOLARUS_BASE_WRITE_DIR}\"")
 message(STATUS "Using custom savegames write directory: \"${SOLARUS_WRITE_DIR}\"")
 message(STATUS "Using custom default quest file or directory: \"${SOLARUS_DEFAULT_QUEST}\"")
 message(STATUS "Using custom default quest width (px): \"${SOLARUS_DEFAULT_QUEST_WIDTH}\"")
 message(STATUS "Using custom default quest height (px): \"${SOLARUS_DEFAULT_QUEST_HEIGHT}\"")
+message(STATUS "Using custom Qlementine directory for GUI components: \"${SOLARUS_GUI_QLEMENTINE_DIR}\"")
 message(STATUS "Using Git revision: \"${SOLARUS_GIT_REVISION}\"")
 message(STATUS "Using mkstemp() for temporary file name generation: ${SOLARUS_USE_MKSTEMP}")
 message(STATUS "Using binaries install destination: ${CMAKE_INSTALL_FULL_BINDIR}")
@@ -113,6 +132,9 @@ message(STATUS "Using manpages install destination: ${CMAKE_INSTALL_FULL_MANDIR}
 include(cmake/SolarusTarget.cmake)
 if(SOLARUS_BUILD_CLI)
   add_subdirectory(cli)
+endif()
+if(SOLARUS_BUILD_EDITOR)
+  add_subdirectory(editor)
 endif()
 
 # Configure testing suite.

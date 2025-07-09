@@ -17,8 +17,8 @@
 #ifndef SOLARUSEDITOR_QUEST_H
 #define SOLARUSEDITOR_QUEST_H
 
-#include <quest_database.h>
-#include <quest_properties.h>
+#include "quest_database.h"
+#include "quest_properties.h"
 #include <solarus/core/ResourceType.h>
 #include <QObject>
 #include <QSet>

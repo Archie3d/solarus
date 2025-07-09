@@ -18,8 +18,8 @@
 #include "config.h"
 #include "editor_settings.h"
 #include "editor_style.h"
-#include "version.h"
 #include <solarus/core/Arguments.h>
+#include <solarus/core/Common.h>
 #include <solarus/core/Debug.h>
 #include <solarus/core/Game.h>
 #include <solarus/core/MainLoop.h>
@@ -27,6 +27,7 @@
 #include <solarus/core/System.h>
 #include <solarus/lua/LuaContext.h>
 #include <QApplication>
+#include <QGuiApplication>
 #include <QLibraryInfo>
 #include <QStyleFactory>
 #include <QTranslator>
@@ -48,14 +49,11 @@ namespace {
  */
 void setup_application_information() {
 
-  QApplication::setApplicationName(SOLARUSEDITOR_EXECUTABLE_NAME);
-  QApplication::setApplicationDisplayName(SOLARUSEDITOR_APP_DISPLAY_NAME);
-  QApplication::setApplicationVersion(SOLARUSEDITOR_VERSION);
-  QApplication::setOrganizationName("Solarus Labs");
-  QApplication::setOrganizationDomain("solarus-games.org");
-  // Set desktop filename so that the QtWayland backend will report the correct AppID
-  // based on this and make the launcher icon and startup notification work.
-  QGuiApplication::setDesktopFileName(SOLARUSEDITOR_APP_ID ".desktop");
+  QApplication::setApplicationDisplayName(SOLARUS_EDITOR_APP_DISPLAY_NAME);
+  QApplication::setApplicationVersion(SOLARUS_VERSION);
+  QApplication::setOrganizationName(SOLARUS_EDITOR_ORGANIZATION);
+  QApplication::setOrganizationDomain(SOLARUS_EDITOR_ORGANIZATION_DOMAIN);
+  QGuiApplication::setDesktopFileName(SOLARUS_EDITOR_APP_ID);
 }
 
 
@@ -115,29 +113,25 @@ int run_editor_gui(int argc, char* argv[]) {
   // Set up the application.
   QApplication application(argc, argv);
 
-  // Get current system locale.
+  // Get current system locale and Qt translations path.
   const QLocale locale = QLocale::system();
+  const QString qtTranslationsPath = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
 
   // Set up Qt translations.
   QTranslator qt_translator;
-  const bool success = qt_translator.load(
-      locale, "qt", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath));
-  if (!success) {
-    qWarning() << "Failed to load translations";
+  if (qt_translator.load(locale, "qtbase", "_", qtTranslationsPath)) {
+    application.installTranslator(&qt_translator);
+  } else {
+    qWarning() << "Failed to load Qt translations for" << locale << "from" << qtTranslationsPath;
   }
-  application.installTranslator(&qt_translator);
 
   // Set up application translations.
   QTranslator app_translator;
-  for (const QString& searchPath : std::vector<QString>{
-           QApplication::applicationDirPath(),
-           QApplication::applicationDirPath() + "/translations",
-           SOLARUSEDITOR_DATADIR_PATH "/translations"}) {
-    if (app_translator.load(locale, "solarus_editor", "_", searchPath)) {
-      break;
-    }
+  if (app_translator.load(locale, "solarus-editor", "_", ":/i18n")) {
+    application.installTranslator(&app_translator);
+  } else {
+    qWarning() << "Failed to load application translations for" << locale << "from :/i18n";
   }
-  application.installTranslator(&app_translator);
 
   application.setStyle(new EditorStyle());
 

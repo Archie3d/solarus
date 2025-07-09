@@ -36,7 +36,6 @@
 #include "obsolete_quest_exception.h"
 #include "quest.h"
 #include "refactoring.h"
-#include "version.h"
 #include "quest_runner.h"
 #include <QActionGroup>
 #include <QCloseEvent>
@@ -897,7 +896,7 @@ void MainWindow::on_action_load_quest_triggered() {
         this,
         tr("Select quest directory"),
         settings.get_value_string(EditorSettings::working_directory),
-#ifdef SOLARUSEDITOR_NO_NATIVE_DIALOGS
+#ifdef SOLARUS_GUI_NO_NATIVE_DIALOGS
         QFileDialog::ShowDirsOnly | QFileDialog::DontUseNativeDialog
 #else
         QFileDialog::ShowDirsOnly
@@ -1417,11 +1416,11 @@ void MainWindow::on_action_about_triggered() {
   dialog->setIcon(QIcon(":/app_icon/solarus-editor-1024.png"));
   dialog->setWindowTitle(QApplication::translate("SolarusEditor::AboutDialog",
      "About %0").arg(QApplication::applicationDisplayName()));
-  dialog->setWebsiteUrl(SOLARUSEDITOR_WEBSITE);
+  dialog->setWebsiteUrl(SOLARUS_EDITOR_HOMEPAGE_URL);
   dialog->setDescription(QApplication::translate("SolarusEditor::AboutDialog",
      "Integrated development environment for Solarus, a free and open-source ARPG 2D game engine."));
   dialog->setLicense("GPL-3.0 and CC-BY-SA-4.0");
-  dialog->setCopyright(QString("%1 %2").arg(SOLARUSEDITOR_COPYRIGHT, tr("All rights reserved.")));
+  dialog->setCopyright(QString("%1 %2").arg(SOLARUS_EDITOR_COPYRIGHT, tr("All rights reserved.")));
 
   EditorStyle::setAutoIconColor(dialog, EditorStyle::AutoIconColor::ForegroundColor);
 
