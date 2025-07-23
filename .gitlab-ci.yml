@@ -255,3 +255,6 @@ docs-deploy:
     GIT_STRATEGY: none  # no repository content is needed
   rules:
     - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG == ""
+      when: manual
+  manual_confirmation: "Are you sure you want to deploy the docs from this pipeline?"
