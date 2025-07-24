@@ -17,8 +17,14 @@
 # staging-install and package jobs will not run if Linux testing fails.
 
 variables:
-  IMAGE_REPOSITORY: registry.gitlab.com/solarus-games/solarus-devops
-  IMAGE_VERSION: 20250217
+  IMAGE_REPOSITORY:
+    description: Docker image repository to use in jobs.
+    value: registry.gitlab.com/solarus-games/solarus-devops
+  IMAGE_VERSION:
+    description: Docker image version tag to use in jobs.
+    value: 20250217
+  FORCE_DOCS_DEPLOY:
+    description: Set to a non-empty value to force creation of a `docs-deploy` job.
   GIT_DEPTH: 10
 
 stages:
@@ -255,4 +261,4 @@ docs-deploy:
     GIT_STRATEGY: none  # no repository content is needed
   rules:
     - if: $CI_COMMIT_TAG
-    - if: $FORCE_DOCS_DEPLOY != null
+    - if: $FORCE_DOCS_DEPLOY
