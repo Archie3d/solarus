@@ -16,6 +16,14 @@
 # At the moment, only Linux-based testing is available. However, Windows
 # staging-install and package jobs will not run if Linux testing fails.
 
+spec:
+  inputs:
+    force-docs-deploy:
+      description: Force creation of the `docs-deploy` job outside tag pipelines.
+      type: boolean
+      default: false
+---
+
 variables:
   IMAGE_REPOSITORY: registry.gitlab.com/solarus-games/solarus-devops
   IMAGE_VERSION: 20250217
@@ -255,4 +263,4 @@ docs-deploy:
     GIT_STRATEGY: none  # no repository content is needed
   rules:
     - if: $CI_COMMIT_TAG
-    - if: $FORCE_DOCS_DEPLOY != null
+    - if: '"$[[ inputs.force-docs-deploy ]]" == "true"'
