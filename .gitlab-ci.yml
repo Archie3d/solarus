@@ -20,6 +20,9 @@ variables:
   IMAGE_REPOSITORY: registry.gitlab.com/solarus-games/solarus-devops
   IMAGE_VERSION: 20250217
   GIT_DEPTH: 10
+  FORCE_DOCS_DEPLOY:
+    description: Set to a non-null value to force creation of a `docs-deploy` job.
+    value: null
 
 stages:
   - build
@@ -255,4 +258,4 @@ docs-deploy:
     GIT_STRATEGY: none  # no repository content is needed
   rules:
     - if: $CI_COMMIT_TAG
-    - if: $FORCE_DOCS_DEPLOY != null
+    - if: $FORCE_DOCS_DEPLOY
