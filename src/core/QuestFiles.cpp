@@ -139,7 +139,7 @@ void set_base_write_dir() {
     Debug::die(std::string("Cannot set Solarus write directory to '")
         + base_write_dir_ + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
   }
-#undef __SOLARUS_BASE_MODE
+#undef __SOLARUS_APPEND_MODE
 #endif
 
   // The quest subdirectory may be new, create it if needed.
