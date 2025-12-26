@@ -10,8 +10,7 @@
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "Qt6_DIR": "/opt/homebrew/opt/qt/lib/cmake/Qt6",
-        "CMAKE_PREFIX_PATH": "/opt/homebrew/opt/qt",
-        "SOLARUS_FETCHCONTENT": true
+        "CMAKE_PREFIX_PATH": "/opt/homebrew/opt/qt"
       },
       "condition": {
         "type": "equals",

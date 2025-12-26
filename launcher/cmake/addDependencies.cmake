@@ -61,32 +61,17 @@ set_target_properties(QtAppInstanceManager
 # ------------------------------------------------------------------------------
 
 # Solarus: the engine.
-# If this flag is set, CMake will download Solarus from its git repository
-# instead of using a locally pre-built version.
-set(SOLARUS_FETCHCONTENT OFF CACHE BOOL "Enable downloading of Solarus from its git repository")
 set(SOLARUS_CLI OFF)
-if(SOLARUS_FETCHCONTENT)
-  message(STATUS "Solarus: Fetching from git repository")
-  set(SOLARUS_DEPLOYMENT ${CMAKE_OSX_DEPLOYMENT_TARGET})
-  set(SOLARUS_FILE_LOGGING OFF)
-  FetchContent_Declare(solarus
-    GIT_REPOSITORY "https://gitlab.com/solarus-games/solarus.git"
-    GIT_TAG v2.0.0
-  )
-  FetchContent_MakeAvailable(solarus)
-  set_target_properties(solarus
-    PROPERTIES
-      FOLDER dependencies
-  )
-  # Disable warnings for Solarus.
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
-    target_compile_options(solarus PRIVATE -w)
-  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-    target_compile_options(solarus PRIVATE /w)
-  endif()
-else()
-  # Ensure that Solarus is found, one way or another.
-  message(STATUS "Solarus: Using from system")
-  find_package(OpenAL REQUIRED)
-  find_package(Solarus REQUIRED)
+add_subdirectory("${CMAKE_SOURCE_DIR}/.." "${CMAKE_BINARY_DIR}/engine")
+
+set_target_properties(solarus
+  PROPERTIES
+    FOLDER dependencies
+)
+
+# Disable warnings for Solarus.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+  target_compile_options(solarus PRIVATE -w)
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  target_compile_options(solarus PRIVATE /w)
 endif()
