@@ -1,0 +1,331 @@
+# CMake functions to resolve UCRT dependencies on Windows (MinGW).
+# These are used to deploy required DLLs alongside the application.
+# The function get_all_required_libraries_from_exe_ucrt can be used to
+# get the list of required DLLs for a given executable, and should be called
+# recursively to resolve all dependencies, during installation.
+
+# Detects the MSYS2 runtime based on the C compiler path.
+# Arguments:
+#  OUT_RUNTIME: Output variable to store the detected runtime ("UCRT", "CLANG", "MINGW").
+# If detection fails, a fatal error is raised.
+function(mingw_detect_runtime OUT_RUNTIME)
+  # Prefer C compiler path, fallback to C++ compiler or MSYSTEM env.
+  set(_COMPILER_PATH "${CMAKE_C_COMPILER}")
+  if(NOT _COMPILER_PATH AND CMAKE_CXX_COMPILER)
+    set(_COMPILER_PATH "${CMAKE_CXX_COMPILER}")
+  endif()
+  # Normalize path and make case-insensitive comparisons.
+  string(REPLACE "\\" "/" _COMPILER_PATH "${_COMPILER_PATH}")
+  string(TOLOWER "${_COMPILER_PATH}" _COMPILER_PATH_LC)
+
+  if(_COMPILER_PATH_LC MATCHES "/ucrt64/")
+    set(${OUT_RUNTIME} "UCRT" PARENT_SCOPE)
+    return()
+  elseif(_COMPILER_PATH_LC MATCHES "/clang64/")
+    set(${OUT_RUNTIME} "CLANG" PARENT_SCOPE)
+    return()
+  elseif(_COMPILER_PATH_LC MATCHES "/mingw64/" OR _COMPILER_PATH_LC MATCHES "/mingw32/")
+    set(${OUT_RUNTIME} "MINGW" PARENT_SCOPE)
+    return()
+  endif()
+
+  # Fallback to MSYSTEM env if compiler path is not available.
+  if(DEFINED ENV{MSYSTEM})
+    string(TOUPPER "$ENV{MSYSTEM}" _MSYS)
+    if(_MSYS STREQUAL "UCRT64")
+      set(${OUT_RUNTIME} "UCRT" PARENT_SCOPE)
+      return()
+    elseif(_MSYS STREQUAL "CLANG64")
+      set(${OUT_RUNTIME} "CLANG" PARENT_SCOPE)
+      return()
+    elseif(_MSYS STREQUAL "MINGW64" OR _MSYS STREQUAL "MINGW32")
+      set(${OUT_RUNTIME} "MINGW" PARENT_SCOPE)
+      return()
+    endif()
+  endif()
+
+  message(FATAL_ERROR "Unable to detect MSYS2 runtime (compiler='${CMAKE_C_COMPILER}', MSYSTEM='$ENV{MSYSTEM}')")
+endfunction()
+
+# List of UCRT DLLs that should not be copied.
+set(MINGW_IGNORED_UCRT_DLLS
+  ucrtbase
+)
+
+# List of core Windows core DLLs that should not be copied.
+set(MINGW_IGNORED_WINDOWS_DLLS
+  advapi32
+  comdlg32
+  gdi32
+  imm32
+  kernel32
+  kernelbase
+  msctf
+  ntdll
+  ole32
+  oleaut32
+  setupapi
+  shell32
+  shlwapi
+  user32
+  version
+  winmm
+  ws2_32
+)
+
+# Tells whether a DLL is part of MinGW or Windows core DLLs.
+# Arguments:
+#  DLL_NAME: Name of the DLL (without .dll extension).
+function(mingw_is_api_ms_win_dll DLL_NAME RESULT)
+  string(TOLOWER "${DLL_NAME}" DLL_LOWERCASE)
+  if(DLL_LOWERCASE MATCHES "^(api-ms-win-|ext-ms-win-)")
+    set(${RESULT} TRUE PARENT_SCOPE)
+  else()
+    set(${RESULT} FALSE PARENT_SCOPE)
+  endif()
+endfunction()
+
+# Tells whether a DLL should be ignored (not copied) because it is part of UCRT
+# or Windows core DLLs. Qt DLLs are also ignored, because they are handled by
+# the Qt deployment tool.
+# Arguments:
+#  DLL_NAME: Name of the DLL (without .dll extension).
+function(mingw_is_ignored_dll DLL_NAME RESULT)
+  # Normalize to lowercase base name without extension for comparisons.
+  string(TOLOWER "${DLL_NAME}" DLL_LOWERCASE)
+  string(REGEX REPLACE "\\.[dD][lL][lL]$" "" DLL_BASENAME "${DLL_LOWERCASE}")
+
+  # Windows core
+  list(FIND MINGW_IGNORED_WINDOWS_DLLS "${DLL_BASENAME}" POS)
+  if(NOT POS EQUAL -1)
+    unset(POS)
+    set(${RESULT} TRUE PARENT_SCOPE)
+    return()
+  endif()
+
+  # UCRT runtime (only relevant for UCRT/CLANG environments)
+  if(NOT MINGW_RUNTIME)
+    mingw_detect_runtime(MINGW_RUNTIME)
+  endif()
+  if(MINGW_RUNTIME STREQUAL "UCRT" OR MINGW_RUNTIME STREQUAL "CLANG")
+    list(FIND MINGW_IGNORED_UCRT_DLLS "${DLL_BASENAME}" POS)
+    if(NOT POS EQUAL -1)
+      unset(POS)
+      set(${RESULT} TRUE PARENT_SCOPE)
+      return()
+    endif()
+  endif()
+
+  # api-ms-win-* and ext-ms-win-* shims
+  mingw_is_api_ms_win_dll("${DLL_BASENAME}" IS_API_MS_WIN)
+  if(IS_API_MS_WIN)
+    unset(IS_API_MS_WIN)
+    set(${RESULT} TRUE PARENT_SCOPE)
+    return()
+  endif()
+
+  set(${RESULT} FALSE PARENT_SCOPE)
+endfunction()
+
+# Tells whether a DLL path is located in a system directory (Windows).
+# Arguments:
+#  DLL_PATH: Full path to the DLL.
+#  RESULT: Output variable to store the result (TRUE/FALSE).
+function(mingw_is_dll_in_system_path DLL_PATH RESULT)
+  string(REPLACE "\\" "/" DLL_PATH_NORM "${DLL_PATH}")
+  string(TOLOWER "${DLL_PATH_NORM}" DLL_PATH_LC)
+  if(DLL_PATH_LC MATCHES "/windows/" OR DLL_PATH_LC MATCHES ":/windows/")
+    set(${RESULT} TRUE PARENT_SCOPE)
+  else()
+    set(${RESULT} FALSE PARENT_SCOPE)
+  endif()
+endfunction()
+
+# Extracts the list of DLL names required by a binary.
+# Arguments:
+#  BINARY_PATH: Path to the binary to scan (executable or DLL).
+#  OUT_VAR: Output variable to store the list of DLL names (lowercase, with .dll extension).
+function(mingw_get_dll_names_from_binary BINARY_PATH OUT_VAR)
+  if(NOT OBJDUMP_EXECUTABLE)
+    find_program(OBJDUMP_EXECUTABLE NAMES objdump REQUIRED)
+  endif()
+
+  execute_process(
+    COMMAND "${OBJDUMP_EXECUTABLE}" -p "${BINARY_PATH}"
+    OUTPUT_VARIABLE OBJDUMP_OUTPUT
+    RESULT_VARIABLE OBJDUMP_RESULT
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
+
+  if(NOT OBJDUMP_RESULT EQUAL 0)
+    set(${OUT_VAR} "" PARENT_SCOPE)
+    return()
+  endif()
+
+  string(REGEX MATCHALL "DLL Name: ([^\r\n]+)" OUTPUT_LINES "${OBJDUMP_OUTPUT}")
+
+  set(DLLS "")
+  foreach(OUTPUT_LINE IN LISTS OUTPUT_LINES)
+    string(REGEX REPLACE "DLL Name: " "" DLL "${OUTPUT_LINE}")
+    string(TOLOWER "${DLL}" DLL)
+    list(APPEND DLLS "${DLL}")
+  endforeach()
+
+  list(REMOVE_DUPLICATES DLLS)
+  set(${OUT_VAR} "${DLLS}" PARENT_SCOPE)
+endfunction()
+
+# Recursively resolves all UCRT dependencies of an executable.
+# Arguments:
+#  EXE_PATH: Path to the executable to scan.
+#  OUT_VAR: Output variable to store the list of resolved library paths.
+function(mingw_resolve_runtime_deps OUT_VAR)
+  get_filename_component(_CXX_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+  get_filename_component(_CXX_PREFIX "${_CXX_DIR}" DIRECTORY)
+
+  # Initialize data structures.
+  set(QUEUE "")
+  set(RESOLVED_PATHS "")
+
+  # Find the initial executables.
+  foreach(BINARY IN LISTS ARGN)
+    if(EXISTS "${BINARY}")
+      list(APPEND QUEUE "${BINARY}")
+    else()
+      message(FATAL_ERROR "Executable not found: ${BINARY}")
+    endif()
+  endforeach()
+
+  # Process the queue.
+  while(QUEUE)
+    # Get required DLLs for the current binary already lowercase and normalized).
+    list(POP_FRONT QUEUE CURRENT_BINARY)
+    mingw_get_dll_names_from_binary("${CURRENT_BINARY}" DLLS)
+
+    # Process each required DLL.
+    foreach(DLL IN LISTS DLLS)
+      message(VERBOSE "Processing: ${DLL}")
+
+      # Ignore Windows core and shim DLLs.
+      set(IGNORED FALSE)
+      mingw_is_ignored_dll("${DLL}" IGNORED)
+      if(IGNORED)
+        message(VERBOSE "  Skipping ignored: ${DLL}")
+      endif()
+
+      # Check if already visited.
+      set(VISITED TRUE)
+      if(NOT IGNORED)
+        string(REGEX REPLACE "[^A-Za-z0-9_]" "_" DLL_KEY "${DLL}")
+        if(_visited_${DLL_KEY})
+          message(VERBOSE "  Skipping visited: ${DLL}")
+          set(VISITED TRUE)
+        else()
+          set(_visited_${DLL_KEY} TRUE)
+          set(VISITED FALSE)
+        endif()
+      endif()
+
+      # Only process if not ignored and not visited.
+      if(NOT IGNORED AND NOT VISITED)
+        message(VERBOSE "  Searching: ${DLL}")
+        # Important: clear cache entry to avoid stale results between iterations.
+        unset(DLL_PATH CACHE)
+
+        find_file(
+          DLL_PATH
+          NAMES "${DLL}" "lib${DLL}" "lib_${DLL}"
+          PATHS
+            "$ENV{MINGW_PREFIX}"
+            "${_CXX_PREFIX}"
+            "${CMAKE_BINARY_DIR}"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+            "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}"
+            "${CMAKE_INSTALL_PREFIX}"
+          PATH_SUFFIXES bin
+          HINTS "${_CXX_DIR}"
+          REQUIRED
+        )
+
+        if(DLL_PATH)
+          message(VERBOSE "    Found: ${DLL_PATH}")
+          # Guard against accidentally picking up Windows system directories.
+          mingw_is_dll_in_system_path("${DLL_PATH}" IS_SYSTEM_PATH)
+          if(IS_SYSTEM_PATH)
+            message(VERBOSE "      Skipping system path: ${DLL_PATH}")
+          else()
+            message(VERBOSE "      Added: ${DLL_PATH}")
+            list(APPEND RESOLVED_PATHS "${DLL_PATH}")
+            list(APPEND QUEUE "${DLL_PATH}")
+          endif()
+        else()
+          message(FATAL_ERROR "Could not find ${DLL}")
+        endif()
+      endif()
+    endforeach()
+  endwhile()
+
+  # Remove duplicates from resolved paths.
+  list(REMOVE_DUPLICATES RESOLVED_PATHS)
+
+  set(${OUT_VAR} "${RESOLVED_PATHS}" PARENT_SCOPE)
+endfunction()
+
+# Generates a CMake script to deploy MinGW runtime dependencies.
+# Typically, this script is installed and run during installation.
+# Keyword arguments:
+#  TARGET: Target name whose dependencies to resolve (required).
+#  BIN_DIR: Relative install directory for runtime DLLs (required).
+#  OUTPUT_SCRIPT: Variable name to set with the generated script path (required).
+# Usage:
+#   mingw_generate_deploy_script(
+#     TARGET        my_executable
+#     BIN_DIR       "."
+#     OUTPUT_SCRIPT MINGW_DEPLOY_SCRIPT)
+function(mingw_generate_deploy_script)
+  cmake_parse_arguments(MGW "" "TARGET;BIN_DIR;OUTPUT_SCRIPT" "" ${ARGN})
+  if(NOT MGW_TARGET)
+    message(FATAL_ERROR "mingw_generate_deploy_script: TARGET is required")
+  endif()
+  if(NOT MGW_BIN_DIR)
+    message(FATAL_ERROR "mingw_generate_deploy_script: BIN_DIR is required")
+  endif()
+  if(NOT MGW_OUTPUT_SCRIPT)
+    message(FATAL_ERROR "mingw_generate_deploy_script: OUTPUT_SCRIPT (variable name) is required")
+  endif()
+
+  # Compute unique output path in the build tree (timestamp + random suffix)
+  # to avoid stale caching and mirror qt_generate_deploy_script behavior.
+  string(RANDOM LENGTH 6 ALPHABET 0123456789abcdef MGW_RAND)
+  string(REPLACE "-" "_" NORMALIZED_TARGET "${MGW_TARGET}")
+  string(TOLOWER "${NORMALIZED_TARGET}" NORMALIZED_TARGET)
+  set(_MGW_SCRIPT_PATH "${CMAKE_CURRENT_BINARY_DIR}/mingw/deploy_${NORMALIZED_TARGET}_${MGW_RAND}.cmake")
+
+
+  # Prepare template with @-vars and generator expressions.
+  set(_MGW_TARGET "${MGW_TARGET}")
+  set(_MGW_BIN_DIR "${MGW_BIN_DIR}")
+  string(CONFIGURE [=[
+# Resolve and install MinGW dependencies for the target executable.
+include("@CMAKE_CURRENT_SOURCE_DIR@/cmake/windows/helpers/MinGwHelper.cmake")
+
+mingw_resolve_runtime_deps(
+  RUNTIME_DEPENDENCIES
+  "$<TARGET_FILE:@_MGW_TARGET@>"
+)
+
+foreach(DLL IN LISTS RUNTIME_DEPENDENCIES)
+  message(STATUS "Installing MinGW runtime dependency: ${DLL} -> ${CMAKE_INSTALL_PREFIX}/@_MGW_BIN_DIR@")
+  file(INSTALL "${DLL}"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/@_MGW_BIN_DIR@"
+    TYPE FILE
+  )
+endforeach()
+]=]
+    _MGW_SCRIPT_CONTENT
+    @ONLY)
+
+  file(GENERATE OUTPUT "${_MGW_SCRIPT_PATH}" CONTENT "${_MGW_SCRIPT_CONTENT}")
+  # Return the path via the named output variable.
+  set(${MGW_OUTPUT_SCRIPT} "${_MGW_SCRIPT_PATH}" PARENT_SCOPE)
+endfunction()
