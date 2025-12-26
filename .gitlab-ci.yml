@@ -22,6 +22,8 @@ variables:
   GIT_DEPTH: 10
   FORCE_DOCS_DEPLOY:
     description: Set to a non-empty value to force creation of the `docs-deploy` job.
+  FORCE_LINUX_PACKAGERS:
+    description: Set to a non-empty value to force creation of the `*-linux-package` jobs.
 
 stages:
   - build-engine
@@ -192,7 +194,7 @@ editor-linux-build:
   stage: build-clients
   artifacts:
     paths:
-      - editor/build
+      - staging/editor
   dependencies:
     - engine-linux-install
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
@@ -221,7 +223,7 @@ launcher-linux-build:
   stage: build-clients
   artifacts:
     paths:
-      - launcher/build
+      - staging/launcher
   dependencies:
     - engine-linux-install
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
@@ -241,7 +243,7 @@ launcher-mingw-x64-build:
     CMAKE_GEN_CMD: x86_64-w64-mingw32-cmake 
 
 #------------------------------------------------------------------------------------
-# MinGW Package Job (64-bit)
+# ENGINE - MinGW Package Job (64-bit)
 #
 # An artifact is generated with binaries, libraries and assets required to
 # run the Solarus Engine that expires one month after creation unless the
@@ -291,6 +293,83 @@ engine-mingw-x64-package:
       changelog.md
       license
       license-details.md
+
+editor-linux-package:
+  stage: package
+  image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
+  dependencies:
+    - engine-linux-install
+    - editor-linux-build
+  before_script:
+    - PACKAGE_REF=${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
+    - PACKAGE=$PACKAGE_NAME-$PACKAGE_REF-$PACKAGE_PLATFORM-$PACKAGE_ARCH.zip
+    - 'echo "Package: $PACKAGE"'
+  script:
+    - cd tools/packagers/linux-appimage/editor
+    - ./deploy.sh
+    - ./package.sh
+  artifacts:
+    name: $CI_JOB_NAME
+    paths:
+      - $PACKAGE_NAME-*-$PACKAGE_PLATFORM-$PACKAGE_ARCH.AppImage
+    expire_in: 1 month
+  variables:
+    ARCH: x86_64
+    BASE_DIR: solarus/editor
+    PACKAGE_NAME: solarus-editor
+    PACKAGE_PLATFORM: linux
+    PACKAGE_ARCH: x64
+    BINARIES: >-
+      staging/bin/libsolarus.dll
+      staging/bin/solarus-run.exe
+      staging/bin/solarus-editor.exe
+    EXTRAS: >-
+      staging/share/solarus/gamecontrollerdb.txt
+    TEXT_FILES: >-
+      changelog.md
+      license
+      license-details.md
+  rules:
+    - if: $FORCE_LINUX_PACKAGERS
+
+launcher-linux-package:
+  stage: package
+  image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
+  dependencies:
+    - engine-linux-install
+    - launcher-linux-build
+  before_script:
+    - PACKAGE_REF=${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
+    - PACKAGE=$PACKAGE_NAME-$PACKAGE_REF-$PACKAGE_PLATFORM-$PACKAGE_ARCH.zip
+    - 'echo "Package: $PACKAGE"'
+  script:
+    - cd tools/packagers/linux-appimage/launcher
+    - ./deploy.sh
+    - ./package.sh
+  artifacts:
+    name: $CI_JOB_NAME
+    paths:
+      - $PACKAGE_NAME-*-$PACKAGE_PLATFORM-$PACKAGE_ARCH.AppImage
+    expire_in: 1 month
+  variables:
+    ARCH: x86_64
+    BASE_DIR: solarus/launcher
+    PACKAGE_NAME: solarus-launcher
+    PACKAGE_PLATFORM: linux
+    PACKAGE_ARCH: x64
+    BINARIES: >-
+      staging/bin/libsolarus.dll
+      staging/bin/solarus-run.exe
+      staging/bin/solarus-launcher.exe
+    EXTRAS: >-
+      staging/share/solarus/gamecontrollerdb.txt
+    TEXT_FILES: >-
+      changelog.md
+      license
+      license-details.md
+  rules:
+    - if: $FORCE_LINUX_PACKAGERS
+
 
 #------------------------------------------------------------------------------------
 # Documentation Deploy Job

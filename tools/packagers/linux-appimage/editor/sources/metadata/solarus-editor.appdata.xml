@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>solarus-editor</id>
+	<metadata_license>CC0-1.0</metadata_license>
+	<project_license>GPL-3.0</project_license>
+	<name>Solarus Editor</name>
+	<summary>Integrated development environment for Solarus</summary>
+	<description>
+		<p>A graphical user interface to create and modify video games for the Solarus engine.</p>
+	</description>
+	<launchable type="desktop-id">solarus-editor.desktop</launchable>
+	<url type="homepage">https://solarus-games.org/</url>
+	<screenshots>
+		<screenshot type="default">
+			<image>https://www.solarus-games.org/img/features/editor.webp</image>
+		</screenshot>
+	</screenshots>
+	<provides>
+		<id>org.solarus-games.solarus-editor</id>
+	</provides>
+</component>

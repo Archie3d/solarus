@@ -1,0 +1,13 @@
+#!/bin/bash
+HERE="$(dirname "$(readlink -f "$0")")"
+
+export LD_LIBRARY_PATH="$HERE/usr/lib:$LD_LIBRARY_PATH"
+
+export QT_QPA_PLATFORM=xcb
+export QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/usr/plugins/platforms"
+export QT_PLUGIN_PATH="$HERE/usr/plugins"
+export QT_TRANSLATION_PATH="$HERE/usr/bin/translations"
+#export QT_DEBUG_PLUGINS=1
+#export QT_USE_NATIVE_WINDOWS=0
+
+exec "$HERE/usr/bin/solarus-editor" "$@"
