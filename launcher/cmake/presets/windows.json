@@ -10,9 +10,7 @@
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "SOLARUS_FETCHCONTENT": true,
-        "CMAKE_INSTALL_PREFIX": "$env{MINGW_PREFIX}",
-        "SOLARUS_DIR": "$env{MINGW_PREFIX}/include/solarus"
+        "CMAKE_INSTALL_PREFIX": "$env{MINGW_PREFIX}"
       },
       "condition": {
         "type": "equals",
@@ -42,7 +40,7 @@
       "displayName": "MSYS2 (Windows)",
       "configurePreset": "msys2",
       "description": "NSIS packaging for Windows with MSYS2 and Ninja",
-      "generators": ["NSIS"],
+      "generators": ["NSIS", "ZIP"],
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",

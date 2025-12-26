@@ -8,9 +8,6 @@
       "description": "Ninja project for Linux",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
-      "cacheVariables": {
-        "SOLARUS_FETCHCONTENT": true
-      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
