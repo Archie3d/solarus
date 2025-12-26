@@ -85,4 +85,7 @@ target_link_libraries(${PROJECT_NAME}
     oclero::QtAppInstanceManager
 )
 
-set(COMPONENT_NAME "${PROJECT_NAME}")
+set(SOLARUSLAUNCHER_COMPONENT_NAME "${PROJECT_NAME}")
+# Sanitize component name to be portable.
+# Example: for CPack/NSIS, identifiers can't contain '-'.
+string(REGEX REPLACE "[^A-Za-z0-9_.]" "_" SOLARUSLAUNCHER_COMPONENT_NAME "${SOLARUSLAUNCHER_COMPONENT_NAME}")
