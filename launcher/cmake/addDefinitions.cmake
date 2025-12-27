@@ -25,6 +25,10 @@ set(SOLARUSLAUNCHER_DOCUMENT_NAME "Solarus Quest")
 set(SOLARUSLAUNCHER_DOCUMENT_EXTENSION "solarus")
 set(SOLARUSLAUNCHER_DOCUMENT_IDENTIFIER "org.solarus-games.solarus-quest")
 
+set(SOLARUSLAUNCHER_COMPONENT_NAME "SOLARUSLAUNCHER") # Only [A-Za-z0-9] allowed.
+set(SOLARUSLAUNCHER_COMPONENT_DISPLAY_NAME "${SOLARUSLAUNCHER_DISPLAY_NAME}")
+set(SOLARUSLAUNCHER_COMPONENT_DESCRIPTION "${PROJECT_DESCRIPTION}")
+
 # Generate a config header file with all the definitions above.
 configure_file(
   "${CMAKE_CURRENT_SOURCE_DIR}/cmake/common/SolarusLauncherConfig.h.in"
