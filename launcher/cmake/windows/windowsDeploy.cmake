@@ -26,7 +26,8 @@ qt_deploy_runtime_dependencies(
   EXECUTABLE \"$<TARGET_FILE:${PROJECT_NAME}>\"
   BIN_DIR "${SOLARUSLAUNCHER_RUNTIME_DESTINATION}"
   GENERATE_QT_CONF
-  VERBOSE
+  # VERBOSE
+  DEPLOY_TOOL_OPTIONS "--no-translations" "--no-system-d3d-compiler" "--no-system-dxc-compiler"
 )
 ]=])
 

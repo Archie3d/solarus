@@ -183,6 +183,8 @@ function(mingw_resolve_runtime_deps OUT_VAR)
   get_filename_component(_CXX_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
   get_filename_component(_CXX_PREFIX "${_CXX_DIR}" DIRECTORY)
 
+  message("Resolving MinGW runtime dependencies...")
+
   # Initialize data structures.
   set(QUEUE "")
   set(RESOLVED_PATHS "")
@@ -254,7 +256,7 @@ function(mingw_resolve_runtime_deps OUT_VAR)
           if(IS_SYSTEM_PATH)
             message(VERBOSE "      Skipping system path: ${DLL_PATH}")
           else()
-            message(VERBOSE "      Added: ${DLL_PATH}")
+            message(VERBOSE "      Resolved: ${DLL_PATH}")
             list(APPEND RESOLVED_PATHS "${DLL_PATH}")
             list(APPEND QUEUE "${DLL_PATH}")
           endif()
@@ -269,6 +271,7 @@ function(mingw_resolve_runtime_deps OUT_VAR)
   list(REMOVE_DUPLICATES RESOLVED_PATHS)
 
   set(${OUT_VAR} "${RESOLVED_PATHS}" PARENT_SCOPE)
+  message("Done resolving MinGW runtime dependencies.")
 endfunction()
 
 # Generates a CMake script to deploy MinGW runtime dependencies.
@@ -301,6 +304,13 @@ function(mingw_generate_deploy_script)
   string(TOLOWER "${NORMALIZED_TARGET}" NORMALIZED_TARGET)
   set(_MGW_SCRIPT_PATH "${CMAKE_CURRENT_BINARY_DIR}/mingw/deploy_${NORMALIZED_TARGET}_${MGW_RAND}.cmake")
 
+  # Remove all previous scripts if any.
+  file(GLOB OLD_SCRIPTS
+    "${CMAKE_CURRENT_BINARY_DIR}/mingw/deploy_${NORMALIZED_TARGET}_*.cmake"
+  )
+  foreach(OLD_SCRIPT IN LISTS OLD_SCRIPTS)
+    file(REMOVE "${OLD_SCRIPT}")
+  endforeach()
 
   # Prepare template with @-vars and generator expressions.
   set(_MGW_TARGET "${MGW_TARGET}")
@@ -314,13 +324,17 @@ mingw_resolve_runtime_deps(
   "$<TARGET_FILE:@_MGW_TARGET@>"
 )
 
+message("Installing MinGW runtime dependencies...")
+message("Destination: ${CMAKE_INSTALL_PREFIX}/@_MGW_BIN_DIR@")
+
 foreach(DLL IN LISTS RUNTIME_DEPENDENCIES)
-  message(STATUS "Installing MinGW runtime dependency: ${DLL} -> ${CMAKE_INSTALL_PREFIX}/@_MGW_BIN_DIR@")
+  message("Installing: ${DLL}")
   file(INSTALL "${DLL}"
     DESTINATION "${CMAKE_INSTALL_PREFIX}/@_MGW_BIN_DIR@"
     TYPE FILE
   )
 endforeach()
+message("Done installing MinGW runtime dependencies.")
 ]=]
     _MGW_SCRIPT_CONTENT
     @ONLY)

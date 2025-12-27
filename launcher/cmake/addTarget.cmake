@@ -1,4 +1,4 @@
-message(STATUS "Using Qt ${Qt6_VERSION}")
+message(STATUS "Qt version: ${Qt6_VERSION}")
 if (Qt6_VERSION VERSION_LESS 6.7)
   qt_standard_project_setup()
 else()
@@ -84,8 +84,3 @@ target_link_libraries(${PROJECT_NAME}
     solarus
     oclero::QtAppInstanceManager
 )
-
-set(SOLARUSLAUNCHER_COMPONENT_NAME "${PROJECT_NAME}")
-# Sanitize component name to be portable.
-# Example: for CPack/NSIS, identifiers can't contain '-'.
-string(REGEX REPLACE "[^A-Za-z0-9_.]" "_" SOLARUSLAUNCHER_COMPONENT_NAME "${SOLARUSLAUNCHER_COMPONENT_NAME}")

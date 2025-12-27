@@ -89,7 +89,6 @@ On Windows, we use [MSYS2](https://www.msys2.org), a Unix-like environment that 
        mingw-w64-ucrt-x86_64-qt6-base \
        mingw-w64-ucrt-x86_64-qt6-svg \
        mingw-w64-ucrt-x86_64-qt6-tools \
-       mingw-w64-ucrt-x86_64-qt6-translations
    ```
 
    If you want to build an installer `.exe` package, you also need NSIS:

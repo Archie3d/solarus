@@ -1,4 +1,10 @@
-set(CPACK_GENERATOR "NSIS")
+set(CPACK_GENERATOR "ZIP;NSIS")
+
+# Put files under a top-level directory inside the archive.
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+
+# Use a distinct file name for the portable archive (ZIP).
+set(CPACK_ARCHIVE_FILE_NAME "${CPACK_PACKAGE_FILE_NAME}-portable")
 
 # NSIS forbids '-' in variable names. Sanitize for Windows/NSIS to avoid
 # invalid variable names like "solarus-launcher_selected" in the generated
@@ -42,11 +48,11 @@ set(CPACK_NSIS_IGNORE_LICENSE_PAGE ON)
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
 	set(_NSIS_PROGRAMFILES "$PROGRAMFILES64")
 	set(CPACK_PACKAGE_ARCHITECTURE "x64")
-  message(STATUS "NSIS installer architecture: 64-bit.")
+  message(STATUS "CPack NSIS installer architecture: 64-bit.")
 else()
 	set(_NSIS_PROGRAMFILES "$PROGRAMFILES")
 	set(CPACK_PACKAGE_ARCHITECTURE "x86")
-  message(STATUS "NSIS installer architecture: 32-bit.")
+  message(STATUS "CPack NSIS installer architecture: 32-bit.")
 endif()
 set(CPACK_NSIS_INSTALL_ROOT "${_NSIS_PROGRAMFILES}\\\\${SOLARUSLAUNCHER_ORGANISATION}") # Needs four backslashes to escape correctly.
 
@@ -90,4 +96,11 @@ string(REPLACE "\\" "\\\\" CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "${CPACK_NSIS_EXT
 string(REPLACE "\"" "\\\"" CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS "${CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS}")
 
 # Components.
-set(CPACK_COMPONENTS_ALL ${SOLARUSLAUNCHER_COMPONENT_NAME})
+if(CPACK_GENERATOR MATCHES "NSIS")
+  # Enable monolithic install if NSIS is used, to skip the annoying component selection page.
+  set(CPACK_MONOLITHIC_INSTALL ON) # The installer will skip the component selection page.
+else()
+  set(CPACK_MONOLITHIC_INSTALL OFF)
+  set(CPACK_COMPONENTS_ALL ${SOLARUSLAUNCHER_COMPONENT_NAME})
+endif()
+
