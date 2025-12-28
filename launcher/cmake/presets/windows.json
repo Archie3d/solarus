@@ -10,7 +10,8 @@
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_INSTALL_PREFIX": "$env{MINGW_PREFIX}"
+        "CMAKE_INSTALL_PREFIX": "$env{MINGW_PREFIX}",
+        "SOLARUSLAUNCHER_DEPLOY_ENABLED": "ON"
       },
       "condition": {
         "type": "equals",
