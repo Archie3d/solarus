@@ -77,13 +77,26 @@ VIAddVersionKey  \\\"ProductVersion\\\"   \\\"${CPACK_PACKAGE_VERSION}\\\"
 VIAddVersionKey  \\\"OriginalFilename\\\" \\\"${CPACK_PACKAGE_FILE_NAME}.exe\\\"
 ")
 
+# Include a pre-configured NSIS helper to avoid any ${...} in CMake arguments.
+set(CPACK_NSIS_INCLUDE_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/NSISWriteAppSize.nsh")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/cpack/NSIS/NSISWriteAppSize.nsh.in"
+  ${CPACK_NSIS_INCLUDE_SCRIPT}
+  @ONLY
+)
+file(TO_NATIVE_PATH "${CPACK_NSIS_INCLUDE_SCRIPT}" CPACK_NSIS_INCLUDE_SCRIPT)
+string(REPLACE "\\" "\\\\" CPACK_NSIS_INCLUDE_SCRIPT "${CPACK_NSIS_INCLUDE_SCRIPT}")
+
 # Set the file extension for the document type.
 set(CPACK_NSIS_EXTRA_INSTALL_COMMANDS "
+  ; Create file association.
   WriteRegStr HKCR \".${SOLARUSLAUNCHER_DOCUMENT_EXTENSION}\" \"\" \"${SOLARUSLAUNCHER_DOCUMENT_IDENTIFIER}\"
   WriteRegStr HKCR \"${SOLARUSLAUNCHER_DOCUMENT_IDENTIFIER}\" \"\" \"${SOLARUSLAUNCHER_DOCUMENT_NAME}\"
   WriteRegStr HKCR \"${SOLARUSLAUNCHER_DOCUMENT_IDENTIFIER}\\DefaultIcon\" \"\" \"$INSTDIR\\${SOLARUSLAUNCHER_EXECUTABLE_NAME}.exe,1\"
   WriteRegStr HKCR \"${SOLARUSLAUNCHER_DOCUMENT_IDENTIFIER}\\shell\\open\\command\" \"\" '\"$INSTDIR\\${SOLARUSLAUNCHER_EXECUTABLE_NAME}.exe\" \"%1\"'
   DetailPrint \"Registry modified: file association added\"
+
+  ; Compute installed size and write to Apps list.
+  !include \"${CPACK_NSIS_INCLUDE_SCRIPT}\"
 ")
 string(REPLACE "\\" "\\\\" CPACK_NSIS_EXTRA_INSTALL_COMMANDS "${CPACK_NSIS_EXTRA_INSTALL_COMMANDS}")
 string(REPLACE "\"" "\\\"" CPACK_NSIS_EXTRA_INSTALL_COMMANDS "${CPACK_NSIS_EXTRA_INSTALL_COMMANDS}")
