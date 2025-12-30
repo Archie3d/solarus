@@ -19,7 +19,8 @@ project("solarus-launcher"
   HOMEPAGE_URL "https://www.solarus-games.org"
   DESCRIPTION "Game Launcher for Solarus Quests"
 )
-message(STATUS "Solarus version: ${PARENT_VERSION}")
+message(STATUS "Project name: ${PROJECT_NAME}")
+message(STATUS "Project version: ${PARENT_VERSION}")
 
 if(NOT PROJECT_VERSION_TWEAK)
   set(PROJECT_VERSION_TWEAK 0)
