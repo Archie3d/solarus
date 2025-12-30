@@ -75,17 +75,17 @@ if(SOLARUSLAUNCHER_BUILD_ENGINE)
 
   message(STATUS "Solarus engine: Building from source")
   message(STATUS "Solarus version: ${PROJECT_VERSION}")
+
+  # Disable warnings when building Solarus.
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+    target_compile_options(solarus PRIVATE -w)
+  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    target_compile_options(solarus PRIVATE /w)
+  endif()
 else()
   # Ensure that Solarus is found, one way or another.
   find_package(OpenAL REQUIRED)
   find_package(Solarus 2.0 REQUIRED)
   message(STATUS "Solarus engine: Using pre-built from system")
   message(STATUS "Solarus version: ${SOLARUS_VERSION}")
-endif()
-
-# Disable warnings for Solarus.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
-  target_compile_options(solarus PRIVATE -w)
-elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-  target_compile_options(solarus PRIVATE /w)
 endif()
