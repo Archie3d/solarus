@@ -4,27 +4,47 @@
 # get the list of required DLLs for a given executable, and should be called
 # recursively to resolve all dependencies, during installation.
 
+# Computes a cache key based on the timestamps and sizes of the given binaries.
+# Arguments:
+#  OUT_KEY: Output variable to store the computed cache key (MD5 hash).
+#  ARGN: List of binary paths to consider.
+function(mingw_compute_cache_key OUT_KEY)
+  set(SEGMENTS "")
+  foreach(BINARY IN LISTS ARGN)
+    if(EXISTS "${BINARY}")
+      file(TIMESTAMP "${BINARY}" TS UTC)
+      file(SIZE "${BINARY}" SZ)
+      list(APPEND SEGMENTS "${BINARY}:${TS}:${SZ}")
+    endif()
+  endforeach()
+
+  string(JOIN "|" KEY_DATA ${SEGMENTS})
+  string(MD5 KEY "${KEY_DATA}")
+
+  set(${OUT_KEY} "${KEY}" PARENT_SCOPE)
+endfunction()
+
 # Detects the MSYS2 runtime based on the C compiler path.
 # Arguments:
 #  OUT_RUNTIME: Output variable to store the detected runtime ("UCRT", "CLANG", "MINGW").
 # If detection fails, a fatal error is raised.
 function(mingw_detect_runtime OUT_RUNTIME)
   # Prefer C compiler path, fallback to C++ compiler or MSYSTEM env.
-  set(_COMPILER_PATH "${CMAKE_C_COMPILER}")
-  if(NOT _COMPILER_PATH AND CMAKE_CXX_COMPILER)
-    set(_COMPILER_PATH "${CMAKE_CXX_COMPILER}")
+  set(COMPILER_PATH "${CMAKE_C_COMPILER}")
+  if(NOT COMPILER_PATH AND CMAKE_CXX_COMPILER)
+    set(COMPILER_PATH "${CMAKE_CXX_COMPILER}")
   endif()
   # Normalize path and make case-insensitive comparisons.
-  string(REPLACE "\\" "/" _COMPILER_PATH "${_COMPILER_PATH}")
-  string(TOLOWER "${_COMPILER_PATH}" _COMPILER_PATH_LC)
+  string(REPLACE "\\" "/" COMPILER_PATH "${COMPILER_PATH}")
+  string(TOLOWER "${COMPILER_PATH}" COMPILER_PATH_LC)
 
-  if(_COMPILER_PATH_LC MATCHES "/ucrt64/")
+  if(COMPILER_PATH_LC MATCHES "/ucrt64/")
     set(${OUT_RUNTIME} "UCRT" PARENT_SCOPE)
     return()
-  elseif(_COMPILER_PATH_LC MATCHES "/clang64/")
+  elseif(COMPILER_PATH_LC MATCHES "/clang64/")
     set(${OUT_RUNTIME} "CLANG" PARENT_SCOPE)
     return()
-  elseif(_COMPILER_PATH_LC MATCHES "/mingw64/" OR _COMPILER_PATH_LC MATCHES "/mingw32/")
+  elseif(COMPILER_PATH_LC MATCHES "/mingw64/" OR COMPILER_PATH_LC MATCHES "/mingw32/")
     set(${OUT_RUNTIME} "MINGW" PARENT_SCOPE)
     return()
   endif()
@@ -178,12 +198,22 @@ endfunction()
 # Recursively resolves all UCRT dependencies of an executable.
 # Arguments:
 #  EXE_PATH: Path to the executable to scan.
+# BINARY_DIR: Directory where binaries are located (used for caching).
 #  OUT_VAR: Output variable to store the list of resolved library paths.
-function(mingw_resolve_runtime_deps OUT_VAR)
-  get_filename_component(_CXX_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
-  get_filename_component(_CXX_PREFIX "${_CXX_DIR}" DIRECTORY)
+function(mingw_resolve_runtime_deps OUT_VAR BINARY_DIR)
+  get_filename_component(CXX_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+  get_filename_component(CXX_PREFIX "${CXX_DIR}" DIRECTORY)
 
   message("Resolving MinGW runtime dependencies...")
+
+  # Ensure runtime is detected for cache key construction.
+  if(NOT MINGW_RUNTIME)
+    mingw_detect_runtime(MINGW_RUNTIME)
+  endif()
+
+  # Prepare cache directory.
+  set(CACHE_DIR "${BINARY_DIR}/mingw/cache/deps/${MINGW_RUNTIME}")
+  file(MAKE_DIRECTORY "${CACHE_DIR}")
 
   # Initialize data structures.
   set(QUEUE "")
@@ -197,6 +227,24 @@ function(mingw_resolve_runtime_deps OUT_VAR)
       message(FATAL_ERROR "Executable not found: ${BINARY}")
     endif()
   endforeach()
+
+  # Get the cache key.
+  mingw_compute_cache_key(CACHE_KEY ${QUEUE})
+  set(CACHE_FILE "${CACHE_DIR}/${CACHE_KEY}.txt")
+
+  # If cache exists, use it and return early.
+  if(EXISTS "${CACHE_FILE}")
+    # Convert lines to a CMake list (with ;).
+    file(READ "${CACHE_FILE}" CACHE_CONTENT)
+    string(REGEX REPLACE "\r?\n" ";" CACHED_DEPS "${CACHE_CONTENT}")
+    # Remove potential trailing empty entry.
+    list(REMOVE_ITEM CACHED_DEPS "")
+    set(${OUT_VAR} "${CACHED_DEPS}" PARENT_SCOPE)
+    message("Using cached MinGW runtime dependencies: ${CACHE_FILE}")
+    return()
+  else()
+    message("No cached MinGW runtime dependencies found, resolving...")
+  endif()
 
   # Process the queue.
   while(QUEUE)
@@ -219,11 +267,11 @@ function(mingw_resolve_runtime_deps OUT_VAR)
       set(VISITED TRUE)
       if(NOT IGNORED)
         string(REGEX REPLACE "[^A-Za-z0-9_]" "_" DLL_KEY "${DLL}")
-        if(_visited_${DLL_KEY})
+        if(VISITED_${DLL_KEY})
           message(VERBOSE "  Skipping visited: ${DLL}")
           set(VISITED TRUE)
         else()
-          set(_visited_${DLL_KEY} TRUE)
+          set(VISITED_${DLL_KEY} TRUE)
           set(VISITED FALSE)
         endif()
       endif()
@@ -239,13 +287,13 @@ function(mingw_resolve_runtime_deps OUT_VAR)
           NAMES "${DLL}" "lib${DLL}" "lib_${DLL}"
           PATHS
             "$ENV{MINGW_PREFIX}"
-            "${_CXX_PREFIX}"
+            "${CXX_PREFIX}"
             "${CMAKE_BINARY_DIR}"
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
             "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}"
             "${CMAKE_INSTALL_PREFIX}"
           PATH_SUFFIXES bin
-          HINTS "${_CXX_DIR}"
+          HINTS "${CXX_DIR}"
           REQUIRED
         )
 
@@ -270,6 +318,16 @@ function(mingw_resolve_runtime_deps OUT_VAR)
   # Remove duplicates from resolved paths.
   list(REMOVE_DUPLICATES RESOLVED_PATHS)
 
+  # Persist results to cache for subsequent runs.
+  if(RESOLVED_PATHS)
+    string(JOIN "\n" CACHE_LINES ${RESOLVED_PATHS})
+    file(WRITE "${CACHE_FILE}" "${CACHE_LINES}\n")
+    message("Cached MinGW runtime dependencies: ${CACHE_FILE}")
+  else()
+    file(WRITE "${CACHE_FILE}" "")
+    message("Cached empty MinGW runtime dependencies: ${CACHE_FILE}")
+  endif()
+
   set(${OUT_VAR} "${RESOLVED_PATHS}" PARENT_SCOPE)
   message("Done resolving MinGW runtime dependencies.")
 endfunction()
@@ -286,23 +344,23 @@ endfunction()
 #     BIN_DIR       "."
 #     OUTPUT_SCRIPT MINGW_DEPLOY_SCRIPT)
 function(mingw_generate_deploy_script)
-  cmake_parse_arguments(MGW "" "TARGET;BIN_DIR;OUTPUT_SCRIPT" "" ${ARGN})
-  if(NOT MGW_TARGET)
+  cmake_parse_arguments(MINGW "" "TARGET;BIN_DIR;OUTPUT_SCRIPT" "" ${ARGN})
+  if(NOT MINGW_TARGET)
     message(FATAL_ERROR "mingw_generate_deploy_script: TARGET is required")
   endif()
-  if(NOT MGW_BIN_DIR)
+  if(NOT MINGW_BIN_DIR)
     message(FATAL_ERROR "mingw_generate_deploy_script: BIN_DIR is required")
   endif()
-  if(NOT MGW_OUTPUT_SCRIPT)
+  if(NOT MINGW_OUTPUT_SCRIPT)
     message(FATAL_ERROR "mingw_generate_deploy_script: OUTPUT_SCRIPT (variable name) is required")
   endif()
 
   # Compute unique output path in the build tree (timestamp + random suffix)
   # to avoid stale caching and mirror qt_generate_deploy_script behavior.
-  string(RANDOM LENGTH 6 ALPHABET 0123456789abcdef MGW_RAND)
-  string(REPLACE "-" "_" NORMALIZED_TARGET "${MGW_TARGET}")
+  string(RANDOM LENGTH 6 ALPHABET 0123456789abcdef MINGW_RAND)
+  string(REPLACE "-" "_" NORMALIZED_TARGET "${MINGW_TARGET}")
   string(TOLOWER "${NORMALIZED_TARGET}" NORMALIZED_TARGET)
-  set(_MGW_SCRIPT_PATH "${CMAKE_CURRENT_BINARY_DIR}/mingw/deploy_${NORMALIZED_TARGET}_${MGW_RAND}.cmake")
+  set(MINGW_SCRIPT_PATH "${CMAKE_CURRENT_BINARY_DIR}/mingw/deploy_${NORMALIZED_TARGET}_${MINGW_RAND}.cmake")
 
   # Remove all previous scripts if any.
   file(GLOB OLD_SCRIPTS
@@ -313,33 +371,38 @@ function(mingw_generate_deploy_script)
   endforeach()
 
   # Prepare template with @-vars and generator expressions.
-  set(_MGW_TARGET "${MGW_TARGET}")
-  set(_MGW_BIN_DIR "${MGW_BIN_DIR}")
+  set(MINGW_TARGET "${MINGW_TARGET}")
+  set(MINGW_BIN_DIR "${MINGW_BIN_DIR}")
   string(CONFIGURE [=[
 # Resolve and install MinGW dependencies for the target executable.
 include("@CMAKE_CURRENT_SOURCE_DIR@/cmake/windows/helpers/MinGwHelper.cmake")
 
+# At the moment when this script is run, CMAKE_CURRENT_BINARY_DIR may not be defined,
+# so we set a fixed variable to point to the binary directory of this script.
+set(MINGW_DEPLOY_BINARY_DIR "@CMAKE_CURRENT_BINARY_DIR@")
+
 mingw_resolve_runtime_deps(
   RUNTIME_DEPENDENCIES
-  "$<TARGET_FILE:@_MGW_TARGET@>"
+  ${MINGW_DEPLOY_BINARY_DIR}
+  "$<TARGET_FILE:@MINGW_TARGET@>"
 )
 
 message("Installing MinGW runtime dependencies...")
-message("Destination: ${CMAKE_INSTALL_PREFIX}/@_MGW_BIN_DIR@")
+message("Destination: ${CMAKE_INSTALL_PREFIX}/@MINGW_BIN_DIR@")
 
 foreach(DLL IN LISTS RUNTIME_DEPENDENCIES)
   message("Installing: ${DLL}")
   file(INSTALL "${DLL}"
-    DESTINATION "${CMAKE_INSTALL_PREFIX}/@_MGW_BIN_DIR@"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/@MINGW_BIN_DIR@"
     TYPE FILE
   )
 endforeach()
 message("Done installing MinGW runtime dependencies.")
 ]=]
-    _MGW_SCRIPT_CONTENT
+    MINGW_SCRIPT_CONTENT
     @ONLY)
 
-  file(GENERATE OUTPUT "${_MGW_SCRIPT_PATH}" CONTENT "${_MGW_SCRIPT_CONTENT}")
+  file(GENERATE OUTPUT "${MINGW_SCRIPT_PATH}" CONTENT "${MINGW_SCRIPT_CONTENT}")
   # Return the path via the named output variable.
-  set(${MGW_OUTPUT_SCRIPT} "${_MGW_SCRIPT_PATH}" PARENT_SCOPE)
+  set(${MINGW_OUTPUT_SCRIPT} "${MINGW_SCRIPT_PATH}" PARENT_SCOPE)
 endfunction()
