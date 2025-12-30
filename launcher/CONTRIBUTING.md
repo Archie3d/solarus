@@ -39,6 +39,7 @@
 
    Available options when configuring with cmake:
 
+   - `-DSOLARUSLAUNCHER_BUILD_ENGINE=<ON|OFF>`: If activated, builds the engine from the parent dir. Else, uses pre-built from system. Default is `ON`.
    - `-DSOLARUSLAUNCHER_DEPLOY_ENABLED=<ON|OFF>`: Enables deploying all the dependencies to the macOS bundle. Default is `ON`.
    - `-DSOLARUSLAUNCHER_CODESIGN_ENABLED=<ON|OFF>`: Enables codesigning the macOS bundle with `codesign`. Default is `OFF`.
    - `-DSOLARUSLAUNCHER_CODESIGN_IDENTITY=<YOUR_ID>`: Organization's identifier to use with macOS's `codesign`. Default is Solarus Lab's id.
@@ -111,9 +112,10 @@ On Windows, we use [MSYS2](https://www.msys2.org), a Unix-like environment that 
    cmake --workflow msys2
    ```
 
-Available options when configuring with cmake:
+   Available options when configuring with cmake:
 
-- `-DSOLARUSLAUNCHER_DEPLOY_ENABLED=<ON|OFF>`: Enables deploying all the runtime dependencies beside the executable. Default is `ON`.
+   - `-DSOLARUSLAUNCHER_BUILD_ENGINE=<ON|OFF>`: If activated, builds the engine from the parent dir. Else, uses pre-built from system. Default is `ON`.
+   - `-DSOLARUSLAUNCHER_DEPLOY_ENABLED=<ON|OFF>`: Enables deploying all the runtime dependencies beside the executable. Default is `ON`.
 
 Currently, there is no code-signing or installer signing process for Windows builds.
 

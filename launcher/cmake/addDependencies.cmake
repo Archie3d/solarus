@@ -61,13 +61,27 @@ set_target_properties(QtAppInstanceManager
 # ------------------------------------------------------------------------------
 
 # Solarus: the engine.
-set(SOLARUS_CLI OFF)
-add_subdirectory("${CMAKE_SOURCE_DIR}/.." "${CMAKE_BINARY_DIR}/engine")
+option(SOLARUSLAUNCHER_BUILD_ENGINE "Build Solarus engine lib from source" ON)
+if(SOLARUSLAUNCHER_BUILD_ENGINE)
+  # Configure Solarus to be built as part of this build.
+  set(SOLARUS_TESTS_INSTALL OFF)
+  set(SOLARUS_CLI OFF)
+  add_subdirectory("${CMAKE_SOURCE_DIR}/.." "${CMAKE_BINARY_DIR}/engine")
 
-set_target_properties(solarus
-  PROPERTIES
-    FOLDER dependencies
-)
+  set_target_properties(solarus
+    PROPERTIES
+      FOLDER dependencies
+  )
+
+  message(STATUS "Solarus engine: Building from source")
+  message(STATUS "Solarus version: ${PROJECT_VERSION}")
+else()
+  # Ensure that Solarus is found, one way or another.
+  find_package(OpenAL REQUIRED)
+  find_package(Solarus 2.0 REQUIRED)
+  message(STATUS "Solarus engine: Using pre-built from system")
+  message(STATUS "Solarus version: ${SOLARUS_VERSION}")
+endif()
 
 # Disable warnings for Solarus.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
