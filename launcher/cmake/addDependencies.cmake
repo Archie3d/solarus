@@ -63,9 +63,18 @@ set_target_properties(QtAppInstanceManager
 # Solarus: the engine.
 option(SOLARUSLAUNCHER_BUILD_ENGINE "Build Solarus engine lib from source" ON)
 if(SOLARUSLAUNCHER_BUILD_ENGINE)
-  # Configure Solarus to be built as part of this build.
+  # On Windows packaging, put engine runtime next to the launcher executable
+  # and avoid creating a share/ tree for runtime data.
+  if(WIN32)
+    set(SOLARUS_EXECUTABLE_INSTALL_DESTINATION "." CACHE PATH "Binary install destination")
+    set(SOLARUS_INSTALL_DATADIR "." CACHE PATH "Solarus data directory")
+  endif()
+
+  # Disable tests and CLI build for the engine when building from source.
   set(SOLARUS_TESTS_INSTALL OFF)
   set(SOLARUS_CLI OFF)
+
+  # Configure Solarus to be built as part of this build.
   add_subdirectory("${CMAKE_SOURCE_DIR}/.." "${CMAKE_BINARY_DIR}/engine")
 
   set_target_properties(solarus

@@ -115,6 +115,16 @@ if(CPACK_GENERATOR MATCHES "NSIS")
   set(CPACK_MONOLITHIC_INSTALL ON) # The installer will skip the component selection page.
 else()
   set(CPACK_MONOLITHIC_INSTALL OFF)
+  # Install only the launcher's component from this project.
+  # Engine components are controlled via CPACK_INSTALL_CMAKE_PROJECTS
+  # below for multi-project packaging.
   set(CPACK_COMPONENTS_ALL ${SOLARUSLAUNCHER_COMPONENT_NAME})
 endif()
+
+# Limit multi-project install to required components only (runtime-only for engine).
+# Format: <build_dir>;<project_name>;<component>;</install_dir>
+set(CPACK_INSTALL_CMAKE_PROJECTS
+  "${CMAKE_BINARY_DIR};solarus-launcher;${SOLARUSLAUNCHER_COMPONENT_NAME};/"
+  "${CMAKE_BINARY_DIR}/engine;solarus;solarus_runtime;/"
+)
 

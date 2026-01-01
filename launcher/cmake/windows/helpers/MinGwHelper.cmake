@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 # CMake functions to resolve UCRT dependencies on Windows (MinGW).
 # These are used to deploy required DLLs alongside the application.
 # The function get_all_required_libraries_from_exe_ucrt can be used to
@@ -196,11 +198,13 @@ function(mingw_get_dll_names_from_binary BINARY_PATH OUT_VAR)
 endfunction()
 
 # Recursively resolves all UCRT dependencies of an executable.
-# Arguments:
-#  EXE_PATH: Path to the executable to scan.
-# BINARY_DIR: Directory where binaries are located (used for caching).
-#  OUT_VAR: Output variable to store the list of resolved library paths.
-function(mingw_resolve_runtime_deps OUT_VAR BINARY_DIR)
+# Keyword args:
+#   OUT_VAR    <var>            : Output variable name to receive resolved DLL paths (required).
+#   BINARY_DIR <dir>            : Base binary directory used for caching and relative EXTRA_DIRS (required).
+#   EXTRA_DIRS <dir1;dir2;...>  : Additional directories to search for DLLs.
+#   BINARIES   <bin1;bin2;...>  : Explicit list of binaries to resolve (required).
+function(mingw_resolve_runtime_deps)
+  cmake_parse_arguments(LOCAL "" "OUT_VAR;BINARY_DIR" "EXTRA_DIRS;BINARIES" ${ARGN})
   get_filename_component(CXX_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
   get_filename_component(CXX_PREFIX "${CXX_DIR}" DIRECTORY)
 
@@ -212,6 +216,14 @@ function(mingw_resolve_runtime_deps OUT_VAR BINARY_DIR)
   endif()
 
   # Prepare cache directory.
+  if(NOT LOCAL_OUT_VAR)
+    message(FATAL_ERROR "OUT_VAR is required")
+  endif()
+  if(NOT LOCAL_BINARY_DIR)
+    message(FATAL_ERROR "BINARY_DIR is required")
+  endif()
+  set(BINARY_DIR "${LOCAL_BINARY_DIR}")
+
   set(CACHE_DIR "${BINARY_DIR}/mingw/cache/deps/${MINGW_RUNTIME}")
   file(MAKE_DIRECTORY "${CACHE_DIR}")
 
@@ -219,8 +231,13 @@ function(mingw_resolve_runtime_deps OUT_VAR BINARY_DIR)
   set(QUEUE "")
   set(RESOLVED_PATHS "")
 
-  # Find the initial executables.
-  foreach(BINARY IN LISTS ARGN)
+  # Require explicit BINARIES argument.
+  set(BINARIES ${LOCAL_BINARIES})
+  if(NOT BINARIES)
+    message(FATAL_ERROR "BINARIES is required")
+  endif()
+  message(VERBOSE "Binaries to process: ${BINARIES}")
+  foreach(BINARY IN LISTS BINARIES)
     if(EXISTS "${BINARY}")
       list(APPEND QUEUE "${BINARY}")
     else()
@@ -239,12 +256,24 @@ function(mingw_resolve_runtime_deps OUT_VAR BINARY_DIR)
     string(REGEX REPLACE "\r?\n" ";" CACHED_DEPS "${CACHE_CONTENT}")
     # Remove potential trailing empty entry.
     list(REMOVE_ITEM CACHED_DEPS "")
-    set(${OUT_VAR} "${CACHED_DEPS}" PARENT_SCOPE)
-    message("Using cached MinGW runtime dependencies: ${CACHE_FILE}")
+    set(${LOCAL_OUT_VAR} "${CACHED_DEPS}" PARENT_SCOPE)
+    message("Done resolving, using cache.")
+    message(VERBOSE "Cache file: ${CACHE_FILE}")
     return()
   else()
-    message("No cached MinGW runtime dependencies found, resolving...")
+    message(VERBOSE "No cached MinGW runtime dependencies found, resolving...")
   endif()
+
+  # Prepare extra search directories (optional): collected from keyword
+  # argument EXTRA_DIRS.
+  set(EXTRA_DIRS "")
+  foreach(EXTRA_DIR IN LISTS LOCAL_EXTRA_DIRS)
+    if(NOT IS_ABSOLUTE "${EXTRA_DIR}")
+      list(APPEND EXTRA_DIRS "${BINARY_DIR}/${EXTRA_DIR}")
+    else()
+      list(APPEND EXTRA_DIRS "${EXTRA_DIR}")
+    endif()
+  endforeach()
 
   # Process the queue.
   while(QUEUE)
@@ -288,11 +317,15 @@ function(mingw_resolve_runtime_deps OUT_VAR BINARY_DIR)
           PATHS
             "$ENV{MINGW_PREFIX}"
             "${CXX_PREFIX}"
+            "${BINARY_DIR}"
             "${CMAKE_BINARY_DIR}"
             "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
             "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}"
             "${CMAKE_INSTALL_PREFIX}"
-          PATH_SUFFIXES bin
+            ${EXTRA_DIRS}
+          PATH_SUFFIXES
+            bin
+            .
           HINTS "${CXX_DIR}"
           REQUIRED
         )
@@ -328,8 +361,8 @@ function(mingw_resolve_runtime_deps OUT_VAR BINARY_DIR)
     message("Cached empty MinGW runtime dependencies: ${CACHE_FILE}")
   endif()
 
-  set(${OUT_VAR} "${RESOLVED_PATHS}" PARENT_SCOPE)
-  message("Done resolving MinGW runtime dependencies.")
+  set(${LOCAL_OUT_VAR} "${RESOLVED_PATHS}" PARENT_SCOPE)
+  message("Done resolving.")
 endfunction()
 
 # Generates a CMake script to deploy MinGW runtime dependencies.
@@ -342,9 +375,10 @@ endfunction()
 #   mingw_generate_deploy_script(
 #     TARGET        my_executable
 #     BIN_DIR       "."
-#     OUTPUT_SCRIPT MINGW_DEPLOY_SCRIPT)
+#     OUTPUT_SCRIPT MINGW_DEPLOY_SCRIPT
+#     EXTRA_DIRS    engine plugins)
 function(mingw_generate_deploy_script)
-  cmake_parse_arguments(MINGW "" "TARGET;BIN_DIR;OUTPUT_SCRIPT" "" ${ARGN})
+  cmake_parse_arguments(MINGW "" "TARGET;BIN_DIR;OUTPUT_SCRIPT" "EXTRA_DIRS" ${ARGN})
   if(NOT MINGW_TARGET)
     message(FATAL_ERROR "mingw_generate_deploy_script: TARGET is required")
   endif()
@@ -373,6 +407,12 @@ function(mingw_generate_deploy_script)
   # Prepare template with @-vars and generator expressions.
   set(MINGW_TARGET "${MINGW_TARGET}")
   set(MINGW_BIN_DIR "${MINGW_BIN_DIR}")
+  if(MINGW_EXTRA_DIRS)
+    # Preserve list formatting; embed directly into the generated script.
+    set(MINGW_EXTRA_DIRS_STR "${MINGW_EXTRA_DIRS}")
+  else()
+    set(MINGW_EXTRA_DIRS_STR "")
+  endif()
   string(CONFIGURE [=[
 # Resolve and install MinGW dependencies for the target executable.
 include("@CMAKE_CURRENT_SOURCE_DIR@/cmake/windows/helpers/MinGwHelper.cmake")
@@ -382,16 +422,17 @@ include("@CMAKE_CURRENT_SOURCE_DIR@/cmake/windows/helpers/MinGwHelper.cmake")
 set(MINGW_DEPLOY_BINARY_DIR "@CMAKE_CURRENT_BINARY_DIR@")
 
 mingw_resolve_runtime_deps(
-  RUNTIME_DEPENDENCIES
-  ${MINGW_DEPLOY_BINARY_DIR}
-  "$<TARGET_FILE:@MINGW_TARGET@>"
+  OUT_VAR    RUNTIME_DEPENDENCIES
+  BINARY_DIR ${MINGW_DEPLOY_BINARY_DIR}
+  EXTRA_DIRS @MINGW_EXTRA_DIRS_STR@
+  BINARIES   "$<TARGET_FILE:@MINGW_TARGET@>"
 )
 
 message("Installing MinGW runtime dependencies...")
-message("Destination: ${CMAKE_INSTALL_PREFIX}/@MINGW_BIN_DIR@")
+message(VERBOSE "Destination: ${CMAKE_INSTALL_PREFIX}/@MINGW_BIN_DIR@")
 
 foreach(DLL IN LISTS RUNTIME_DEPENDENCIES)
-  message("Installing: ${DLL}")
+  message(VERBOSE "Installing: ${DLL}")
   file(INSTALL "${DLL}"
     DESTINATION "${CMAKE_INSTALL_PREFIX}/@MINGW_BIN_DIR@"
     TYPE FILE
