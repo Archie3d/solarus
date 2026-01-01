@@ -1,6 +1,6 @@
 # Contributing
 
-## Build Instructions
+## Compiling
 
 ### macOS
 
@@ -65,9 +65,9 @@
 
    See the [Code-Signing on macOS](#code-signing-on-macos) section for more details.
 
-### Windows (MSYS2)
+### Windows (MinGW)
 
-On Windows, we use [MSYS2](https://www.msys2.org), a Unix-like environment that makes installing dependencies and compiling much simpler.
+On Windows, we use [MinGW](https://www.mingw-w64.org), a Unix-like environment that makes installing dependencies and compiling for Windows much simpler. We cross-compile from Linux. It is also possible to compile natively from Windows with MinGW by using [MSYS2](https://www.msys2.org). We tried to keep both methods as similar as possible.
 
 1. Install dependencies.
 
@@ -90,26 +90,21 @@ On Windows, we use [MSYS2](https://www.msys2.org), a Unix-like environment that 
        mingw-w64-ucrt-x86_64-qt6-base \
        mingw-w64-ucrt-x86_64-qt6-svg \
        mingw-w64-ucrt-x86_64-qt6-tools \
-   ```
-
-   If you want to build an installer `.exe` package, you also need NSIS:
-
-   ```sh
-    pacman --noconfirm --needed -S mingw-w64-x86_64-nsis
+       mingw-w64-x86_64-nsis
    ```
 
 2. Configure and build the project. CMake presets are provided for ease of use.
 
    ```sh
-   cmake --preset msys2
-   cmake --build --preset msys2
-   cpack --preset msys2
+   cmake --preset mingw
+   cmake --build --preset mingw
+   cpack --preset mingw
    ```
 
    Alternatively, there is simply this one-liner to configure, build and package:
 
    ```sh
-   cmake --workflow msys2
+   cmake --workflow mingw
    ```
 
    Available options when configuring with cmake:

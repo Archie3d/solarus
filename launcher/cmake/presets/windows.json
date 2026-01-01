@@ -3,9 +3,9 @@
   "include": ["base.json"],
   "configurePresets": [
     {
-      "name": "msys2",
-      "displayName": "MSYS2 (Windows)",
-      "description": "MSYS2 for Windows",
+      "name": "mingw",
+      "displayName": "MinGW (Windows)",
+      "description": "MinGW for Windows",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
@@ -23,10 +23,10 @@
   ],
   "buildPresets": [
     {
-      "name": "msys2",
-      "displayName": "MSYS2 (Windows)",
-      "configurePreset": "msys2",
-      "description": "Release build for Windows with MSYS2 and Ninja",
+      "name": "mingw",
+      "displayName": "MinGW (Windows)",
+      "configurePreset": "mingw",
+      "description": "Release build for Windows with MinGW and Ninja",
       "targets": ["solarus-launcher"],
       "configuration": "Release",
       "condition": {
@@ -38,10 +38,10 @@
   ],
   "packagePresets": [
     {
-      "name": "msys2",
-      "displayName": "MSYS2 (Windows)",
-      "configurePreset": "msys2",
-      "description": "NSIS packaging for Windows with MSYS2 and Ninja",
+      "name": "mingw",
+      "displayName": "MinGW (Windows)",
+      "configurePreset": "mingw",
+      "description": "NSIS packaging for Windows with MinGW and Ninja",
       "generators": ["NSIS", "ZIP"],
       "condition": {
         "type": "equals",
@@ -52,20 +52,20 @@
   ],
   "workflowPresets": [
     {
-      "name": "msys2",
-      "displayName": "MSYS2 (Windows)",
+      "name": "mingw",
+      "displayName": "MinGW (Windows)",
       "steps": [
         {
           "type": "configure",
-          "name": "msys2"
+          "name": "mingw"
         },
         {
           "type": "build",
-          "name": "msys2"
+          "name": "mingw"
         },
         {
           "type": "package",
-          "name": "msys2"
+          "name": "mingw"
         }
       ]
     }
