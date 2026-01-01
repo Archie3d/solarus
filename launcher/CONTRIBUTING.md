@@ -116,6 +116,7 @@ On Windows, we use [MSYS2](https://www.msys2.org), a Unix-like environment that 
 
    - `-DSOLARUSLAUNCHER_BUILD_ENGINE=<ON|OFF>`: If activated, builds the engine from the parent dir. Else, uses pre-built from system. Default is `ON`.
    - `-DSOLARUSLAUNCHER_DEPLOY_ENABLED=<ON|OFF>`: Enables deploying all the runtime dependencies beside the executable. Default is `ON`.
+   - `-DSOLARUSLAUNCHER_CUSTOM_WINDEPLOYQT=<ON|OFF>`: Enables the custom Qt deployment script instead of using `windeployqt`. Default is `ON`.
 
 Currently, there is no code-signing or installer signing process for Windows builds.
 

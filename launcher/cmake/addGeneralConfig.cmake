@@ -32,6 +32,7 @@ elseif(WIN32)
   # Check if we are using MinGW.
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     message(STATUS "Windows environment: MinGW")
+    message(STATUS "Cross-compiling: ${CMAKE_CROSSCOMPILING}")
   else()
     message(STATUS "Windows environment: MSVC")
     message(WARNING "MSVC is not officially supported. Use MinGW to build the Solarus Launcher on Windows.")

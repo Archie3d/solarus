@@ -1,0 +1,2 @@
+[Paths]
+Plugins = @QT_CONF_PLUGINS_SUBDIR@
