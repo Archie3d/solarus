@@ -10,7 +10,7 @@ install(TARGETS ${PROJECT_NAME}
 ## Qt runtime deployment.
 include(cmake/windows/helpers/QtHelper.cmake)
 
-# If we are cross-compiling for Windows from Linux with MinGW/MSYS2, windeployqt is not available.
+# If we are cross-compiling for Windows from Linux with MinGW, windeployqt is not available.
 # We fallback to a minimal deployment that only copies Qt plugins next to the executable.
 # This is sufficient for Solarus Launcher, which does not use advanced Qt features.
 # To get always the same builds, wheither cross-compiled or not, we should enable this option.

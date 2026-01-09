@@ -26,7 +26,7 @@ function(mingw_compute_cache_key OUT_KEY)
   set(${OUT_KEY} "${KEY}" PARENT_SCOPE)
 endfunction()
 
-# Detects the MSYS2 runtime based on the C compiler path.
+# Detects the MinGW runtime based on the C compiler path.
 # Arguments:
 #  OUT_RUNTIME: Output variable to store the detected runtime ("UCRT", "CLANG", "MINGW").
 # If detection fails, a fatal error is raised.
@@ -40,6 +40,7 @@ function(mingw_detect_runtime OUT_RUNTIME)
   string(REPLACE "\\" "/" COMPILER_PATH "${COMPILER_PATH}")
   string(TOLOWER "${COMPILER_PATH}" COMPILER_PATH_LC)
 
+  # Method 1: Check MSYS2-specific path patterns (Windows).
   if(COMPILER_PATH_LC MATCHES "/ucrt64/")
     set(${OUT_RUNTIME} "UCRT" PARENT_SCOPE)
     return()
@@ -51,7 +52,7 @@ function(mingw_detect_runtime OUT_RUNTIME)
     return()
   endif()
 
-  # Fallback to MSYSTEM env if compiler path is not available.
+  # Method 2: Check MSYSTEM environment variable (MSYS2 on Windows).
   if(DEFINED ENV{MSYSTEM})
     string(TOUPPER "$ENV{MSYSTEM}" _MSYS)
     if(_MSYS STREQUAL "UCRT64")
@@ -66,7 +67,7 @@ function(mingw_detect_runtime OUT_RUNTIME)
     endif()
   endif()
 
-  message(FATAL_ERROR "Unable to detect MSYS2 runtime (compiler='${CMAKE_C_COMPILER}', MSYSTEM='$ENV{MSYSTEM}')")
+  message(FATAL_ERROR "Unable to detect MinGW runtime (compiler='${CMAKE_C_COMPILER}', MSYSTEM='$ENV{MSYSTEM}')")
 endfunction()
 
 # List of UCRT DLLs that should not be copied.

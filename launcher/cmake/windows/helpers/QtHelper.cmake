@@ -2,17 +2,34 @@ include_guard(GLOBAL)
 
 # Get the Qt plugins root directory.
 # Returns the path in OUT_QT_PLUGINS_ROOT.
+#  - On Linux MinGW: /usr/x86_64-w64-mingw32/lib/qt6/plugins
+#  - On Windows MSYS2: /ucrt64/share/qt6/plugins
+#  - On Windows native: C:/Qt/6.x.x/msvc2019_64/plugins
+#  - On Windows native MinGW: C:/Qt/6.x.x/mingw81_64/plugins
 # Usage:
 #   custom_qt_get_plugins_root(OUT_QT_PLUGINS_ROOT)
 function(custom_qt_get_plugins_root OUT_QT_PLUGINS_ROOT)
   set(QT_PLUGINS_ROOT "")
 
+  # Detect if we're on Linux cross-compiling for Windows with MinGW.
+  set(IS_LINUX_MINGW FALSE)
+  if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_NAME STREQUAL "Windows")
+    set(IS_LINUX_MINGW TRUE)
+  endif()
+
   if(DEFINED Qt6_DIR)
     get_filename_component(QT_CMAKE_DIR "${Qt6_DIR}" DIRECTORY)
     get_filename_component(QT_LIB_DIR "${QT_CMAKE_DIR}" DIRECTORY)
-    set(QT_SHARE_DIR "${QT_LIB_DIR}/../share/qt6")
-    file(REAL_PATH "${QT_SHARE_DIR}" QT_SHARE_DIR)
-    set(QT_PLUGINS_ROOT "${QT_SHARE_DIR}/plugins")
+
+    # On Linux MinGW, Qt plugins are typically at /usr/x86_64-w64-mingw32/lib/qt6/plugins
+    # On Windows (MSYS2/native), Qt plugins are typically at .../share/qt6/plugins
+    if(IS_LINUX_MINGW)
+      set(QT_PLUGINS_ROOT "${QT_LIB_DIR}/qt6/plugins")
+    else()
+      set(QT_SHARE_DIR "${QT_LIB_DIR}/../share/qt6")
+      file(REAL_PATH "${QT_SHARE_DIR}" QT_SHARE_DIR)
+      set(QT_PLUGINS_ROOT "${QT_SHARE_DIR}/plugins")
+    endif()
 
     # Verify the path exists and contains the platforms directory and qwindows plugin (release or debug).
     if(NOT EXISTS "${QT_PLUGINS_ROOT}")
@@ -38,7 +55,16 @@ function(custom_qt_get_plugins_root OUT_QT_PLUGINS_ROOT)
     if(QT_CORE_LOC)
       get_filename_component(QT_BIN_DIR "${QT_CORE_LOC}" DIRECTORY)
       get_filename_component(QT_PREFIX_DIR "${QT_BIN_DIR}" DIRECTORY)
-      set(QT_PLUGINS_ROOT "${QT_PREFIX_DIR}/share/qt6/plugins")
+
+      # Try Linux MinGW path first, then Windows path.
+      if(IS_LINUX_MINGW)
+        set(QT_PLUGINS_ROOT "${QT_PREFIX_DIR}/lib/qt6/plugins")
+        if(NOT EXISTS "${QT_PLUGINS_ROOT}")
+          set(QT_PLUGINS_ROOT "${QT_PREFIX_DIR}/share/qt6/plugins")
+        endif()
+      else()
+        set(QT_PLUGINS_ROOT "${QT_PREFIX_DIR}/share/qt6/plugins")
+      endif()
     endif()
   endif()
 
