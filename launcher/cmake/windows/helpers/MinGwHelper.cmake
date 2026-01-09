@@ -190,7 +190,6 @@ function(mingw_get_dll_names_from_binary BINARY_PATH OUT_VAR)
   set(DLLS "")
   foreach(OUTPUT_LINE IN LISTS OUTPUT_LINES)
     string(REGEX REPLACE "DLL Name: " "" DLL "${OUTPUT_LINE}")
-    string(TOLOWER "${DLL}" DLL)
     list(APPEND DLLS "${DLL}")
   endforeach()
 
