@@ -78,20 +78,37 @@ set(MINGW_IGNORED_UCRT_DLLS
 # List of core Windows core DLLs that should not be copied.
 set(MINGW_IGNORED_WINDOWS_DLLS
   advapi32
+  authz
+  avrt
   comdlg32
+  d3d11
+  d3d12
+  dnsapi
+  dxgi
+  dwmapi
+  dwrite
   gdi32
   imm32
+  iphlpapi
   kernel32
   kernelbase
+  mpr
   msctf
+  netapi32
   ntdll
   ole32
   oleaut32
+  rpcrt4
+  secur32
   setupapi
   shell32
   shlwapi
   user32
+  userenv
+  usp10
+  uxtheme
   version
+  winhttp
   winmm
   ws2_32
 )
