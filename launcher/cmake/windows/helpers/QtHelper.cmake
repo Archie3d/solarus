@@ -77,6 +77,44 @@ function(custom_qt_get_plugins_root OUT_QT_PLUGINS_ROOT)
 endfunction()
 
 
+# Get the Qt translations directory.
+# Returns the path in OUT_QT_TRANSLATIONS_DIR.
+# Raises a fatal error if the directory is not found or doesn't contain .qm files.
+#
+# Usage:
+#   custom_qt_get_translations_dir(OUT_QT_TRANSLATIONS_DIR)
+function(custom_qt_get_translations_dir OUT_QT_TRANSLATIONS_DIR)
+  set(QT_TRANSLATIONS_DIR "")
+
+  # Try to get QT_INSTALL_TRANSLATIONS from Qt6::qmake if available.
+  if(TARGET Qt6::qmake)
+    message("Trying to get Qt translations directory from Qt6::qmake target")
+    get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
+    if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
+      execute_process(
+        COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_TRANSLATIONS
+        OUTPUT_VARIABLE QT_TRANSLATIONS_DIR
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+      )
+    endif()
+  endif()
+
+  # Raise an error if not found.
+  if(NOT QT_TRANSLATIONS_DIR)
+    message(FATAL_ERROR "Qt translations directory not found or does not contain .qm files.\n"
+                        "Please ensure Qt is properly installed with translation files.")
+  endif()
+
+  # Normalize path.
+  if(QT_TRANSLATIONS_DIR)
+    file(REAL_PATH "${QT_TRANSLATIONS_DIR}" QT_TRANSLATIONS_DIR)
+  endif()
+
+  set(${OUT_QT_TRANSLATIONS_DIR} "${QT_TRANSLATIONS_DIR}" PARENT_SCOPE)
+endfunction()
+
+
 # Deploy minimal Qt runtime dependencies without windeployqt.
 # Copies plugin categories next to the executable and writes a qt.conf.
 #
@@ -176,3 +214,81 @@ function(custom_qt_deploy_runtime)
 endfunction()
 
 
+# Function to add translations to the target with Qt base translations embedded.
+# This wraps around the many differences in handling translations between Qt6
+# versions.
+#
+# Usage:
+#   custom_qt_add_translations(
+#     TARGET <target>
+#     LANGUAGES <lang1> [lang2 ...]
+#     TS_PREFIX <prefix>
+#     I18N_DIR <directory>
+#   )
+function(custom_qt_add_translations)
+  set(OPTIONS)
+  set(ONE_VALUE_ARGS TARGET TS_PREFIX I18N_DIR)
+  set(MULTI_VALUE_ARGS LANGUAGES)
+  cmake_parse_arguments(LOCAL "${OPTIONS}" "${ONE_VALUE_ARGS}" "${MULTI_VALUE_ARGS}" ${ARGN})
+
+  if(NOT LOCAL_TARGET)
+    message(FATAL_ERROR "TARGET is required")
+  endif()
+  if(NOT LOCAL_LANGUAGES)
+    message(FATAL_ERROR "LANGUAGES is required")
+  endif()
+  if(NOT LOCAL_TS_PREFIX)
+    message(FATAL_ERROR "TS_PREFIX is required")
+  endif()
+  if(NOT LOCAL_I18N_DIR)
+    message(FATAL_ERROR "I18N_DIR is required")
+  endif()
+
+  # Handle translations based on Qt version, since some distros may use older Qt6 versions.
+  if (Qt6_VERSION VERSION_LESS 6.9)
+    # For Qt6 < 6.9: Manually include Qt's base translations.
+    if (Qt6_VERSION VERSION_LESS 6.7)
+      # Generate TS_FILES list from the supported languages.
+      set(TS_FILES_LIST)
+      foreach(LANG ${LOCAL_LANGUAGES})
+        list(APPEND TS_FILES_LIST "${LOCAL_I18N_DIR}/${LOCAL_TS_PREFIX}_${LANG}.ts")
+      endforeach()
+
+      qt_add_translations(${LOCAL_TARGET}
+        TS_FILES ${TS_FILES_LIST}
+        RESOURCE_PREFIX "/i18n"
+      )
+    else()
+      # For Qt6 6.7 and 6.8: Use built-in TS_FILE_DIR feature.
+      qt_add_translations(${LOCAL_TARGET}
+        TS_FILE_DIR ${LOCAL_I18N_DIR}
+        RESOURCE_PREFIX "/i18n"
+      )
+    endif()
+
+    # Manually add Qt built-in translations for standard UI elements.
+    custom_qt_get_translations_dir(QT_TRANSLATIONS_DIR)
+
+    set(QT_BASE_TRANSLATIONS)
+    foreach(LANG ${LOCAL_LANGUAGES})
+      set(QM_FILE "${QT_TRANSLATIONS_DIR}/qtbase_${LANG}.qm")
+      list(APPEND QT_BASE_TRANSLATIONS "${QM_FILE}")
+    endforeach()
+
+    if (QT_BASE_TRANSLATIONS)
+      qt_add_resources(${LOCAL_TARGET} "qt_translations"
+        PREFIX "/i18n"
+        BASE "${QT_TRANSLATIONS_DIR}"
+        FILES ${QT_BASE_TRANSLATIONS}
+      )
+    endif()
+  else()
+    # For Qt 6.9+: Use built-in MERGE_QT_TRANSLATIONS feature
+    qt_add_translations(${LOCAL_TARGET}
+      TS_FILE_DIR ${LOCAL_I18N_DIR}
+      RESOURCE_PREFIX "/i18n"
+      MERGE_QT_TRANSLATIONS
+      QT_TRANSLATION_CATALOGS qtbase
+    )
+  endif()
+endfunction()

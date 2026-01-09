@@ -1,3 +1,5 @@
+include(cmake/windows/helpers/QtHelper.cmake)
+
 # Choose where runtime binaries (exe/dll) should be installed.
 # Use a single variable to keep Qt + MinGW deploy scripts in sync.
 set(SOLARUSLAUNCHER_RUNTIME_DESTINATION "." CACHE STRING "Install destination for runtime binaries on Windows")
@@ -6,9 +8,6 @@ install(TARGETS ${PROJECT_NAME}
   LIBRARY DESTINATION ${SOLARUSLAUNCHER_RUNTIME_DESTINATION} COMPONENT ${SOLARUSLAUNCHER_COMPONENT_NAME}
   RUNTIME DESTINATION ${SOLARUSLAUNCHER_RUNTIME_DESTINATION} COMPONENT ${SOLARUSLAUNCHER_COMPONENT_NAME}
 )
-
-## Qt runtime deployment.
-include(cmake/windows/helpers/QtHelper.cmake)
 
 # If we are cross-compiling for Windows from Linux with MinGW, windeployqt is not available.
 # We fallback to a minimal deployment that only copies Qt plugins next to the executable.
