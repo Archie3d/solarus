@@ -116,6 +116,41 @@ On Windows, we use [MinGW](https://www.mingw-w64.org), a Unix-like environment t
 
 Currently, there is no code-signing or installer signing process for Windows builds.
 
+#### Setting up a Docker container for cross-compilation
+
+1. On Linux, or on Windows in WSL, install Docker and follow these steps:
+
+   ```sh
+   # Clone the Solarus repository.
+   git clone https://gitlab.com/solarus-games/solarus.git
+   cd solarus
+
+   # Run the container and mount the Solarus directory.
+   docker run --rm -it -v "$PWD":/solarus registry.gitlab.com/solarus-games/solarus-devops/mingw-build-env:20251230
+   ```
+
+2. Now, you are in a shell inside of the container. The solarus repository is mounted to `/solarus`. You need to configure and build the Solarus engine first:
+
+   ```sh
+   # Go to the mounted Solarus directory.
+   cd /solarus
+
+   # This wrapper sets up the toolchain automatically.
+   # It is only needed for the first cmake invocation.
+   x86_64-w64-mingw32-cmake -B build -G Ninja
+
+   # From now on, we can do regular cmake invocations.
+   cmake --build build
+   cmake --install build
+   ```
+
+3. Now, build the Solarus Launcher inside the container:
+
+   ```sh
+   cd launcher
+   x86_64-w64-mingw32-cmake --workflow mingw -DSOLARUSLAUNCHER_BUILD_ENGINE=OFF
+   ```
+
 ### Debian (Ubuntu, etc.)
 
 1. Install dependencies.
