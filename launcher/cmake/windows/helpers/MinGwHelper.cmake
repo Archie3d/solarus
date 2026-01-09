@@ -453,6 +453,7 @@ foreach(DLL IN LISTS RUNTIME_DEPENDENCIES)
   file(INSTALL "${DLL}"
     DESTINATION "${CMAKE_INSTALL_PREFIX}/@MINGW_BIN_DIR@"
     TYPE FILE
+    FOLLOW_SYMLINK_CHAIN
   )
 endforeach()
 message("Done installing MinGW runtime dependencies.")
