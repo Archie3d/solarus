@@ -126,5 +126,6 @@ endif()
 set(CPACK_INSTALL_CMAKE_PROJECTS
   "${CMAKE_BINARY_DIR};solarus-launcher;${SOLARUSLAUNCHER_COMPONENT_NAME};/"
   "${CMAKE_BINARY_DIR}/engine;solarus;solarus_runtime;/"
+  "${CMAKE_BINARY_DIR}/engine;solarus;solarus_data;/"
 )
 

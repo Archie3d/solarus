@@ -10,6 +10,7 @@
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "Qt6_DIR": "/opt/homebrew/opt/qt/lib/cmake/Qt6",
+        "SOLARUSLAUNCHER_BUILD_ENGINE": "ON",
         "CMAKE_PREFIX_PATH": "/opt/homebrew/opt/qt"
       },
       "condition": {
@@ -24,6 +25,7 @@
       "displayName": "Signed macOS",
       "description": "Ninja project for a signed+notarized macOS bundle",
       "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
         "SOLARUSLAUNCHER_DEPLOY_ENABLED": true,
         "SOLARUSLAUNCHER_CODESIGN_ENABLED": true,
         "SOLARUSLAUNCHER_NOTARIZE_ENABLED": true,

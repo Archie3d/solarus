@@ -1,5 +1,3 @@
-set(CPACK_COMPONENTS_ALL ${SOLARUSLAUNCHER_COMPONENT_NAME})
-
 set(SOLARUSLAUNCHER_CPACK_PRETTY_DMG_ENABLED ON CACHE BOOL "Enable DMG customization with AppleScript")
 
 get_target_property(SOLARUSLAUNCHER_BUNDLE_BASENAME ${PROJECT_NAME} OUTPUT_NAME)
@@ -27,10 +25,14 @@ set(CPACK_DMG_BACKGROUND_IMAGE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/cpack/DragNDro
 if(DMG_APPLESCRIPT)
   set(CPACK_DMG_DS_STORE_SETUP_SCRIPT "${DMG_APPLESCRIPT}")
 endif()
-set(CPACK_INSTALL_CMAKE_PROJECTS "${CMAKE_CURRENT_BINARY_DIR};${PROJECT_NAME};${PROJECT_NAME};/")
-# Components.
-set(CPACK_COMPONENTS_ALL ${PROJECT_NAME})
 
+# Skip the license page for macOS DragNDrop installer.
+set(CPACK_DMG_SLA_USE_RESOURCE_FILE_LICENSE OFF)
+
+# Components.
+# Be sure to keep this current target in last position to ensure that codesigning
+# happens after all other components have been installed.
+set(CPACK_COMPONENTS_ALL solarus_runtime solarus_data ${SOLARUSLAUNCHER_COMPONENT_NAME})
 
 # Generate a CMake script that will rename the package after it has been
 # created. This is needed because CPack does not allow to set the package name
@@ -53,7 +55,7 @@ endif()
 # Copy the first file to the renamed file
 execute_process(COMMAND ${CMAKE_COMMAND} -E copy
   "${FIRST_FILE}"
-  "@CMAKE_CURRENT_BINARY_DIR@/@CPACK_RENAMED_MACOS_PACKAGE_FILE_NAME@.dmg"
+  "@CMAKE_CURRENT_BINARY_DIR@/deploy/@CPACK_RENAMED_MACOS_PACKAGE_FILE_NAME@.dmg"
 )
 ]=]
 )
