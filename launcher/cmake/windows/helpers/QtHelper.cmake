@@ -11,61 +11,23 @@ include_guard(GLOBAL)
 function(custom_qt_get_plugins_root OUT_QT_PLUGINS_ROOT)
   set(QT_PLUGINS_ROOT "")
 
-  # Detect if we're on Linux cross-compiling for Windows with MinGW.
-  set(IS_LINUX_MINGW FALSE)
-  if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    set(IS_LINUX_MINGW TRUE)
-  endif()
-
-  if(DEFINED Qt6_DIR)
-    get_filename_component(QT_CMAKE_DIR "${Qt6_DIR}" DIRECTORY)
-    get_filename_component(QT_LIB_DIR "${QT_CMAKE_DIR}" DIRECTORY)
-
-    # On Linux MinGW, Qt plugins are typically at /usr/x86_64-w64-mingw32/lib/qt6/plugins
-    # On Windows (MSYS2/native), Qt plugins are typically at .../share/qt6/plugins
-    if(IS_LINUX_MINGW)
-      set(QT_PLUGINS_ROOT "${QT_LIB_DIR}/qt6/plugins")
-    else()
-      set(QT_SHARE_DIR "${QT_LIB_DIR}/../share/qt6")
-      file(REAL_PATH "${QT_SHARE_DIR}" QT_SHARE_DIR)
-      set(QT_PLUGINS_ROOT "${QT_SHARE_DIR}/plugins")
-    endif()
-
-    # Verify the path exists and contains the platforms directory and qwindows plugin (release or debug).
-    if(NOT EXISTS "${QT_PLUGINS_ROOT}")
-      set(QT_PLUGINS_ROOT "")
-    else()
-      set(QT_PLATFORMS_DIR "${QT_PLUGINS_ROOT}/platforms")
-      if(NOT EXISTS "${QT_PLATFORMS_DIR}")
-        set(QT_PLUGINS_ROOT "")
-      else()
-        if(NOT EXISTS "${QT_PLATFORMS_DIR}/qwindows.dll" AND NOT EXISTS "${QT_PLATFORMS_DIR}/qwindowsd.dll")
-          set(QT_PLUGINS_ROOT "")
-        endif()
-      endif()
+  # Try to get QT_INSTALL_PLUGINS from Qt6::qmake if available.
+  if(TARGET Qt6::qmake)
+    get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
+    if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
+      execute_process(
+        COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_PLUGINS
+        OUTPUT_VARIABLE QT_PLUGINS_ROOT
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+      )
     endif()
   endif()
 
-  # Fallback: try to get the path from the Qt6::Core target location.
-  if((NOT QT_PLUGINS_ROOT OR NOT EXISTS "${QT_PLUGINS_ROOT}") AND TARGET Qt6::Core)
-    get_target_property(QT_CORE_LOC Qt6::Core IMPORTED_LOCATION_RELEASE)
-    if(NOT QT_CORE_LOC)
-      get_target_property(QT_CORE_LOC Qt6::Core IMPORTED_LOCATION)
-    endif()
-    if(QT_CORE_LOC)
-      get_filename_component(QT_BIN_DIR "${QT_CORE_LOC}" DIRECTORY)
-      get_filename_component(QT_PREFIX_DIR "${QT_BIN_DIR}" DIRECTORY)
-
-      # Try Linux MinGW path first, then Windows path.
-      if(IS_LINUX_MINGW)
-        set(QT_PLUGINS_ROOT "${QT_PREFIX_DIR}/lib/qt6/plugins")
-        if(NOT EXISTS "${QT_PLUGINS_ROOT}")
-          set(QT_PLUGINS_ROOT "${QT_PREFIX_DIR}/share/qt6/plugins")
-        endif()
-      else()
-        set(QT_PLUGINS_ROOT "${QT_PREFIX_DIR}/share/qt6/plugins")
-      endif()
-    endif()
+  # Raise an error if not found.
+  if(NOT QT_PLUGINS_ROOT)
+    message(FATAL_ERROR "Qt plugins root directory not found.\n"
+                        "Please ensure Qt is properly installed with plugins.")
   endif()
 
   # Normalize path.
@@ -88,7 +50,6 @@ function(custom_qt_get_translations_dir OUT_QT_TRANSLATIONS_DIR)
 
   # Try to get QT_INSTALL_TRANSLATIONS from Qt6::qmake if available.
   if(TARGET Qt6::qmake)
-    message("Trying to get Qt translations directory from Qt6::qmake target")
     get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
     if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
       execute_process(
