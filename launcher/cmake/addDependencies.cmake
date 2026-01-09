@@ -66,8 +66,11 @@ if(SOLARUSLAUNCHER_BUILD_ENGINE)
   # On Windows packaging, put engine runtime next to the launcher executable
   # and avoid creating a share/ tree for runtime data.
   if(WIN32)
-    set(SOLARUS_EXECUTABLE_INSTALL_DESTINATION "." CACHE PATH "Binary install destination")
-    set(SOLARUS_INSTALL_DATADIR "." CACHE PATH "Solarus data directory")
+    set(SOLARUS_EXECUTABLE_INSTALL_DESTINATION "." CACHE PATH "Binary install destination" FORCE)
+    set(SOLARUS_INSTALL_DATADIR "." CACHE PATH "Solarus data directory" FORCE)
+  elseif(APPLE)
+    # Set install path for macOS bundle - use FORCE to ensure it's always correct
+    set(SOLARUS_INSTALL_DATADIR "${SOLARUSLAUNCHER_DISPLAY_NAME}.app/Contents/Resources/solarus" CACHE PATH "Solarus data directory" FORCE)
   endif()
 
   # Disable tests and CLI build for the engine when building from source.

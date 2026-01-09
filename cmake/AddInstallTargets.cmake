@@ -18,7 +18,7 @@ install(DIRECTORY
 # Install the data directory for the library.
 install(DIRECTORY
   DESTINATION ${SOLARUS_INSTALL_DATADIR}
-  COMPONENT solarus_runtime
+  COMPONENT solarus_data
 )
 
 # Install the SDL game controller database into the data directory.
@@ -26,6 +26,6 @@ if(SOLARUS_GAMECONTROLLERDB_INSTALL)
   install(FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/assets/gamecontrollerdb.txt"
     DESTINATION ${SOLARUS_INSTALL_DATADIR}
-    COMPONENT solarus_runtime
+    COMPONENT solarus_data
   )
 endif()
