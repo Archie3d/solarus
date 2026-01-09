@@ -90,6 +90,7 @@ On Windows, we use [MinGW](https://www.mingw-w64.org), a Unix-like environment t
        mingw-w64-ucrt-x86_64-qt6-base \
        mingw-w64-ucrt-x86_64-qt6-svg \
        mingw-w64-ucrt-x86_64-qt6-tools \
+       mingw-w64-ucrt-x86_64-qt6-translations \
        mingw-w64-x86_64-nsis
    ```
 
