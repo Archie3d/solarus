@@ -11,17 +11,21 @@ include_guard(GLOBAL)
 function(custom_qt_get_plugins_root OUT_QT_PLUGINS_ROOT)
   set(QT_PLUGINS_ROOT "")
 
-  # Try to get QT_INSTALL_PLUGINS from Qt6::qmake if available.
-  if(TARGET Qt6::qmake)
+  # Get the location of qmake.
+  if(DEFINED ENV{QT_QMAKE_EXECUTABLE})
+    set(QT_QMAKE_EXECUTABLE "$ENV{QT_QMAKE_EXECUTABLE}")
+  elseif(TARGET Qt6::qmake)
     get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
-    if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
-      execute_process(
-        COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_PLUGINS
-        OUTPUT_VARIABLE QT_PLUGINS_ROOT
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-      )
-    endif()
+  endif()
+
+  # Try to get QT_INSTALL_PLUGINS from qmake if available.
+  if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
+    execute_process(
+      COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_PLUGINS
+      OUTPUT_VARIABLE QT_PLUGINS_ROOT
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+    )
   endif()
 
   # Raise an error if not found.
@@ -48,17 +52,21 @@ endfunction()
 function(custom_qt_get_translations_dir OUT_QT_TRANSLATIONS_DIR)
   set(QT_TRANSLATIONS_DIR "")
 
-  # Try to get QT_INSTALL_TRANSLATIONS from Qt6::qmake if available.
-  if(TARGET Qt6::qmake)
+  # Get the location of qmake.
+  if(DEFINED ENV{QT_QMAKE_EXECUTABLE})
+    set(QT_QMAKE_EXECUTABLE "$ENV{QT_QMAKE_EXECUTABLE}")
+  elseif(TARGET Qt6::qmake)
     get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
-    if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
-      execute_process(
-        COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_TRANSLATIONS
-        OUTPUT_VARIABLE QT_TRANSLATIONS_DIR
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-      )
-    endif()
+  endif()
+
+  # Try to get QT_INSTALL_TRANSLATIONS from qmake if available.
+  if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
+    execute_process(
+      COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_TRANSLATIONS
+      OUTPUT_VARIABLE QT_TRANSLATIONS_DIR
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+    )
   endif()
 
   # Raise an error if not found.
