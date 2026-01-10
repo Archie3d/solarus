@@ -31,7 +31,13 @@ endfunction()
 #  OUT_RUNTIME: Output variable to store the detected runtime ("UCRT", "CLANG", "MINGW").
 # If detection fails, a fatal error is raised.
 function(mingw_detect_runtime OUT_RUNTIME)
-  # Prefer C compiler path, fallback to C++ compiler or MSYSTEM env.
+  # Get the MinGW runtime from the environment, otherwise detect it for MSYS2.
+  if(DEFINED ENV{MINGW_RUNTIME})
+    set(MINGW_RUNTIME "$ENV{MINGW_RUNTIME}")
+    return()
+  endif()
+
+  # MSYS2: Prefer C compiler path, fallback to C++ compiler or MSYSTEM env.
   set(COMPILER_PATH "${CMAKE_C_COMPILER}")
   if(NOT COMPILER_PATH AND CMAKE_CXX_COMPILER)
     set(COMPILER_PATH "${CMAKE_CXX_COMPILER}")
