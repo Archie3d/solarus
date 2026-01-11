@@ -18,15 +18,15 @@
 
 variables:
   IMAGE_REPOSITORY: registry.gitlab.com/solarus-games/solarus-devops
-  IMAGE_VERSION: 20250217
+  IMAGE_VERSION: 20251230
   GIT_DEPTH: 10
   FORCE_DOCS_DEPLOY:
     description: Set to a non-empty value to force creation of the `docs-deploy` job.
 
 stages:
-  - build-engine
+  - build
   - test
-  - install-engine
+  - install
   - build-clients
   - package
   - deploy
@@ -34,7 +34,7 @@ stages:
 #------------------------------------------------------------------------------------
 # Template for Generic Build Jobs
 #
-# An artifact is generated with the contents of the `build` directory that
+# An artifact is generated with the contents of the chosen build directory that
 # expires one week after creation unless the pipeline is for the most recent
 # commit on a branch or tag.
 #
@@ -42,19 +42,19 @@ stages:
 # flags to use in CMake during build system generation (default: unset).
 
 .build:
-  stage: build-engine
+  stage: build
   before_script:
     - export CCACHE_BASEDIR=$CI_PROJECT_DIR
     - export CCACHE_DIR=$CI_PROJECT_DIR/ccache
     - export CCACHE_COMPILERCHECK=content
     - ccache --show-stats
   script:
-    - $CMAKE_GEN_CMD -B build $CMAKE_GEN_FLAGS
-    - $CMAKE_CMD --build build
+    - $CMAKE_GEN_CMD -S $CMAKE_GEN_SOURCE_DIR -B $CMAKE_GEN_BUILD_DIR $CMAKE_GEN_FLAGS
+    - $CMAKE_CMD --build $CMAKE_GEN_BUILD_DIR
   artifacts:
     name: $CI_JOB_NAME
     paths:
-      - build
+      - $CMAKE_GEN_BUILD_DIR
     expire_in: 1 week
   cache:
     key: $CI_JOB_NAME-$CI_COMMIT_REF_SLUG
@@ -68,6 +68,9 @@ stages:
       -DCMAKE_C_COMPILER_LAUNCHER=ccache
       -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
       $CMAKE_GEN_EXTRA_FLAGS
+    CMAKE_GEN_SOURCE_DIR: $CI_PROJECT_DIR
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/build
+    CMAKE_GENERATOR: Ninja
     CMAKE_CMD: cmake
 
 #------------------------------------------------------------------------------------
@@ -78,9 +81,9 @@ stages:
 # commit on a branch or tag.
 
 .install:
-  stage: install-engine
+  stage: install
   script:
-    - $CMAKE_CMD --install build --strip
+    - $CMAKE_CMD --install $CMAKE_GEN_BUILD_DIR --strip
   artifacts:
     name: $CI_JOB_NAME
     paths:
@@ -88,11 +91,35 @@ stages:
     expire_in: 1 month
   variables:
     CMAKE_CMD: cmake
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/build
+
+#------------------------------------------------------------------------------------
+# Template for Generic Package Jobs
+#
+# An artifact is generated with the contents of the 'deploy' directory inside of the
+# chosen build directory that expires one month after creation unless the
+# pipeline is for the most recent commit on a branch or tag.
+
+.package:
+  stage: package
+  script:
+    - $CPACK_CMD --config $CMAKE_GEN_BUILD_DIR/CPackConfig.cmake
+  artifacts:
+    name: $CI_JOB_NAME
+    paths:
+      - $CMAKE_GEN_BUILD_DIR/deploy
+    exclude:
+      - $CMAKE_GEN_BUILD_DIR/deploy/_CPack_Packages
+      - $CMAKE_GEN_BUILD_DIR/deploy/_CPack_Packages/**/*
+    expire_in: 1 month
+  variables:
+    CPACK_CMD: cpack
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/build
 
 #------------------------------------------------------------------------------------
 # ENGINE - Linux Build Job (64-bit)
 
-engine-linux-build:
+linux-build:
   extends: .build
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
   variables:
@@ -102,7 +129,7 @@ engine-linux-build:
 #------------------------------------------------------------------------------------
 # ENGINE - Linux without LuaJIT Build Job (64-bit)
 
-engine-linux-noluajit-build:
+linux-noluajit-build:
   extends: .build
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
   variables:
@@ -113,7 +140,7 @@ engine-linux-noluajit-build:
 #------------------------------------------------------------------------------------
 # ENGINE - MinGW Build Job (64-bit)
 
-engine-mingw-x64-build:
+mingw-x64-build:
   extends: .build
   image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
   variables:
@@ -122,7 +149,7 @@ engine-mingw-x64-build:
 #------------------------------------------------------------------------------------
 # ENGINE - MinGW without LuaJIT Build Job (64-bit)
 
-engine-mingw-x64-noluajit-build:
+mingw-x64-noluajit-build:
   extends: .build
   image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
   variables:
@@ -138,8 +165,8 @@ engine-mingw-x64-noluajit-build:
 # most recent commit on a branch or tag.
 
 docs-build:
-  stage: build-engine
-  image: $IMAGE_REPOSITORY/docs-build-env:20250322  # will be configured in envvar later
+  stage: build
+  image: $IMAGE_REPOSITORY/docs-build-env:$IMAGE_VERSION
   script:
     - cd doc
     - mkdocs build --site-dir public
@@ -155,142 +182,105 @@ docs-build:
 #------------------------------------------------------------------------------------
 # ENGINE - Linux Test Job (64-bit)
 
-engine-linux-test:
+linux-test:
   stage: test
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
   dependencies:
-    - engine-linux-build
+    - linux-build
   script:
-    - xvfb-run -a --server-args "-screen 0 640x480x24" -e /dev/stderr
-        ctest --test-dir build -V
+    - xvfb-run -a -e /dev/stderr -- ctest --test-dir $CI_PROJECT_DIR/build -V
 
 #------------------------------------------------------------------------------------
 # ENGINE - Linux Staging Install Job (64-bit)
 
-engine-linux-install:
+linux-install:
   extends: .install
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
   dependencies:
-    - engine-linux-build
+    - linux-build
 
 #------------------------------------------------------------------------------------
 # ENGINE - MinGW Staging Install Job (64-bit)
 
-engine-mingw-x64-install:
+mingw-x64-install:
   extends: .install
   image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
   dependencies:
-    - engine-mingw-x64-build
+    - mingw-x64-build
 
 #------------------------------------------------------------------------------------
 # EDITOR - Linux Build Job (64-bit)
 
 editor-linux-build:
-  before_script:
-    - cd editor
   extends: .build
   stage: build-clients
-  artifacts:
-    paths:
-      - editor/build
-  dependencies:
-    - engine-linux-install
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
+  dependencies:
+    - linux-install
+  variables:
+    CMAKE_GEN_SOURCE_DIR: $CI_PROJECT_DIR/editor
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/editor/build
 
 #------------------------------------------------------------------------------------
 # EDITOR - MinGW Build Job (64-bit)
 
 editor-mingw-x64-build:
-  before_script:
-    - cd editor
   extends: .build
   stage: build-clients
   image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
   dependencies:
-    - engine-mingw-x64-install
+    - mingw-x64-install
   variables:
     CMAKE_GEN_CMD: x86_64-w64-mingw32-cmake  
+    CMAKE_GEN_SOURCE_DIR: $CI_PROJECT_DIR/editor
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/editor/build
 
 #------------------------------------------------------------------------------------
 # LAUNCHER - Linux Build Job (64-bit)
 
 launcher-linux-build:
-  before_script:
-    - cd launcher
   extends: .build
   stage: build-clients
-  artifacts:
-    paths:
-      - launcher/build
-  dependencies:
-    - engine-linux-install
   image: $IMAGE_REPOSITORY/linux-build-env:$IMAGE_VERSION
+  dependencies:
+    - linux-install
+  variables:
+    CMAKE_GEN_SOURCE_DIR: $CI_PROJECT_DIR/launcher
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/launcher/build
+    CMAKE_GEN_EXTRA_FLAGS: >-
+      -DSOLARUSLAUNCHER_BUILD_ENGINE=OFF
 
 #------------------------------------------------------------------------------------
 # LAUNCHER - MinGW Build Job (64-bit)
 
 launcher-mingw-x64-build:
-  before_script:
-    - cd launcher
   extends: .build
   stage: build-clients
   image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
   dependencies:
-    - engine-mingw-x64-install
+    - mingw-x64-install
   variables:
-    CMAKE_GEN_CMD: x86_64-w64-mingw32-cmake 
+    CMAKE_GEN_CMD: x86_64-w64-mingw32-cmake
+    CMAKE_GEN_SOURCE_DIR: $CI_PROJECT_DIR/launcher
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/launcher/build
+    CMAKE_GEN_EXTRA_FLAGS: >-
+      -DSOLARUSLAUNCHER_BUILD_ENGINE=OFF
 
 #------------------------------------------------------------------------------------
-# MinGW Package Job (64-bit)
-#
-# An artifact is generated with binaries, libraries and assets required to
-# run the Solarus Engine that expires one month after creation unless the
-# pipeline is for the most recent commit on a branch or tag.
-#
-# The generated packages are named `<package-prefix>-<commit-hash>.zip` for
-# non-releases (based on commits) or `<package-prefix>-<tag-name>.zip` for
-# releases (based on tags). Text files are newline-converted for Windows.
+# LAUNCHER - MinGW Package Job (64-bit)
 
-engine-mingw-x64-package:
-  stage: package
+launcher-mingw-w64-package:
+  extends: .package
   image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
   dependencies:
-    - engine-mingw-x64-install
-  before_script:
-    - PACKAGE_REF=${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
-    - PACKAGE=$PACKAGE_NAME-$PACKAGE_REF-$PACKAGE_PLATFORM-$PACKAGE_ARCH.zip
-    - 'echo "Package: $PACKAGE"'
-  script:
-    - mingw_make_pkg.sh $ARCH $PACKAGE $BASE_DIR $BINARIES
-    - if [[ -n $EXTRAS ]]; then pkg_add.sh $PACKAGE $BASE_DIR $EXTRAS; fi
-    - if [[ -n $TEXT_FILES ]]; then
-        unix2dos -k -o $TEXT_FILES;
-        pkg_add.sh $PACKAGE . $TEXT_FILES;
-      fi
-    # START-HOTFIX: ensure that the LuaJIT library is used in the package
-    - cp /usr/$ARCH-w64-mingw32/bin/luajit-2.1.dll lua51.dll
-    - pkg_add.sh $PACKAGE $BASE_DIR lua51.dll
-    # END-HOTFIX: will be properly fixed in mingw_make_pkg.sh later
-  artifacts:
-    name: $CI_JOB_NAME
-    paths:
-      - $PACKAGE_NAME-*-$PACKAGE_PLATFORM-$PACKAGE_ARCH.zip
-    expire_in: 1 month
+    - mingw-x64-install
+    - launcher-mingw-x64-build
   variables:
-    ARCH: x86_64
-    BASE_DIR: solarus
-    PACKAGE_NAME: solarus-cli
-    PACKAGE_PLATFORM: windows
-    PACKAGE_ARCH: x64
-    BINARIES: >-
-      staging/bin/libsolarus.dll
-      staging/bin/solarus-run.exe
-    EXTRAS: >-
-      staging/share/solarus/gamecontrollerdb.txt
-    TEXT_FILES: >-
-      changelog.md
-      license
-      license-details.md
+    CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/launcher/build
+    MINGW_PREFIX: /usr/x86_64-w64-mingw32
+    MINGW_RUNTIME: UCRT
+    MINGW_EXTRA_DLLS: /usr/x86_64-w64-mingw32/bin/luajit-2.1.dll,lua51.dll
+    QT_QMAKE_EXECUTABLE: /usr/x86_64-w64-mingw32/lib/qt6/bin/qmake
 
 #------------------------------------------------------------------------------------
 # Documentation Deploy Job
