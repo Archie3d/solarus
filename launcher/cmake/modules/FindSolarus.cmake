@@ -1,9 +1,10 @@
 # - Find Solarus
-# Find the Solarus includes and library.
+# Find the Solarus includes, library and data files.
 # Does not look for the Solarus GUI library.
 #
-#  SOLARUS_INCLUDE_DIRS   - where to find solarus headers.
+#  SOLARUS_INCLUDE_DIRS   - Where to find solarus headers.
 #  SOLARUS_LIBRARIES      - List of libraries when using libsolarus.
+#  SOLARUS_DATA_DIR       - Where to find solarus data files.
 #  SOLARUS_VERSION_STRING -
 #    Human-readable string containing the version of Solarus.
 #
@@ -43,6 +44,22 @@ find_library(SOLARUS_LIBRARY
     lib64
 )
 
+# Try to find the Solarus data files.
+find_path(SOLARUS_DATA_DIR
+  NAMES
+    gamecontrollerdb.txt
+  HINTS
+    ${SOLARUS_DIR}
+    $ENV{SOLARUS_DIR}
+  PATHS
+    /sw # Fink
+    /opt/local # DarwinPorts
+    /opt/csw # Blastwave
+    /opt
+  PATH_SUFFIXES
+    share/solarus
+)
+
 # Extract Solarus version data from config header.
 if(SOLARUS_INCLUDE_DIR AND EXISTS "${SOLARUS_INCLUDE_DIR}/solarus/core/config.h")
   file(STRINGS "${SOLARUS_INCLUDE_DIR}/solarus/core/config.h" SOLARUS_VERSION_DATA
@@ -70,6 +87,7 @@ find_package_handle_standard_args(Solarus
   REQUIRED_VARS
     SOLARUS_INCLUDE_DIR
     SOLARUS_LIBRARY
+    SOLARUS_DATA_DIR
   VERSION_VAR
     SOLARUS_VERSION_STRING
 )
@@ -94,6 +112,7 @@ endif()
 
 # Mark cache variables as advanced.
 mark_as_advanced(
-  SOLARUS_LIBRARY
   SOLARUS_INCLUDE_DIR
+  SOLARUS_LIBRARY
+  SOLARUS_DATA_DIR
 )

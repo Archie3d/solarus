@@ -120,11 +120,17 @@ else()
   set(CPACK_COMPONENTS_ALL ${SOLARUSLAUNCHER_COMPONENT_NAME})
 endif()
 
-# Limit multi-project install to required components only (runtime-only for engine).
-# Format: <build_dir>;<project_name>;<component>;</install_dir>
-set(CPACK_INSTALL_CMAKE_PROJECTS
-  "${CMAKE_BINARY_DIR};solarus-launcher;${SOLARUSLAUNCHER_COMPONENT_NAME};/"
-  "${CMAKE_BINARY_DIR}/engine;solarus;solarus_runtime;/"
-  "${CMAKE_BINARY_DIR}/engine;solarus;solarus_data;/"
-)
-
+if(SOLARUSLAUNCHER_BUILD_ENGINE)
+  # Limit multi-project install to required components only (runtime-only for engine).
+  # Format: <build_dir>;<project_name>;<component>;</install_dir>
+  set(CPACK_INSTALL_CMAKE_PROJECTS
+    "${CMAKE_BINARY_DIR};solarus-launcher;${SOLARUSLAUNCHER_COMPONENT_NAME};/"
+    "${CMAKE_BINARY_DIR}/engine;solarus;solarus_runtime;/"
+    "${CMAKE_BINARY_DIR}/engine;solarus;solarus_data;/"
+  )
+else()
+  # Include installed engine data files when using a pre-built engine installation.
+  # Note: the trailing slash in the source directory is required to copy the filetree
+  # that is inside and not the directory itself into the destination. Do not remove.
+  install(DIRECTORY "${SOLARUS_DATA_DIR}/" DESTINATION .)
+endif()
