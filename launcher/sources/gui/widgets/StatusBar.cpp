@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/StatusBar.h>
+#include <gui/widgets/StatusBar.h>
 
 #include <quests/QuestListModel.h>
-#include <Utils.h>
-#include <BasicUpdater.h>
-#include <Controller.h>
+#include <gui/Utils.h>
+#include <gui/BasicUpdater.h>
+#include <gui/Controller.h>
 #include <SolarusLauncherConfig.h>
 
 #include <QApplication>

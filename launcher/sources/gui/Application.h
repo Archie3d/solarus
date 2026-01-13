@@ -4,7 +4,7 @@
 #include <QApplication>
 
 #include <oclero/QtAppInstanceManager.hpp>
-#include <widgets/MainWindow.h>
+#include <gui/widgets/MainWindow.h>
 
 #include <memory>
 
@@ -19,7 +19,7 @@ class Controller;
  * @brief Configures the QApplication metadata.
  * Must be done before creating the QApplication instance.
  */
-void configureQApplication();
+void configureQGuiApplication();
 
 /**
  * @brief The Solarus Launcher application.

@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/MainWindow.h>
+#include <gui/widgets/MainWindow.h>
 
-#include <widgets/Console.h>
-#include <widgets/MessageBox.h>
-#include <widgets/PreferencesWindow.h>
-#include <widgets/StatusBar.h>
-#include <widgets/CustomSplitter.h>
-#include <widgets/BottomPanel.h>
-#include <widgets/ToolBar.h>
-#include <widgets/MenuBar.h>
-#include <widgets/QuestListView.h>
-#include <widgets/QuestPropertiesPanel.h>
-#include <widgets/DropArea.h>
+#include <gui/widgets/Console.h>
+#include <gui/widgets/MessageBox.h>
+#include <gui/widgets/PreferencesWindow.h>
+#include <gui/widgets/StatusBar.h>
+#include <gui/widgets/CustomSplitter.h>
+#include <gui/widgets/BottomPanel.h>
+#include <gui/widgets/ToolBar.h>
+#include <gui/widgets/MenuBar.h>
+#include <gui/widgets/QuestListView.h>
+#include <gui/widgets/QuestPropertiesPanel.h>
+#include <gui/widgets/DropArea.h>
 
 #include <quests/QuestListModel.h>
 #include <quests/QuestRunner.h>
 
-#include <BasicUpdater.h>
-#include <Utils.h>
-#include <Preferences.h>
-#include <Controller.h>
+#include <gui/BasicUpdater.h>
+#include <gui/Utils.h>
+#include <common/Preferences.h>
+#include <gui/Controller.h>
 
 #include <QApplication>
 #include <QVBoxLayout>

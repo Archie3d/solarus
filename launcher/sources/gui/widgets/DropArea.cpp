@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/DropArea.h>
-#include <Utils.h>
+#include <gui/widgets/DropArea.h>
+#include <gui/Utils.h>
 
 #include <oclero/qlementine/style/QlementineStyle.hpp>
 #include <oclero/qlementine/utils/ColorUtils.hpp>

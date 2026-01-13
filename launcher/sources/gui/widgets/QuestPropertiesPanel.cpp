@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/QuestPropertiesPanel.h>
+#include <gui/widgets/QuestPropertiesPanel.h>
 
 #include <quests/QuestData.h>
 #include <quests/QuestListModel.h>

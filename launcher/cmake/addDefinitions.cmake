@@ -20,6 +20,7 @@ set(SOLARUSLAUNCHER_LINKS_HELP "https://docs.solarus-games.org")
 set(SOLARUSLAUNCHER_LINKS_DONATION "https://www.solarus-games.org/about/donate/")
 set(SOLARUSLAUNCHER_UPDATE_ENDPOINT "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/releases/permalink/latest")
 set(SOLARUSLAUNCHER_QM_PREFIX "${PROJECT_NAME}")
+set(SOLARUSLAUNCHER_QUESTS_UPDATE_ENDPOINT "https://solarus-games.org/games/index.json")
 
 set(SOLARUSLAUNCHER_DOCUMENT_NAME "Solarus Quest")
 set(SOLARUSLAUNCHER_DOCUMENT_EXTENSION "solarus")

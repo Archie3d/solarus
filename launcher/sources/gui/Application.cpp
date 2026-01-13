@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <Application.h>
+#include <gui/Application.h>
 
 #include <oclero/QtAppInstanceManager.hpp>
 
 #include <oclero/qlementine.hpp>
 #include <oclero/qlementine/icons/QlementineIcons.hpp>
 
-#include <widgets/MainWindow.h>
+#include <gui/widgets/MainWindow.h>
 #include <Controller.h>
 #include <SolarusLauncherConfig.h>
 
@@ -14,12 +14,12 @@
 #include <QFileInfo>
 
 namespace solarus::launcher {
-void configureQApplication() {
-  QGuiApplication::setApplicationName(SOLARUSLAUNCHER_DISPLAY_NAME);
+void configureQGuiApplication() {
+  QCoreApplication::setApplicationName(SOLARUSLAUNCHER_DISPLAY_NAME);
   QGuiApplication::setApplicationDisplayName(SOLARUSLAUNCHER_DISPLAY_NAME);
-  QGuiApplication::setOrganizationName(SOLARUSLAUNCHER_ORGANISATION);
-  QGuiApplication::setOrganizationDomain(SOLARUSLAUNCHER_ORGANISATION_DOMAIN);
-  QGuiApplication::setApplicationVersion(SOLARUSLAUNCHER_VERSION);
+  QCoreApplication::setOrganizationName(SOLARUSLAUNCHER_ORGANISATION);
+  QCoreApplication::setOrganizationDomain(SOLARUSLAUNCHER_ORGANISATION_DOMAIN);
+  QCoreApplication::setApplicationVersion(SOLARUSLAUNCHER_VERSION);
   QGuiApplication::setDesktopFileName(SOLARUSLAUNCHER_APP_IDENTIFIER);
 }
 

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/ToolBar.h>
+#include <gui/widgets/ToolBar.h>
 
 #include <quests/QuestListModel.h>
 #include <quests/QuestRunner.h>
-#include <Utils.h>
-#include <BasicUpdater.h>
-#include <Preferences.h>
-#include <Controller.h>
+#include <gui/Utils.h>
+#include <gui/BasicUpdater.h>
+#include <common/Preferences.h>
+#include <gui/Controller.h>
 
 #include <QApplication>
 #include <QPushButton>

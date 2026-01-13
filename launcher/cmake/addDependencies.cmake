@@ -60,6 +60,20 @@ set_target_properties(QtAppInstanceManager
 
 # ------------------------------------------------------------------------------
 
+# QtUpdater: a library to handle application updates.
+FetchContent_Declare(qtupdater
+  GIT_REPOSITORY "https://github.com/oclero/qtupdater.git"
+  GIT_TAG v2.0.0
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(qtupdater)
+set_target_properties(QtUpdater
+  PROPERTIES
+    FOLDER dependencies
+)
+
+# ------------------------------------------------------------------------------
+
 # Solarus: the engine.
 # If this flag is set, CMake will download Solarus from its git repository
 # instead of using a locally pre-built version.

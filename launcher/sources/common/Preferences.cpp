@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <Preferences.h>
+#include <common/Preferences.h>
 
 #include <QGuiApplication>
 #include <QStandardPaths>

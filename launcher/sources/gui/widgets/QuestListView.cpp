@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/QuestListView.h>
+#include <gui/widgets/QuestListView.h>
 
-#include <Utils.h>
-#include <Preferences.h>
-#include <Controller.h>
+#include <gui/Utils.h>
+#include <common/Preferences.h>
+#include <gui/Controller.h>
 #include <quests/QuestListItemDelegate.h>
 #include <quests/QuestListModel.h>
 #include <quests/QuestRunner.h>

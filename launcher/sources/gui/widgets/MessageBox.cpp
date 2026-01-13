@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/MessageBox.h>
+#include <gui/widgets/MessageBox.h>
 
 #include <Utils.h>
 

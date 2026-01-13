@@ -83,6 +83,7 @@ target_link_libraries(${PROJECT_NAME}
     qlementine-icons
     solarus
     oclero::QtAppInstanceManager
+    oclero::QtUpdater
 )
 
 set(COMPONENT_NAME "${PROJECT_NAME}")

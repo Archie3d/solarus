@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/CustomSplitter.h>
+#include <gui/widgets/CustomSplitter.h>
 
 #include <QSplitterHandle>
 #include <QMouseEvent>

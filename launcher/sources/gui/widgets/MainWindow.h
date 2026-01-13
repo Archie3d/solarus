@@ -4,7 +4,7 @@
 #include <QWidget>
 #include <QPointer>
 
-#include <Controller.h>
+#include <gui/Controller.h>
 
 namespace oclero::qlementine {
 class Expander;

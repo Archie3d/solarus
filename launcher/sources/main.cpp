@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <Application.h>
+#include <gui/Application.h>
+#include <cli/CliApplication.h>
 
 #include <solarus/core/Arguments.h>
 #include <solarus/core/Debug.h>
 #include <solarus/core/MainLoop.h>
 
 #include <SolarusLauncherConfig.h>
+
+#include <QCoreApplication>
+#include <QTimer>
 
 #include <string>
 #include <iostream>
@@ -18,19 +22,19 @@
  */
 int runGUI(int argc, char* argv[]) {
   // Run the QApplication event loop.
-  solarus::launcher::configureQApplication();
+  solarus::launcher::configureQGuiApplication();
   solarus::launcher::Application app(argc, argv);
 
   return app.exec();
 }
 
 /**
- * @brief Runs the Solarus Launcher as a CLI, i.e. takes a quest file as argument.
+ * @brief Runs the Solarus engine with a quest file as argument.
  * @param argc The number of arguments.
  * @param argv The arguments.
  * @return int The exit status.
  */
-int runCLI(int argc, char* argv[]) {
+int runEngine(int argc, char* argv[]) {
   Solarus::Debug::set_abort_on_die(true);
   Solarus::Debug::set_show_popup_on_die(false);
 
@@ -42,6 +46,19 @@ int runCLI(int argc, char* argv[]) {
 }
 
 /**
+ * @brief Runs the Solarus Launcher CLI.
+ * @param argc The number of arguments.
+ * @param argv The arguments.
+ * @return int The exit status.
+ */
+int runCLI(int argc, char* argv[]) {
+  // Run the QCoreApplication event loop and exit immediately when done.
+  solarus::launcher::configureQCoreApplication();
+  solarus::launcher::CliApplication app(argc, argv);
+  return app.exec();
+}
+
+/**
  * @brief Prints the help message.
  * @param argc The number of arguments.
  * @param argv The arguments.
@@ -49,7 +66,16 @@ int runCLI(int argc, char* argv[]) {
  */
 int printHelp(int argc, char* argv[]) {
   const auto binary_name = std::string{ (argc > 0) ? argv[0] : solarus::launcher::SOLARUSLAUNCHER_EXECUTABLE_NAME };
-  std::cout << "Usage:\n" << binary_name << " [--version] [--help] [<path/to/quest.solarus>]" << std::endl;
+  std::cout << "Usage:\n"
+            << "  " << binary_name << " [--version] [--help]\n"
+            << "  " << binary_name << " [<path/to/quest.solarus>]\n"
+            << "  " << binary_name << " --update\n"
+            << "  " << binary_name << " --upgrade\n"
+            << "\n"
+            << "Commands:\n"
+            << "  --update   Check for quest updates\n"
+            << "  --upgrade  Download and install quest updates\n"
+            << std::endl;
   return EXIT_SUCCESS;
 }
 
@@ -75,8 +101,10 @@ int main(int argc, char** argv) {
       return printHelp(argc, argv);
     } else if (arg1 == "--version" || arg1 == "-v") {
       return printVersion();
-    } else {
+    } else if (arg1 == "--update" || arg1 == "--upgrade") {
       return runCLI(argc, argv);
+    } else {
+      return runEngine(argc, argv);
     }
   } else {
     return runGUI(argc, argv);

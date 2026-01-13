@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/PreferencesWindow.h>
+#include <gui/widgets/PreferencesWindow.h>
 
-#include <Preferences.h>
-#include <Utils.h>
-#include <Controller.h>
-#include <Common.h>
+#include <common/Preferences.h>
+#include <gui/Utils.h>
+#include <gui/Controller.h>
+#include <gui/Common.h>
 
 #include <QApplication>
 #include <QBoxLayout>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <widgets/Console.h>
+#include <gui/widgets/Console.h>
 
 #include <quests/QuestRunner.h>
 
