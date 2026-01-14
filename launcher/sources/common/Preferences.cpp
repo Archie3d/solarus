@@ -4,7 +4,7 @@
 #include <QGuiApplication>
 #include <QStandardPaths>
 
-#include <Common.h>
+#include <gui/Common.h>
 
 namespace solarus::launcher {
 namespace {
