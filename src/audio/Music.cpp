@@ -16,11 +16,11 @@
  */
 
 #include "solarus/audio/ALWrapper.h"
-#include "solarus/audio/ItDecoder.h"
 #include "solarus/audio/Music.h"
 #include "solarus/audio/MusicSystem.h"
-#include "solarus/audio/OggDecoder.h"
-#include "solarus/audio/SpcDecoder.h"
+#include "solarus/audio/decoders/ItDecoder.h"
+#include "solarus/audio/decoders/OggDecoder.h"
+#include "solarus/audio/decoders/SpcDecoder.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/QuestFiles.h"
 #include "solarus/lua/LuaContext.h"
@@ -109,7 +109,6 @@ MusicPtr Music::create(const std::string& music_id) {
  * \brief Performs the loading of music into memory
  */
 void Music::load(const std::string& music_id) {
-  Sound::check_openal_clean_state("Music::load");
   // Detect format from file_name
   std::string file_name;
   MusicSystem::find_music_file(music_id, file_name, format);
@@ -342,22 +341,17 @@ bool Music::update_playing() {
  */
 void Music::notify_device_disconnected() {
 
-  Sound::check_openal_clean_state("Music::notify_device_disconnected beginning");
-
   // All sources and buffers are already destroyed by OpenAL at this point.
   source = AL_NONE;
   for (int i = 0; i < nb_buffers; ++i) {
     buffers[i] = AL_NONE;
   }
-  Sound::check_openal_clean_state("Music::notify_device_disconnected end");
 }
 
 /**
  * \brief Notifies this music that the audio device was reconnected.
  */
 void Music::notify_device_reconnected() {
-
-  Sound::check_openal_clean_state("Music::notify_device_reconnected beginning");
 
   if (buffers[0] == AL_NONE) {
     // Recreate a source and buffers.
@@ -388,7 +382,6 @@ void Music::notify_device_reconnected() {
     }
     ALWrapper::play_source(source);
   }
-  Sound::check_openal_clean_state("Music::notify_device_reconnected end");
 }
 
 /**
@@ -404,8 +397,6 @@ void Music::notify_global_volume_changed() {
  * \param nb_samples number of samples to write
  */
 void Music::decode_spc(ALuint destination_buffer, ALsizei nb_samples) {
-
-  Sound::check_openal_clean_state("Music::decode_spc");
 
   // decode the SPC data
   std::vector<ALushort> raw_data(nb_samples);
@@ -431,8 +422,6 @@ void Music::decode_spc(ALuint destination_buffer, ALsizei nb_samples) {
  * \param nb_samples number of samples to write
  */
 void Music::decode_it(ALuint destination_buffer, ALsizei nb_samples) {
-
-  Sound::check_openal_clean_state("Music::decode_it");
 
   // Decode the IT data.
   std::vector<ALushort> raw_data(nb_samples);
@@ -479,8 +468,6 @@ bool Music::start() {
   if (!MusicSystem::is_initialized()) {
     return false;
   }
-
-  Sound::check_openal_clean_state("Music::start");
 
   // First time: find the file.
   if (file_name.empty()) {
@@ -563,8 +550,6 @@ void Music::stop() {
     return;
   }
 
-  Sound::check_openal_clean_state("Music::stop beginning");
-
   // Release the callback if any.
   callback_ref.clear();
 
@@ -599,8 +584,7 @@ void Music::stop() {
   ALWrapper::get_source_int(source, AL_BUFFERS_QUEUED, &nb_queued);
 
   if (nb_queued > 0) {
-    alSourceUnqueueBuffers(source, 1, queued_buffers);
-    alGetError();
+    ALWrapper::unqueue_source_buffers(source, 1, queued_buffers);
     // OpenAL Soft refuses to unqueue buffers that were just queued but this is fine,
     // they will still deleted properly in alDeleteBuffers().
   }

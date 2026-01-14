@@ -26,24 +26,27 @@ namespace Solarus {
 class ALWrapper {
   public:
     // Buffers
-    static void generate_buffers(ALsizei n, ALuint *buffers);
-    static void delete_buffers(ALsizei n, const ALuint *buffers);
-    static void set_buffer_data(ALuint buffer, ALenum format, const ALvoid *data, ALsizei size, ALsizei samplerate);
-    static void queue_source_buffers(ALuint source, ALsizei nb, const ALuint *buffers);
-    static void unqueue_source_buffers(ALuint source, ALsizei nb, ALuint *buffers);
+    static ALenum generate_buffers(ALsizei n, ALuint *buffers);
+    static ALenum delete_buffers(ALsizei n, const ALuint *buffers);
+    static ALenum set_buffer_data(ALuint buffer, ALenum format, const ALvoid *data, ALsizei size, ALsizei samplerate);
+    static ALenum queue_source_buffers(ALuint source, ALsizei nb, const ALuint *buffers);
+    static ALenum unqueue_source_buffers(ALuint source, ALsizei nb, ALuint *buffers);
 
     // Sources
-    static void generate_sources(ALsizei n, ALuint *sources);
-    static void delete_sources(ALsizei n, const ALuint *sources);
-    static void get_source_int(ALuint source, ALenum param, ALint *value);
-    static void set_source_float(ALuint source, ALenum param, ALfloat value);
-    static void play_source(ALuint source);
-    static void pause_source(ALuint source);
-    static void stop_source(ALuint source);
+    static ALenum generate_sources(ALsizei n, ALuint *sources);
+    static ALenum delete_sources(ALsizei n, const ALuint *sources);
+    static ALenum get_source_int(ALuint source, ALenum param, ALint *value);
+    static ALenum set_source_int(ALuint source, ALenum param, ALint value);
+    static ALenum set_source_float(ALuint source, ALenum param, ALfloat value);
+    static ALenum set_source_vector3(ALuint source, ALenum param, ALfloat x, ALfloat y, ALfloat z);
+    static ALenum set_listener_float(ALenum param, ALfloat value);
+    static ALenum play_source(ALuint source);
+    static ALenum pause_source(ALuint source);
+    static ALenum stop_source(ALuint source);
 
   private:
     static void clean_errors();
-    static void check_for_errors(const std::string& message);
+    static ALenum check_for_errors(const std::string& message);
 };
 
 } // namespace Solarus
