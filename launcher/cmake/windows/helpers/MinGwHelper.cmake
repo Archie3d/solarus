@@ -339,17 +339,13 @@ function(mingw_resolve_runtime_deps)
           NAMES "${DLL}" "lib${DLL}" "lib_${DLL}"
           PATHS
             "$ENV{MINGW_PREFIX}"
-            "${CXX_PREFIX}"
             "${BINARY_DIR}"
-            "${CMAKE_BINARY_DIR}"
-            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
-            "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}"
             "${CMAKE_INSTALL_PREFIX}"
+            "${CMAKE_STAGING_PREFIX}"
             ${EXTRA_DIRS}
           PATH_SUFFIXES
             bin
             .
-          HINTS "${CXX_DIR}"
           REQUIRED
         )
 
@@ -440,8 +436,9 @@ function(mingw_generate_deploy_script)
 # Resolve and install MinGW dependencies for the target executable.
 include("@CMAKE_CURRENT_SOURCE_DIR@/cmake/windows/helpers/MinGwHelper.cmake")
 
-# At the moment when this script is run, CMAKE_CURRENT_BINARY_DIR may not be defined,
-# so we set a fixed variable to point to the binary directory of this script.
+# At the moment when this script is run, the following variables may not be defined,
+# so we set fixed variables to point to the corresponding variables of this script.
+set(CMAKE_STAGING_PREFIX "@CMAKE_STAGING_PREFIX@")
 set(MINGW_DEPLOY_BINARY_DIR "@CMAKE_CURRENT_BINARY_DIR@")
 
 mingw_resolve_runtime_deps(
