@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <remote/QuestUpdater.h>
 
-#include <oclero/qtupdater/Downloader.hpp>
+#include <oclero/qtupdater/Downloader.h>
 
 #include <QFile>
 #include <QFileInfo>

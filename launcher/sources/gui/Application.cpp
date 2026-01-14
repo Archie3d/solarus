@@ -7,7 +7,7 @@
 #include <oclero/qlementine/icons/QlementineIcons.hpp>
 
 #include <gui/widgets/MainWindow.h>
-#include <Controller.h>
+#include <gui/Controller.h>
 #include <SolarusLauncherConfig.h>
 
 #include <QFileOpenEvent>

@@ -49,6 +49,8 @@ private:
   void doUpdate();
   void doUpgrade();
   void upgradeNext();
+  void exitWithCodeAndMessage(int exitCode, const QString& message = QString());
+  void printMessage(const QString& message);
 
   Command _command{ Command::None };
   bool _localLoaded{ false };

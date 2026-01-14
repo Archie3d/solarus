@@ -6,8 +6,8 @@
 #include <quests/QuestListModel.h>
 #include <gui/widgets/MessageBox.h>
 #include <gui/widgets/PreferencesWindow.h>
-#include <Utils.h>
-#include <BasicUpdater.h>
+#include <gui/Utils.h>
+#include <gui/BasicUpdater.h>
 #include <SolarusLauncherConfig.h>
 
 #include <oclero/qlementine/style/QlementineStyle.hpp>

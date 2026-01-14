@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <BasicUpdater.h>
+#include <gui/BasicUpdater.h>
 
 #include <QDesktopServices>
 #include <QApplication>

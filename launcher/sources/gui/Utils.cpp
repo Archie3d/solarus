@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <Utils.h>
+#include <gui/Utils.h>
 
+namespace solarus::launcher {
 QIcon makeIcon(Icons16 id, bool macOSMenu, const QSize& size) {
   if (macOSMenu)
     return QIcon{};
@@ -12,3 +13,4 @@ QIcon makeIcon(Icons16 id, bool macOSMenu, const QSize& size) {
     return QIcon(svgPath);
   }
 }
+} // namespace solarus::launcher

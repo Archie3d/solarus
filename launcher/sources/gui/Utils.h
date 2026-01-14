@@ -7,6 +7,7 @@
 
 using Icons16 = oclero::qlementine::icons::Icons16;
 
+namespace solarus::launcher {
 /**
  * @brief Convenient function to make an icon from the given Qlementine ID.
  * @param id The ID of the icon.
@@ -15,3 +16,4 @@ using Icons16 = oclero::qlementine::icons::Icons16;
  * @return QIcon The icon.
  */
 QIcon makeIcon(Icons16 id, bool macOSMenu = false, const QSize& size = { 16, 16 });
+}
