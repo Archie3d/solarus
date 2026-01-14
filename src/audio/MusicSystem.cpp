@@ -14,11 +14,11 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-#include "solarus/audio/ItDecoder.h"
 #include "solarus/audio/Music.h"
 #include "solarus/audio/MusicSystem.h"
-#include "solarus/audio/OggDecoder.h"
-#include "solarus/audio/SpcDecoder.h"
+#include "solarus/audio/decoders/ItDecoder.h"
+#include "solarus/audio/decoders/OggDecoder.h"
+#include "solarus/audio/decoders/SpcDecoder.h"
 #include "solarus/core/QuestFiles.h"
 #include <lua.hpp>
 #include <algorithm>
