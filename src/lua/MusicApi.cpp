@@ -152,8 +152,10 @@ int LuaContext::music_api_play(lua_State* l) {
 int LuaContext::music_api_stop(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    music.stop();
+    MusicPtr music = check_music(l, 1);
+    auto audio_context_id = music->get_audio_context_id();
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->stop_music(music);
 
     return 0;
   });

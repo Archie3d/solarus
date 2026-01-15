@@ -185,7 +185,7 @@ int LuaContext::sound_api_stop(lua_State* l) {
     SoundPtr sound = check_sound(l, 1);
     auto audio_context_id = sound->get_audio_context_id();
     auto audio_context = AudioContext::get_context(audio_context_id);
-    sound->stop();
+    audio_context->stop_sound(sound);
 
     return 0;
   });
@@ -229,10 +229,10 @@ int LuaContext::sound_api_is_paused(lua_State* l) {
 int LuaContext::sound_api_set_paused(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
+    SoundPtr sound = check_sound(l, 1);
     bool paused = LuaTools::opt_boolean(l, 2, true);
 
-    sound.set_paused_by_script(paused);
+    sound->set_paused_by_script(paused);
 
     return 0;
   });

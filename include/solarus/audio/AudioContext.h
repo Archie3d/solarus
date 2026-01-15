@@ -45,8 +45,11 @@ class AudioContext {
     void update();
 
     void play_sound(SoundPtr sound);
-    void play_music(MusicPtr music);
+    void stop_sound(SoundPtr sound);
     void stop_all_sounds();
+
+    void play_music(MusicPtr music);
+    void stop_music(MusicPtr music);
     void stop_all_musics();
 
   private:

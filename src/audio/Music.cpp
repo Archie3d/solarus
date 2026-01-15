@@ -310,6 +310,14 @@ bool Music::update_playing() {
     return true;
   }
 
+  // Check if the music is paused.
+  ALint status;
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status);
+  if (status == AL_PAUSED) {
+    // Music is paused, don't process buffers.
+    return true;
+  }
+
   // Get the empty buffers.
   ALint nb_empty;
   ALWrapper::get_source_int(source, AL_BUFFERS_PROCESSED, &nb_empty);
@@ -339,10 +347,9 @@ bool Music::update_playing() {
   }
 
   // Check whether there is still something playing.
-  ALint status;
   ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status);
 
-  if (status != AL_PLAYING && status != AL_PAUSED) {
+  if (status != AL_PLAYING) {
     // The end of the file is reached, or we need to decode more data.
     ALWrapper::play_source(source);
   }
