@@ -18,6 +18,7 @@
 #ifndef SOLARUS_AUDIO_CONTEXT_H
 #define SOLARUS_AUDIO_CONTEXT_H
 
+#include "solarus/core/Common.h"
 #include "solarus/audio/MusicPtr.h"
 #include "solarus/audio/SoundPtr.h"
 #include <list>
@@ -25,7 +26,7 @@
 
 namespace Solarus {
 
-class AudioContext {
+class SOLARUS_API AudioContext {
   public:
     /**
      * \brief Types of audio contexts

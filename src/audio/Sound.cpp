@@ -105,6 +105,9 @@ void Sound::initialize(const Arguments& args, ResourceProvider* resource_provide
   ALWrapper::init_eax_system();
 
   ALWrapper::generate_buffers(0, nullptr);  // Necessary on some systems to avoid errors with the first sound loaded.
+
+  // initialize the audio contexts
+  AudioContext::initialize();
   ALWrapper::set_listener_float(AL_GAIN, 0.7);  // Reduce master volume, too loud by default.
 
   // initialize the music system
