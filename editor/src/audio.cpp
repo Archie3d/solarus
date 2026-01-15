@@ -16,6 +16,7 @@
  */
 #include "audio.h"
 #include "quest.h"
+#include <solarus/audio/AudioContext.h>
 #include <solarus/audio/MusicSystem.h>
 #include <solarus/audio/Sound.h>
 #include <solarus/audio/SoundBuffer.h>
@@ -116,7 +117,8 @@ void play_sound(const Quest& quest, const QString& sound_id) {
   }
 
   Solarus::SoundPtr sound = Solarus::Sound::create(*sound_buffer);
-  sound->start();
+  auto context = Solarus::AudioContext::get_context(Solarus::AudioContext::MAIN);
+  context->play_sound(sound);
 
   close_quest();
 }
