@@ -72,7 +72,6 @@ class SOLARUS_API MainLoop {
     void check_input();
     void notify_input(const InputEvent& event);
 
-
     void draw();
     void update();
 

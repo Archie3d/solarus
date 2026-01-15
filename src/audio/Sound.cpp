@@ -16,6 +16,7 @@
  */
 
 #include "solarus/audio/ALWrapper.h"
+#include "solarus/audio/AudioContext.h"
 #include "solarus/audio/MusicSystem.h"
 #include "solarus/audio/Sound.h"
 #include "solarus/core/Arguments.h"
@@ -51,7 +52,8 @@ Sound::Sound(const SoundBuffer& data):
   data(data),
   source(AL_NONE),
   paused_by_script(false),
-  volume(1.0) {
+  volume(1.0),
+  audio_context_id(AudioContext::MAIN) {
 }
 
 /**
@@ -99,6 +101,9 @@ void Sound::initialize(const Arguments& args, ResourceProvider* resource_provide
   if (device == nullptr) {
     return;
   }
+
+  // Initialize OpenAL EAX effects system
+  ALWrapper::init_eax_system();
 
   ALWrapper::generate_buffers(0, nullptr);  // Necessary on some systems to avoid errors with the first sound loaded.
   ALWrapper::set_listener_float(AL_GAIN, 0.7);  // Reduce master volume, too loud by default.
@@ -421,6 +426,22 @@ void Sound::set_pitch(float pitch) {
 }
 
 /**
+ * \brief Gets the audio context id for this sound.
+ * \return The audio context identifier
+ */
+const AudioContext::Identifier& Sound::get_audio_context_id() const {
+  return audio_context_id;
+}
+
+/**
+ * \brief Sets the audio context id for this sound.
+ * \param id The audio context identifier
+ */
+void Sound::set_audio_context_id(const AudioContext::Identifier& id) {
+  audio_context_id = id;
+}
+
+/**
  * \brief Updates the audio (music and sound) system.
  *
  * This function is called repeatedly by the game.
@@ -436,18 +457,7 @@ void Sound::update() {
   update_device_connection();
 
   if (device != nullptr) {
-
-    // update the playing sounds
-    std::list<SoundPtr> sounds_to_remove;
-    for (const SoundPtr& sound: current_sounds) {
-      if (!sound->update_playing()) {
-        sounds_to_remove.push_back(sound);
-      }
-    }
-
-    for (const SoundPtr& sound: sounds_to_remove) {
-      current_sounds.remove(sound);
-    }
+    AudioContext::update_all();
   }
 
   // also update the music
@@ -516,9 +526,11 @@ bool Sound::start() {
     set_pitch(pitch);
   }
 
+  /*
   SoundPtr shared_this = std::static_pointer_cast<Sound>(shared_from_this());
   current_sounds.remove(shared_this);  // To avoid duplicates.
   current_sounds.push_back(shared_this);
+  */
 
   // plays the sound
   ALenum error = ALWrapper::play_source(source);

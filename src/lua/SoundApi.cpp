@@ -18,6 +18,7 @@
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/MainLoop.h"
 #include "solarus/core/ResourceProvider.h"
+#include "solarus/core/Savegame.h"
 #include "solarus/lua/LuaContext.h"
 
 namespace Solarus {
@@ -108,10 +109,36 @@ void LuaContext::push_sound(lua_State* l, Sound& sound) {
 int LuaContext::sound_api_create(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    const std::string& sound_id = luaL_checkstring(l, 1);
-    const bool language_specific = LuaTools::opt_boolean(l, 2, false);
+
+    bool use_default_audio_context = true;
+    auto audio_context_id = AudioContext::Identifier::MAIN;
+
+    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+      // Check the presence of a context passed as first argument
+      if (LuaContext::is_main(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAIN;
+      } else if (LuaContext::is_game(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::GAME;
+      } else if (LuaContext::is_map(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAP;
+      }
+    }
+    
+    if (use_default_audio_context) {
+      // Push the main context in the first argument
+      LuaContext::push_main(l);
+      lua_insert(l, 1);
+    }
+
+    const std::string& sound_id = LuaTools::check_string(l, 2);
+    const bool language_specific = LuaTools::opt_boolean(l, 3, false);
     SoundBuffer& sound_buffer = get().get_main_loop().get_resource_provider().get_sound(sound_id, language_specific);
     SoundPtr sound = Sound::create(sound_buffer);
+    sound->set_audio_context_id(audio_context_id);
+
     push_sound(l, *sound);
     return 1;
   });
@@ -139,7 +166,9 @@ int LuaContext::sound_api_play(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
     Sound& sound = *check_sound(l, 1);
-    sound.start();
+    auto audio_context_id = sound.get_audio_context_id();
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->play_sound(std::make_shared<Sound>(sound));
 
     return 0;
   });
@@ -154,6 +183,8 @@ int LuaContext::sound_api_stop(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
     Sound& sound = *check_sound(l, 1);
+    auto audio_context_id = sound.get_audio_context_id();
+    auto audio_context = AudioContext::get_context(audio_context_id);
     sound.stop();
 
     return 0;

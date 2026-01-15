@@ -108,7 +108,6 @@ void LuaContext::register_game_module() {
       { "simulate_command_released", game_api_simulate_command_released },
   };
 
-  // 2.0 methods
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     methods.insert(methods.end(), {
       { "get_controls", game_api_get_controls },
@@ -120,6 +119,15 @@ void LuaContext::register_game_module() {
       { "get_cameras", game_api_get_cameras },
       { "get_maps", game_api_get_maps },
       { "get_values", game_api_get_values },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    methods.insert(methods.end(), {
+      { "add_audio_effect", game_api_add_audio_effect },
+      { "set_audio_effect", game_api_set_audio_effect },
+      { "remove_audio_effect", game_api_remove_audio_effect },
+      { "remove_all_audio_effects", game_api_remove_all_audio_effects },
     });
   }
 
@@ -1829,6 +1837,66 @@ int LuaContext::game_api_get_maps(lua_State * l) { //TODO
     SOLARUS_REQUIRE(game, "Game is not started!");
 
     push_userdata_iterator(l, game->get_maps());
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of game:add_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::game_api_add_audio_effect(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    //Savegame& savegame = *check_game(l, 1);
+    // savegame.get_game();
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of game:set_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::game_api_set_audio_effect(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    //Savegame& savegame = *check_game(l, 1);
+    // savegame.get_game();
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of game:remove_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::game_api_remove_audio_effect(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    //Savegame& savegame = *check_game(l, 1);
+    // savegame.get_game();
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of game:remove_all_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::game_api_remove_all_audio_effects(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    //Savegame& savegame = *check_game(l, 1);
+    // savegame.get_game();
 
     return 1;
   });

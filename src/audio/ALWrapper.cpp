@@ -21,10 +21,36 @@
 
 namespace Solarus {
 
+/**
+ * EAX and effect procedure pointers
+ */
+static LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
+static LPALGENEFFECTS alGenEffects;
+static LPALDELETEEFFECTS alDeleteEffects;
+static LPALEFFECTI alEffecti;
+
+/**
+ * Init the EAX effect system by retrieving procedure pointers
+ */
+void ALWrapper::init_eax_system() {
+  alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
+  alGenEffects = (LPALGENEFFECTS)alGetProcAddress("alGenEffects");
+  alDeleteEffects = (LPALDELETEEFFECTS)alGetProcAddress("alDeleteEffects");
+  alEffecti = (LPALEFFECTI)alGetProcAddress("alEffecti");
+}
+
+/**
+ * Clean all previous errors in the context
+ */
 void ALWrapper::clean_errors() {
   alGetError();
 }
 
+/**
+ * Check for errors and print it in the debug standard output
+ * \param message The error message to display
+ * \return The AL error
+ */
 ALenum ALWrapper::check_for_errors(const std::string& message) {
   ALenum error = alGetError();
   if (error != AL_NO_ERROR) {
@@ -123,6 +149,12 @@ ALenum ALWrapper::stop_source(ALuint source) {
   clean_errors();
   alSourceStop(source);
   return check_for_errors("Stopping source");
+}
+
+ALenum ALWrapper::generate_effect_slots(ALsizei n, ALuint *slots) {
+  clean_errors();
+  alGenAuxiliaryEffectSlots(n, slots);
+  return check_for_errors("Generating effect slots");
 }
 
 } // namepsace Solarus
