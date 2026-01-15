@@ -44,7 +44,7 @@ void Hero::FallingState::start(const State* previous_state) {
   get_entity().delayed_teletransporter = nullptr;
   get_sprites().save_animation_direction();
   get_sprites().set_animation_falling();
-  Sound::play(get_entity().get_falling_sound_id());
+  Sound::play_on_map(get_entity().get_falling_sound_id());
 }
 
 /**

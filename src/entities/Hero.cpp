@@ -1559,7 +1559,7 @@ void Hero::check_position() {
            || new_ground == Ground::GRASS
            || new_ground == Ground::LADDER)) {
         if (!landing_sound_id.empty()) {
-          Sound::play(landing_sound_id);
+          Sound::play_on_map(landing_sound_id);
         }
       }
     }
@@ -2842,7 +2842,7 @@ void Hero::start_lava() {
  */
 void Hero::start_prickle(uint32_t delay) {
   if (!hurt_sound_id.empty()) {
-    Sound::play(hurt_sound_id);
+    Sound::play_on_map(hurt_sound_id);
   }
   get_equipment().remove_life(2);
   start_back_to_solid_ground(true, delay, false);

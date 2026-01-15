@@ -369,7 +369,7 @@ static void open_doors(Map& map, const std::string& prefix) {
 
   // plays every unique sound from all doors matching given name prefix
   for (const std::string& sound_id : sound_ids) {
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   }
 }
 
@@ -396,7 +396,7 @@ static void close_doors(Map& map, const std::string& prefix) {
 
   // plays every unique sound from all doors matching given name prefix
   for (const std::string& sound_id : sound_ids) {
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   }
 }
 

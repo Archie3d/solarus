@@ -270,6 +270,7 @@ bool Sound::exists(const std::string& sound_id) {
 /**
  * \brief Starts playing the specified sound.
  * \param sound_id Id of the sound to play. An empty string does nothing.
+ * \deprecated Use play_on_map instead.
  */
 void Sound::play(const std::string& sound_id) {
 
@@ -292,9 +293,38 @@ void Sound::play(const std::string& sound_id) {
 
   SoundBuffer& buffer = resource_provider->get_sound(sound_id);
   SoundPtr sound = Sound::create(buffer);
-  if (!sound->start()) {
-    Debug::error("Failed to start sound '" + sound_id + "'");
+  sound->start();
+
+  Debug::warning("Built in sound should be played using play_on_map.");
+}
+
+/**
+ * \brief Starts playing the specified sound on the map audio context.
+ * \param sound_id Id of the sound to play. An empty string does nothing.
+ */
+void Sound::play_on_map(const std::string& sound_id) {
+
+  if (device == nullptr) {
+    // Sound might be disabled.
+    return;
   }
+
+  if (sound_id.empty()) {
+    return;
+  }
+
+  if (resource_provider == nullptr) {
+    Debug::error("Cannot play sound '" + sound_id + "': missing resource provider");
+  }
+  if (pc_play) {
+    PerfCounter::update("sound-play");
+  }
+
+  SoundBuffer& buffer = resource_provider->get_sound(sound_id);
+  SoundPtr sound = Sound::create(buffer);
+  auto audio_context = AudioContext::get_context(AudioContext::MAP);
+  sound->set_audio_context_id(AudioContext::MAP);
+  audio_context->play_sound(sound);
 }
 
 /**

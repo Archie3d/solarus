@@ -340,7 +340,7 @@ void Teletransporter::transport_hero(Hero& hero) {
   }
 
   if (!sound_id.empty()) {
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   }
 
   HeroPtr hero_ptr = std::static_pointer_cast<Hero>(hero.shared_from_this());

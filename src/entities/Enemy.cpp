@@ -893,7 +893,7 @@ void Enemy::update() {
           "", get_map().get_max_layer(), xy, false
       ));
       if (!exploding_sound_id.empty()) {
-        Sound::play(exploding_sound_id);
+        Sound::play_on_map(exploding_sound_id);
       }
 
       next_explosion_date = now + 200;
@@ -1116,7 +1116,7 @@ void Enemy::attack_hero(Hero& hero, Sprite* this_sprite) {
  */
 void Enemy::attack_stopped_by_hero_shield(Hero& hero) {
 
-  Sound::play("shield");
+  Sound::play_on_map("shield");
 
   uint32_t now = System::now_ms();
   can_attack = false;
@@ -1144,10 +1144,10 @@ void Enemy::play_hurt_sound() {
         sound_id = (life > 0) ? "boss_hurt" : "boss_killed";
         break;
     }
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   } else {
     if (!hurt_sound_id.empty()) {
-      Sound::play(hurt_sound_id);
+      Sound::play_on_map(hurt_sound_id);
     }
   }
 }
@@ -1233,7 +1233,7 @@ void Enemy::try_hurt(EnemyAttack attack, Entity& source, Sprite* this_sprite) {
     case EnemyReaction::ReactionType::PROTECTED:
       // attack failure sound
       if (!attack_failure_sound_id.empty()) {
-        Sound::play(attack_failure_sound_id);
+        Sound::play_on_map(attack_failure_sound_id);
       }
       break;
 
@@ -1424,7 +1424,7 @@ void Enemy::kill() {
           // TODO animation of falling into a hole.
           special_ground = true;
           if (!falling_sound_id.empty()) {
-            Sound::play(falling_sound_id);
+            Sound::play_on_map(falling_sound_id);
           }
           clear_treasure();
         }
@@ -1436,7 +1436,7 @@ void Enemy::kill() {
           // TODO water animation.
           special_ground = true;
           if (!sinking_sound_id.empty()) {
-            Sound::play(sinking_sound_id);
+            Sound::play_on_map(sinking_sound_id);
           }
           clear_treasure();
         }
@@ -1448,7 +1448,7 @@ void Enemy::kill() {
           // TODO lava animation.
           special_ground = true;
           if (!sinking_sound_id.empty()) {
-            Sound::play(sinking_sound_id);
+            Sound::play_on_map(sinking_sound_id);
           }
           clear_treasure();
         }
@@ -1467,7 +1467,7 @@ void Enemy::kill() {
         create_sprite(dying_sprite_id);
       }
       if (!dying_sound_id.empty()) {
-        Sound::play(dying_sound_id);
+        Sound::play_on_map(dying_sound_id);
       }
     }
   }

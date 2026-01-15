@@ -314,7 +314,7 @@ void CarriedObject::throw_item(int direction) {
 
   // play the sound
   if (!throwing_sound_id.empty()) {
-    Sound::play(throwing_sound_id);
+    Sound::play_on_map(throwing_sound_id);
   }
 
   // Set up sprites.
@@ -381,7 +381,7 @@ void CarriedObject::break_item() {
 
   if (!can_explode()) {
     if (!destruction_sound_id.empty()) {
-      Sound::play(destruction_sound_id);
+      Sound::play_on_map(destruction_sound_id);
     }
     if (main_sprite->has_animation("destroy")) {
       main_sprite->set_current_animation("destroy");
@@ -395,7 +395,7 @@ void CarriedObject::break_item() {
         "", get_layer(), get_xy(), true
     ));
     if (!exploding_sound_id.empty()) {
-      Sound::play(exploding_sound_id);
+      Sound::play_on_map(exploding_sound_id);
     }
     if (is_throwing) {
       remove_from_map(); // because if the item was still carried by the hero, then the hero class will destroy it
@@ -437,7 +437,7 @@ void CarriedObject::break_item_on_ground() {
 
     case Ground::HOLE:
       if (!falling_sound_id.empty()) {
-        Sound::play(falling_sound_id);
+        Sound::play_on_map(falling_sound_id);
       }
       remove_from_map();
       break;
@@ -445,7 +445,7 @@ void CarriedObject::break_item_on_ground() {
     case Ground::DEEP_WATER:
     case Ground::LAVA:
       if (!sinking_sound_id.empty()) {
-        Sound::play(sinking_sound_id);  
+        Sound::play_on_map(sinking_sound_id);  
       }
       remove_from_map();
       break;

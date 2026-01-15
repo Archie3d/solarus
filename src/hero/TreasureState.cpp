@@ -62,7 +62,7 @@ void Hero::TreasureState::start(const State* previous_state) {
   // Play the sound.
   const std::string& sound_id = treasure.get_item(get_entity().get_equipment()).get_sound_when_brandished();
   if (!sound_id.empty()) {
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   }
 
   // Give the treasure.
