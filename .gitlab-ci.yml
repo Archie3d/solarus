@@ -265,6 +265,7 @@ launcher-mingw-x64-build:
     CMAKE_GEN_BUILD_DIR: $CI_PROJECT_DIR/launcher/build
     CMAKE_GEN_EXTRA_FLAGS: >-
       -DSOLARUSLAUNCHER_BUILD_ENGINE=OFF
+    QT_QMAKE_EXECUTABLE: /usr/x86_64-w64-mingw32/lib/qt6/bin/qmake
 
 #------------------------------------------------------------------------------------
 # LAUNCHER - MinGW Package Job (64-bit)
@@ -280,7 +281,6 @@ launcher-mingw-w64-package:
     MINGW_PREFIX: /usr/x86_64-w64-mingw32
     MINGW_RUNTIME: UCRT
     MINGW_EXTRA_DLLS: /usr/x86_64-w64-mingw32/bin/luajit-2.1.dll:lua51.dll
-    QT_QMAKE_EXECUTABLE: /usr/x86_64-w64-mingw32/lib/qt6/bin/qmake
 
 #------------------------------------------------------------------------------------
 # Documentation Deploy Job
