@@ -33,7 +33,7 @@ endfunction()
 function(mingw_detect_runtime OUT_RUNTIME)
   # Get the MinGW runtime from the environment, otherwise detect it for MSYS2.
   if(DEFINED ENV{MINGW_RUNTIME})
-    set(MINGW_RUNTIME "$ENV{MINGW_RUNTIME}")
+    set(${OUT_RUNTIME} "$ENV{MINGW_RUNTIME}" PARENT_SCOPE)
     return()
   endif()
 
