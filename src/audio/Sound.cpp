@@ -521,12 +521,6 @@ bool Sound::start() {
     set_pitch(pitch);
   }
 
-  /*
-  SoundPtr shared_this = std::static_pointer_cast<Sound>(shared_from_this());
-  current_sounds.remove(shared_this);  // To avoid duplicates.
-  current_sounds.push_back(shared_this);
-  */
-
   // plays the sound
   ALenum error = ALWrapper::play_source(source);
   if (error != AL_NO_ERROR) {

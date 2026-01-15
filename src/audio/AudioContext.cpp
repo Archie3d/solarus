@@ -83,10 +83,8 @@ void AudioContext::update_musics() {
   // Update current musics from sol.music API
   std::list<MusicPtr> musics_to_remove;
   for (const MusicPtr& music: current_musics) {
-    if (music->is_playing()) {
-      if (!music->update_playing()) {
-        musics_to_remove.push_back(music);
-      }
+    if (!music->update_playing()) {
+      musics_to_remove.push_back(music);
     }
   }
 
@@ -96,8 +94,20 @@ void AudioContext::update_musics() {
 }
 
 void AudioContext::play_sound(SoundPtr sound) {
+  current_sounds.remove(sound);  // To avoid duplicates.
   current_sounds.push_back(sound);
   sound->start();
+}
+
+void AudioContext::stop_sound(SoundPtr sound) {
+  sound->stop();
+  current_sounds.remove(sound);
+}
+
+void AudioContext::stop_all_sounds() {
+  for (const auto& sound : current_sounds) {
+    sound->stop();
+  }
 }
 
 void AudioContext::play_music(MusicPtr music) {
@@ -105,10 +115,9 @@ void AudioContext::play_music(MusicPtr music) {
   music->start();
 }
 
-void AudioContext::stop_all_sounds() {
-  for (const auto& sound : current_sounds) {
-    sound->stop();
-  }
+void AudioContext::stop_music(MusicPtr music) {
+  music->stop();
+  current_musics.remove(music);
 }
 
 void AudioContext::stop_all_musics() {
