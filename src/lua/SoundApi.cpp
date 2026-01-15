@@ -165,10 +165,10 @@ int LuaContext::sound_api_stop_all(lua_State* l) {
 int LuaContext::sound_api_play(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    auto audio_context_id = sound.get_audio_context_id();
+    SoundPtr sound = check_sound(l, 1);
+    auto audio_context_id = sound->get_audio_context_id();
     auto audio_context = AudioContext::get_context(audio_context_id);
-    audio_context->play_sound(std::make_shared<Sound>(sound));
+    audio_context->play_sound(sound);
 
     return 0;
   });
@@ -182,10 +182,10 @@ int LuaContext::sound_api_play(lua_State* l) {
 int LuaContext::sound_api_stop(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    auto audio_context_id = sound.get_audio_context_id();
+    SoundPtr sound = check_sound(l, 1);
+    auto audio_context_id = sound->get_audio_context_id();
     auto audio_context = AudioContext::get_context(audio_context_id);
-    sound.stop();
+    sound->stop();
 
     return 0;
   });

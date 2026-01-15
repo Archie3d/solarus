@@ -50,6 +50,9 @@ class AudioContext {
     void stop_all_musics();
 
   private:
+    void update_sounds();
+    void update_musics();
+
     static std::map<AudioContext::Identifier, std::shared_ptr<AudioContext>> audio_contexts;
 
     Identifier identifier;              /**< Identifier for this context. */

@@ -459,11 +459,6 @@ void Sound::update() {
   if (device != nullptr) {
     AudioContext::update_all();
   }
-
-  // also update the music
-  MusicSystem::update();
-
-  check_openal_clean_state("Sound::update");
 }
 
 /**
