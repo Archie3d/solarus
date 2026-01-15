@@ -104,7 +104,7 @@ static std::optional<int> get_music_num_channels() {
   if (music->get_format() != Music::FORMAT_IT) {
     return std::nullopt;
   } else {
-    return std::make_optional(MusicSystem::get_current_music_num_channels());
+    return std::make_optional(music->get_num_channels());
   }
 }
 

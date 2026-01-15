@@ -39,7 +39,6 @@ ALCdevice* Sound::device = nullptr;
 ALCcontext* Sound::context = nullptr;
 float Sound::global_volume = 1.0;
 bool Sound::pc_play = false;
-std::list<SoundPtr> Sound::current_sounds;
 uint32_t Sound::next_device_detection_date = 0;
 bool Sound::paused_by_system = false;
 ResourceProvider* Sound::resource_provider = nullptr;
@@ -124,7 +123,7 @@ void Sound::quit() {
   }
 
   // stop all currently playing sounds
-  stop_all();
+  AudioContext::quit();
 
   // uninitialize the music subsystem
   MusicSystem::quit();
@@ -136,7 +135,6 @@ void Sound::quit() {
   alcCloseDevice(device);
   device = nullptr;
   global_volume = 1.0;
-  current_sounds.clear();
   next_device_detection_date = 0;
   audio_enabled = false;
   resource_provider = nullptr;
@@ -191,13 +189,9 @@ void Sound::update_device_connection() {
       device = nullptr;
       next_device_detection_date = System::now_ms();
       if (resource_provider != nullptr) {
-        // Need to clear all cached sounds.
-        for (SoundPtr sound: current_sounds) {
-          sound->notify_device_disconnected();
-        }
+        AudioContext::notify_device_disconnected_to_all_contexts();
         resource_provider->notify_audio_device_disconnected();
       }
-      MusicSystem::notify_device_disconnected_all();
     }
   }
 
@@ -222,7 +216,7 @@ void Sound::update_device_connection() {
         } else {
           const ALchar* current_device_name = alcGetString(device, SOLARUS_OPENAL_DEVICE_SPECIFIER);
           Logger::info(std::string("Connected to audio device '") + (current_device_name ? current_device_name : "") + "'");
-          MusicSystem::notify_device_reconnected_all();
+          //MusicSystem::notify_device_reconnected_all();
         }
       }
       if (device == nullptr) {
@@ -629,38 +623,6 @@ void Sound::set_paused_by_script(bool paused_by_script) {
 
   this->paused_by_script = paused_by_script;
   update_paused();
-}
-
-/**
- * \brief Pauses all currently playing sounds.
- */
-void Sound::pause_all() {
-
-  paused_by_system = true;
-  for (const SoundPtr& sound: current_sounds) {
-    sound->update_paused();
-  }
-}
-
-/**
- * \brief Resumes playing all sounds previously paused.
- */
-void Sound::resume_all() {
-
-  paused_by_system = false;
-  for (const SoundPtr& sound: current_sounds) {
-    sound->update_paused();
-  }
-}
-
-/**
- * \brief Stops all currently playing sounds.
- */
-void Sound::stop_all() {
-
-  for (const SoundPtr& sound: current_sounds) {
-    sound->stop();
-  }
 }
 
 /**

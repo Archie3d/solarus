@@ -26,45 +26,129 @@ namespace Solarus
 
 std::map<AudioContext::Identifier, std::shared_ptr<AudioContext>> AudioContext::audio_contexts;
 
+/**
+ * \brief Initializes and create all contexts.
+ */
 void AudioContext::initialize() {
   audio_contexts[MAIN] = std::make_shared<AudioContext>(MAIN);
   audio_contexts[GAME] = std::make_shared<AudioContext>(GAME);
   audio_contexts[MAP] = std::make_shared<AudioContext>(MAP);
 }
 
+/**
+ * \brief Destroys all contexts.
+ */
 void AudioContext::quit() {
   audio_contexts[MAIN].reset();
   audio_contexts[GAME].reset();
   audio_contexts[MAP].reset();
 }
 
+/**
+ * \brief Returns whether the audio contexts are initialized.
+ * \return \c true if the audio contexts are initialized.
+ */
+bool AudioContext::is_initialized() {
+  return !audio_contexts.empty() && audio_contexts[MAIN] != nullptr;
+}
+
+/**
+ * \brief Updates all contexts.
+ */
 void AudioContext::update_all() {
   audio_contexts[MAIN]->update();
   audio_contexts[GAME]->update();
   audio_contexts[MAP]->update();
 }
 
+/**
+ * \brief Get a specific context with its identifier.
+ * \param identifier The context identifier.
+ * \return The context object.
+ */
 std::shared_ptr<AudioContext> AudioContext::get_context(const Identifier& identifier) {
   auto it = audio_contexts.find(identifier);
   if (it == audio_contexts.end()) {
     Debug::error("Audio context not found");
+    return nullptr;
   }
   return it->second;
 }
 
+/**
+ * \brief Notifies audio contexts that a game just finished.
+ */
+void AudioContext::notify_game_finished() {
+  // Stop the common music even if it's on the main context
+  // because the sol.audio api uses the main context to play musics.
+  // This is the normal behavior for Solarus since the beginning.
+  auto common_music = audio_contexts[MAIN]->current_common_music;
+  if (common_music != nullptr) {
+    common_music->stop();
+  }
+
+  // Stop all musics and sounds from game and map contexts.
+  audio_contexts[GAME]->stop_all_musics();
+  audio_contexts[GAME]->stop_all_sounds();
+  audio_contexts[MAP]->stop_all_musics();
+  audio_contexts[MAP]->stop_all_sounds();
+}
+
+/**
+ * \brief Notifies audio contexts that a map just finished.
+ */
+void AudioContext::notify_map_finished() {
+  audio_contexts[MAP]->stop_all_musics();
+  audio_contexts[MAP]->stop_all_sounds();
+}
+
+/**
+ * \brief Notifies audio contexts that Solarus has been suspended or unsuspended.
+ * \param is_suspended true if Solarus is suspended.
+ */
+void AudioContext::notify_suspended(bool is_suspended) {
+  audio_contexts[MAIN]->set_pause_to_all_musics(is_suspended);
+  audio_contexts[GAME]->set_pause_to_all_musics(is_suspended);
+  audio_contexts[MAP]->set_pause_to_all_musics(is_suspended);
+}
+
+void AudioContext::notify_device_disconnected_to_all_contexts() {
+  audio_contexts[MAIN]->notify_device_disconnected();
+  audio_contexts[GAME]->notify_device_disconnected();
+  audio_contexts[MAP]->notify_device_disconnected();
+}
+
+void AudioContext::notify_device_reconnected_to_all_contexts() {
+  audio_contexts[MAIN]->notify_device_reconnected();
+  audio_contexts[GAME]->notify_device_reconnected();
+  audio_contexts[MAP]->notify_device_reconnected();
+}
+
+/**
+ * \brief Default constructor.
+ */
 AudioContext::AudioContext()
   : identifier(MAIN) {
 }
 
+/**
+ * \brief Constructor with a context identifier.
+ */
 AudioContext::AudioContext(Identifier identifier)
   : identifier(identifier) {
 }
 
+/**
+ * \brief Updates sounds and musics if necessary.
+ */
 void AudioContext::update() {
   update_sounds();
   update_musics();
 }
 
+/**
+ * \brief Updates all sounds currently playing and removes the ones that are stopped.
+ */
 void AudioContext::update_sounds() {
   // update the playing sounds
   std::list<SoundPtr> sounds_to_remove;
@@ -79,6 +163,9 @@ void AudioContext::update_sounds() {
   }
 }
 
+/**
+ * \brief Updates all musics currently playing and removes the ones that are stopped.
+ */
 void AudioContext::update_musics() {
   // Update current music from sol.audio API
   if (current_common_music != nullptr) {
@@ -105,17 +192,28 @@ void AudioContext::update_musics() {
   }
 }
 
+/**
+ * \brief Plays a sound in this context.
+ * \param sound A pointer to the Sound to play.
+ */
 void AudioContext::play_sound(SoundPtr sound) {
   current_sounds.remove(sound);  // To avoid duplicates.
   current_sounds.push_back(sound);
   sound->start();
 }
 
+/**
+ * \brief Stops a sound in this context.
+ * \param sound A pointer to the Sound to stop.
+ */
 void AudioContext::stop_sound(SoundPtr sound) {
   sound->stop();
   current_sounds.remove(sound);
 }
 
+/**
+ * \brief Stops all the sounds currently playing in this context.
+ */
 void AudioContext::stop_all_sounds() {
   for (const auto& sound : current_sounds) {
     sound->stop();
@@ -129,6 +227,7 @@ MusicPtr AudioContext::get_common_music() const {
 void AudioContext::play_common_music(MusicPtr music) {
   if (current_common_music != nullptr) {
     current_common_music->stop();
+    current_common_music = nullptr;
   }
   current_common_music = music;
   current_common_music->start();
@@ -140,8 +239,10 @@ void AudioContext::play_music(MusicPtr music) {
 }
 
 void AudioContext::stop_common_music() {
-  current_common_music->stop();
-  current_common_music = nullptr;
+  if (current_common_music != nullptr) {
+    current_common_music->stop();
+    current_common_music = nullptr;
+  }
 }
 
 void AudioContext::stop_music(MusicPtr music) {
@@ -155,6 +256,46 @@ void AudioContext::stop_all_musics() {
   }
   for (const auto& music : current_musics) {
     music->stop();
+  }
+}
+
+void AudioContext::set_pause_to_all_musics(bool is_paused) {
+  if (current_common_music != nullptr) {
+    current_common_music->set_paused(is_paused);
+  }
+  for (const auto& music : current_musics) {
+    music->set_paused(is_paused);
+  }
+}
+
+void AudioContext::notify_music_global_volume_changed() {
+  if (current_common_music != nullptr) {
+    current_common_music->notify_global_volume_changed();
+  }
+  for (const auto& music: current_musics) {
+    music->notify_global_volume_changed();
+  }
+}
+
+void AudioContext::notify_sound_global_volume_changed() {
+  // Sound cannot be impacted on global volume?
+}
+
+void AudioContext::notify_device_disconnected() {
+  if (current_common_music != nullptr) {
+    current_common_music->notify_device_disconnected();
+  }
+  for (const auto& music: current_musics) {
+    music->notify_device_disconnected();
+  }
+}
+
+void AudioContext::notify_device_reconnected() {
+  if (current_common_music != nullptr) {
+    current_common_music->notify_device_reconnected();
+  }
+  for (const auto& music: current_musics) {
+    music->notify_device_reconnected();
   }
 }
 

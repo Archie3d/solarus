@@ -69,9 +69,6 @@ class SOLARUS_API Sound: public ExportableToLua {
 
     static bool exists(const std::string& sound_id);
     static void play(const std::string& sound_id);
-    static void pause_all();
-    static void resume_all();
-    static void stop_all();
 
     static void initialize(const Arguments& args, ResourceProvider* resource_provider);
     static void quit();
@@ -106,8 +103,6 @@ class SOLARUS_API Sound: public ExportableToLua {
     static bool audio_enabled;                   /**< \c true unless -no-audio was passed. */
     static ALCdevice* device;                    /**< OpenAL device, nullptr if disconnected. */
     static ALCcontext* context;                  /**< OpenAL context. */
-    static std::list<SoundPtr>
-        current_sounds;                          /**< The sounds currently playing. */
 
     static float global_volume;                  /**< Global volume of sound effects (0.0 to 1.0). */
     static uint32_t next_device_detection_date;  /**< Date of the next attempt to detect an audio device. */
