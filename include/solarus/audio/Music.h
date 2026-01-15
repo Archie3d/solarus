@@ -71,6 +71,8 @@ class SOLARUS_API Music: public ExportableToLua {
     void set_channel_pan(int channel, int pan);
     int get_tempo();
     void set_tempo(int tempo);
+    const AudioContext::Identifier& get_audio_context_id() const;
+    void set_audio_context_id(const AudioContext::Identifier& id);
 
     bool start();
     void stop();
@@ -103,6 +105,7 @@ class SOLARUS_API Music: public ExportableToLua {
     Format format;                               /**< format of the music, detected from the file name */
     bool loop;                                   /**< Whether the music should loop. */
     ScopedLuaRef callback_ref;                   /**< Lua ref to a function to call when the music finishes. */
+    AudioContext::Identifier audio_context_id;
 
     static constexpr int nb_buffers = 8;
     static constexpr int buffer_size = 4096;

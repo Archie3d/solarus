@@ -61,6 +61,11 @@ AudioContext::AudioContext(Identifier identifier)
 }
 
 void AudioContext::update() {
+  update_sounds();
+  update_musics();
+}
+
+void AudioContext::update_sounds() {
   // update the playing sounds
   std::list<SoundPtr> sounds_to_remove;
   for (const SoundPtr& sound: current_sounds) {
@@ -71,6 +76,22 @@ void AudioContext::update() {
 
   for (const SoundPtr& sound: sounds_to_remove) {
     current_sounds.remove(sound);
+  }
+}
+
+void AudioContext::update_musics() {
+  // Update current musics from sol.music API
+  std::list<MusicPtr> musics_to_remove;
+  for (const MusicPtr& music: current_musics) {
+    if (music->is_playing()) {
+      if (!music->update_playing()) {
+        musics_to_remove.push_back(music);
+      }
+    }
+  }
+
+  for (const MusicPtr& music: musics_to_remove) {
+    current_musics.remove(music);
   }
 }
 

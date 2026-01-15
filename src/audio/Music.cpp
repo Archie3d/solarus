@@ -281,6 +281,22 @@ void Music::set_tempo(int tempo) {
 }
 
 /**
+ * \brief Gets the audio context id for this music.
+ * \return The audio context identifier
+ */
+const AudioContext::Identifier& Music::get_audio_context_id() const {
+  return audio_context_id;
+}
+
+/**
+ * \brief Sets the audio context id for this music.
+ * \param id The audio context identifier
+ */
+void Music::set_audio_context_id(const AudioContext::Identifier& id) {
+  audio_context_id = id;
+}
+
+/**
  * \brief Updates this music when it is playing.
  *
  * This function handles the double buffering.
