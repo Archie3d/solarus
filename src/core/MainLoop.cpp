@@ -563,7 +563,7 @@ void MainLoop::step(uint64_t timestep_ns) {
       // Reset
       lua_context->exit();
       lua_context->initialize(lua_script_arg);
-      MusicSystem::stop_playing();
+      AudioContext::notify_game_finished();
     }
   }
 }
@@ -654,16 +654,14 @@ void MainLoop::notify_input(const InputEvent& event) {
     if (!is_suspended()) {
       Logger::info("Simulation suspended");
       set_suspended(true);
-      Sound::pause_all();
-      MusicSystem::pause_playing();
+      AudioContext::notify_suspended(true);
     }
   }
   else if (suspend_unfocused && event.is_window_focus_gained()) {
     if (is_suspended()) {
       Logger::info("Simulation resumed");
       set_suspended(false);
-      MusicSystem::resume_playing();
-      Sound::resume_all();
+      AudioContext::notify_suspended(false);
     }
   }
   else if (event.is_keyboard_key_pressed()) {

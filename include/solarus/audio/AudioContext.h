@@ -27,6 +27,9 @@ namespace Solarus {
 
 class AudioContext {
   public:
+    /**
+     * \brief Types of audio contexts
+     */
     enum Identifier {
       MAIN,
       GAME,
@@ -39,21 +42,37 @@ class AudioContext {
 
     static void initialize();
     static void quit();
+    static bool is_initialized();
     static void update_all();
     static std::shared_ptr<AudioContext> get_context(const Identifier& identifier);
 
+    static void notify_map_finished();
+    static void notify_game_finished();
+    static void notify_suspended(bool is_suspended);
+    static void notify_device_disconnected_to_all_contexts();
+    static void notify_device_reconnected_to_all_contexts();
+
     void update();
 
+    // Sounds
     void play_sound(SoundPtr sound);
     void stop_sound(SoundPtr sound);
     void stop_all_sounds();
 
+    // Musics
     MusicPtr get_common_music() const;
     void play_common_music(MusicPtr music);
     void play_music(MusicPtr music);
     void stop_common_music();
     void stop_music(MusicPtr music);
     void stop_all_musics();
+    void set_pause_to_all_musics(bool is_paused);
+
+    // Events
+    void notify_music_global_volume_changed();
+    void notify_sound_global_volume_changed();
+    void notify_device_disconnected();
+    void notify_device_reconnected();
 
   private:
     void update_sounds();

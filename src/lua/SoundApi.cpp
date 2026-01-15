@@ -152,7 +152,31 @@ int LuaContext::sound_api_create(lua_State* l) {
 int LuaContext::sound_api_stop_all(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    Sound::stop_all();
+    bool use_default_audio_context = true;
+    auto audio_context_id = AudioContext::Identifier::MAIN;
+
+    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+      // Check the presence of a context passed as first argument
+      if (LuaContext::is_main(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAIN;
+      } else if (LuaContext::is_game(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::GAME;
+      } else if (LuaContext::is_map(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAP;
+      }
+    }
+    
+    if (use_default_audio_context) {
+      // Push the main context in the first argument
+      LuaContext::push_main(l);
+      lua_insert(l, 1);
+    }
+
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->stop_all_sounds();
     return 0;
   });
 }

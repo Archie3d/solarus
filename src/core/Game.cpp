@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-#include "solarus/audio/MusicSystem.h"
+#include "solarus/audio/AudioContext.h"
 #include "solarus/core/CommandsEffects.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
@@ -161,7 +161,7 @@ void Game::stop() {
   get_savegame().set_game(nullptr);
 
   controls->remove(); // Stop our controls
-  MusicSystem::stop_playing();
+  AudioContext::notify_game_finished();
 
   started = false;
 }
