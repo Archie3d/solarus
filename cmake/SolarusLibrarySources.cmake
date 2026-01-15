@@ -3,6 +3,7 @@
 target_sources(solarus
   PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/ALWrapper.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/AudioContext.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/Music.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/MusicPtr.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/MusicSystem.h"
@@ -245,6 +246,7 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/movements/TargetMovement.h"
   PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/ALWrapper.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/AudioContext.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/Music.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/MusicSystem.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/Sound.cpp"

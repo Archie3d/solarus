@@ -17,7 +17,7 @@
 #ifndef SOLARUS_SOUND_H
 #define SOLARUS_SOUND_H
 
-#include "solarus/audio/SoundPtr.h"
+#include "solarus/audio/AudioContext.h"
 #include "solarus/core/Common.h"
 #include "solarus/lua/ExportableToLua.h"
 #include <cstdint>
@@ -54,6 +54,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     void set_paused(bool paused);
     bool is_paused_by_script() const;
     void set_paused_by_script(bool paused_by_script);
+    bool update_playing();
     void update_paused();
     bool is_looped() const;
     void set_looped(bool looped);
@@ -63,6 +64,8 @@ class SOLARUS_API Sound: public ExportableToLua {
     void set_pan(float pan);
     float get_pitch() const;
     void set_pitch(float pitch);
+    const AudioContext::Identifier& get_audio_context_id() const;
+    void set_audio_context_id(const AudioContext::Identifier& id);
 
     static bool exists(const std::string& sound_id);
     static void play(const std::string& sound_id);
@@ -84,7 +87,6 @@ class SOLARUS_API Sound: public ExportableToLua {
 
     explicit Sound(const SoundBuffer& data);
     float get_actual_volume() const;
-    bool update_playing();
     static void update_device_connection();
     void notify_device_disconnected();
 
@@ -96,6 +98,8 @@ class SOLARUS_API Sound: public ExportableToLua {
                                                   * (0.0 to 1.0, relative to the global volume). */
     float pan = 0.0;                             /**< Pan of this sound effect (-1.0 to 1.0, default is 0.0). */
     float pitch = 1.0;                           /**< Pitch of this sound effect (0.5 to 2.0, default is 1.0). */
+    AudioContext::Identifier audio_context_id;
+
     static bool paused_by_system;                /**< Whether sounds are currently paused by the main loop,
                                                   * e.g. when losing focus */
 

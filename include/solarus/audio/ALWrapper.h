@@ -19,12 +19,16 @@
 
 #include <AL/al.h>
 #include <AL/alc.h>
+#include <AL/alext.h>
 #include <string>
 
 namespace Solarus {
 
 class ALWrapper {
   public:
+    // Init
+    static void init_eax_system();
+
     // Buffers
     static ALenum generate_buffers(ALsizei n, ALuint *buffers);
     static ALenum delete_buffers(ALsizei n, const ALuint *buffers);
@@ -43,6 +47,9 @@ class ALWrapper {
     static ALenum play_source(ALuint source);
     static ALenum pause_source(ALuint source);
     static ALenum stop_source(ALuint source);
+
+    // Effect slots
+    static ALenum generate_effect_slots(ALsizei n, ALuint *slots);
 
   private:
     static void clean_errors();

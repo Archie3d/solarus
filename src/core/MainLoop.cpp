@@ -247,7 +247,8 @@ MainLoop::~MainLoop() {
 
   // The resource provider holds sound buffers that may be still in-use.
   // Therefore, all sounds need to be stopped before clearing the resource provider.
-  Sound::stop_all();
+  // AudioContext stops all currently played sounds and musics when calling quit.
+  AudioContext::quit();
 
   resource_provider.clear();
 

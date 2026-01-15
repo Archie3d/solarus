@@ -373,6 +373,14 @@ void LuaContext::register_main_module() {
         { "rawset", LUA_TO_C_BIND(rawset) },
     });
   }
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    functions.insert(functions.end(), {
+        { "add_audio_effect", main_api_add_audio_effect },
+        { "set_audio_effect", main_api_set_audio_effect },
+        { "remove_audio_effect", main_api_remove_audio_effect },
+        { "remove_all_audio_effects", main_api_remove_all_audio_effects },
+    });
+  }
 
   register_functions(main_module_name, functions);
 
@@ -506,6 +514,30 @@ bool LuaContext::main_on_control(const ControlEvent& event) {
   }
   lua_pop(current_l, 1);
   return handled;
+}
+
+int LuaContext::main_api_add_audio_effect(lua_State* l) {
+  push_main(l);
+  lua_pop(l, 1);
+  return 1;
+}
+
+int LuaContext::main_api_set_audio_effect(lua_State* l) {
+  push_main(l);
+  lua_pop(l, 1);
+  return 1;
+}
+
+int LuaContext::main_api_remove_audio_effect(lua_State* l) {
+  push_main(l);
+  lua_pop(l, 1);
+  return 1;
+}
+
+int LuaContext::main_api_remove_all_audio_effects(lua_State* l) {
+  push_main(l);
+  lua_pop(l, 1);
+  return 1;
 }
 
 }

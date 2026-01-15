@@ -1,0 +1,104 @@
+/*
+ * Copyright (C) 2006-2026 Metallizer, Solarus - http://www.solarus-games.org
+ *
+ * Solarus is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Solarus is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "solarus/audio/AudioContext.h"
+#include "solarus/core/Debug.h"
+#include "solarus/core/Logger.h"
+#include "solarus/audio/Music.h"
+#include "solarus/audio/Sound.h"
+
+namespace Solarus
+{
+
+std::map<AudioContext::Identifier, std::shared_ptr<AudioContext>> AudioContext::audio_contexts;
+
+void AudioContext::initialize() {
+  audio_contexts[MAIN] = std::make_shared<AudioContext>(MAIN);
+  audio_contexts[GAME] = std::make_shared<AudioContext>(GAME);
+  audio_contexts[MAP] = std::make_shared<AudioContext>(MAP);
+}
+
+void AudioContext::quit() {
+  audio_contexts[MAIN].reset();
+  audio_contexts[GAME].reset();
+  audio_contexts[MAP].reset();
+}
+
+void AudioContext::update_all() {
+  audio_contexts[MAIN]->update();
+  audio_contexts[GAME]->update();
+  audio_contexts[MAP]->update();
+}
+
+std::shared_ptr<AudioContext> AudioContext::get_context(const Identifier& identifier) {
+  auto it = audio_contexts.find(identifier);
+  if (it == audio_contexts.end()) {
+    Debug::error("Audio context not found");
+  }
+  return it->second;
+}
+
+AudioContext::AudioContext()
+  : identifier(MAIN) {
+}
+
+AudioContext::AudioContext(Identifier identifier)
+  : identifier(identifier) {
+}
+
+void AudioContext::update() {
+  // update the playing sounds
+  std::list<SoundPtr> sounds_to_remove;
+  for (const SoundPtr& sound: current_sounds) {
+    if (!sound->update_playing()) {
+      sounds_to_remove.push_back(sound);
+    }
+  }
+
+  for (const SoundPtr& sound: sounds_to_remove) {
+    current_sounds.remove(sound);
+  }
+}
+
+void AudioContext::play_sound(SoundPtr sound) {
+  current_sounds.push_back(sound);
+  sound->start();
+}
+
+void AudioContext::play_music(MusicPtr music) {
+  current_musics.push_back(music);
+  music->start();
+}
+
+void AudioContext::stop_all_sounds() {
+  for (const auto& sound : current_sounds) {
+    sound->stop();
+  }
+}
+
+void AudioContext::stop_all_musics() {
+  for (const auto& music : current_musics) {
+    music->stop();
+  }
+}
+
+AudioContext::~AudioContext() {
+  stop_all_sounds();
+  stop_all_musics();
+}
+
+} // namespace Solarus

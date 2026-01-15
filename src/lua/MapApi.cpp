@@ -721,9 +721,17 @@ void LuaContext::register_map_module() {
 
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     methods.insert(methods.end(), {
-      // 2.0 features
       { "get_cameras", LUA_TO_C_BIND(get_cameras) },
       { "get_heroes", LUA_TO_C_BIND(get_heroes) },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    methods.insert(methods.end(), {
+      { "add_audio_effect", map_api_add_audio_effect },
+      { "set_audio_effect", map_api_set_audio_effect },
+      { "remove_audio_effect", map_api_remove_audio_effect },
+      { "remove_all_audio_effects", map_api_remove_all_audio_effects },
     });
   }
 
@@ -2298,6 +2306,62 @@ void LuaContext::check_map_has_game(lua_State* l, const Map& map) {
     // Return nil if the game is already destroyed.
     LuaTools::error(l, "The game of this map is no longer running");
   }
+}
+
+/**
+ * \brief Implementation of map:add_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::map_api_add_audio_effect(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    MapPtr map = check_map(l, 1);
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of map:set_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::map_api_set_audio_effect(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    MapPtr map = check_map(l, 1);
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of map:remove_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::map_api_remove_audio_effect(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    MapPtr map = check_map(l, 1);
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of map:remove_all_audio_effect().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::map_api_remove_all_audio_effects(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    MapPtr map = check_map(l, 1);
+
+    return 1;
+  });
 }
 
 /**
