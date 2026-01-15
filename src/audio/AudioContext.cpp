@@ -85,6 +85,7 @@ void AudioContext::notify_game_finished() {
   auto common_music = audio_contexts[MAIN]->current_common_music;
   if (common_music != nullptr) {
     common_music->stop();
+    audio_contexts[MAIN]->current_common_music = nullptr;
   }
 
   // Stop all musics and sounds from game and map contexts.
@@ -253,6 +254,7 @@ void AudioContext::stop_music(MusicPtr music) {
 void AudioContext::stop_all_musics() {
   if (current_common_music != nullptr) {
     current_common_music->stop();
+    current_common_music = nullptr;
   }
   for (const auto& music : current_musics) {
     music->stop();
