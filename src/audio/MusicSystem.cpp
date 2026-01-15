@@ -93,9 +93,13 @@ void MusicSystem::play(
     if (audio_context == nullptr) {
       return;
     }
-    auto music = Music::create(music_id, loop);
-    if (music != nullptr) {
-      audio_context->play_common_music(music);
+    auto current_music = audio_context->get_common_music();
+    bool has_music_changed = current_music != nullptr && current_music->get_id() != music_id;
+    if (music_id != Music::unchanged && has_music_changed) {
+      auto music = Music::create(music_id, loop);
+      if (music != nullptr) {
+        audio_context->play_common_music(music);
+      }
     }
   }
 }
