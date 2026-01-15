@@ -48,6 +48,7 @@ class AudioContext {
     void stop_sound(SoundPtr sound);
     void stop_all_sounds();
 
+    MusicPtr get_common_music() const;
     void play_common_music(MusicPtr music);
     void play_music(MusicPtr music);
     void stop_common_music();

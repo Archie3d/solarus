@@ -122,6 +122,10 @@ void AudioContext::stop_all_sounds() {
   }
 }
 
+MusicPtr AudioContext::get_common_music() const {
+  return current_common_music;
+}
+
 void AudioContext::play_common_music(MusicPtr music) {
   if (current_common_music != nullptr) {
     current_common_music->stop();
