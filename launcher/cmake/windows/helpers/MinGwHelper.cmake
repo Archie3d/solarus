@@ -462,16 +462,16 @@ endforeach()
 
 if(DEFINED ENV{MINGW_EXTRA_DLLS})
   # An extra lists of dependencies can be optionally provided as well.
-  # Syntax: SOURCE_PATH,RENAME;SOURCE_PATH,RENAME,...
+  # Syntax: SOURCE_PATH:RENAME;SOURCE_PATH:RENAME;...
   set(MINGW_EXTRA_DLLS "$ENV{MINGW_EXTRA_DLLS}")
 
   message("Installing extra MinGW runtime dependencies...")
   foreach(DLL IN LISTS MINGW_EXTRA_DLLS)
-    string(REPLACE "," ";" DLL_PARTS "${DLL}")
-    list(GET DLL_PARTS 0 DLL)
+    string(REPLACE ":" ";" DLL_PARTS "${DLL}")
+    list(GET DLL_PARTS 0 DLL_PATH)
     list(GET DLL_PARTS 1 DLL_RENAME)
-    message(VERBOSE "Installing: ${DLL} (rename to: ${DLL_RENAME})")
-    file(INSTALL "${DLL}"
+    message(VERBOSE "Installing: ${DLL_PATH} (rename to: ${DLL_RENAME})")
+    file(INSTALL "${DLL_PATH}"
       DESTINATION "${CMAKE_INSTALL_PREFIX}/@MINGW_BIN_DIR@"
       TYPE FILE
       RENAME "${DLL_RENAME}"
