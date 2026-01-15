@@ -80,6 +80,18 @@ void AudioContext::update_sounds() {
 }
 
 void AudioContext::update_musics() {
+  // Update current music from sol.audio API
+  if (current_common_music != nullptr) {
+    bool playing = current_common_music->update_playing();
+    if (!playing) {
+      // Music is finished.
+      ScopedLuaRef callback_ref = current_common_music->get_callback();
+      current_common_music->stop();
+      current_common_music = nullptr;
+      callback_ref.call("music callback");
+    }
+  }
+
   // Update current musics from sol.music API
   std::list<MusicPtr> musics_to_remove;
   for (const MusicPtr& music: current_musics) {
@@ -110,9 +122,22 @@ void AudioContext::stop_all_sounds() {
   }
 }
 
+void AudioContext::play_common_music(MusicPtr music) {
+  if (current_common_music != nullptr) {
+    current_common_music->stop();
+  }
+  current_common_music = music;
+  current_common_music->start();
+}
+
 void AudioContext::play_music(MusicPtr music) {
   current_musics.push_back(music);
   music->start();
+}
+
+void AudioContext::stop_common_music() {
+  current_common_music->stop();
+  current_common_music = nullptr;
 }
 
 void AudioContext::stop_music(MusicPtr music) {
@@ -121,6 +146,9 @@ void AudioContext::stop_music(MusicPtr music) {
 }
 
 void AudioContext::stop_all_musics() {
+  if (current_common_music != nullptr) {
+    current_common_music->stop();
+  }
   for (const auto& music : current_musics) {
     music->stop();
   }

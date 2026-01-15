@@ -60,41 +60,6 @@ static void preload_sounds(LuaContext & context) {
 }
 
 /**
- * \brief Implementation of sol.audio.play_music().
- * \param l The Lua context that is calling this function.
- * \param music_id_arg If provided, id of the music to play.
- */
-static void play_music(lua_State* l, std::optional<std::string> music_id_arg) {
-  const std::string& music_id = music_id_arg.value_or("");
-  bool loop;
-  ScopedLuaRef callback_ref;
-  if (lua_gettop(l) < 2) {
-    // If no additional parameter: then we loop.
-    loop = true;
-  } else if (lua_isboolean(l, 2)) {
-    // There is a loop parameter: use it.
-    loop = lua_toboolean(l, 2);
-  } else {
-    // There is a callback parameter: never loop and save the callback.
-    loop = false;
-    callback_ref = LuaTools::check_function(l, 2);
-  }
-
-  if (music_id.empty()) {
-    // nil music: stop playing any music.
-    MusicSystem::stop_playing();
-  } else {
-    if (!MusicSystem::exists(music_id)) {
-      // Could not find the specified music.
-      LuaTools::error(l, std::string("No such music: '") + music_id + "'");
-    }
-
-    // Valid music file name.
-    MusicSystem::play(music_id, loop, callback_ref);
-  }
-}
-
-/**
  * \brief Implementation of sol.audio.get_music().
  * \return The music id if music is playing, otherwise an empty optional.
  */
@@ -226,8 +191,8 @@ void LuaContext::register_audio_module() {
       { "preload_sounds", LUA_TO_C_BIND(preload_sounds) },
       { "get_music_volume", LUA_TO_C_BIND(MusicSystem::get_global_volume) },
       { "set_music_volume", LUA_TO_C_BIND(MusicSystem::set_global_volume) },
-      { "play_music", LUA_TO_C_BIND(play_music) },
-      { "stop_music", LUA_TO_C_BIND(MusicSystem::stop_playing) },
+      { "play_music", audio_api_play_music },
+      { "stop_music", audio_api_stop_music },
       { "get_music", LUA_TO_C_BIND(get_music) },
       { "get_music_format", LUA_TO_C_BIND(get_music_format) },
       { "get_music_num_channels", LUA_TO_C_BIND(get_music_num_channels) },
@@ -237,6 +202,73 @@ void LuaContext::register_audio_module() {
       { "set_music_tempo", LUA_TO_C_BIND(set_music_tempo) }
   };
   register_functions(audio_module_name, functions);
+}
+
+int LuaContext::audio_api_play_music(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    bool use_default_audio_context = true;
+    auto audio_context_id = AudioContext::Identifier::MAIN;
+
+    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+      // Check the presence of a context passed as first argument
+      if (LuaContext::is_main(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAIN;
+      } else if (LuaContext::is_game(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::GAME;
+      } else if (LuaContext::is_map(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAP;
+      }
+    }
+    
+    if (use_default_audio_context) {
+      // Push the main context in the first argument
+      LuaContext::push_main(l);
+      lua_insert(l, 1);
+    }
+
+    const std::string& music_id = LuaTools::check_string(l, 2);
+    MusicPtr music = Music::create(music_id);
+    music->set_audio_context_id(audio_context_id);
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->play_common_music(music);
+
+    return 0;
+  });
+}
+
+int LuaContext::audio_api_stop_music(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    bool use_default_audio_context = true;
+    auto audio_context_id = AudioContext::Identifier::MAIN;
+
+    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+      // Check the presence of a context passed as first argument
+      if (LuaContext::is_main(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAIN;
+      } else if (LuaContext::is_game(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::GAME;
+      } else if (LuaContext::is_map(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAP;
+      }
+    }
+
+    if (use_default_audio_context) {
+      // Push the main context in the first argument
+      LuaContext::push_main(l);
+      lua_insert(l, 1);
+    }
+    
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->stop_common_music();
+
+    return 0;
+  });
 }
 
 }

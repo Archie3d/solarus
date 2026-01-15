@@ -48,7 +48,9 @@ class AudioContext {
     void stop_sound(SoundPtr sound);
     void stop_all_sounds();
 
+    void play_common_music(MusicPtr music);
     void play_music(MusicPtr music);
+    void stop_common_music();
     void stop_music(MusicPtr music);
     void stop_all_musics();
 
@@ -60,7 +62,9 @@ class AudioContext {
 
     Identifier identifier;              /**< Identifier for this context. */
     std::list<SoundPtr> current_sounds; /**< The sounds currently playing. */
-    std::list<MusicPtr> current_musics; /**< The musics currently playing. */
+
+    MusicPtr current_common_music;   /**< Music currently playing from sol.audio api */
+    std::list<MusicPtr> current_musics; /**< The musics currently playing from sol.music.api */
 };
 
 } // namespace Solarus
