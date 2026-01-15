@@ -144,7 +144,7 @@ void Hero::BackToSolidGroundState::update() {
       get_sprites().blink(2000);
 
       if (with_sound) {
-        Sound::play(get_entity().get_respawn_sound_id());
+        Sound::play_on_map(get_entity().get_respawn_sound_id());
       }
     }
 

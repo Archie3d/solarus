@@ -422,7 +422,7 @@ bool Destructible::notify_action_command_pressed(Hero &hero) {
 
       // Play the sound.
       if (!hero.get_lifting_sound_id().empty()) {
-        Sound::play(hero.get_lifting_sound_id());
+        Sound::play_on_map(hero.get_lifting_sound_id());
       }
 
       // Create the pickable treasure.
@@ -461,7 +461,7 @@ void Destructible::play_destroy_animation() {
 
   is_being_cut = true;
   if (!destruction_sound_id.empty()) {
-    Sound::play(destruction_sound_id);
+    Sound::play_on_map(destruction_sound_id);
   }
   const SpritePtr& sprite = get_sprite();
   if (sprite != nullptr) {
@@ -492,7 +492,7 @@ void Destructible::explode() {
       "", get_layer(), get_xy(), true
   ));
   if (!exploding_sound_id.empty()) {
-    Sound::play(exploding_sound_id);
+    Sound::play_on_map(exploding_sound_id);
   }
   get_lua_context()->destructible_on_exploded(*this);
 }

@@ -93,7 +93,7 @@ void Hero::RunningState::update() {
   if (!is_bouncing() && now >= next_sound_date) {
     const std::string& running_sound_id = get_entity().get_running_sound_id();
     if (!running_sound_id.empty()) {
-      Sound::play(running_sound_id);
+      Sound::play_on_map(running_sound_id);
     }
     next_sound_date = now + 170;
   }
@@ -186,7 +186,7 @@ void Hero::RunningState::notify_obstacle_reached() {
     get_sprites().set_animation_hurt();
     const std::string& running_obstacle_sound_id = get_entity().get_running_obstacle_sound_id();
     if (!running_obstacle_sound_id.empty()) {
-      Sound::play(running_obstacle_sound_id);
+      Sound::play_on_map(running_obstacle_sound_id);
     }
     phase++;
   }

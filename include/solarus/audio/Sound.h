@@ -69,6 +69,7 @@ class SOLARUS_API Sound: public ExportableToLua {
 
     static bool exists(const std::string& sound_id);
     static void play(const std::string& sound_id);
+    static void play_on_map(const std::string& sound_id);
 
     static void initialize(const Arguments& args, ResourceProvider* resource_provider);
     static void quit();

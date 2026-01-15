@@ -33,21 +33,6 @@ namespace Solarus {
 const std::string LuaContext::audio_module_name = "sol.audio";
 
 /**
- * \brief Implementation of sol.audio.play_sound().
- * \param context The LuaContext that is calling this function.
- * \param sound_id The id of the sound to play.
- */
-static void play_sound(LuaContext & context, const std::string & sound_id) {
-  if (!Sound::exists(sound_id)) {
-    lua_State* l = context.get_internal_state();
-    LuaTools::error(l, std::string("No such sound: '") + sound_id + "'");
-  }
-  SoundBuffer& sound_buffer = context.get_main_loop().get_resource_provider().get_sound(sound_id);
-  SoundPtr sound = Sound::create(sound_buffer);
-  sound->start();
-}
-
-/**
  * \brief Implementation of sol.audio.preload_sounds().
  * \param context The LuaContext that is calling this function.
  */
@@ -206,7 +191,7 @@ void LuaContext::register_audio_module() {
   const std::vector<luaL_Reg> functions = {
       { "get_sound_volume", LUA_TO_C_BIND(Sound::get_global_volume) },
       { "set_sound_volume", LUA_TO_C_BIND(Sound::set_global_volume) },
-      { "play_sound", LUA_TO_C_BIND(play_sound) },
+      { "play_sound", audio_api_play_sound },
       { "preload_sounds", LUA_TO_C_BIND(preload_sounds) },
       { "get_music_volume", LUA_TO_C_BIND(MusicSystem::get_global_volume) },
       { "set_music_volume", LUA_TO_C_BIND(MusicSystem::set_global_volume) },
@@ -239,6 +224,42 @@ int LuaContext::audio_api_stop_music(lua_State* l) {
   return state_boundary_handle(l, [&] {    
     auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
     audio_context->stop_common_music();
+
+    return 0;
+  });
+}
+
+int LuaContext::audio_api_play_sound(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    bool use_default_audio_context = true;
+    auto audio_context_id = AudioContext::Identifier::MAIN;
+
+    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+      // Check the presence of a context passed as first argument
+      if (LuaContext::is_main(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAIN;
+      } else if (LuaContext::is_game(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::GAME;
+      } else if (LuaContext::is_map(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAP;
+      }
+    }
+    
+    if (use_default_audio_context) {
+      // Push the main context in the first argument
+      LuaContext::push_main(l);
+      lua_insert(l, 1);
+    }
+
+    const std::string& sound_id = LuaTools::check_string(l, 2);
+    SoundBuffer& sound_buffer = get().get_main_loop().get_resource_provider().get_sound(sound_id);
+    SoundPtr sound = Sound::create(sound_buffer);
+    sound->set_audio_context_id(audio_context_id);
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->play_sound(sound);
 
     return 0;
   });

@@ -587,6 +587,7 @@ class LuaContext {
       // Audio API.
       audio_api_play_music,
       audio_api_stop_music,
+      audio_api_play_sound,
 
       // Sound API.
       sound_api_create,
