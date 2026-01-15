@@ -88,59 +88,57 @@ const std::string& get_base_write_dir() {
  * This should only be called once, and calculates the platform dependent
  * write directory.
  */
-void set_base_write_dir() {
+void set_base_write_dir(const std::string& path) {
 
   // This setting never changes at runtime.
   // Allowing to change it would be complex and we don't need that.
   SOLARUS_REQUIRE(base_write_dir_.empty(),
       "The Solarus write directory is already set");
 
+  // Static Override:
+  if (!path.empty()) {
+    base_write_dir_ = path;
+  } else {
+    // Static Override:
 #if defined(SOLARUS_BASE_WRITE_DIR)
-#define __SOLARUS_APPEND_MODE
-  base_write_dir_ = std::string(SOLARUS_BASE_WRITE_DIR);
+    base_write_dir_ = std::string(SOLARUS_BASE_WRITE_DIR);
+
+    // Platform Defaults:
 #elif defined(SOLARUS_OSX) || defined(SOLARUS_IOS)
-#define __SOLARUS_APPEND_MODE
-  base_write_dir_ = get_user_application_support_directory();
-#elif defined(__ANDROID__)
-#define __SOLARUS_APPEND_MODE
-  char *base_path = SDL_GetPrefPath("org.solarus-games.solarus", "solarus");
-  base_write_dir_ = base_path;
-  SDL_free(base_path);
-#else
-  // See if the legacy write directory option has been created.
-  // PHYSFS_getUserDir is deprecated, but we still have to check it to make
-  // sure we don't "lose" saves that already exist.
-  base_write_dir_ = std::string(PHYSFS_getUserDir()) + SOLARUS_WRITE_DIR;
-  if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
-    // The legacy directory does not exist, get (and create) the updated one.
-    base_write_dir_ = PHYSFS_getPrefDir("org.solarus-games.solarus", "solarus");
+    base_write_dir_ = get_user_application_support_directory();
 
+    // First check that we can write in a directory.
     if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
-      Debug::die(std::string("Cannot set Solarus write directory to '")
-          + base_write_dir_ + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+      Debug::die(std::string("Cannot write in user directory '")
+          + base_write_dir_.c_str() + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
     }
-  }
+
+    // Create the directory.
+    PHYSFS_mkdir(SOLARUS_WRITE_DIR);
+
+    // Update the target directory.
+    base_write_dir_ = base_write_dir_ + "/" + SOLARUS_WRITE_DIR;
+#elif defined(__ANDROID__)
+    char *base_path = SDL_GetPrefPath("org.solarus-games", "solarus");
+    base_write_dir_ = base_path;
+    SDL_free(base_path);
+#else
+    // See if the legacy write directory option has been created.
+    // PHYSFS_getUserDir is deprecated, but we still have to check it to make
+    // sure we don't "lose" saves that already exist.
+    base_write_dir_ = std::string(PHYSFS_getUserDir()) + SOLARUS_WRITE_DIR;
+    if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
+      // The legacy directory does not exist, get (and create) the updated one.
+      base_write_dir_ = PHYSFS_getPrefDir("org.solarus-games", "solarus");
+    }
 #endif
-
-  // Common code that use a base directory and then append SOLARUS_WRITE_DIR.
-#if defined(__SOLARUS_APPEND_MODE)
-  // First check that we can write in a directory.
-  if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
-    Debug::die(std::string("Cannot write in user directory '")
-        + base_write_dir_.c_str() + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
   }
-
-  // Create the directory.
-  PHYSFS_mkdir(SOLARUS_WRITE_DIR);
 
   // Set the write directory to its final location.
-  base_write_dir_ = base_write_dir_ + "/" + SOLARUS_WRITE_DIR;
   if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
     Debug::die(std::string("Cannot set Solarus write directory to '")
         + base_write_dir_ + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
   }
-#undef __SOLARUS_APPEND_MODE
-#endif
 
   // The quest subdirectory may be new, create it if needed.
   if (!quest_write_dir_.empty()) {
@@ -206,7 +204,7 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
   PHYSFS_mount((base_dir + "/" + archive_quest_path_2).c_str(), nullptr, 1);
 
   // Set the engine root write directory.
-  set_base_write_dir();
+  set_base_write_dir("");
 
   if (!quest_exists()) {
     return false;
