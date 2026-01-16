@@ -27,11 +27,11 @@ void RemoteQuestListModel::load() {
 
   _reply = _networkManager->get(request);
   QObject::connect(
-    _reply, &QNetworkReply::finished, this,
+    _reply.get(), &QNetworkReply::finished, this,
     [this]() {
       onReplyFinished();
     },
-    Qt::QueuedConnection | Qt::SingleShotConnection);
+    Qt::QueuedConnection);
 }
 
 void RemoteQuestListModel::onReplyFinished() {

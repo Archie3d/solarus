@@ -56,12 +56,8 @@ signals:
    */
   void questUpgraded(const QString& path, bool success, const QString& errorMsg);
 
-private slots:
-  void onDownloadProgress(qint64 bytesReceived, qint64 bytesTotal);
-  void onDownloadFinished();
-
 private:
-  bool installQuest(const QString& tempFile, const QString& targetPath, QString& errorMsg);
+  void installQuest(const QString& tempFile, const QString& targetPath);
 
   oclero::qtupdater::Downloader* _downloader{ nullptr };
   struct {
