@@ -1,5 +1,30 @@
 include_guard(GLOBAL)
 
+# Functions to help with Qt-related tasks on Windows (native, MinGW or MSYS2).
+
+# Get the Qt qmake executable path.
+# Returns the path in OUT_QMAKE_EXECUTABLE.
+# Usage:
+#   custom_qt_get_qmake(OUT_QMAKE_EXECUTABLE)
+function(custom_qt_get_qmake OUT_QMAKE_EXECUTABLE)
+  set(QT_QMAKE_EXECUTABLE "")
+
+  # Get the location of qmake.
+  if(DEFINED ENV{QT_QMAKE_EXECUTABLE})
+    set(QT_QMAKE_EXECUTABLE "$ENV{QT_QMAKE_EXECUTABLE}")
+  elseif(TARGET Qt6::qmake)
+    get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
+  endif()
+
+  if(NOT QT_QMAKE_EXECUTABLE OR NOT EXISTS "${QT_QMAKE_EXECUTABLE}")
+    message(FATAL_ERROR "Qt qmake executable not found.\n"
+                        "Please ensure Qt is properly installed.")
+  endif()
+
+  set(${OUT_QMAKE_EXECUTABLE} "${QT_QMAKE_EXECUTABLE}" PARENT_SCOPE)
+endfunction()
+
+
 # Get the Qt plugins root directory.
 # Returns the path in OUT_QT_PLUGINS_ROOT.
 #  - On Linux MinGW: /usr/x86_64-w64-mingw32/lib/qt6/plugins
@@ -12,21 +37,15 @@ function(custom_qt_get_plugins_root OUT_QT_PLUGINS_ROOT)
   set(QT_PLUGINS_ROOT "")
 
   # Get the location of qmake.
-  if(DEFINED ENV{QT_QMAKE_EXECUTABLE})
-    set(QT_QMAKE_EXECUTABLE "$ENV{QT_QMAKE_EXECUTABLE}")
-  elseif(TARGET Qt6::qmake)
-    get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
-  endif()
+  custom_qt_get_qmake(QT_QMAKE_EXECUTABLE)
 
   # Try to get QT_INSTALL_PLUGINS from qmake if available.
-  if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
-    execute_process(
-      COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_PLUGINS
-      OUTPUT_VARIABLE QT_PLUGINS_ROOT
-      OUTPUT_STRIP_TRAILING_WHITESPACE
-      ERROR_QUIET
-    )
-  endif()
+  execute_process(
+    COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_PLUGINS
+    OUTPUT_VARIABLE QT_PLUGINS_ROOT
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+  )
 
   # Raise an error if not found.
   if(NOT QT_PLUGINS_ROOT)
@@ -53,21 +72,15 @@ function(custom_qt_get_translations_dir OUT_QT_TRANSLATIONS_DIR)
   set(QT_TRANSLATIONS_DIR "")
 
   # Get the location of qmake.
-  if(DEFINED ENV{QT_QMAKE_EXECUTABLE})
-    set(QT_QMAKE_EXECUTABLE "$ENV{QT_QMAKE_EXECUTABLE}")
-  elseif(TARGET Qt6::qmake)
-    get_target_property(QT_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
-  endif()
+  custom_qt_get_qmake(QT_QMAKE_EXECUTABLE)
 
   # Try to get QT_INSTALL_TRANSLATIONS from qmake if available.
-  if(QT_QMAKE_EXECUTABLE AND EXISTS "${QT_QMAKE_EXECUTABLE}")
-    execute_process(
-      COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_TRANSLATIONS
-      OUTPUT_VARIABLE QT_TRANSLATIONS_DIR
-      OUTPUT_STRIP_TRAILING_WHITESPACE
-      ERROR_QUIET
-    )
-  endif()
+  execute_process(
+    COMMAND "${QT_QMAKE_EXECUTABLE}" -query QT_INSTALL_TRANSLATIONS
+    OUTPUT_VARIABLE QT_TRANSLATIONS_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+  )
 
   # Raise an error if not found.
   if(NOT QT_TRANSLATIONS_DIR)
