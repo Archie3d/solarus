@@ -24,8 +24,11 @@ class CliController : public QObject {
 public:
   enum class Command {
     None,
+    List,
     Update,
     Upgrade,
+    Add,
+    Remove,
   };
 
   explicit CliController(QObject* parent = nullptr);
@@ -34,8 +37,11 @@ public:
   /**
    * @brief Execute the given command.
    * @param command The command to execute.
+   * @param args Additional arguments for the command.
    */
-  void doCommand(Command command);
+  void doCommand(Command comman, const QStringList& args = {});
+
+  void exitWithCodeAndMessage(int exitCode, const QString& message = QString());
 
 signals:
   /**
@@ -45,14 +51,18 @@ signals:
   void finished(int exitCode);
 
 private:
+  void initForUpdateOrUpgrade(Command command);
+  void initForLocalQuests();
   void checkBothLoaded();
-  void doUpdate();
-  void doUpgrade();
+  void doUpdate(const QStringList& args);
+  void doUpgrade(const QStringList& args);
+  void doList();
+  void doAdd(const QStringList& args);
+  void doRemove(const QStringList& args);
+  void extracted(QString& failed_message);
   void upgradeNext();
-  void exitWithCodeAndMessage(int exitCode, const QString& message = QString());
   void printMessage(const QString& message);
 
-  Command _command{ Command::None };
   bool _localLoaded{ false };
   bool _remoteLoaded{ false };
   Preferences* _preferences{ nullptr };

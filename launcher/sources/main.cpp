@@ -101,7 +101,7 @@ int main(int argc, char** argv) {
       return printHelp(argc, argv);
     } else if (arg1 == "--version" || arg1 == "-v") {
       return printVersion();
-    } else if (arg1 == "--update" || arg1 == "--upgrade") {
+    } else if (solarus::launcher::CliApplication::acceptsCommand(arg1)) {
       return runCLI(argc, argv);
     } else {
       return runEngine(argc, argv);

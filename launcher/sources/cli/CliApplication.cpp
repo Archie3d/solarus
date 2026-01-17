@@ -8,10 +8,19 @@
 #include <QStringList>
 #include <QTimer>
 #include <QDebug>
-
-#include <iostream>
+#include <QHash>
 
 namespace solarus::launcher {
+namespace {
+static const auto commandMapping = QHash<QString, CliController::Command>{
+  { "--list", CliController::Command::List },
+  { "--add", CliController::Command::Add },
+  { "--remove", CliController::Command::Remove },
+  { "--update", CliController::Command::Update },
+  { "--upgrade", CliController::Command::Upgrade },
+};
+}
+
 void configureQCoreApplication() {
   QCoreApplication::setApplicationName(SOLARUSLAUNCHER_DISPLAY_NAME);
   QCoreApplication::setOrganizationName(SOLARUSLAUNCHER_ORGANISATION);
@@ -35,17 +44,20 @@ CliApplication::CliApplication(int argc, char* argv[])
 
   // Parse command and start controller after event loop begins.
   QTimer::singleShot(0, this, [controller, args]() {
-    if (args.contains("--update")) {
-      controller->doCommand(CliController::Command::Update);
-    } else if (args.contains("--upgrade")) {
-      controller->doCommand(CliController::Command::Upgrade);
+    const auto firstArg = args.size() > 1 ? args[1] : QString();
+    const auto otherArgs = args.mid(2);
+    const auto it = commandMapping.find(firstArg);
+    if (it != commandMapping.end()) {
+      controller->doCommand(it.value(), otherArgs);
     } else {
-      std::cerr << "Error: Unknown command\n";
-      QCoreApplication::exit(2);
-      return;
+      controller->exitWithCodeAndMessage(EXIT_FAILURE, "Error: Unknown command");
     }
   });
 }
 
 CliApplication::~CliApplication() = default;
+
+bool CliApplication::acceptsCommand(const std::string& cmd) {
+  return commandMapping.contains(QString::fromStdString(cmd));
+}
 } // namespace solarus::launcher

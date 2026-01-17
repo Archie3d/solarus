@@ -23,7 +23,16 @@ public:
   virtual ~QuestListModel() = default;
 
 public:
-  void addQuest(const QString& path);
+  bool questThumbnailsEnabled() const;
+  void setQuestThumbnailsEnabled(bool enabled);
+
+  enum class QuestAddResult {
+    Error, // Error when trying to add this quest.
+    Added, // Successfully added, was not present in list.
+    Updated, // Already in list, and updated.
+  };
+
+  QuestAddResult addQuest(const QString& path);
   void addQuestFolder(const QString& path);
   void removeQuest(const QString& path);
 
@@ -43,6 +52,7 @@ public:
   void setQuestPathList(const QStringList& list);
 
   int questRow(const QString& path) const;
+  QList<int> questRowsById(const QString& id) const;
 
 public:
   int rowCount(const QModelIndex& parent) const override;
@@ -58,5 +68,6 @@ private:
   QString _currentQuest;
   QString _currentPlayingQuest;
   QSortFilterProxyModel* _proxyModel{ nullptr };
+  bool _questThumbnailsEnabled{ true };
 };
 } // namespace solarus::launcher

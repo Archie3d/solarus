@@ -12,15 +12,14 @@
 
 namespace solarus::launcher {
 CliController::CliController(QObject* parent)
-  : QObject(parent) {}
+  : QObject(parent) {
+  _preferences = new Preferences(this);
+}
 
 CliController::~CliController() = default;
 
-void CliController::doCommand(Command command) {
-  _command = command;
-
+void CliController::initForUpdateOrUpgrade(Command command) {
   // Initialize components.
-  _preferences = new Preferences(this);
   _questListModel = new QuestListModel(this);
   _remoteQuestListModel = new RemoteQuestListModel(this);
   _questUpdater = new QuestUpdater(this);
@@ -65,7 +64,7 @@ void CliController::doCommand(Command command) {
   }
 
   // For upgrade command, check if we can use cache.
-  if (_command == Command::Upgrade && QuestUpdateCache::isValid()) {
+  if (command == Command::Upgrade && QuestUpdateCache::isValid()) {
     _localLoaded = true;
     _remoteLoaded = true;
     _availableUpdates = QuestUpdateCache::read();
@@ -74,10 +73,8 @@ void CliController::doCommand(Command command) {
       exitWithCodeAndMessage(EXIT_SUCCESS, "No updates available (from cache)");
       return;
     }
-
-    doUpgrade();
   } else {
-    // Load remote quests for both update and upgrade commands
+    // Load remote quests for both update and upgrade commands.
     _remoteQuestListModel->load();
   }
 }
@@ -96,15 +93,46 @@ void CliController::checkBothLoaded() {
   }
 
   _availableUpdates = _questUpdater->compareVersions(localQuests, _remoteQuestListModel->quests());
+}
 
-  if (_command == Command::Update) {
-    doUpdate();
-  } else if (_command == Command::Upgrade) {
-    doUpgrade();
+void CliController::initForLocalQuests() {
+  // Initialize components.
+  _questListModel = new QuestListModel(this);
+  _questListModel->setQuestThumbnailsEnabled(false);
+
+  // Load local quests from preferences.
+  const auto questPaths = _preferences->questList();
+  _questListModel->setQuestPathList(questPaths);
+}
+
+void CliController::doCommand(Command command, const QStringList& args) {
+  switch (command) {
+    case Command::Update:
+      initForUpdateOrUpgrade(command);
+      doUpdate(args);
+      break;
+    case Command::Upgrade:
+      initForUpdateOrUpgrade(command);
+      doUpgrade(args);
+      break;
+    case Command::List:
+      initForLocalQuests();
+      doList();
+      break;
+    case Command::Add:
+      initForLocalQuests();
+      doAdd(args);
+      break;
+    case Command::Remove:
+      initForLocalQuests();
+      doRemove(args);
+      break;
+    default:
+      break;
   }
 }
 
-void CliController::doUpdate() {
+void CliController::doUpdate(const QStringList&) {
   if (_availableUpdates.isEmpty()) {
     exitWithCodeAndMessage(EXIT_SUCCESS, "No updates available");
     return;
@@ -125,7 +153,7 @@ void CliController::doUpdate() {
   exitWithCodeAndMessage(EXIT_FAILURE, message);
 }
 
-void CliController::doUpgrade() {
+void CliController::doUpgrade(const QStringList&) {
   if (_availableUpdates.isEmpty()) {
     exitWithCodeAndMessage(EXIT_SUCCESS, "No updates to install");
     return;
@@ -156,7 +184,7 @@ void CliController::upgradeNext() {
 
     if (!_upgradeFailures.isEmpty()) {
       auto failed_message = QString{ "\nFailed quests:\n" };
-      for (const auto& path : _upgradeFailures) {
+      for (const auto& path : std::as_const(_upgradeFailures)) {
         failed_message += QString{ "  %1\n" }.arg(path);
       }
       exitWithCodeAndMessage(EXIT_FAILURE, failed_message);
@@ -164,6 +192,114 @@ void CliController::upgradeNext() {
       exitWithCodeAndMessage(EXIT_SUCCESS);
     }
   }
+}
+
+void CliController::doList() {
+  const auto count = _questListModel->rowCount({});
+  auto message = QString{ "Quests in library: %1\n" }.arg(count);
+  for (int i = 0; i < count; ++i) {
+    const auto path = _questListModel->data(_questListModel->index(i), QuestListModel::DataRole::QuestPath).toString();
+    const auto& questData = _questListModel->questData(path);
+    message += QString{ "  %1 - %2 (version %3)\n" }.arg(questData.title, path, questData.version.toString());
+  }
+
+  exitWithCodeAndMessage(EXIT_SUCCESS, message);
+}
+
+void CliController::doAdd(const QStringList& args) {
+  if (args.isEmpty()) {
+    exitWithCodeAndMessage(EXIT_FAILURE, "Error: No quest path(s) provided to add");
+    return;
+  }
+
+  // Add quest(s).
+  auto addedPaths = QStringList{};
+  auto alreadyInList = QStringList{};
+  auto errors = QStringList{};
+  for (const auto& path : args) {
+    const auto result = _questListModel->addQuest(path);
+    switch (result) {
+      case QuestListModel::QuestAddResult::Added:
+        addedPaths.append(path);
+        break;
+      case QuestListModel::QuestAddResult::Updated:
+        alreadyInList.append(path);
+        break;
+      case QuestListModel::QuestAddResult::Error:
+        errors.append(path);
+        break;
+      default:
+        break;
+    }
+
+    if (result == QuestListModel::QuestAddResult::Added) {
+      addedPaths.append(path);
+    }
+  }
+
+  // Update preferences.
+  _preferences->setQuestList(_questListModel->questPathList());
+
+  // Print summary.
+  auto message = QString{ "Added quest(s): %1\n" }.arg(addedPaths.size());
+  for (const auto& path : std::as_const(addedPaths)) {
+    message += QString{ "  %1\n" }.arg(path);
+  }
+  if (!alreadyInList.isEmpty()) {
+    message += QString{ "\nAlready in library:\n" };
+    for (const auto& path : std::as_const(alreadyInList)) {
+      message += QString{ "  %1\n" }.arg(path);
+    }
+  }
+  if (!errors.isEmpty()) {
+    message += QString{ "\nThe following quest(s) could not be added (invalid path or not a Solarus quest):\n" };
+    for (const auto& path : std::as_const(errors)) {
+      message += QString{ "  %1\n" }.arg(path);
+    }
+  }
+
+  exitWithCodeAndMessage(EXIT_SUCCESS, message);
+}
+
+void CliController::doRemove(const QStringList& args) {
+  if (args.isEmpty()) {
+    exitWithCodeAndMessage(EXIT_FAILURE, "Error: No quest path(s) provided to remove");
+    return;
+  }
+
+  // Remove quest(s).
+  auto removedPaths = QStringList{};
+  auto nonExistentPaths = QStringList{};
+  for (const auto& path : args) {
+    // Check if quest exists in model. Try with path and quest id.
+    const auto row = _questListModel->questRow(path);
+    if (row == -1) {
+      const auto rows = _questListModel->questRowsById(path);
+      if (rows.isEmpty()) {
+        nonExistentPaths.append(path);
+        continue;
+      }
+    }
+    _questListModel->removeQuest(path);
+    removedPaths.append(path);
+  }
+
+  // Update preferences.
+  _preferences->setQuestList(_questListModel->questPathList());
+
+  // Print summary.
+  auto message = QString{ "Removed quest(s):\n" };
+  for (const auto& path : std::as_const(removedPaths)) {
+    message += QString{ "  %1\n" }.arg(path);
+  }
+  if (!nonExistentPaths.isEmpty()) {
+    message += QString{ "\nThe following quest(s) were not found in the library:\n" };
+    for (const auto& path : std::as_const(nonExistentPaths)) {
+      message += QString{ "  %1\n" }.arg(path);
+    }
+  }
+
+  exitWithCodeAndMessage(EXIT_SUCCESS, message);
 }
 
 void CliController::exitWithCodeAndMessage(int exitCode, const QString& message) {

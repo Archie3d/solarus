@@ -19,5 +19,7 @@ class CliApplication : public QCoreApplication {
 public:
   explicit CliApplication(int argc, char* argv[]);
   virtual ~CliApplication();
+
+  static bool acceptsCommand(const std::string& cmd);
 };
 } // namespace solarus::launcher

@@ -21,7 +21,7 @@
 
 namespace solarus::launcher {
 namespace {
-QStringList toStringList(const std::vector<std::string>& vector) {
+static QStringList toStringList(const std::vector<std::string>& vector) {
   QStringList result;
   result.reserve(vector.size());
   std::transform(vector.begin(), vector.end(), std::back_inserter(result), [](const std::string& str) {
@@ -30,7 +30,7 @@ QStringList toStringList(const std::vector<std::string>& vector) {
   return result;
 }
 
-QPixmap loadPixmap(const std::string& fileNameInQuestFiles) {
+static QPixmap loadPixmap(const std::string& fileNameInQuestFiles) {
   QPixmap result;
   if (Solarus::QuestFiles::data_file_exists(fileNameInQuestFiles)
       && !Solarus::QuestFiles::data_file_is_dir(fileNameInQuestFiles)) {
@@ -40,7 +40,7 @@ QPixmap loadPixmap(const std::string& fileNameInQuestFiles) {
   return result;
 }
 
-QPixmap getThumnailFromLogo(const QPixmap& logo) {
+static QPixmap getThumnailFromLogo(const QPixmap& logo) {
   if (logo.isNull())
     return {};
 
@@ -66,7 +66,7 @@ QPixmap getThumnailFromLogo(const QPixmap& logo) {
   return result;
 }
 
-QPixmap getQuestThumbnail() {
+static QPixmap getQuestThumbnail() {
   // First, try to get the actual thumbnail.
   static const auto thumbnail_file_name = std::string{ "logos/thumbnail.png" };
   const auto thumbnail = loadPixmap(thumbnail_file_name);
@@ -90,7 +90,7 @@ QPixmap getQuestThumbnail() {
   return getThumnailFromLogo(logo);
 }
 
-Common::Controls getControls(const Solarus::FlagSet<Solarus::QuestProperties::Control>& controls) {
+static Common::Controls getControls(const Solarus::FlagSet<Solarus::QuestProperties::Control>& controls) {
   using Control = Solarus::QuestProperties::Control;
 
   // TODO: check if there is a better way to have this enum in a QVariant.
@@ -104,7 +104,7 @@ Common::Controls getControls(const Solarus::FlagSet<Solarus::QuestProperties::Co
   return result;
 }
 
-void initializeFromProperties(QuestData& questData, const Solarus::QuestProperties& properties) {
+static void initializeFromProperties(QuestData& questData, const Solarus::QuestProperties& properties) {
   static const QRegularExpression listSplitRE("\\s*,\\s*");
 
   questData.title = QString::fromStdString(properties.get_title());
@@ -130,9 +130,10 @@ void initializeFromProperties(QuestData& questData, const Solarus::QuestProperti
   questData.isValid = true;
 }
 
-QuestData makeQuestData(const QString& path) {
+static QuestData makeQuestData(const QString& path, bool loadThumbnail) {
+  const auto canonicalPath = QFileInfo(path).canonicalFilePath();
   QuestData result;
-  result.path = path;
+  result.path = canonicalPath;
 
   // Open the quest to get its quest.dat file.
   const auto arguments = QApplication::arguments();
@@ -150,7 +151,9 @@ QuestData makeQuestData(const QString& path) {
       initializeFromProperties(result, properties);
 
       // Load thumbnail.
-      result.thumbnail = getQuestThumbnail();
+      if (loadThumbnail) {
+        result.thumbnail = getQuestThumbnail();
+      }
     }
     Solarus::QuestFiles::close_quest();
   } catch (const Solarus::SolarusFatal&) {
@@ -182,17 +185,25 @@ QuestListModel::QuestListModel(QObject* parent)
   });
 }
 
-void QuestListModel::addQuest(const QString& path) {
-  const auto questData = makeQuestData(path);
+bool QuestListModel::questThumbnailsEnabled() const {
+  return _questThumbnailsEnabled;
+}
+
+void QuestListModel::setQuestThumbnailsEnabled(bool enabled) {
+  _questThumbnailsEnabled = enabled;
+}
+
+QuestListModel::QuestAddResult QuestListModel::addQuest(const QString& path) {
+  const auto questData = makeQuestData(path, _questThumbnailsEnabled);
   if (!questData.isValid)
-    return;
+    return QuestAddResult::Error;
 
   // Check if already in the list. If not, add it. Else, replace it.
   const auto it = std::find_if(_quests.begin(), _quests.end(), [&questData](const QuestData& other) {
-    return /*other.id == questData.id ||*/ other.path == questData.path;
+    return other.path == questData.path;
   });
   if (it == _quests.end()) {
-    _watcher->addPath(path);
+    _watcher->addPath(questData.path);
 
     const auto row = static_cast<int>(_quests.size());
     beginInsertRows({}, row, row);
@@ -200,14 +211,16 @@ void QuestListModel::addQuest(const QString& path) {
     endInsertRows();
 
     emit rowCountChanged();
+    emit questListChanged();
+    return QuestAddResult::Added;
   } else {
     const auto row = std::distance(_quests.begin(), it);
     _quests[row] = questData;
     const auto modelIndex = index(row);
     emit dataChanged(modelIndex, modelIndex);
+    emit questListChanged();
+    return QuestAddResult::Updated;
   }
-
-  emit questListChanged();
 }
 
 void QuestListModel::addQuestFolder(const QString& path) {
@@ -308,14 +321,25 @@ QSortFilterProxyModel* QuestListModel::proxyModel() {
 }
 
 int QuestListModel::questRow(const QString& path) const {
-  const auto it = std::find_if(_quests.begin(), _quests.end(), [&path](const QuestData& other) {
-    return other.path == path;
+  const auto canonicalPath = QFileInfo(path).canonicalFilePath();
+  const auto it = std::find_if(_quests.begin(), _quests.end(), [&canonicalPath](const QuestData& other) {
+    return canonicalPath == other.path;
   });
   if (it != _quests.end()) {
     const auto row = std::distance(_quests.begin(), it);
     return row;
   }
   return -1;
+}
+
+QList<int> QuestListModel::questRowsById(const QString& id) const {
+  auto rows = QList<int>{};
+  for (auto i = 0; i < _quests.size(); ++i) {
+    if (_quests.at(i).id == id) {
+      rows.append(i);
+    }
+  }
+  return rows;
 }
 
 QStringList QuestListModel::questPathList() const {
