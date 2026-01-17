@@ -6,6 +6,8 @@
 #include <QStringList>
 #include <QMap>
 
+#include <functional>
+
 #include <remote/RemoteQuestInfo.h>
 
 namespace solarus::launcher {
@@ -23,12 +25,12 @@ class CliController : public QObject {
 
 public:
   enum class Command {
-    None,
     List,
     Update,
     Upgrade,
     Add,
     Remove,
+    Info,
   };
 
   explicit CliController(QObject* parent = nullptr);
@@ -39,7 +41,7 @@ public:
    * @param command The command to execute.
    * @param args Additional arguments for the command.
    */
-  void doCommand(Command comman, const QStringList& args = {});
+  void doCommand(Command command, const QStringList& args = {});
 
   void exitWithCodeAndMessage(int exitCode, const QString& message = QString());
 
@@ -51,17 +53,23 @@ signals:
   void finished(int exitCode);
 
 private:
-  void initForUpdateOrUpgrade(Command command);
   void initForLocalQuests();
-  void checkBothLoaded();
+  void initForUpdateOrUpgrade(Command command, const std::function<void()>& onLoaded);
+  void checkBothLoaded(const std::function<void()>& onLoaded);
   void doUpdate(const QStringList& args);
   void doUpgrade(const QStringList& args);
   void doList();
   void doAdd(const QStringList& args);
   void doRemove(const QStringList& args);
-  void extracted(QString& failed_message);
+  void doInfo(const QStringList& args);
   void upgradeNext();
   void printMessage(const QString& message);
+
+  struct QuestsToProcessResult {
+    QStringList validPaths;
+    QStringList invalidPaths;
+  };
+  QuestsToProcessResult questsToProcess(const QStringList& args) const;
 
   bool _localLoaded{ false };
   bool _remoteLoaded{ false };

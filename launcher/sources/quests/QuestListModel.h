@@ -37,6 +37,8 @@ public:
   void removeQuest(const QString& path);
 
   const QuestData& questData(const QString& path) const;
+  const QuestData& questDataAt(int row) const;
+  const QList<QuestData>& quests() const;
 
   const QString& currentQuest() const;
   void setCurrentQuest(const QString& path);

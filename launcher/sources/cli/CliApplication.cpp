@@ -13,8 +13,9 @@
 namespace solarus::launcher {
 namespace {
 static const auto commandMapping = QHash<QString, CliController::Command>{
-  { "--list", CliController::Command::List },
   { "--add", CliController::Command::Add },
+  { "--info", CliController::Command::Info },
+  { "--list", CliController::Command::List },
   { "--remove", CliController::Command::Remove },
   { "--update", CliController::Command::Update },
   { "--upgrade", CliController::Command::Upgrade },

@@ -5,7 +5,7 @@
 #include <QStringList>
 #include <QRegularExpression>
 #include <QPainter>
-#include <QApplication>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileSystemWatcher>
 #include <QSortFilterProxyModel>
@@ -136,7 +136,7 @@ static QuestData makeQuestData(const QString& path, bool loadThumbnail) {
   result.path = canonicalPath;
 
   // Open the quest to get its quest.dat file.
-  const auto arguments = QApplication::arguments();
+  const auto arguments = QCoreApplication::arguments();
   const auto& program_name = arguments.isEmpty() ? QString{} : arguments.first();
 
   // Prevent Solarus from closing the launcher.
@@ -256,6 +256,19 @@ const QuestData& QuestListModel::questData(const QString& path) const {
     return quest;
   }
   return invalid;
+}
+
+const QuestData& QuestListModel::questDataAt(int row) const {
+  static const QuestData invalid;
+  if (row >= 0 && row < static_cast<int>(_quests.size())) {
+    const auto& quest = _quests.at(row);
+    return quest;
+  }
+  return invalid;
+}
+
+const QList<QuestData>& QuestListModel::quests() const {
+  return _quests;
 }
 
 int QuestListModel::rowCount(const QModelIndex&) const {

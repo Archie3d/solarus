@@ -9,8 +9,21 @@
 #include <remote/QuestUpdater.h>
 
 #include <QTextStream>
+#include <QSet>
 
 namespace solarus::launcher {
+
+namespace {
+static QString questDataToString(const QuestData& questData) {
+  auto infoList = QStringList{};
+  infoList << QString{ "Title: %1" }.arg(questData.title.isEmpty() ? "unknown" : questData.title);
+  infoList << QString{ "ID: %1" }.arg(questData.id.isEmpty() ? "unknown" : questData.id);
+  infoList << QString{ "Version: %1" }.arg(questData.version.isNull() ? "unknown" : questData.version.toString());
+  infoList << QString{ "Path: %1" }.arg(questData.path);
+  return infoList.join("\n");
+}
+} // namespace
+
 CliController::CliController(QObject* parent)
   : QObject(parent) {
   _preferences = new Preferences(this);
@@ -18,22 +31,23 @@ CliController::CliController(QObject* parent)
 
 CliController::~CliController() = default;
 
-void CliController::initForUpdateOrUpgrade(Command command) {
+void CliController::initForUpdateOrUpgrade(Command command, const std::function<void()>& onLoaded) {
   // Initialize components.
   _questListModel = new QuestListModel(this);
+  _questListModel->setQuestThumbnailsEnabled(false);
   _remoteQuestListModel = new RemoteQuestListModel(this);
   _questUpdater = new QuestUpdater(this);
 
   // Connect signals.
-  QObject::connect(_questListModel, &QuestListModel::questListChanged, this, [this]() {
+  QObject::connect(_questListModel, &QuestListModel::questListChanged, this, [this, onLoaded]() {
     _localLoaded = true;
-    checkBothLoaded();
+    checkBothLoaded(onLoaded);
   });
   QObject::connect(
-    _remoteQuestListModel, &RemoteQuestListModel::loaded, this, [this](bool success, const QString& errorMsg) {
+    _remoteQuestListModel, &RemoteQuestListModel::loaded, this, [this, onLoaded](bool success, const QString& errorMsg) {
       if (success) {
         _remoteLoaded = true;
-        checkBothLoaded();
+        checkBothLoaded(onLoaded);
       } else {
         exitWithCodeAndMessage(EXIT_FAILURE, "Error loading remote quest list: " + errorMsg);
       }
@@ -79,20 +93,18 @@ void CliController::initForUpdateOrUpgrade(Command command) {
   }
 }
 
-void CliController::checkBothLoaded() {
+void CliController::checkBothLoaded(const std::function<void()>& onLoaded) {
   if (!_localLoaded || !_remoteLoaded) {
     return;
   }
 
-  // Both loaded, compare versions.
-  auto localQuests = QList<QuestData>{};
-  const auto count = _questListModel->rowCount({});
-  for (int i = 0; i < count; ++i) {
-    const auto path = _questListModel->data(_questListModel->index(i), QuestListModel::DataRole::QuestPath).toString();
-    localQuests.append(_questListModel->questData(path));
-  }
-
+  // Both loaded, compare versions and get available updates.
+  const auto& localQuests = _questListModel->quests();
   _availableUpdates = _questUpdater->compareVersions(localQuests, _remoteQuestListModel->quests());
+
+  if (onLoaded){
+    onLoaded();
+  }
 }
 
 void CliController::initForLocalQuests() {
@@ -108,12 +120,14 @@ void CliController::initForLocalQuests() {
 void CliController::doCommand(Command command, const QStringList& args) {
   switch (command) {
     case Command::Update:
-      initForUpdateOrUpgrade(command);
-      doUpdate(args);
+      initForUpdateOrUpgrade(command, [this, args](){
+        doUpdate(args);
+      });
       break;
     case Command::Upgrade:
-      initForUpdateOrUpgrade(command);
-      doUpgrade(args);
+      initForUpdateOrUpgrade(command, [this, args](){
+        doUpgrade(args);
+      });
       break;
     case Command::List:
       initForLocalQuests();
@@ -126,6 +140,10 @@ void CliController::doCommand(Command command, const QStringList& args) {
     case Command::Remove:
       initForLocalQuests();
       doRemove(args);
+      break;
+    case Command::Info:
+      initForLocalQuests();
+      doInfo(args);
       break;
     default:
       break;
@@ -142,15 +160,15 @@ void CliController::doUpdate(const QStringList&) {
   QuestUpdateCache::write(_availableUpdates);
 
   // Print available updates.
-  auto message = QString{ "Updates available:\n" };
+  auto message = QString{ "Updates available:\n\n" };
   for (auto it = _availableUpdates.constBegin(); it != _availableUpdates.constEnd(); ++it) {
     const auto& remote = it.value();
     const auto& localQuest = _questListModel->questData(it.key());
-    message += "  " + remote.title + " (" + remote.id + ") " + localQuest.version.toString() + " → "
+    message += remote.title + " (" + remote.id + ") " + localQuest.version.toString() + " → "
                + remote.version.toString() + "\n";
   }
 
-  exitWithCodeAndMessage(EXIT_FAILURE, message);
+  exitWithCodeAndMessage(EXIT_SUCCESS, message);
 }
 
 void CliController::doUpgrade(const QStringList&) {
@@ -195,12 +213,18 @@ void CliController::upgradeNext() {
 }
 
 void CliController::doList() {
-  const auto count = _questListModel->rowCount({});
-  auto message = QString{ "Quests in library: %1\n" }.arg(count);
-  for (int i = 0; i < count; ++i) {
-    const auto path = _questListModel->data(_questListModel->index(i), QuestListModel::DataRole::QuestPath).toString();
-    const auto& questData = _questListModel->questData(path);
-    message += QString{ "  %1 - %2 (version %3)\n" }.arg(questData.title, path, questData.version.toString());
+  auto localQuests = _questListModel->quests();
+
+  // Sort by title.
+  std::sort(localQuests.begin(), localQuests.end(), [](const QuestData& a, const QuestData& b) {
+    return a.title.toLower() < b.title.toLower();
+  });
+
+  auto message = QString{ "Quest(s) in library: %1\n\n" }.arg(localQuests.size());
+
+  // Add all quests info.
+  for (const auto& questData : localQuests) {
+    message += questDataToString(questData) + "\n\n";
   }
 
   exitWithCodeAndMessage(EXIT_SUCCESS, message);
@@ -241,9 +265,10 @@ void CliController::doAdd(const QStringList& args) {
   _preferences->setQuestList(_questListModel->questPathList());
 
   // Print summary.
-  auto message = QString{ "Added quest(s): %1\n" }.arg(addedPaths.size());
+  auto message = QString{ "Added quest(s): %1\n\n" }.arg(addedPaths.size());
   for (const auto& path : std::as_const(addedPaths)) {
-    message += QString{ "  %1\n" }.arg(path);
+    const auto& questData = _questListModel->questData(path);
+    message += questDataToString(questData) + "\n\n";
   }
   if (!alreadyInList.isEmpty()) {
     message += QString{ "\nAlready in library:\n" };
@@ -252,12 +277,13 @@ void CliController::doAdd(const QStringList& args) {
     }
   }
   if (!errors.isEmpty()) {
-    message += QString{ "\nThe following quest(s) could not be added (invalid path or not a Solarus quest):\n" };
+    message += QString{ "\nInvalid path or not a Solarus quest:\n" };
     for (const auto& path : std::as_const(errors)) {
       message += QString{ "  %1\n" }.arg(path);
     }
   }
 
+  // Exit.
   exitWithCodeAndMessage(EXIT_SUCCESS, message);
 }
 
@@ -267,36 +293,53 @@ void CliController::doRemove(const QStringList& args) {
     return;
   }
 
+  // Collect quest(s) to remove.
+  const auto processedArgs = questsToProcess(args);
+  const auto& toBeRemoved = processedArgs.validPaths;
+  const auto& nonExistentPaths = processedArgs.invalidPaths;
+
   // Remove quest(s).
-  auto removedPaths = QStringList{};
-  auto nonExistentPaths = QStringList{};
-  for (const auto& path : args) {
-    // Check if quest exists in model. Try with path and quest id.
-    const auto row = _questListModel->questRow(path);
-    if (row == -1) {
-      const auto rows = _questListModel->questRowsById(path);
-      if (rows.isEmpty()) {
-        nonExistentPaths.append(path);
-        continue;
-      }
-    }
+  for (const auto& path : std::as_const(toBeRemoved)) {
     _questListModel->removeQuest(path);
-    removedPaths.append(path);
   }
 
   // Update preferences.
   _preferences->setQuestList(_questListModel->questPathList());
 
   // Print summary.
-  auto message = QString{ "Removed quest(s):\n" };
-  for (const auto& path : std::as_const(removedPaths)) {
-    message += QString{ "  %1\n" }.arg(path);
-  }
+  auto message = QString{ "Removed quest(s): %1\n\n" }.arg(toBeRemoved.size());
+  message += toBeRemoved.join("\n") + "\n";
+
   if (!nonExistentPaths.isEmpty()) {
-    message += QString{ "\nThe following quest(s) were not found in the library:\n" };
-    for (const auto& path : std::as_const(nonExistentPaths)) {
-      message += QString{ "  %1\n" }.arg(path);
-    }
+    message += QString{ "\nThe following quest(s) were not found in the library:\n\n" };
+    message += nonExistentPaths.join("\n") + "\n";
+  }
+
+  // Exit.
+  exitWithCodeAndMessage(EXIT_SUCCESS, message);
+}
+
+void CliController::doInfo(const QStringList& args) {
+  if (args.isEmpty()) {
+    exitWithCodeAndMessage(EXIT_FAILURE, "Error: No quest path(s) provided to get info");
+    return;
+  }
+
+  const auto processedArgs = questsToProcess(args);
+  const auto& validPaths = processedArgs.validPaths;
+  const auto& invalidPaths = processedArgs.invalidPaths;
+
+  auto message = QString{};
+
+  // Add info for valid quests.
+  for (const auto& path : std::as_const(validPaths)) {
+    const auto& questData = _questListModel->questData(path);
+    message += questDataToString(questData) + "\n\n";
+  }
+
+  if (!invalidPaths.isEmpty()) {
+    message += QString{ "\nThe following quest(s) were not found in the library:\n\n" };
+    message += invalidPaths.join("\n") + "\n";
   }
 
   exitWithCodeAndMessage(EXIT_SUCCESS, message);
@@ -317,5 +360,36 @@ void CliController::printMessage(const QString& message) {
     out << message << "\n";
     out.flush();
   }
+}
+
+CliController::QuestsToProcessResult CliController::questsToProcess(const QStringList& args) const {
+  auto validPaths = QSet<QString>{};
+  auto invalidPaths = QSet<QString>{};
+
+  for (const auto& path : args) {
+    // Check if quest exists in model. Try with path first.
+    const auto row = _questListModel->questRow(path);
+    if (row != -1) {
+      const auto& questData = _questListModel->questDataAt(row);
+      validPaths.insert(questData.path);
+    } else {
+      // Try with quest ID.
+      const auto rows = _questListModel->questRowsById(path);
+      if (!rows.isEmpty()) {
+        for (const auto& questRow : rows) {
+          const auto& questData = _questListModel->questDataAt(questRow);
+          validPaths.insert(questData.path);
+        }
+      } else {
+        // Not found by path or ID.
+        invalidPaths.insert(path);
+      }
+    }
+  }
+
+  return {
+    validPaths.values(),
+    invalidPaths.values(),
+  };
 }
 } // namespace solarus::launcher
