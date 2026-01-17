@@ -1,9 +1,17 @@
-message(STATUS "Using Qt ${Qt6_VERSION}")
+message(STATUS "Qt version: ${Qt6_VERSION}")
+
+include(cmake/windows/helpers/QtHelper.cmake)
+
+# Supported languages for translations.
+set(SUPPORTED_LANGUAGES en_US fr_FR)
+
+# Standard project setup.
+# Handle translations based on Qt version, since some distros may use older Qt6 versions.
 if (Qt6_VERSION VERSION_LESS 6.7)
   qt_standard_project_setup()
 else()
   qt_standard_project_setup(
-    I18N_TRANSLATED_LANGUAGES en_US fr_FR
+    I18N_TRANSLATED_LANGUAGES ${SUPPORTED_LANGUAGES}
     I18N_SOURCE_LANGUAGE en_US
   )
 endif()
@@ -27,52 +35,25 @@ target_include_directories(${PROJECT_NAME}
     "${OPENAL_INCLUDE_DIR}"
 )
 
+file(GLOB_RECURSE RESOURCES
+  "${CMAKE_CURRENT_SOURCE_DIR}/resources/*"
+)
 qt_add_resources(${PROJECT_NAME} "resources"
-  PREFIX "/solarus/launcher/"
+  PREFIX "/solarus/launcher/resources"
+  BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources"
   FILES
-    # resources/flags/de.svg
-    resources/flags/en.svg
-    # resources/flags/es.svg
-    resources/flags/fr.svg
-    # resources/flags/it.svg
-    # resources/flags/pt.svg
-    # resources/flags/ru.svg
-    # resources/flags/zh.svg
-    resources/app_icon/solarus_launcher_icon_16.png
-    resources/app_icon/solarus_launcher_icon_20.png
-    resources/app_icon/solarus_launcher_icon_32.png
-    resources/app_icon/solarus_launcher_icon_40.png
-    resources/app_icon/solarus_launcher_icon_48.png
-    resources/app_icon/solarus_launcher_icon_64.png
-    resources/app_icon/solarus_launcher_icon_96.png
-    resources/app_icon/solarus_launcher_icon_128.png
-    resources/app_icon/solarus_launcher_icon_256.png
-    resources/app_icon/solarus_launcher_icon_512.png
-    resources/app_icon/solarus_launcher_icon_1024.png
-    resources/app_icon/solarus_launcher_icon.icns
-    resources/app_icon/solarus_launcher_icon.ico
-    resources/app_icon/solarus_launcher_icon.svg
-    resources/themes/dark.json
-    resources/themes/light.json
-    resources/age_ratings/all.svg
-    resources/age_ratings/restricted.svg
-    resources/age_ratings/warning.svg
+    ${RESOURCES}
 )
 
-# Qt6 automatically uses the project name as the prefix for the translation files.
-# It is possibble to use a custom prefix, but to keep things simple,
-# we will use the built-in Qt6 translation system.
-if (Qt6_VERSION VERSION_LESS 6.7)
-  qt_add_translations(${PROJECT_NAME}
-    TS_FILES
-      ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_en_US.ts
-      ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_fr_FR.ts
-  )
-else()
-  qt_add_translations(${PROJECT_NAME}
-    TS_FILE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/i18n
-  )
-endif()
+custom_qt_get_translations_dir(QT_TRANSLATIONS_DIR)
+
+# Add translations with Qt base translations embedded.
+custom_qt_add_translations(
+  TARGET ${PROJECT_NAME}
+  LANGUAGES ${SUPPORTED_LANGUAGES}
+  TS_PREFIX "${SOLARUSLAUNCHER_QM_PREFIX}"
+  I18N_DIR "${CMAKE_CURRENT_SOURCE_DIR}/i18n"
+)
 
 target_link_libraries(${PROJECT_NAME}
   PRIVATE
@@ -84,5 +65,3 @@ target_link_libraries(${PROJECT_NAME}
     solarus
     oclero::QtAppInstanceManager
 )
-
-set(COMPONENT_NAME "${PROJECT_NAME}")

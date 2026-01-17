@@ -61,24 +61,34 @@ set_target_properties(QtAppInstanceManager
 # ------------------------------------------------------------------------------
 
 # Solarus: the engine.
-# If this flag is set, CMake will download Solarus from its git repository
-# instead of using a locally pre-built version.
-set(SOLARUS_FETCHCONTENT OFF CACHE BOOL "Enable downloading of Solarus from its git repository")
-set(SOLARUS_CLI OFF)
-if(SOLARUS_FETCHCONTENT)
-  message(STATUS "Solarus: Fetching from git repository")
-  set(SOLARUS_DEPLOYMENT ${CMAKE_OSX_DEPLOYMENT_TARGET})
-  set(SOLARUS_FILE_LOGGING OFF)
-  FetchContent_Declare(solarus
-    GIT_REPOSITORY "https://gitlab.com/solarus-games/solarus.git"
-    GIT_TAG v2.0.0
-  )
-  FetchContent_MakeAvailable(solarus)
+option(SOLARUSLAUNCHER_BUILD_ENGINE "Build Solarus engine lib from source" ON)
+if(SOLARUSLAUNCHER_BUILD_ENGINE)
+  # On Windows packaging, put engine runtime next to the launcher executable
+  # and avoid creating a share/ tree for runtime data.
+  if(WIN32)
+    set(SOLARUS_EXECUTABLE_INSTALL_DESTINATION "." CACHE PATH "Binary install destination" FORCE)
+    set(SOLARUS_INSTALL_DATADIR "." CACHE PATH "Solarus data directory" FORCE)
+  elseif(APPLE)
+    # Set install path for macOS bundle - use FORCE to ensure it's always correct
+    set(SOLARUS_INSTALL_DATADIR "${SOLARUSLAUNCHER_DISPLAY_NAME}.app/Contents/Resources/solarus" CACHE PATH "Solarus data directory" FORCE)
+  endif()
+
+  # Disable tests and CLI build for the engine when building from source.
+  set(SOLARUS_TESTS_INSTALL OFF)
+  set(SOLARUS_CLI OFF)
+
+  # Configure Solarus to be built as part of this build.
+  add_subdirectory("${CMAKE_SOURCE_DIR}/.." "${CMAKE_BINARY_DIR}/engine")
+
   set_target_properties(solarus
     PROPERTIES
       FOLDER dependencies
   )
-  # Disable warnings for Solarus.
+
+  message(STATUS "Solarus engine: Building from source")
+  message(STATUS "Solarus version: ${PROJECT_VERSION}")
+
+  # Disable warnings when building Solarus.
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
     target_compile_options(solarus PRIVATE -w)
   elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
@@ -86,7 +96,8 @@ if(SOLARUS_FETCHCONTENT)
   endif()
 else()
   # Ensure that Solarus is found, one way or another.
-  message(STATUS "Solarus: Using from system")
   find_package(OpenAL REQUIRED)
-  find_package(Solarus REQUIRED)
+  find_package(Solarus 2.0 REQUIRED)
+  message(STATUS "Solarus engine: Using pre-built from system")
+  message(STATUS "Solarus version: ${SOLARUS_VERSION}")
 endif()

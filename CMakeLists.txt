@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.10)
 
+# Ensure option() honors normal variables (CMP0077)
+# Needed for CMake >= 3.13
+if(POLICY CMP0077)
+  cmake_policy(SET CMP0077 NEW)
+endif()
+
 project(solarus-engine VERSION 2.0.3)
 
 # Organize targets into folders for compatible generators, e.g. Xcode and Visual Studio.
