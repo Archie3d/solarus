@@ -66,3 +66,20 @@ set(SOLARUSEDITOR_TRANSLATIONS
 qt6_add_translation(SOLARUSEDITOR_TRANSLATIONS_QM
   ${SOLARUSEDITOR_TRANSLATIONS}
 )
+
+# Get Qt base translations (qtbase_*.qm) for the same languages as the editor.
+# These provide translations for Qt's built-in dialogs and widgets.
+get_target_property(QT6_QMAKE_EXECUTABLE Qt6::qmake IMPORTED_LOCATION)
+get_filename_component(QT6_BIN_DIR "${QT6_QMAKE_EXECUTABLE}" DIRECTORY)
+get_filename_component(QT6_PREFIX_DIR "${QT6_BIN_DIR}" DIRECTORY)
+set(QT6_TRANSLATIONS_DIR "${QT6_PREFIX_DIR}/translations")
+
+set(SOLARUSEDITOR_QT_TRANSLATIONS)
+foreach(lang es fr zh_CN zh_TW)
+  set(qtbase_qm "${QT6_TRANSLATIONS_DIR}/qtbase_${lang}.qm")
+  if(EXISTS "${qtbase_qm}")
+    list(APPEND SOLARUSEDITOR_QT_TRANSLATIONS "${qtbase_qm}")
+  else()
+    message(WARNING "Qt base translation not found: ${qtbase_qm}")
+  endif()
+endforeach()
