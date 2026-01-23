@@ -50,14 +50,15 @@ signals:
 
   /**
    * @brief Emitted when a quest upgrade is complete.
-   * @param path The quest path.
+   * @param oldPath The old quest path.
+   * @param newPath The new quest path.
    * @param success Whether the upgrade succeeded.
    * @param errorMsg The error message if it failed.
    */
-  void questUpgraded(const QString& path, bool success, const QString& errorMsg);
+  void questUpgraded(const QString& oldPath, const QString& newPath, bool success, const QString& errorMsg);
 
 private:
-  void installQuest(const QString& tempFile, const QString& targetPath);
+  void installQuest(const QString& tempFile, const QString& targetPath, const QString& finalFileName);
 
   oclero::qtupdater::Downloader* _downloader{ nullptr };
   struct {
@@ -66,6 +67,5 @@ private:
     QString id;
     qint64 downloadSize{ 0 };
   } _currentQuest;
-  int _lastReportedPercentage{ -1 };
 };
 } // namespace solarus::launcher

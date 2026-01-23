@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <gui/Application.h>
+#include <gui/GuiApplication.h>
 
 #include <oclero/QtAppInstanceManager.hpp>
 
@@ -14,7 +14,7 @@
 #include <QFileInfo>
 
 namespace solarus::launcher {
-void configureQGuiApplication() {
+void configureGuiApplication() {
   QCoreApplication::setApplicationName(SOLARUSLAUNCHER_DISPLAY_NAME);
   QGuiApplication::setApplicationDisplayName(SOLARUSLAUNCHER_DISPLAY_NAME);
   QCoreApplication::setOrganizationName(SOLARUSLAUNCHER_ORGANISATION);
@@ -23,7 +23,7 @@ void configureQGuiApplication() {
   QGuiApplication::setDesktopFileName(SOLARUSLAUNCHER_APP_IDENTIFIER);
 }
 
-Application::Application(int& argc, char** argv)
+GuiApplication::GuiApplication(int& argc, char** argv)
   : QApplication(argc, argv) {
   setQuitOnLastWindowClosed(true);
   MainWindow::setAppIcon();
@@ -65,7 +65,7 @@ Application::Application(int& argc, char** argv)
     });
 }
 
-bool Application::event(QEvent* event) {
+bool GuiApplication::event(QEvent* event) {
   if (event->type() == QEvent::FileOpen) {
     auto* openEvent = static_cast<QFileOpenEvent*>(event);
     const auto filePath = openEvent->file();

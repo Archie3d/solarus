@@ -238,8 +238,13 @@ void Controller::loadQuests() {
 void Controller::openAddQuestDialog() {
   QTimer::singleShot(0, this, [this]() {
     static const auto solarusFiles = QString("%1 (*.solarus)");
-    const auto filePath = QFileDialog::getOpenFileName(qApp->activeWindow(), i18n::addQuest(),
-      _preferences->appLastOpenedPath(), solarusFiles.arg(i18n::solarusQuests()));
+    auto lastPath = _preferences->appLastOpenedPath();
+    if (lastPath.isEmpty()) {
+      lastPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    }
+
+    const auto filePath = QFileDialog::getOpenFileName(
+      qApp->activeWindow(), i18n::addQuest(), lastPath, solarusFiles.arg(i18n::solarusQuests()));
     if (!filePath.isEmpty()) {
       QTimer::singleShot(500, this, [this, filePath]() {
         addQuestOrFolder(filePath);
@@ -251,8 +256,11 @@ void Controller::openAddQuestDialog() {
 
 void Controller::openAddFolderDialog() {
   QTimer::singleShot(0, this, [this]() {
-    const auto dirPath = QFileDialog::getExistingDirectory(
-      qApp->activeWindow(), i18n::addQuestFolder(), _preferences->appLastOpenedPath());
+    auto lastPath = _preferences->appLastOpenedPath();
+    if (lastPath.isEmpty()) {
+      lastPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    }
+    const auto dirPath = QFileDialog::getExistingDirectory(qApp->activeWindow(), i18n::addQuestFolder(), lastPath);
     if (!dirPath.isEmpty()) {
       addQuestOrFolder(dirPath);
     }

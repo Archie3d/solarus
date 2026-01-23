@@ -20,9 +20,10 @@ static const auto commandMapping = QHash<QString, CliController::Command>{
   { "--update", CliController::Command::Update },
   { "--upgrade", CliController::Command::Upgrade },
 };
-}
+} // namespace
 
-void configureQCoreApplication() {
+void configureCliApplication() {
+  // QCoreApplication metadata.
   QCoreApplication::setApplicationName(SOLARUSLAUNCHER_DISPLAY_NAME);
   QCoreApplication::setOrganizationName(SOLARUSLAUNCHER_ORGANISATION);
   QCoreApplication::setOrganizationDomain(SOLARUSLAUNCHER_ORGANISATION_DOMAIN);

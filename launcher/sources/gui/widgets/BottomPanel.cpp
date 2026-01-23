@@ -16,6 +16,7 @@
 #include <QMenu>
 #include <QFileDialog>
 #include <QFile>
+#include <QStandardPaths>
 
 #include <oclero/qlementine/widgets/IconWidget.hpp>
 #include <oclero/qlementine/style/QlementineStyle.hpp>
@@ -65,6 +66,7 @@ void saveContentToFile(QPlainTextEdit* plainTextEdit, const QString& filePath) {
     //   nullptr, QObject::tr("Save Error"), QObject::tr("Failed to save file: %1").arg(file.errorString()));
   }
 }
+
 QString getDirectoryFromPath(const QString& path) {
   QFileInfo fileInfo(path);
   if (fileInfo.isDir()) {
@@ -255,10 +257,15 @@ void BottomPanel::setupUi() {
 }
 
 void BottomPanel::saveConsoleContentToFile() {
-  const auto lastDir = getDirectoryFromPath(_controller->preferences()->appLastConsoleSavePath());
+  auto lastPath = _controller->preferences()->appLastConsoleSavePath();
+  if (lastPath.isEmpty()) {
+    lastPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+  }
+
+  const auto lastDir = getDirectoryFromPath(lastPath);
   const auto questName = _controller->runner()->questFilePath().section('/', -1).section('.', 0, 0);
   const auto currentDateTime = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
-  const auto defaultFileName = QString("%2_%3.txt").arg(questName, currentDateTime);
+  const auto defaultFileName = QString("%1_%2.txt").arg(questName, currentDateTime);
   const auto defaultFilePath = lastDir + '/' + defaultFileName;
 
   const auto filePath = QFileDialog::getSaveFileName(

@@ -17,6 +17,8 @@ public:
   explicit Preferences(QObject* parent = nullptr);
   virtual ~Preferences();
 
+  void save();
+
   void resetToDefaults();
 
 public: // App preferences.

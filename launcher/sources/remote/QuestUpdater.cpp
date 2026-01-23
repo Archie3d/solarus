@@ -5,10 +5,12 @@
 
 #include <QFile>
 #include <QFileInfo>
-#include <QStandardPaths>
+#include <QDir>
 
 namespace solarus::launcher {
 namespace {
+// Performs an atomic installation of a quest file.
+// Returns a tuple of (success, error message).
 static std::tuple<bool, QString> atomicInstallation(const QString& tempFile, const QString& targetPath) {
   // Atomic installation:
   // 1. Rename old file to .bak.
@@ -31,7 +33,7 @@ static std::tuple<bool, QString> atomicInstallation(const QString& tempFile, con
     }
   }
 
-  // Copy new file to target location.
+  // Copy new file to target location, with target name.
   if (!QFile::copy(tempFile, targetPath)) {
     // Restore backup on failure.
     if (QFile::exists(backupPath)) {
@@ -46,6 +48,25 @@ static std::tuple<bool, QString> atomicInstallation(const QString& tempFile, con
   }
 
   return { true, QString{} };
+}
+
+// Generate a unique file name in the given directory by appending a counter if needed.
+static QString uniqueFileNameInDirectory(const QString& directory, const QString& fileName) {
+  const auto fileInfo = QFileInfo{ fileName };
+  const auto baseName = fileInfo.completeBaseName();
+  const auto extension = fileInfo.suffix().isEmpty() ? QString{} : QString{ ".%1" }.arg(fileInfo.suffix());
+  const auto dir = QDir(directory);
+  auto filePath = dir.filePath(fileName);
+  auto counter = 1;
+
+  auto result = QString{ fileName };
+  while (QFile::exists(filePath)) {
+    result = QString{ "%1_%2%3" }.arg(baseName).arg(counter).arg(extension);
+    filePath = dir.filePath(result);
+    ++counter;
+  }
+
+  return result;
 }
 } // namespace
 
@@ -101,48 +122,61 @@ void QuestUpdater::downloadAndInstall(const QString& questPath, const RemoteQues
     remote.id,
     remote.downloadSize,
   };
-  _lastReportedPercentage = -1;
 
   // Emit initial progress
   emit downloadProgress(_currentQuest.title, _currentQuest.id, 0);
 
   // Download to temp location
-  const auto tempDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+  const auto tempDir = QDir::tempPath();
   _downloader->downloadFile(
-    QUrl{remote.downloadUrl}, tempDir,
+    QUrl{ remote.downloadUrl }, tempDir,
     [this](oclero::qtupdater::DownloaderError const error, const QString& path) {
       if (error == oclero::qtupdater::DownloaderError::NoError) {
-        installQuest(path, _currentQuest.path);
+        // Install the downloaded quest.
+        // Rename to final file name based only on quest ID (no version number).
+        const auto finalFileName = QString{ "%1.solarus" }.arg(_currentQuest.id);
+        const auto currentPath = _currentQuest.path;
+        _currentQuest = {};
+        installQuest(path, currentPath, finalFileName);
       } else {
-        const auto errorMsg = QString("Download failed: %1").arg(static_cast<int>(error));
-        emit questUpgraded(_currentQuest.path, false, errorMsg);
+        const auto errorMsg = QString{ "Download failed: %1" }.arg(static_cast<int>(error));
+        _currentQuest = {};
+        emit questUpgraded(_currentQuest.path, _currentQuest.path, false, errorMsg);
       }
     },
     [this](int percentage) {
-        // Only emit at specific thresholds: 0%, 25%, 50%, 75%, 100%
-        static const auto thresholds = QList<int>{ 0, 25, 50, 75, 100 };
-        for (const auto threshold : thresholds) {
-          if (percentage >= threshold && _lastReportedPercentage < threshold) {
-            _lastReportedPercentage = threshold;
-            emit downloadProgress(_currentQuest.title, _currentQuest.id, threshold);
-            break;
-          }
-        }
+      emit downloadProgress(_currentQuest.title, _currentQuest.id, percentage);
     });
 }
 
-void QuestUpdater::installQuest(const QString& tempFile, const QString& targetPath) {
-  // Replace the insalled quest by the downloaded one.
-  const auto [success, errorMsg] = atomicInstallation(tempFile, targetPath);
+void QuestUpdater::installQuest(const QString& tempFile, const QString& targetPath, const QString& finalFileName) {
+  // Replace the installed quest by the downloaded one.
+  auto [success, errorMsg] = atomicInstallation(tempFile, targetPath);
 
   // Remove temp file.
   QFile::remove(tempFile);
 
+  // Rename the file to the final file name if needed.
+  // Remark: two quests can have the same id, but different file names.
+  // So we need to ensure the final file name, which is based on the quest id,
+  // is unique.
+  auto questPath = targetPath;
+  if (success && !finalFileName.isEmpty()) {
+    const auto targetDir = QFileInfo(targetPath).absoluteDir().absolutePath();
+    const auto uniqueFileName = uniqueFileNameInDirectory(targetDir, finalFileName);
+    const auto finalPath = QDir(targetDir).filePath(uniqueFileName);
+    success = QFile::rename(targetPath, finalPath);
+    if (success) {
+      questPath = finalPath;
+    } else {
+      errorMsg = QString{ "Failed to rename installed quest to final name: %1" }.arg(finalPath);
+    }
+  }
+
   if (success) {
-    emit questUpgraded(targetPath, true, QString{});
+    emit questUpgraded(targetPath, questPath, true, QString{});
   } else {
-    emit questUpgraded(targetPath, false, errorMsg);
-    return;
+    emit questUpgraded(targetPath, questPath, false, errorMsg);
   }
 }
 } // namespace solarus::launcher

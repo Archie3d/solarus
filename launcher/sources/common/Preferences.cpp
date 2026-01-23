@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <common/Preferences.h>
 
-#include <QGuiApplication>
-#include <QStandardPaths>
-
 #include <gui/Common.h>
+
+#include <SolarusLauncherConfig.h>
 
 namespace solarus::launcher {
 namespace {
@@ -36,22 +35,24 @@ constexpr auto default_questFullScreen{ false };
 constexpr auto default_questEnableAudio{ true };
 constexpr auto default_questSuspendWhenUnfocused{ true };
 
-static const auto default_lastOpenedPath = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
-static const auto default_lastConsoleSavePath = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
+constexpr auto default_lastOpenedPath = "";
+constexpr auto default_lastConsoleSavePath = "";
 
 QString applicationName() {
 #if defined(Q_OS_WIN)
-  return QGuiApplication::applicationDisplayName();
+  // For Windows register, use the exact application name.
+  return solarus::launcher::SOLARUSLAUNCHER_APP_DISPLAY_NAME;
 #else
-  return QGuiApplication::applicationName().toLower().replace(' ', '-');
+  // For other OSes, use a simplified name.
+  return QString(SOLARUSLAUNCHER_EXECUTABLE_NAME).toLower().replace(' ', '-');
 #endif
 }
 
 QString organizationName() {
 #if defined(Q_OS_WIN)
-  return QGuiApplication::organizationName();
+  return solarus::launcher::SOLARUSLAUNCHER_ORGANISATION;
 #else
-  return QGuiApplication::organizationName().toLower().replace(' ', '-');
+  return QString(SOLARUSLAUNCHER_ORGANISATION).toLower().replace(' ', '-');
 #endif
 }
 } // namespace
@@ -61,6 +62,10 @@ Preferences::Preferences(QObject* parent)
   , _qSettings(QSettings::UserScope, organizationName(), applicationName()) {}
 
 Preferences::~Preferences() {
+  save();
+}
+
+void Preferences::save() {
   _qSettings.sync();
 }
 

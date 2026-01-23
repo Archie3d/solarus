@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QQueue>
 #include <QMap>
 
 #include <functional>
@@ -64,6 +65,7 @@ private:
   void doInfo(const QStringList& args);
   void upgradeNext();
   void printMessage(const QString& message);
+  void printPercentage(int percentage);
 
   struct QuestsToProcessResult {
     QStringList validPaths;
@@ -78,9 +80,10 @@ private:
   RemoteQuestListModel* _remoteQuestListModel{ nullptr };
   QuestUpdater* _questUpdater{ nullptr };
   QHash<QString, RemoteQuestInfo> _availableUpdates;
-  QStringList _upgradeQueue;
+  QQueue<QString> _upgradeQueue;
   QStringList _upgradeSuccesses;
   QStringList _upgradeFailures;
   QString _currentUpgradePath;
+  int _lastReportedPercentage{ -1 };
 };
 } // namespace solarus::launcher

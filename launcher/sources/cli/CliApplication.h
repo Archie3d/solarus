@@ -5,10 +5,10 @@
 
 namespace solarus::launcher {
 /**
- * @brief Configures the QCoreApplication metadata.
- * Must be done before creating the QCoreApplication instance.
+ * @brief Configures the CLI application metadata and environment.
+ * Must be done before creating the application instance.
  */
-void configureQCoreApplication();
+void configureCliApplication();
 
 /**
  * @brief CLI application that handles argument parsing and controller execution.

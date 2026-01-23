@@ -19,18 +19,18 @@ class Controller;
  * @brief Configures the QApplication metadata.
  * Must be done before creating the QApplication instance.
  */
-void configureQGuiApplication();
+void configureGuiApplication();
 
 /**
  * @brief The Solarus Launcher application.
  * Wraps the QApplication instance and manages the main window.
  */
-class Application : public QApplication {
+class GuiApplication : public QApplication {
   Q_OBJECT
 
 public:
-  Application(int& argc, char** argv);
-  ~Application() = default;
+  GuiApplication(int& argc, char** argv);
+  ~GuiApplication() = default;
 
 protected:
   bool event(QEvent* event) override;

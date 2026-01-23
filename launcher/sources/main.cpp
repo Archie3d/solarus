@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include <gui/Application.h>
+#include <gui/GuiApplication.h>
 #include <cli/CliApplication.h>
 
 #include <solarus/core/Arguments.h>
@@ -7,9 +7,6 @@
 #include <solarus/core/MainLoop.h>
 
 #include <SolarusLauncherConfig.h>
-
-#include <QCoreApplication>
-#include <QTimer>
 
 #include <string>
 #include <iostream>
@@ -21,10 +18,23 @@
  * @return int The exit status.
  */
 int runGUI(int argc, char* argv[]) {
-  // Run the QApplication event loop.
-  solarus::launcher::configureQGuiApplication();
-  solarus::launcher::Application app(argc, argv);
+  // Run the event loop.
+  solarus::launcher::configureGuiApplication();
+  solarus::launcher::GuiApplication app(argc, argv);
 
+  return app.exec();
+}
+
+/**
+ * @brief Runs the Solarus Launcher CLI.
+ * @param argc The number of arguments.
+ * @param argv The arguments.
+ * @return int The exit status.
+ */
+int runCLI(int argc, char* argv[]) {
+  // Run the event loop and exit immediately when done.
+  solarus::launcher::configureCliApplication();
+  solarus::launcher::CliApplication app(argc, argv);
   return app.exec();
 }
 
@@ -39,23 +49,10 @@ int runEngine(int argc, char* argv[]) {
   Solarus::Debug::set_show_popup_on_die(false);
 
   // Run the Solarus main loop.
-  const Solarus::Arguments args(argc, argv);
+  const auto args = Solarus::Arguments{ argc, argv };
   Solarus::MainLoop(args).run();
 
   return EXIT_SUCCESS;
-}
-
-/**
- * @brief Runs the Solarus Launcher CLI.
- * @param argc The number of arguments.
- * @param argv The arguments.
- * @return int The exit status.
- */
-int runCLI(int argc, char* argv[]) {
-  // Run the QCoreApplication event loop and exit immediately when done.
-  solarus::launcher::configureQCoreApplication();
-  solarus::launcher::CliApplication app(argc, argv);
-  return app.exec();
 }
 
 /**

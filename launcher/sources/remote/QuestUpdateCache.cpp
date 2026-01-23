@@ -7,7 +7,7 @@
 
 #include <QFile>
 #include <QFileInfo>
-#include <QStandardPaths>
+#include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -16,7 +16,7 @@
 namespace solarus::launcher {
 namespace {
 static QString cacheFilePath() {
-  const auto tempDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+  const auto tempDir = QDir::tempPath();
   return QString("%1/%2/quest_updates.json").arg(tempDir, SOLARUSLAUNCHER_APP_IDENTIFIER);
 }
 
@@ -24,7 +24,7 @@ static constexpr auto QUEST_PATH_KEY = "questPath";
 static constexpr auto UPDATES_KEY = "updates";
 static constexpr auto TIMESTAMP_KEY = "timestamp";
 
-static constexpr auto CACHE_VALIDITY_SECONDS = 24 * 60 * 60;
+static constexpr auto CACHE_VALIDITY_SECONDS = 3 * 60;
 } // namespace
 
 bool QuestUpdateCache::write(const QHash<QString, RemoteQuestInfo>& updates) {
@@ -56,7 +56,13 @@ bool QuestUpdateCache::write(const QHash<QString, RemoteQuestInfo>& updates) {
   root[UPDATES_KEY] = updatesArray;
   const auto doc = QJsonDocument{ root };
 
-  auto file = QFile{ cacheFilePath() };
+  const auto filePath = cacheFilePath();
+  const auto dir = QFileInfo(filePath).absoluteDir();
+  if (!dir.exists() && !dir.mkpath(".")) {
+    return false;
+  }
+
+  auto file = QFile{ filePath };
   if (!file.open(QIODevice::WriteOnly)) {
     return false;
   }

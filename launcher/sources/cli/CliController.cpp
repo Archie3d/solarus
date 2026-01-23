@@ -22,6 +22,27 @@ static QString questDataToString(const QuestData& questData) {
   infoList << QString{ "Path: %1" }.arg(questData.path);
   return infoList.join("\n");
 }
+
+static QString questUpdateToString(const QuestData& localQuest, const RemoteQuestInfo& remoteQuest) {
+  const auto localVersionStr = localQuest.version.isNull() ? "unknown" : localQuest.version.toString();
+  const auto remoteVersionStr = remoteQuest.version.isNull() ? "unknown" : remoteQuest.version.toString();
+  auto infoList = QStringList{};
+  infoList << QString{ "Title: %1" }.arg(localQuest.title.isEmpty() ? "unknown" : localQuest.title);
+  infoList << QString{ "ID: %1" }.arg(localQuest.id.isEmpty() ? "unknown" : localQuest.id);
+  infoList << QString{ "Path: %1" }.arg(localQuest.path);
+  infoList << QString{ "Update:  %1 → %2" }.arg(localVersionStr, remoteVersionStr);
+  return infoList.join("\n");
+}
+
+static QString questUpgradeToString(const QString& localQuestPath, const RemoteQuestInfo& remoteQuest) {
+  auto infoList = QStringList{};
+  infoList << QString{ "Title: %1" }.arg(remoteQuest.title.isEmpty() ? "unknown" : remoteQuest.title);
+  infoList << QString{ "ID: %1" }.arg(remoteQuest.id.isEmpty() ? "unknown" : remoteQuest.id);
+  infoList << QString{ "Path: %1" }.arg(localQuestPath);
+  infoList << QString{ "Upgrading to version: %1" }.arg(remoteQuest.version.toString());
+  infoList << QString{ "Download Size: %1" }.arg(formatSize(remoteQuest.downloadSize));
+  return infoList.join("\n");
+}
 } // namespace
 
 CliController::CliController(QObject* parent)
@@ -43,8 +64,8 @@ void CliController::initForUpdateOrUpgrade(Command command, const std::function<
     _localLoaded = true;
     checkBothLoaded(onLoaded);
   });
-  QObject::connect(
-    _remoteQuestListModel, &RemoteQuestListModel::loaded, this, [this, onLoaded](bool success, const QString& errorMsg) {
+  QObject::connect(_remoteQuestListModel, &RemoteQuestListModel::loaded, this,
+    [this, onLoaded](bool success, const QString& errorMsg) {
       if (success) {
         _remoteLoaded = true;
         checkBothLoaded(onLoaded);
@@ -54,14 +75,22 @@ void CliController::initForUpdateOrUpgrade(Command command, const std::function<
     });
   QObject::connect(_questUpdater, &QuestUpdater::downloadProgress, this,
     [this](const QString& questTitle, const QString& questId, int percentage) {
-      printMessage(QString{ "%1%" }.arg(percentage));
+      printPercentage(percentage);
     });
   QObject::connect(_questUpdater, &QuestUpdater::questUpgraded, this,
-    [this](const QString& path, bool success, const QString& errorMsg) {
+    [this](const QString& oldPath, const QString& newPath, bool success, const QString& errorMsg) {
       if (success) {
-        _upgradeSuccesses.append(path);
+        // Register the new quest in the library.
+        auto questPaths = _preferences->questList();
+        questPaths.removeAll(oldPath);
+        questPaths.append(newPath);
+        _preferences->setQuestList(questPaths);
+        _preferences->save();
+
+        _upgradeSuccesses.append(newPath);
+        printMessage("Upgraded!\n");
       } else {
-        _upgradeFailures.append(path);
+        _upgradeFailures.append(oldPath);
         printMessage(QString{ "Error: %1" }.arg(errorMsg));
       }
 
@@ -102,7 +131,7 @@ void CliController::checkBothLoaded(const std::function<void()>& onLoaded) {
   const auto& localQuests = _questListModel->quests();
   _availableUpdates = _questUpdater->compareVersions(localQuests, _remoteQuestListModel->quests());
 
-  if (onLoaded){
+  if (onLoaded) {
     onLoaded();
   }
 }
@@ -120,12 +149,12 @@ void CliController::initForLocalQuests() {
 void CliController::doCommand(Command command, const QStringList& args) {
   switch (command) {
     case Command::Update:
-      initForUpdateOrUpgrade(command, [this, args](){
+      initForUpdateOrUpgrade(command, [this, args]() {
         doUpdate(args);
       });
       break;
     case Command::Upgrade:
-      initForUpdateOrUpgrade(command, [this, args](){
+      initForUpdateOrUpgrade(command, [this, args]() {
         doUpgrade(args);
       });
       break;
@@ -150,7 +179,7 @@ void CliController::doCommand(Command command, const QStringList& args) {
   }
 }
 
-void CliController::doUpdate(const QStringList&) {
+void CliController::doUpdate(const QStringList& args) {
   if (_availableUpdates.isEmpty()) {
     exitWithCodeAndMessage(EXIT_SUCCESS, "No updates available");
     return;
@@ -159,45 +188,104 @@ void CliController::doUpdate(const QStringList&) {
   // Write cache.
   QuestUpdateCache::write(_availableUpdates);
 
-  // Print available updates.
-  auto message = QString{ "Updates available:\n\n" };
-  for (auto it = _availableUpdates.constBegin(); it != _availableUpdates.constEnd(); ++it) {
-    const auto& remote = it.value();
+  // Collect quests to process.
+  const auto processedArgs = questsToProcess(args);
+  const auto& validPaths = processedArgs.validPaths;
+  const auto& invalidPaths = processedArgs.invalidPaths;
+
+  // Filter updates to show based on args.
+  QHash<QString, RemoteQuestInfo> updatesToShow;
+  if (args.isEmpty()) {
+    // No specific quests requested, show all updates.
+    updatesToShow = _availableUpdates;
+  } else {
+    // Filter to only show updates for valid paths.
+    for (const auto& path : validPaths) {
+      if (_availableUpdates.contains(path)) {
+        updatesToShow.insert(path, _availableUpdates[path]);
+      }
+    }
+  }
+
+  auto message = QString{ "Updates available: %1\n\n" }.arg(updatesToShow.size());
+
+  for (auto it = updatesToShow.constBegin(); it != updatesToShow.constEnd(); ++it) {
+    const auto& remoteQuest = it.value();
     const auto& localQuest = _questListModel->questData(it.key());
-    message += remote.title + " (" + remote.id + ") " + localQuest.version.toString() + " → "
-               + remote.version.toString() + "\n";
+    message += questUpdateToString(localQuest, remoteQuest) + "\n\n";
+  }
+
+  if (!invalidPaths.isEmpty()) {
+    message += QString{ "\nThe following quest(s) were not found in the library:\n\n" };
+    message += invalidPaths.join("\n") + "\n";
   }
 
   exitWithCodeAndMessage(EXIT_SUCCESS, message);
 }
 
-void CliController::doUpgrade(const QStringList&) {
+void CliController::doUpgrade(const QStringList& args) {
   if (_availableUpdates.isEmpty()) {
     exitWithCodeAndMessage(EXIT_SUCCESS, "No updates to install");
     return;
   }
 
-  // Build upgrade queue.
-  _upgradeQueue = _availableUpdates.keys();
+  // Collect quests to process.
+  const auto processedArgs = questsToProcess(args);
+  const auto& validPaths = processedArgs.validPaths;
+  const auto& invalidPaths = processedArgs.invalidPaths;
+
+  QString message;
+
+  if (!invalidPaths.isEmpty()) {
+    message += QString("\nThe following quest(s) were not found in the library:\n\n");
+    message += invalidPaths.join("\n") + "\n";
+    printMessage(message);
+  }
+
+  // Build upgrade queue based on args.
+  if (args.isEmpty()) {
+    // No specific quests requested, upgrade all.
+    for (const auto& key : _availableUpdates.keys()) {
+      _upgradeQueue.enqueue(key);
+    }
+  } else {
+    // Filter to only upgrade valid paths that have updates.
+    for (const auto& path : validPaths) {
+      if (_availableUpdates.contains(path)) {
+        _upgradeQueue.enqueue(path);
+      }
+    }
+
+    if (_upgradeQueue.isEmpty()) {
+      auto message = QString{};
+      message += "No updates to install for the following quest(s):\n";
+      message += validPaths.join("\n") + "\n";
+      exitWithCodeAndMessage(EXIT_SUCCESS, message);
+      return;
+    }
+  }
+
   _upgradeSuccesses.clear();
   _upgradeFailures.clear();
 
-  printMessage(QString("Installing %1 update(s)...").arg(_upgradeQueue.size()));
+  printMessage(QString("Installing %1 update(s)...\n").arg(_upgradeQueue.size()));
   upgradeNext();
 }
 
 void CliController::upgradeNext() {
   if (!_upgradeQueue.isEmpty()) {
     // Get next quest to upgrade.
-    _currentUpgradePath = _upgradeQueue.takeFirst();
+    _currentUpgradePath = _upgradeQueue.dequeue();
     const auto& remote = _availableUpdates[_currentUpgradePath];
-    printMessage(QString{ "  %1 (%2) - %3" }.arg(remote.title, remote.id, formatSize(remote.downloadSize)));
+    const auto message = questUpgradeToString(_currentUpgradePath, remote);
+    printMessage(message);
+    _lastReportedPercentage = -1; // Reset for new download
     _questUpdater->downloadAndInstall(_currentUpgradePath, remote);
   } else {
     // All upgrades processed, print summary.
-    auto message = QString{ "\nUpgrade complete:\n" };
-    message += QString{ "  Succeeded: %1\n" }.arg(_upgradeSuccesses.size());
-    message += QString{ "  Failed: %1\n" }.arg(_upgradeFailures.size());
+    auto message = QString{ "Upgrade complete\n" };
+    message += QString{ "Succeeded: %1\n" }.arg(_upgradeSuccesses.size());
+    message += QString{ "Failed: %1\n" }.arg(_upgradeFailures.size());
     printMessage(message);
 
     if (!_upgradeFailures.isEmpty()) {
@@ -255,14 +343,11 @@ void CliController::doAdd(const QStringList& args) {
       default:
         break;
     }
-
-    if (result == QuestListModel::QuestAddResult::Added) {
-      addedPaths.append(path);
-    }
   }
 
   // Update preferences.
   _preferences->setQuestList(_questListModel->questPathList());
+  _preferences->save();
 
   // Print summary.
   auto message = QString{ "Added quest(s): %1\n\n" }.arg(addedPaths.size());
@@ -305,6 +390,7 @@ void CliController::doRemove(const QStringList& args) {
 
   // Update preferences.
   _preferences->setQuestList(_questListModel->questPathList());
+  _preferences->save();
 
   // Print summary.
   auto message = QString{ "Removed quest(s): %1\n\n" }.arg(toBeRemoved.size());
@@ -359,6 +445,21 @@ void CliController::printMessage(const QString& message) {
     QTextStream out(stdout);
     out << message << "\n";
     out.flush();
+  }
+}
+
+void CliController::printPercentage(int percentage) {
+  // Only emit at specific thresholds: 0%, 25%, 50%, 75%, 100%
+  static const auto thresholds = QList<int>{ 25, 50, 75, 100 };
+
+  // Find the highest threshold that has been reached but not yet reported.
+  for (auto it = thresholds.rbegin(); it != thresholds.rend(); ++it) {
+    const auto threshold = *it;
+    if (percentage >= threshold && _lastReportedPercentage < threshold) {
+      _lastReportedPercentage = threshold;
+      printMessage(QString{ "%1%" }.arg(threshold));
+      return;
+    }
   }
 }
 
