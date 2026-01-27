@@ -14,9 +14,10 @@ This document describes the release workflow for the Solarus project.
 Instructions in this document require the Solarus [releaser script](tools/releaser.sh) and its
 dependencies (`jq`, `curl`, `mktemp` and `unzip`) to be available in the local machine.
 
-A GitLab API access token for the [`@solarus-labs`](https://gitlab.com/solarus-labs/) automation
-account is also required. The token must be exported in the `GITLAB_TOKEN` environment variable.
-It is recommended to store the token in a secured file and export it as follows:
+A [Solarus Games group service account in GitLab](https://gitlab.com/groups/solarus-games/-/settings/service_accounts)
+with an access token configured at least with the `api` scope is also required. The token must be
+exported in the `GITLAB_TOKEN` environment variable. It is recommended to store the token in a
+secured file and export it as follows:
 ```
 export GITLAB_TOKEN=$(< /path/to/file-with-token)
 ```
