@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus 2.1.0 (In progress)
+
+* Add getter methods to shop_treasure entities.
+
 ## Solarus 2.0.5 (2026-08-27)
 
 * Fix sol.main.reset not properly reinitialize lua when no game is running (#2048).
