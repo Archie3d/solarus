@@ -3,6 +3,7 @@
 ## Solarus 2.1.0 (In progress)
 
 * Add getter methods to shop_treasure entities.
+* Fix test collisions by facing point with entities nearby consideration (#1934).
 * Fix target movements can teleport entities while game is suspended (#1970).
 
 ## Solarus 2.0.5 (2026-08-27)
