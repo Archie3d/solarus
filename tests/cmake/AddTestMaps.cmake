@@ -223,6 +223,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1933_invalid_direction_get_touching_point"
   "bugs/1936_stairs_mask/first_floor"
   "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map"
+  "bugs/1970_target_movement_teleport_opening_transition"
   "bugs/2048_reset_from_no_game"
 )
 
