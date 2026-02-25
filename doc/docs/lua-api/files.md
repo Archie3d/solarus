@@ -76,21 +76,6 @@ A valid quest write directory must be set (in your [quest.dat](../files-specs/pr
 Return value (boolean or `nil`+string)
 : `true` in case of success, `nil` plus an error message in case of failure.
 
-### `sol.file.rename(old_file_name, new_file_name)`
-
-Renames a file or a directory in the quest write directory.
-
-A valid quest write directory must be set (in your [quest.dat](../files-specs/properties-file.md) file or by calling [`sol.main.set_quest_write_dir()`](./general-features.md#solmainset_quest_write_dirquest_write_dir)), otherwise this function generates a Lua error.
-
-`old_file_name` (string)
-: Name of the file to rename, relative to the [quest write directory](./general-features.md#solmainget_quest_write_dir).
-
-`new_file_name` (string)
-: New name to set, relative to the [quest write directory](./general-features.md#solmainget_quest_write_dir).
-
-Return value (boolean or `nil`+string)
-: `true` in case of success, `nil` plus an error message in case of failure.
-
 ### `sol.file.mkdir(dir_name)`
 
 Creates a directory in the quest write directory.
