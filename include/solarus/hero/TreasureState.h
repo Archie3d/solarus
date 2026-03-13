@@ -43,6 +43,7 @@ class Hero::TreasureState: public HeroState {
     void draw_on_map(Camera& camera) override;
     CarriedObject::Behavior get_previous_carried_object_behavior() const override;
     bool is_brandishing_treasure() const override;
+    bool can_avoid_ice() const override;
 
   private:
 
