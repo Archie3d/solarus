@@ -53,6 +53,10 @@ venv
 # Other.
 tags
 
+# Local AI agent overrides (machine-specific, not for contribution).
+CLAUDE.md
+AGENTS.local.md
+
 # build files.
 /solarus-editor-build/
 /solarus-launcher-build/
