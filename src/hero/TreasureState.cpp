@@ -128,5 +128,12 @@ bool Hero::TreasureState::is_brandishing_treasure() const {
   return true;
 }
 
+/**
+ * \copydoc Entity::State::can_avoid_ice
+ */
+bool Hero::TreasureState::can_avoid_ice() const {
+  return true;
+}
+
 }
 
