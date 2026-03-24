@@ -139,7 +139,7 @@ SoundBuffer::~SoundBuffer() {
   }
 
   if (buffer != AL_NONE) {
-    ALWrapper::delete_buffers(1, &buffer);
+    ALWrapper::delete_buffers(1, &buffer, get_id());
   }
 }
 
@@ -286,13 +286,14 @@ ALuint SoundBuffer::decode_file(const std::string& file_name) {
       while (bytes_read > 0);
 
       // copy the samples into an OpenAL buffer
-      ALWrapper::generate_buffers(1, &buffer);
+      ALWrapper::generate_buffers(1, &buffer, get_id());
       ALWrapper::set_buffer_data(
         buffer,
         format,
         reinterpret_cast<ALshort*>(samples.data()),
         ALsizei(samples.size()),
-        sample_rate
+        sample_rate,
+        get_id()
       );
     }
     ov_clear(&file);
