@@ -49,7 +49,7 @@ class ALWrapper {
     static ALenum stop_source(ALuint source, const std::string& file_name);
 
     // Effect slots
-    static ALenum generate_effect_slots(ALsizei n, ALuint *slots, const std::string& file_name);
+    static ALenum generate_effect_slots(ALsizei n, ALuint *slots, const std::string& context_name);
 
   private:
     static void clean_errors();

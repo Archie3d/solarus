@@ -96,7 +96,7 @@ void AudioContext::notify_game_finished() {
 }
 
 /**
- * \brief Notifies audio contexts that a map just finished.
+ * \brief Notifies audio contexts that a map has just finished.
  */
 void AudioContext::notify_map_finished() {
   audio_contexts[MAP]->stop_all_musics();
@@ -113,12 +113,18 @@ void AudioContext::notify_suspended(bool is_suspended) {
   audio_contexts[MAP]->set_pause_to_all_musics(is_suspended);
 }
 
+/**
+ * \brief Notifies all audio contexts that the audio device has been disconnected.
+ */
 void AudioContext::notify_device_disconnected_to_all_contexts() {
   audio_contexts[MAIN]->notify_device_disconnected();
   audio_contexts[GAME]->notify_device_disconnected();
   audio_contexts[MAP]->notify_device_disconnected();
 }
 
+/**
+ * \brief Notifies all audio contexts that the audio device has been reconnected.
+ */
 void AudioContext::notify_device_reconnected_to_all_contexts() {
   audio_contexts[MAIN]->notify_device_reconnected();
   audio_contexts[GAME]->notify_device_reconnected();
@@ -134,6 +140,7 @@ AudioContext::AudioContext()
 
 /**
  * \brief Constructor with a context identifier.
+ * \param identifier The identifier of this context.
  */
 AudioContext::AudioContext(Identifier identifier)
   : identifier(identifier) {
@@ -221,10 +228,18 @@ void AudioContext::stop_all_sounds() {
   }
 }
 
+/**
+ * \brief Returns the music currently playing via the sol.audio API.
+ * \return The current common music, or nullptr if none is playing.
+ */
 MusicPtr AudioContext::get_common_music() const {
   return current_common_music;
 }
 
+/**
+ * \brief Plays a music via the sol.audio API, stopping any previously playing common music.
+ * \param music The music to play.
+ */
 void AudioContext::play_common_music(MusicPtr music) {
   if (current_common_music != nullptr) {
     current_common_music->stop();
@@ -234,11 +249,18 @@ void AudioContext::play_common_music(MusicPtr music) {
   current_common_music->start();
 }
 
+/**
+ * \brief Plays a music via the sol.music API in this context.
+ * \param music The music to play.
+ */
 void AudioContext::play_music(MusicPtr music) {
   current_musics.push_back(music);
   music->start();
 }
 
+/**
+ * \brief Stops the music currently playing via the sol.audio API.
+ */
 void AudioContext::stop_common_music() {
   if (current_common_music != nullptr) {
     current_common_music->stop();
@@ -246,11 +268,18 @@ void AudioContext::stop_common_music() {
   }
 }
 
+/**
+ * \brief Stops a specific music playing via the sol.music API in this context.
+ * \param music The music to stop.
+ */
 void AudioContext::stop_music(MusicPtr music) {
   music->stop();
   current_musics.remove(music);
 }
 
+/**
+ * \brief Stops all musics currently playing in this context, including the common music.
+ */
 void AudioContext::stop_all_musics() {
   if (current_common_music != nullptr) {
     current_common_music->stop();
@@ -261,6 +290,10 @@ void AudioContext::stop_all_musics() {
   }
 }
 
+/**
+ * \brief Pauses or resumes all musics in this context.
+ * \param is_paused \c true to pause all musics, \c false to resume them.
+ */
 void AudioContext::set_pause_to_all_musics(bool is_paused) {
   if (current_common_music != nullptr) {
     current_common_music->set_paused(is_paused);
@@ -270,6 +303,9 @@ void AudioContext::set_pause_to_all_musics(bool is_paused) {
   }
 }
 
+/**
+ * \brief Notifies all musics in this context that the global music volume has changed.
+ */
 void AudioContext::notify_music_global_volume_changed() {
   if (current_common_music != nullptr) {
     current_common_music->notify_global_volume_changed();
@@ -279,10 +315,16 @@ void AudioContext::notify_music_global_volume_changed() {
   }
 }
 
+/**
+ * \brief Notifies all sounds in this context that the global sound volume has changed.
+ */
 void AudioContext::notify_sound_global_volume_changed() {
   // Sound cannot be impacted on global volume?
 }
 
+/**
+ * \brief Notifies all musics in this context that the audio device has been disconnected.
+ */
 void AudioContext::notify_device_disconnected() {
   if (current_common_music != nullptr) {
     current_common_music->notify_device_disconnected();
@@ -292,6 +334,9 @@ void AudioContext::notify_device_disconnected() {
   }
 }
 
+/**
+ * \brief Notifies all musics in this context that the audio device has been reconnected.
+ */
 void AudioContext::notify_device_reconnected() {
   if (current_common_music != nullptr) {
     current_common_music->notify_device_reconnected();
@@ -301,6 +346,9 @@ void AudioContext::notify_device_reconnected() {
   }
 }
 
+/**
+ * \brief Destructor. Stops all sounds and musics before destruction.
+ */
 AudioContext::~AudioContext() {
   stop_all_sounds();
   stop_all_musics();
