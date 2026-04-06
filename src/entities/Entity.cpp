@@ -1064,6 +1064,10 @@ Point Entity::get_facing_point() const {
     }
   }
 
+  // Clamp to valid range as a safety net against bad values from movement
+  // or sprite implementations.
+  direction4 = ((direction4 % 4) + 4) % 4;
+
   return get_touching_point(direction4);
 }
 
