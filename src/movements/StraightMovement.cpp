@@ -247,7 +247,15 @@ void StraightMovement::set_angle(double angle) {
     set_x_speed(speed * std::cos(angle));
     set_y_speed(-speed * std::sin(angle));
   }
-  this->angle = angle;
+  // Normalize to [0, TWO_PI) so get_angle() always returns a bounded value.
+  // Without normalization, repeated incremental calls from Lua (e.g. tracking
+  // projectiles) accumulate the angle without bound, eventually causing
+  // get_displayed_direction4() to return a negative value and crashing in
+  // Entity::get_touching_point().
+  this->angle = std::fmod(angle, Geometry::TWO_PI);
+  if (this->angle < 0.0) {
+    this->angle += Geometry::TWO_PI;
+  }
 
   notify_movement_changed();
 }
@@ -294,8 +302,8 @@ void StraightMovement::set_finished() {
  */
 int StraightMovement::get_displayed_direction4() const {
 
-  int direction = (Geometry::radians_to_degrees(angle) + 45 + 360) / 90;
-  return direction % 4;
+  int direction = (Geometry::radians_to_degrees(angle) + 45) / 90;
+  return ((direction % 4) + 4) % 4;
 }
 
 /**
