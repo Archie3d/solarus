@@ -130,8 +130,8 @@ map{ id = "bugs/1641_crash_assign_item", description = "#1641: Crash when assign
 map{ id = "bugs/1644_random_movement_get_angle", description = "#1644 random_movement:get_angle()" }
 map{ id = "bugs/1648_custom_entities_collision_not_happening", description = "#1648: Collisions between custom entities" }
 map{ id = "bugs/1652_npc_movement_stop_animation", description = "Christopho" }
-map{ id = "bugs/1672_wrong_camera_position_on_started", description = "#1672: Wrong camera position in on_started" }
 map{ id = "bugs/1657_crash_circle_movement", description = "#1657 circle_movement:set_angular_speed(0) crashes the engine" }
+map{ id = "bugs/1672_wrong_camera_position_on_started", description = "#1672: Wrong camera position in on_started" }
 map{ id = "bugs/1680_music_volume", description = "#1680: Music volume" }
 map{ id = "bugs/1683_analog_diagonal", description = "#1683: Analog diagonals" }
 map{ id = "bugs/1691_immediate_transition_freeze", description = "#1691: Freeze after immediate transition" }
@@ -141,6 +141,7 @@ map{ id = "bugs/1907_teletransporter_manual_camera/map_2", description = "#1907:
 map{ id = "bugs/1908_map_create_enemy_suffix", description = "#1908: map:create_enemy() gives dupicate name" }
 map{ id = "bugs/1917_set_tileset_int", description = "#1917: map:set_tileset() fails with an integer" }
 map{ id = "bugs/1918_movement_started_before_start", description = "#1918: Movement should reset entity position when calling start" }
+map{ id = "bugs/1933_invalid_direction_get_touching_point", description = "#1933: Invalid direction for Entity::get_touching_point" }
 map{ id = "bugs/1936_stairs_mask/first_floor" }
 map{ id = "bugs/1936_stairs_mask/second_floor" }
 map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map", description = "#1945: Duplicate teleport when hero has no linked camera" }
@@ -749,9 +750,9 @@ file{ path = "maps/bugs/1648_custom_entities_collision_not_happening.lua", autho
 file{ path = "maps/bugs/1652_npc_movement_stop_animation.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1652_npc_movement_stop_animation.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1657_crash_circle_movement.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1657_crash_circle_movement.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1672_wrong_camera_position_on_started.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1672_wrong_camera_position_on_started.lua", author = "Christopho", license = "GPL v3" }
-file{ path = "maps/bugs/1657_crash_circle_movement.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1680_music_volume.dat", author = "Metallizer", }
 file{ path = "maps/bugs/1680_music_volume.lua", author = "Metallizer", }
 file{ path = "maps/bugs/1683_analog_diagonal.dat", author = "stdgregwar", license = "CC-BY-SA 4.0" }
@@ -771,6 +772,8 @@ file{ path = "maps/bugs/1917_set_tileset_int.dat", author = "Christopho", licens
 file{ path = "maps/bugs/1917_set_tileset_int.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1918_movement_started_before_start.dat", author = "Metallizer", }
 file{ path = "maps/bugs/1918_movement_started_before_start.lua", author = "Metallizer", }
+file{ path = "maps/bugs/1933_invalid_direction_get_touching_point.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/1933_invalid_direction_get_touching_point.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1936_stairs_mask", author = "stdgregwar", }
 file{ path = "maps/bugs/1936_stairs_mask/first_floor.dat", author = "stdgregwar", license = "CC-BY-SA 4.0" }
 file{ path = "maps/bugs/1936_stairs_mask/first_floor.lua", author = "stdgregwar", license = "GPL v3" }
