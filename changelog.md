@@ -10,6 +10,10 @@
 * Fix enemy hurt sound sometimes not played (#1921).
 * Fix blocks can now push enemies (#1002).
 
+## Solarus 2.0.4 (2026-04-06)
+
+* Fix crash when accumulating negative angles on a movement and use get_touching_point (#1933).
+
 ## Solarus 2.0.3 (2026-01-21)
 
 * Add methods to customize hero walk on grass and water sounds (#1967).

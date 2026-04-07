@@ -513,8 +513,8 @@ double CircleMovement::get_angle() const {
 int CircleMovement::get_displayed_direction4() const {
 
   int tangent_angle = Geometry::radians_to_degrees(get_angle());
-  int direction = (tangent_angle + 45 + 360) / 90;
-  return direction % 4;
+  int direction = (tangent_angle + 45) / 90;
+  return ((direction % 4) + 4) % 4;
 }
 
 /**

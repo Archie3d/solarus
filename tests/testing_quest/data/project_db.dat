@@ -142,6 +142,7 @@ map{ id = "bugs/1907_teletransporter_manual_camera/map_2", description = "#1907:
 map{ id = "bugs/1908_map_create_enemy_suffix", description = "#1908: map:create_enemy() gives dupicate name" }
 map{ id = "bugs/1917_set_tileset_int", description = "#1917: map:set_tileset() fails with an integer" }
 map{ id = "bugs/1918_movement_started_before_start", description = "#1918: Movement should reset entity position when calling start" }
+map{ id = "bugs/1933_invalid_direction_get_touching_point", description = "#1933: Invalid direction for Entity::get_touching_point" }
 map{ id = "bugs/1934_wall_traversable_dynamic_tiles", description = "#1934: Hero can handle a wall below a traversable dynamic tile" }
 map{ id = "bugs/1936_stairs_mask/first_floor" }
 map{ id = "bugs/1936_stairs_mask/second_floor" }
@@ -778,6 +779,8 @@ file{ path = "maps/bugs/1917_set_tileset_int.dat", author = "Christopho", licens
 file{ path = "maps/bugs/1917_set_tileset_int.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1918_movement_started_before_start.dat", author = "Metallizer", }
 file{ path = "maps/bugs/1918_movement_started_before_start.lua", author = "Metallizer", }
+file{ path = "maps/bugs/1933_invalid_direction_get_touching_point.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/1933_invalid_direction_get_touching_point.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1934_wall_traversable_dynamic_tiles.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/bugs/1934_wall_traversable_dynamic_tiles.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1936_stairs_mask", author = "stdgregwar", }
