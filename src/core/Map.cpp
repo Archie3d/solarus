@@ -718,6 +718,7 @@ void Map::start(const std::string& destination_name) {
 
   if (is_loaded()) {
     MusicSystem::play(music_id, true);
+
     std::shared_ptr<Destination> destination = get_destination(destination_name);
     get_entities().notify_map_starting(*this, destination);
     get_lua_context().run_map(*this, destination);
@@ -735,6 +736,7 @@ void Map::leave() {
   if (is_loaded()) {
     get_lua_context().map_on_finished(*this);
     this->get_entities().notify_map_finished();
+    AudioContext::notify_map_finished();
   }
 }
 

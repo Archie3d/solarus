@@ -83,7 +83,7 @@ void Hero::JumpingState::start(const State* previous_state) {
   if (with_sound) {
     const std::string& jumping_sound_id = get_entity().get_jumping_sound_id();
     if (!jumping_sound_id.empty()) {
-      Sound::play(jumping_sound_id);
+      Sound::play_on_map(jumping_sound_id);
     }
   }
 }

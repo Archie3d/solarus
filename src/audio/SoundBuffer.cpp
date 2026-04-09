@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include "solarus/audio/ALWrapper.h"
 #include "solarus/audio/Sound.h"
 #include "solarus/audio/SoundBuffer.h"
 #include "solarus/core/Debug.h"
@@ -138,13 +139,7 @@ SoundBuffer::~SoundBuffer() {
   }
 
   if (buffer != AL_NONE) {
-    alDeleteBuffers(1, &buffer);
-    ALenum error = alGetError();
-    if (error != AL_NO_ERROR) {
-      std::ostringstream oss;
-      oss << "Failed to delete audio buffer for sound '" << id << "': error " << std::hex << error;
-      Debug::error(oss.str());
-    }
+    ALWrapper::delete_buffers(1, &buffer, get_id());
   }
 }
 
@@ -182,13 +177,6 @@ void SoundBuffer::load() {
 
   if (is_loaded()) {
     return;
-  }
-
-  ALenum error = alGetError();
-  if (error != AL_NO_ERROR) {
-    std::ostringstream oss;
-    oss << "Previous audio error not cleaned in SoundBuffer::load(): " << std::hex << error;
-    Debug::error(oss.str());
   }
 
   std::string file_name = std::string("sounds/" + id);
@@ -298,32 +286,15 @@ ALuint SoundBuffer::decode_file(const std::string& file_name) {
       while (bytes_read > 0);
 
       // copy the samples into an OpenAL buffer
-      alGenBuffers(1, &buffer);
-      ALenum error = alGetError();
-      if (error != AL_NO_ERROR) {
-        std::ostringstream oss;
-        oss << "Failed to generate audio buffer for sound file '" << file_name << "': error " << std::hex << error;
-        Debug::error(oss.str());
-        buffer = AL_NONE;
-      }
-      else {
-        alBufferData(buffer,
-            format,
-            reinterpret_cast<ALshort*>(samples.data()),
-            ALsizei(samples.size()),
-            sample_rate);
-        // Use a fresh alGetError() call - the previous one only checked alGenBuffers.
-        ALenum buffer_data_error = alGetError();
-        if (buffer_data_error != AL_NO_ERROR) {
-          std::ostringstream oss;
-          oss << "Cannot copy the sound samples of '"
-              << file_name << "' into buffer " << buffer
-              << ": error " << std::hex << buffer_data_error;
-          Debug::error(oss.str());
-          alDeleteBuffers(1, &buffer);
-          buffer = AL_NONE;
-        }
-      }
+      ALWrapper::generate_buffers(1, &buffer, get_id());
+      ALWrapper::set_buffer_data(
+        buffer,
+        format,
+        reinterpret_cast<ALshort*>(samples.data()),
+        ALsizei(samples.size()),
+        sample_rate,
+        get_id()
+      );
     }
     ov_clear(&file);
   }

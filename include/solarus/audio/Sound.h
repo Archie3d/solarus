@@ -17,7 +17,7 @@
 #ifndef SOLARUS_SOUND_H
 #define SOLARUS_SOUND_H
 
-#include "solarus/audio/SoundPtr.h"
+#include "solarus/audio/AudioContext.h"
 #include "solarus/core/Common.h"
 #include "solarus/lua/ExportableToLua.h"
 #include <cstdint>
@@ -54,6 +54,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     void set_paused(bool paused);
     bool is_paused_by_script() const;
     void set_paused_by_script(bool paused_by_script);
+    bool update_playing();
     void update_paused();
     bool is_looped() const;
     void set_looped(bool looped);
@@ -63,18 +64,17 @@ class SOLARUS_API Sound: public ExportableToLua {
     void set_pan(float pan);
     float get_pitch() const;
     void set_pitch(float pitch);
+    const AudioContext::Identifier& get_audio_context_id() const;
+    void set_audio_context_id(const AudioContext::Identifier& id);
 
     static bool exists(const std::string& sound_id);
     static void play(const std::string& sound_id);
-    static void pause_all();
-    static void resume_all();
-    static void stop_all();
+    static void play_on_map(const std::string& sound_id);
 
     static void initialize(const Arguments& args, ResourceProvider* resource_provider);
     static void quit();
     static bool is_initialized();
     static void update();
-    static bool check_openal_clean_state(const std::string& function_name);
 
     static int get_global_volume();
     static void set_global_volume(int global_volume);
@@ -85,7 +85,6 @@ class SOLARUS_API Sound: public ExportableToLua {
 
     explicit Sound(const SoundBuffer& data);
     float get_actual_volume() const;
-    bool update_playing();
     static void update_device_connection();
     void notify_device_disconnected();
 
@@ -97,14 +96,14 @@ class SOLARUS_API Sound: public ExportableToLua {
                                                   * (0.0 to 1.0, relative to the global volume). */
     float pan = 0.0;                             /**< Pan of this sound effect (-1.0 to 1.0, default is 0.0). */
     float pitch = 1.0;                           /**< Pitch of this sound effect (0.5 to 2.0, default is 1.0). */
+    AudioContext::Identifier audio_context_id;
+
     static bool paused_by_system;                /**< Whether sounds are currently paused by the main loop,
                                                   * e.g. when losing focus */
 
     static bool audio_enabled;                   /**< \c true unless -no-audio was passed. */
     static ALCdevice* device;                    /**< OpenAL device, nullptr if disconnected. */
     static ALCcontext* context;                  /**< OpenAL context. */
-    static std::list<SoundPtr>
-        current_sounds;                          /**< The sounds currently playing. */
 
     static float global_volume;                  /**< Global volume of sound effects (0.0 to 1.0). */
     static uint32_t next_device_detection_date;  /**< Date of the next attempt to detect an audio device. */

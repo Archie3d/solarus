@@ -14,6 +14,9 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+
+#include "solarus/audio/ALWrapper.h"
+#include "solarus/audio/AudioContext.h"
 #include "solarus/audio/MusicSystem.h"
 #include "solarus/audio/Sound.h"
 #include "solarus/core/Arguments.h"
@@ -36,7 +39,6 @@ ALCdevice* Sound::device = nullptr;
 ALCcontext* Sound::context = nullptr;
 float Sound::global_volume = 1.0;
 bool Sound::pc_play = false;
-std::list<SoundPtr> Sound::current_sounds;
 uint32_t Sound::next_device_detection_date = 0;
 bool Sound::paused_by_system = false;
 ResourceProvider* Sound::resource_provider = nullptr;
@@ -49,7 +51,8 @@ Sound::Sound(const SoundBuffer& data):
   data(data),
   source(AL_NONE),
   paused_by_script(false),
-  volume(1.0) {
+  volume(1.0),
+  audio_context_id(AudioContext::MAIN) {
 }
 
 /**
@@ -98,8 +101,14 @@ void Sound::initialize(const Arguments& args, ResourceProvider* resource_provide
     return;
   }
 
-  alGenBuffers(0, nullptr);  // Necessary on some systems to avoid errors with the first sound loaded.
-  alListenerf(AL_GAIN, 0.7);  // Reduce master volume, too loud by default.
+  // Initialize OpenAL EAX effects system
+  ALWrapper::init_eax_system();
+
+  ALWrapper::generate_buffers(0, nullptr, "<init>");  // Necessary on some systems to avoid errors with the first sound loaded.
+
+  // initialize the audio contexts
+  AudioContext::initialize();
+  ALWrapper::set_listener_float(AL_GAIN, 0.7, "<init>");  // Reduce master volume, too loud by default.
 
   // initialize the music system
   MusicSystem::initialize();
@@ -116,10 +125,8 @@ void Sound::quit() {
     return;
   }
 
-  check_openal_clean_state("Sound::quit");
-
   // stop all currently playing sounds
-  stop_all();
+  AudioContext::quit();
 
   // uninitialize the music subsystem
   MusicSystem::quit();
@@ -131,7 +138,6 @@ void Sound::quit() {
   alcCloseDevice(device);
   device = nullptr;
   global_volume = 1.0;
-  current_sounds.clear();
   next_device_detection_date = 0;
   audio_enabled = false;
   resource_provider = nullptr;
@@ -186,13 +192,9 @@ void Sound::update_device_connection() {
       device = nullptr;
       next_device_detection_date = System::now_ms();
       if (resource_provider != nullptr) {
-        // Need to clear all cached sounds.
-        for (SoundPtr sound: current_sounds) {
-          sound->notify_device_disconnected();
-        }
+        AudioContext::notify_device_disconnected_to_all_contexts();
         resource_provider->notify_audio_device_disconnected();
       }
-      MusicSystem::notify_device_disconnected_all();
     }
   }
 
@@ -217,7 +219,7 @@ void Sound::update_device_connection() {
         } else {
           const ALchar* current_device_name = alcGetString(device, SOLARUS_OPENAL_DEVICE_SPECIFIER);
           Logger::info(std::string("Connected to audio device '") + (current_device_name ? current_device_name : "") + "'");
-          MusicSystem::notify_device_reconnected_all();
+          //MusicSystem::notify_device_reconnected_all();
         }
       }
       if (device == nullptr) {
@@ -268,6 +270,7 @@ bool Sound::exists(const std::string& sound_id) {
 /**
  * \brief Starts playing the specified sound.
  * \param sound_id Id of the sound to play. An empty string does nothing.
+ * \deprecated Use play_on_map instead.
  */
 void Sound::play(const std::string& sound_id) {
 
@@ -290,9 +293,38 @@ void Sound::play(const std::string& sound_id) {
 
   SoundBuffer& buffer = resource_provider->get_sound(sound_id);
   SoundPtr sound = Sound::create(buffer);
-  if (!sound->start()) {
-    Debug::error("Failed to start sound '" + sound_id + "'");
+  sound->start();
+
+  Debug::warning("Built in sound should be played using play_on_map.");
+}
+
+/**
+ * \brief Starts playing the specified sound on the map audio context.
+ * \param sound_id Id of the sound to play. An empty string does nothing.
+ */
+void Sound::play_on_map(const std::string& sound_id) {
+
+  if (device == nullptr) {
+    // Sound might be disabled.
+    return;
   }
+
+  if (sound_id.empty()) {
+    return;
+  }
+
+  if (resource_provider == nullptr) {
+    Debug::error("Cannot play sound '" + sound_id + "': missing resource provider");
+  }
+  if (pc_play) {
+    PerfCounter::update("sound-play");
+  }
+
+  SoundBuffer& buffer = resource_provider->get_sound(sound_id);
+  SoundPtr sound = Sound::create(buffer);
+  auto audio_context = AudioContext::get_context(AudioContext::MAP);
+  sound->set_audio_context_id(AudioContext::MAP);
+  audio_context->play_sound(sound);
 }
 
 /**
@@ -337,7 +369,7 @@ void Sound::set_volume(int volume) {
   this->volume = std::min(100, std::max(0, volume)) / 100.0;
 
   if (source != AL_NONE) {
-    alSourcef(source, AL_GAIN, get_actual_volume());
+    ALWrapper::set_source_float(source, AL_GAIN, get_actual_volume(), get_id());
   }
 }
 
@@ -381,22 +413,16 @@ void Sound::set_pan(float pan) {
   this->pan = pan;
 
   if (source != AL_NONE) {
-    alSourcef(source, AL_ROLLOFF_FACTOR, 0.0f);
-    alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
-    alSource3f(
+    ALWrapper::set_source_float(source, AL_ROLLOFF_FACTOR, 0.0f, get_id());
+    ALWrapper::set_source_int(source, AL_SOURCE_RELATIVE, AL_TRUE, get_id());
+    ALWrapper::set_source_vector3(
       source,
       AL_POSITION,
       pan,
       0,
-      -sqrtf(1.0f - pan * pan)
+      -sqrtf(1.0f - pan * pan),
+      get_id()
     );
-
-    ALenum pan_error = alGetError();
-    if (pan_error != AL_NO_ERROR) {
-      std::ostringstream oss;
-      oss << "Cannot set pan to sound '" << get_id() << "': error " << std::hex << pan_error;
-      Debug::error(oss.str());
-    }
   }
 }
 
@@ -423,15 +449,24 @@ void Sound::set_pitch(float pitch) {
   this->pitch = pitch;
 
   if (source != AL_NONE) {
-    alSourcef(source, AL_PITCH, pitch);
-
-    ALenum pitch_error = alGetError();
-    if (pitch_error != AL_NO_ERROR) {
-      std::ostringstream oss;
-      oss << "Cannot set pitch to sound '" << get_id() << "': error " << std::hex << pitch_error;
-      Debug::error(oss.str());
-    }
+    ALWrapper::set_source_float(source, AL_PITCH, pitch, get_id());
   }
+}
+
+/**
+ * \brief Gets the audio context id for this sound.
+ * \return The audio context identifier
+ */
+const AudioContext::Identifier& Sound::get_audio_context_id() const {
+  return audio_context_id;
+}
+
+/**
+ * \brief Sets the audio context id for this sound.
+ * \param id The audio context identifier
+ */
+void Sound::set_audio_context_id(const AudioContext::Identifier& id) {
+  audio_context_id = id;
 }
 
 /**
@@ -450,24 +485,8 @@ void Sound::update() {
   update_device_connection();
 
   if (device != nullptr) {
-
-    // update the playing sounds
-    std::list<SoundPtr> sounds_to_remove;
-    for (const SoundPtr& sound: current_sounds) {
-      if (!sound->update_playing()) {
-        sounds_to_remove.push_back(sound);
-      }
-    }
-
-    for (const SoundPtr& sound: sounds_to_remove) {
-      current_sounds.remove(sound);
-    }
+    AudioContext::update_all();
   }
-
-  // also update the music
-  MusicSystem::update();
-
-  check_openal_clean_state("Sound::update");
 }
 
 /**
@@ -476,15 +495,13 @@ void Sound::update() {
  */
 bool Sound::update_playing() {
 
-  check_openal_clean_state("Sound::update_playing");
-
   // See if this sound is still playing.
   if (source == AL_NONE) {
     return false;
   }
 
   ALint status;
-  alGetSourcei(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, get_id());
 
   if (status == AL_STOPPED) {  // The sound has just finished.
     stop();
@@ -504,10 +521,6 @@ bool Sound::start() {
     return false;
   }
 
-  if (!check_openal_clean_state("Sound::start")) {
-    return false;
-  }
-
   ALuint buffer = data.get_buffer();
   if (buffer == AL_NONE) {
     return false;
@@ -515,21 +528,14 @@ bool Sound::start() {
 
   if (source == AL_NONE) {
     // create a source
-    alGenSources(1, &source);
-    alSourcei(source, AL_BUFFER, buffer);
-    alSourcef(source, AL_GAIN, get_actual_volume());
-    alSourcei(source, AL_LOOPING, looped ? AL_TRUE : AL_FALSE);
+    ALenum error = 0;
+    error = ALWrapper::generate_sources(1, &source, get_id());
+    error = ALWrapper::set_source_int(source, AL_BUFFER, buffer, get_id());
+    error = ALWrapper::set_source_float(source, AL_GAIN, get_actual_volume(), get_id());
+    error = ALWrapper::set_source_int(source, AL_LOOPING, looped ? AL_TRUE : AL_FALSE, get_id());
 
-    // Check for errors from source creation before calling set_pan/set_pitch:
-    // those helpers call alGetError() internally and would otherwise mask any
-    // error generated by the setup calls above.
-    ALenum error = alGetError();
     if (error != AL_NO_ERROR) {
-      std::ostringstream oss;
-      oss << "Cannot attach buffer " << buffer
-          << " to source " << source << " to play sound '" << get_id() << "': error " << std::hex << error;
-      Debug::error(oss.str());
-      alDeleteSources(1, &source);
+      ALWrapper::delete_sources(1, &source, get_id());
       source = AL_NONE;
       return false;
     }
@@ -539,15 +545,9 @@ bool Sound::start() {
     set_pitch(pitch);
   }
 
-  SoundPtr shared_this = std::static_pointer_cast<Sound>(shared_from_this());
-  current_sounds.remove(shared_this);  // To avoid duplicates.
-  current_sounds.push_back(shared_this);
-  alSourcePlay(source);
-  ALenum error = alGetError();
+  // plays the sound
+  ALenum error = ALWrapper::play_source(source, get_id());
   if (error != AL_NO_ERROR) {
-    std::ostringstream oss;
-    oss << "Cannot play sound '" << get_id() << "': error " << std::hex << error;
-    Debug::error(oss.str());
     return false;
   }
 
@@ -568,21 +568,13 @@ void Sound::stop() {
   }
 
   ALint status = 0;
-  alGetSourcei(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, get_id());
   if (status == AL_PLAYING || status == AL_PAUSED) {
     // Stops the source if still active.
-    alSourceStop(source);
+    ALWrapper::stop_source(source, get_id());
   }
-  alSourcei(source, AL_BUFFER, 0);  // This allows the buffer to get deleted later.
-  alDeleteSources(1, &source);
-
-  ALenum error = alGetError();
-  if (error != AL_NO_ERROR) {
-    std::ostringstream oss;
-    oss << "Failed to delete AL source " << source
-        << " for sound '" << get_id() << "': error " << std::hex << error;
-    Debug::error(oss.str());
-  }
+  ALWrapper::set_source_int(source, AL_BUFFER, 0, get_id());  // This allows the buffer to get deleted later.
+  ALWrapper::delete_sources(1, &source, get_id());
 
   source = AL_NONE;
 }
@@ -597,7 +589,7 @@ bool Sound::is_playing() const {
   }
 
   ALint status;
-  alGetSourcei(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, get_id());
   return status == AL_PLAYING;
 }
 
@@ -612,7 +604,7 @@ bool Sound::is_paused() const {
   }
 
   ALint status;
-  alGetSourcei(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, get_id());
   return status == AL_PAUSED;
 }
 
@@ -627,16 +619,16 @@ void Sound::set_paused(bool paused) {
   }
 
   ALint status;
-  alGetSourcei(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, get_id());
 
   if (paused) {
     if (status == AL_PLAYING) {
-      alSourcePause(source);
+      ALWrapper::pause_source(source, get_id());
     }
   }
   else {
     if (status == AL_PAUSED) {
-      alSourcePlay(source);
+      ALWrapper::play_source(source, get_id());
     }
   }
 }
@@ -664,38 +656,6 @@ void Sound::set_paused_by_script(bool paused_by_script) {
 }
 
 /**
- * \brief Pauses all currently playing sounds.
- */
-void Sound::pause_all() {
-
-  paused_by_system = true;
-  for (const SoundPtr& sound: current_sounds) {
-    sound->update_paused();
-  }
-}
-
-/**
- * \brief Resumes playing all sounds previously paused.
- */
-void Sound::resume_all() {
-
-  paused_by_system = false;
-  for (const SoundPtr& sound: current_sounds) {
-    sound->update_paused();
-  }
-}
-
-/**
- * \brief Stops all currently playing sounds.
- */
-void Sound::stop_all() {
-
-  for (const SoundPtr& sound: current_sounds) {
-    sound->stop();
-  }
-}
-
-/**
  * \brief Returns whether the sound is looped.
  * \return true if the sound is looped.
  */
@@ -718,25 +678,6 @@ void Sound::update_paused() {
 
   set_paused(paused_by_script || paused_by_system);
 }
-
-/**
- * \brief Prints an error message if there is a current OpenAL error.
- * \param function_name Current function name for debugging purposes.
- * \return \c false if there is an error.
- */
-bool Sound::check_openal_clean_state(const std::string& function_name) {
-
-  ALenum error = alGetError();
-  if (error != AL_NO_ERROR) {
-    std::ostringstream oss;
-    oss << "Previous audio error not cleaned in " << function_name << ": " << std::hex << error;
-    Debug::error(oss.str());
-    return false;
-  }
-
-  return true;
-}
-
 
 /**
  * \brief Returns the name identifying this type in Lua.

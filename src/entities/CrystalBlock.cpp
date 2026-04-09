@@ -173,7 +173,7 @@ bool CrystalBlock::try_jump(Hero& hero, const Rectangle& collision_box,
     hero.start_jumping(jump_direction, jump_length, true, false);
     const std::string& landing_sound_id = hero.get_landing_sound_id();
     if (!landing_sound_id.empty()) {
-      Sound::play(landing_sound_id);
+      Sound::play_on_map(landing_sound_id);
     }
     return true;
   }

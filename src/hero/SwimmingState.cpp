@@ -164,7 +164,7 @@ void Hero::SwimmingState::try_swim_faster() {
     get_sprites().set_animation_swimming_fast();
     const std::string& swimming_sound_id = get_entity().get_swimming_sound_id();
     if (!swimming_sound_id.empty()) {
-      Sound::play(swimming_sound_id);
+      Sound::play_on_map(swimming_sound_id);
     }
     end_fast_swim_date = System::now_ms() + 600;
   }

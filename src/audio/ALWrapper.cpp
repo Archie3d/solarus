@@ -21,89 +21,140 @@
 
 namespace Solarus {
 
+/**
+ * EAX and effect procedure pointers
+ */
+static LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
+static LPALGENEFFECTS alGenEffects;
+static LPALDELETEEFFECTS alDeleteEffects;
+static LPALEFFECTI alEffecti;
+
+/**
+ * Init the EAX effect system by retrieving procedure pointers
+ */
+void ALWrapper::init_eax_system() {
+  alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
+  alGenEffects = (LPALGENEFFECTS)alGetProcAddress("alGenEffects");
+  alDeleteEffects = (LPALDELETEEFFECTS)alGetProcAddress("alDeleteEffects");
+  alEffecti = (LPALEFFECTI)alGetProcAddress("alEffecti");
+}
+
+/**
+ * Clean all previous errors in the context
+ */
 void ALWrapper::clean_errors() {
   alGetError();
 }
 
-void ALWrapper::check_for_errors(const std::string& message) {
+/**
+ * Check for errors and print it in the debug standard output
+ * \param message The error message to display
+ * \return The AL error
+ */
+ALenum ALWrapper::check_for_errors(const std::string& message) {
   ALenum error = alGetError();
   if (error != AL_NO_ERROR) {
     std::ostringstream oss;
     oss << message << ": " << std::hex << error;
     Debug::error(oss.str());
   }
+  return error;
 }
 
-void ALWrapper::generate_buffers(ALsizei n, ALuint *buffers) {
+ALenum ALWrapper::generate_buffers(ALsizei n, ALuint *buffers, const std::string& file_name) {
   clean_errors();
   alGenBuffers(n, buffers);
-  check_for_errors("Generating n buffers");
+  return check_for_errors("Generating " + std::to_string(n) + " buffers for " + file_name);
 }
 
-void ALWrapper::delete_buffers(ALsizei n, const ALuint *buffers) {
+ALenum ALWrapper::delete_buffers(ALsizei n, const ALuint *buffers, const std::string& file_name) {
   clean_errors();
   alDeleteBuffers(n, buffers);
-  check_for_errors("Deleting n buffers");
+  return check_for_errors("Deleting " + std::to_string(n) + " buffers for " + file_name);
 }
 
-void ALWrapper::set_buffer_data(ALuint buffer, ALenum format, const ALvoid *data, ALsizei size, ALsizei samplerate) {
+ALenum ALWrapper::set_buffer_data(ALuint buffer, ALenum format, const ALvoid *data, ALsizei size, ALsizei samplerate, const std::string& file_name) {
   clean_errors();
   alBufferData(buffer, format, data, size, samplerate);
-  check_for_errors("Setting data for buffer");
+  return check_for_errors("Setting data for buffer for " + file_name);
 }
 
-void ALWrapper::queue_source_buffers(ALuint source, ALsizei nb, const ALuint *buffers) {
+ALenum ALWrapper::queue_source_buffers(ALuint source, ALsizei nb, const ALuint *buffers, const std::string& file_name) {
   clean_errors();
   alSourceQueueBuffers(source, nb, buffers);
-  check_for_errors("Queuing source buffers");
+  return check_for_errors("Queuing " + std::to_string(nb) + " source buffers for " + file_name);
 }
 
-void ALWrapper::unqueue_source_buffers(ALuint source, ALsizei nb, ALuint *buffers) {
+ALenum ALWrapper::unqueue_source_buffers(ALuint source, ALsizei nb, ALuint *buffers, const std::string& file_name) {
   clean_errors();
   alSourceUnqueueBuffers(source, nb, buffers);
-  check_for_errors("Unqueuing source buffers");
+  return check_for_errors("Unqueuing " + std::to_string(nb) + "source buffers for " + file_name);
 }
 
-void ALWrapper::generate_sources(ALsizei n, ALuint *sources) {
+ALenum ALWrapper::generate_sources(ALsizei n, ALuint *sources, const std::string& file_name) {
   clean_errors();
   alGenSources(n, sources);
-  check_for_errors("Generating n sources");
+  return check_for_errors("Generating " + std::to_string(n) + " sources for " + file_name);
 }
 
-void ALWrapper::delete_sources(ALsizei n, const ALuint *sources) {
+ALenum ALWrapper::delete_sources(ALsizei n, const ALuint *sources, const std::string& file_name) {
   clean_errors();
   alDeleteSources(n, sources);
-  check_for_errors("Deleting n sources");
+  return check_for_errors("Deleting " + std::to_string(n) + " sources for " + file_name);
 }
 
-void ALWrapper::get_source_int(ALuint source, ALenum param, ALint *value) {
+ALenum ALWrapper::get_source_int(ALuint source, ALenum param, ALint *value, const std::string& file_name) {
   clean_errors();
   alGetSourcei(source, param, value);
-  check_for_errors("Getting source param");
+  return check_for_errors("Getting source param " + std::to_string(param) + " for " + file_name);
 }
 
-void ALWrapper::set_source_float(ALuint source, ALenum param, ALfloat value) {
+ALenum ALWrapper::set_source_int(ALuint source, ALenum param, ALint value, const std::string& file_name) {
+  clean_errors();
+  alSourcei(source, param, value);
+  return check_for_errors("Setting source param int " + std::to_string(param) + " for " + file_name);
+}
+
+ALenum ALWrapper::set_source_float(ALuint source, ALenum param, ALfloat value, const std::string& file_name) {
   clean_errors();
   alSourcef(source, param, value);
-  check_for_errors("Setting source param");
+  return check_for_errors("Setting source param float " + std::to_string(param) + " for " + file_name);
 }
 
-void ALWrapper::play_source(ALuint source) {
+ALenum ALWrapper::set_source_vector3(ALuint source, ALenum param, ALfloat x, ALfloat y, ALfloat z, const std::string& file_name) {
+  clean_errors();
+  alSource3f(source, param, x, y, z);
+  return check_for_errors("Setting source param vector3 " + std::to_string(param) + " for " + file_name);
+}
+
+ALenum ALWrapper::set_listener_float(ALenum param, ALfloat value, const std::string& file_name) {
+  clean_errors();
+  alListenerf(param, value);
+  return check_for_errors("Setting listener param float " + std::to_string(param) + " for " + file_name);
+}
+
+ALenum ALWrapper::play_source(ALuint source, const std::string& file_name) {
   clean_errors();
   alSourcePlay(source);
-  check_for_errors("Playing source");
+  return check_for_errors("Playing source for " + file_name);
 }
 
-void ALWrapper::pause_source(ALuint source) {
+ALenum ALWrapper::pause_source(ALuint source, const std::string& file_name) {
   clean_errors();
   alSourcePause(source);
-  check_for_errors("Pausing source");
+  return check_for_errors("Pausing source for " + file_name);
 }
 
-void ALWrapper::stop_source(ALuint source) {
+ALenum ALWrapper::stop_source(ALuint source, const std::string& file_name) {
   clean_errors();
   alSourceStop(source);
-  check_for_errors("Stopping source");
+  return check_for_errors("Stopping source for " + file_name);
+}
+
+ALenum ALWrapper::generate_effect_slots(ALsizei n, ALuint *slots, const std::string& file_name) {
+  clean_errors();
+  alGenAuxiliaryEffectSlots(n, slots);
+  return check_for_errors("Generating " + std::to_string(n) + " effect slots for " + file_name);
 }
 
 } // namepsace Solarus

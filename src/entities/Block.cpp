@@ -281,7 +281,7 @@ void Block::notify_position_changed() {
   // we can play the sound.
   if (get_movement() != nullptr && !sound_played) {
     if (!moving_sound_id.empty()) {
-      Sound::play(moving_sound_id);
+      Sound::play_on_map(moving_sound_id);
     }
     sound_played = true;
   }
@@ -315,7 +315,7 @@ void Block::notify_ground_below_changed() {
   switch (ground) {
     case Ground::HOLE:
       if (!falling_sound_id.empty()) {
-        Sound::play(falling_sound_id);
+        Sound::play_on_map(falling_sound_id);
       }
       remove_from_map();
       break;
@@ -323,7 +323,7 @@ void Block::notify_ground_below_changed() {
     case Ground::LAVA:
     case Ground::DEEP_WATER:
       if (!sinking_sound_id.empty()) {
-        Sound::play(sinking_sound_id);
+        Sound::play_on_map(sinking_sound_id);
       }
       remove_from_map();
       break;
