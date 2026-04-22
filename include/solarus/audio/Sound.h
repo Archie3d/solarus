@@ -66,6 +66,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     void set_pitch(float pitch);
     const AudioContext::Identifier& get_audio_context_id() const;
     void set_audio_context_id(const AudioContext::Identifier& id);
+    void set_auxiliary_effect_slot(ALint slot);
 
     static bool exists(const std::string& sound_id);
     static void play(const std::string& sound_id);
@@ -96,7 +97,8 @@ class SOLARUS_API Sound: public ExportableToLua {
                                                   * (0.0 to 1.0, relative to the global volume). */
     float pan = 0.0;                             /**< Pan of this sound effect (-1.0 to 1.0, default is 0.0). */
     float pitch = 1.0;                           /**< Pitch of this sound effect (0.5 to 2.0, default is 1.0). */
-    AudioContext::Identifier audio_context_id;
+    ALint auxiliary_effect_slot = 0;             /**< AL aux slot bound to the source. */
+    AudioContext::Identifier audio_context_id;   /**< Audio context within the sound will be played. */
 
     static bool paused_by_system;                /**< Whether sounds are currently paused by the main loop,
                                                   * e.g. when losing focus */

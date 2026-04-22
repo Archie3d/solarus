@@ -102,7 +102,7 @@ void Sound::initialize(const Arguments& args, ResourceProvider* resource_provide
   }
 
   // Initialize OpenAL EAX effects system
-  ALWrapper::init_eax_system();
+  ALWrapper::init_efx_system();
 
   ALWrapper::generate_buffers(0, nullptr, "<init>");  // Necessary on some systems to avoid errors with the first sound loaded.
 
@@ -470,6 +470,14 @@ void Sound::set_audio_context_id(const AudioContext::Identifier& id) {
 }
 
 /**
+ * \brief Sets the AL auxiliary effect slot to the source.
+ * \param slot The AL effect slot to set
+ */
+void Sound::set_auxiliary_effect_slot(ALint slot) {
+  auxiliary_effect_slot = slot;
+}
+
+/**
  * \brief Updates the audio (music and sound) system.
  *
  * This function is called repeatedly by the game.
@@ -539,6 +547,14 @@ bool Sound::start() {
       source = AL_NONE;
       return false;
     }
+
+    // bind auxiliary effect slot to source
+    ALWrapper::set_source_3ints(
+      source,
+      AL_AUXILIARY_SEND_FILTER,
+      auxiliary_effect_slot, 0, AL_FILTER_NULL,
+      get_id()
+    );
 
     // update initial parameters
     set_pan(pan);
