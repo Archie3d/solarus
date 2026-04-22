@@ -261,7 +261,7 @@ void Stairs::play_sound(Way way) {
   }
 
   if (Sound::exists(sound_id)) {
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   }
 }
 

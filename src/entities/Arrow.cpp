@@ -273,7 +273,7 @@ void Arrow::update() {
     if (sprite != nullptr) {
       sprite->set_current_animation("reached_obstacle");
     }
-    Sound::play("arrow_hit");
+    Sound::play_on_map("arrow_hit");
 
     if (entity_reached == nullptr) {
       clear_movement();

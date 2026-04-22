@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-#include "solarus/audio/ItDecoder.h"
+#include "solarus/audio/decoders/ItDecoder.h"
 #include "solarus/core/Debug.h"
 #include <libmodplug/stdafx.h>
 #include <libmodplug/sndfile.h>

@@ -33,21 +33,6 @@ namespace Solarus {
 const std::string LuaContext::audio_module_name = "sol.audio";
 
 /**
- * \brief Implementation of sol.audio.play_sound().
- * \param context The LuaContext that is calling this function.
- * \param sound_id The id of the sound to play.
- */
-static void play_sound(LuaContext & context, const std::string & sound_id) {
-  if (!Sound::exists(sound_id)) {
-    lua_State* l = context.get_internal_state();
-    LuaTools::error(l, std::string("No such sound: '") + sound_id + "'");
-  }
-  SoundBuffer& sound_buffer = context.get_main_loop().get_resource_provider().get_sound(sound_id);
-  SoundPtr sound = Sound::create(sound_buffer);
-  sound->start();
-}
-
-/**
  * \brief Implementation of sol.audio.preload_sounds().
  * \param context The LuaContext that is calling this function.
  */
@@ -60,46 +45,13 @@ static void preload_sounds(LuaContext & context) {
 }
 
 /**
- * \brief Implementation of sol.audio.play_music().
- * \param l The Lua context that is calling this function.
- * \param music_id_arg If provided, id of the music to play.
- */
-static void play_music(lua_State* l, std::optional<std::string> music_id_arg) {
-  const std::string& music_id = music_id_arg.value_or("");
-  bool loop;
-  ScopedLuaRef callback_ref;
-  if (lua_gettop(l) < 2) {
-    // If no additional parameter: then we loop.
-    loop = true;
-  } else if (lua_isboolean(l, 2)) {
-    // There is a loop parameter: use it.
-    loop = lua_toboolean(l, 2);
-  } else {
-    // There is a callback parameter: never loop and save the callback.
-    loop = false;
-    callback_ref = LuaTools::check_function(l, 2);
-  }
-
-  if (music_id.empty()) {
-    // nil music: stop playing any music.
-    MusicSystem::stop_playing();
-  } else {
-    if (!MusicSystem::exists(music_id)) {
-      // Could not find the specified music.
-      LuaTools::error(l, std::string("No such music: '") + music_id + "'");
-    }
-
-    // Valid music file name.
-    MusicSystem::play(music_id, loop, callback_ref);
-  }
-}
-
-/**
  * \brief Implementation of sol.audio.get_music().
  * \return The music id if music is playing, otherwise an empty optional.
  */
 static std::optional<std::string> get_music() {
-  const std::string& music_id = MusicSystem::get_current_music_id();
+  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+  MusicPtr music = audio_context->get_common_music();
+  const std::string& music_id = music->get_id();
 
   if (music_id == Music::none) {
     return std::nullopt;
@@ -113,7 +65,9 @@ static std::optional<std::string> get_music() {
  * \return The format name if music is playing, otherwise an empty optional.
  */
 static std::optional<std::string> get_music_format() {
-  const Music::Format format = MusicSystem::get_current_music_format();
+  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+  MusicPtr music = audio_context->get_common_music();
+  const Music::Format format = music->get_format();
 
   if (format == Music::FORMAT_NONE) {
     // No music is playing.
@@ -129,10 +83,13 @@ static std::optional<std::string> get_music_format() {
  *   otherwise an empty optional.
  */
 static std::optional<int> get_music_num_channels() {
-  if (MusicSystem::get_current_music_format() != Music::FORMAT_IT) {
+  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+  MusicPtr music = audio_context->get_common_music();
+
+  if (music->get_format() != Music::FORMAT_IT) {
     return std::nullopt;
   } else {
-    return std::make_optional(MusicSystem::get_current_music_num_channels());
+    return std::make_optional(music->get_num_channels());
   }
 }
 
@@ -144,19 +101,22 @@ static std::optional<int> get_music_num_channels() {
  *   otherwise an empty optional.
  */
 static std::optional<int> get_music_channel_volume(lua_State * l, int channel) {
-  if (MusicSystem::get_current_music_format() != Music::FORMAT_IT) {
+  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+  MusicPtr music = audio_context->get_common_music();
+  
+  if (music->get_format() != Music::FORMAT_IT) {
     return std::nullopt;
   } else {
     if (CurrentQuest::is_format_at_most({ 1, 6 })) {
       // Offset channel number for 1.6 quests and lower
       channel++;
     }
-    if (channel < 1 || channel > MusicSystem::get_current_music_num_channels()) {
+    if (channel < 1 || channel > music->get_num_channels()) {
       LuaTools::arg_error(l, 1,
         "Invalid channel number: " + std::to_string(channel));
       return std::nullopt;
     } else {
-      return std::make_optional(MusicSystem::get_current_music_channel_volume(channel));
+      return std::make_optional(music->get_channel_volume(channel));
     }
   }
 }
@@ -169,18 +129,21 @@ static std::optional<int> get_music_channel_volume(lua_State * l, int channel) {
  * \return Whether or not the current music has channels.
  */
 static bool set_music_channel_volume(lua_State * l, int channel, int volume) {
-  if (MusicSystem::get_current_music_format() != Music::FORMAT_IT) {
+  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+  MusicPtr music = audio_context->get_common_music();
+
+  if (music->get_format() != Music::FORMAT_IT) {
     return false;
   } else {
     if (CurrentQuest::is_format_at_most({ 1, 6 })) {
       // Offset channel number for 1.6 quests and lower
       channel++;
     }
-    if (channel < 1 || channel > MusicSystem::get_current_music_num_channels()) {
+    if (channel < 1 || channel > music->get_num_channels()) {
       LuaTools::arg_error(l, 1,
         "Invalid channel number: " + std::to_string(channel));
     } else {
-      MusicSystem::set_current_music_channel_volume(channel, volume);
+      music->set_channel_volume(channel, volume);
     }
     return true;
   }
@@ -192,10 +155,13 @@ static bool set_music_channel_volume(lua_State * l, int channel, int volume) {
  *   otherwise an empty optional.
  */
 static std::optional<int> get_music_tempo() {
-  if (MusicSystem::get_current_music_format() != Music::FORMAT_IT) {
+  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+  MusicPtr music = audio_context->get_common_music();
+
+  if (music->get_format() != Music::FORMAT_IT) {
     return std::nullopt;
   } else {
-    return std::make_optional(MusicSystem::get_current_music_tempo());
+    return std::make_optional(music->get_tempo());
   }
 }
 
@@ -205,10 +171,13 @@ static std::optional<int> get_music_tempo() {
  * \return Whether or not the current music supports tempo.
  */
 static bool set_music_tempo(int tempo) {
-  if (MusicSystem::get_current_music_format() != Music::FORMAT_IT) {
+  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+  MusicPtr music = audio_context->get_common_music();
+
+  if (music->get_format() != Music::FORMAT_IT) {
     return false;
   } else {
-    MusicSystem::set_current_music_tempo(tempo);
+    music->set_tempo(tempo);
     return true;
   }
 }
@@ -222,12 +191,12 @@ void LuaContext::register_audio_module() {
   const std::vector<luaL_Reg> functions = {
       { "get_sound_volume", LUA_TO_C_BIND(Sound::get_global_volume) },
       { "set_sound_volume", LUA_TO_C_BIND(Sound::set_global_volume) },
-      { "play_sound", LUA_TO_C_BIND(play_sound) },
+      { "play_sound", audio_api_play_sound },
       { "preload_sounds", LUA_TO_C_BIND(preload_sounds) },
       { "get_music_volume", LUA_TO_C_BIND(MusicSystem::get_global_volume) },
       { "set_music_volume", LUA_TO_C_BIND(MusicSystem::set_global_volume) },
-      { "play_music", LUA_TO_C_BIND(play_music) },
-      { "stop_music", LUA_TO_C_BIND(MusicSystem::stop_playing) },
+      { "play_music", audio_api_play_music },
+      { "stop_music", audio_api_stop_music },
       { "get_music", LUA_TO_C_BIND(get_music) },
       { "get_music_format", LUA_TO_C_BIND(get_music_format) },
       { "get_music_num_channels", LUA_TO_C_BIND(get_music_num_channels) },
@@ -237,6 +206,63 @@ void LuaContext::register_audio_module() {
       { "set_music_tempo", LUA_TO_C_BIND(set_music_tempo) }
   };
   register_functions(audio_module_name, functions);
+}
+
+int LuaContext::audio_api_play_music(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    const std::string& music_id = LuaTools::check_string(l, 1);
+    MusicPtr music = Music::create(music_id);
+    music->set_audio_context_id(AudioContext::Identifier::MAIN);
+    auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+    audio_context->play_common_music(music);
+
+    return 0;
+  });
+}
+
+int LuaContext::audio_api_stop_music(lua_State* l) {
+  return state_boundary_handle(l, [&] {    
+    auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+    audio_context->stop_common_music();
+
+    return 0;
+  });
+}
+
+int LuaContext::audio_api_play_sound(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    bool use_default_audio_context = true;
+    auto audio_context_id = AudioContext::Identifier::MAIN;
+
+    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+      // Check the presence of a context passed as first argument
+      if (LuaContext::is_main(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAIN;
+      } else if (LuaContext::is_game(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::GAME;
+      } else if (LuaContext::is_map(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAP;
+      }
+    }
+    
+    if (use_default_audio_context) {
+      // Push the main context in the first argument
+      LuaContext::push_main(l);
+      lua_insert(l, 1);
+    }
+
+    const std::string& sound_id = LuaTools::check_string(l, 2);
+    SoundBuffer& sound_buffer = get().get_main_loop().get_resource_provider().get_sound(sound_id);
+    SoundPtr sound = Sound::create(sound_buffer);
+    sound->set_audio_context_id(audio_context_id);
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->play_sound(sound);
+
+    return 0;
+  });
 }
 
 }

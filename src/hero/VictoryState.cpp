@@ -53,7 +53,7 @@ void Hero::VictoryState::start(const State* previous_state) {
 
   const std::string& victory_sound_id = get_entity().get_victory_sound_id();
   if (!victory_sound_id.empty()) {
-    Sound::play(victory_sound_id);
+    Sound::play_on_map(victory_sound_id);
   }
 
   // compute the date when the victory state is considered as finished,

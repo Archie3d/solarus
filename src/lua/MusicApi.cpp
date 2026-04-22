@@ -96,9 +96,32 @@ void LuaContext::push_music(lua_State* l, Music& music) {
  */
 int LuaContext::music_api_create(lua_State* l) {
   return state_boundary_handle(l, [&] {
-    const std::string& music_id = LuaTools::check_string(l, 1);
+    bool use_default_audio_context = true;
+    auto audio_context_id = AudioContext::Identifier::MAIN;
+
+    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+      // Check the presence of a context passed as first argument
+      if (LuaContext::is_main(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAIN;
+      } else if (LuaContext::is_game(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::GAME;
+      } else if (LuaContext::is_map(l, 1)) {
+        use_default_audio_context = false;
+        audio_context_id = AudioContext::Identifier::MAP;
+      }
+    }
+    
+    if (use_default_audio_context) {
+      // Push the main context in the first argument
+      LuaContext::push_main(l);
+      lua_insert(l, 1);
+    }
+
+    const std::string& music_id = LuaTools::check_string(l, 2);
     MusicPtr music = Music::create(music_id);
-    MusicSystem::add_music(music);
+    music->set_audio_context_id(audio_context_id);
     push_music(l, *music);
     return 1;
   });
@@ -112,8 +135,10 @@ int LuaContext::music_api_create(lua_State* l) {
 int LuaContext::music_api_play(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    music.start();
+    MusicPtr music = check_music(l, 1);
+    auto audio_context_id = music->get_audio_context_id();
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->play_music(music);
 
     return 0;
   });
@@ -127,8 +152,10 @@ int LuaContext::music_api_play(lua_State* l) {
 int LuaContext::music_api_stop(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    music.stop();
+    MusicPtr music = check_music(l, 1);
+    auto audio_context_id = music->get_audio_context_id();
+    auto audio_context = AudioContext::get_context(audio_context_id);
+    audio_context->stop_music(music);
 
     return 0;
   });

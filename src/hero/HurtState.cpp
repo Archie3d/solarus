@@ -68,7 +68,7 @@ void Hero::HurtState::start(const State* previous_state) {
 
   const std::string& hurt_sound_id = hero.get_hurt_sound_id();
   if (!hurt_sound_id.empty()) {
-    Sound::play(hurt_sound_id);
+    Sound::play_on_map(hurt_sound_id);
   }  
 
   if (has_source) {
