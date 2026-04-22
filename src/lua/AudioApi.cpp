@@ -45,11 +45,83 @@ static void preload_sounds(LuaContext & context) {
 }
 
 /**
+ * \brief Shows a lua error in the console about the incompatible audio context as first argument of audio functions.
+ */
+static void show_context_error(lua_State* l, const std::string& function_name) {
+  std::ostringstream oss;
+  oss << "(Thread " << l <<  ")";
+  std::string message = "bad argument #1 to " + function_name + " (game, map or sol.main expected, got " +
+      LuaTools::get_type_name(l, 1) + "), will use a default context (sol.main) instead";
+  lua_pushcfunction(l, LuaContext::l_backtrace);
+  lua_pushlstring(l, message.c_str(), message.size());
+  LuaTools::call_function(l, 1, 1, "traceback");
+  std::string backtrace = LuaTools::check_string(l, -1);
+  lua_pop(l, 1);
+  Debug::error(backtrace + "\n" + oss.str());
+}
+
+/**
+ * \brief Returns the audio context identifier from a lua state if any.
+ * \param l The lua state
+ * \return The audio context id or nullopt if not main, game or map
+ */
+static std::optional<AudioContext::Identifier> get_context_id(lua_State* l) {
+  if (LuaContext::is_main(l, 1)) {
+    return AudioContext::Identifier::MAIN;
+  }
+  std::string module_name;
+  if (LuaContext::is_solarus_userdata(l, 1, module_name)) {
+    if (module_name == LuaContext::game_module_name) {
+      return AudioContext::Identifier::GAME;
+    }
+    if (module_name == LuaContext::map_module_name) {
+      return AudioContext::Identifier::MAP;
+    }
+  }
+  return std::nullopt;
+}
+
+/**
+ * \brief Returns the audio context from a lua state if any.
+ * \param l The lua state
+ * \param default_context_id the identifier of the default context if the one from lua context was not found
+ * \param invoker_function_name the name of the function that calls this one to inform the quest maker in case of error
+ * \return A shared pointer to the context object
+ */
+static std::shared_ptr<AudioContext> get_context(
+  lua_State* l,
+  AudioContext::Identifier default_context_id,
+  const std::string& invoker_function_name
+) {
+  AudioContext::Identifier context_id = default_context_id;
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    if (lua_type(l, 1) != LUA_TSTRING) {
+      // The first parameter is the context.
+      auto id = get_context_id(l);
+      if (id.has_value()) {
+        context_id = id.value();
+      } else {
+        // The first parameter is an invalid context.
+        // Show an error message without raising a Lua error
+        // We can survive this by just using a default context as fallback.
+        show_context_error(l, invoker_function_name);
+      }
+      // Remove the context from the argument stack so subsequent
+      // argument reads (e.g. sound/music id at index 1) are correct.
+      lua_remove(l, 1);
+    }
+  }
+
+  return AudioContext::get_context(context_id);
+}
+
+/**
  * \brief Implementation of sol.audio.get_music().
  * \return The music id if music is playing, otherwise an empty optional.
  */
-static std::optional<std::string> get_music() {
-  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+static std::optional<std::string> get_music(lua_State* l) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music");
   MusicPtr music = audio_context->get_common_music();
   const std::string& music_id = music->get_id();
 
@@ -64,8 +136,8 @@ static std::optional<std::string> get_music() {
  * \brief Implementation of sol.audio.get_music_format().
  * \return The format name if music is playing, otherwise an empty optional.
  */
-static std::optional<std::string> get_music_format() {
-  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+static std::optional<std::string> get_music_format(lua_State* l) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_format");
   MusicPtr music = audio_context->get_common_music();
   const Music::Format format = music->get_format();
 
@@ -82,8 +154,8 @@ static std::optional<std::string> get_music_format() {
  * \return If the currently playing music, return its number of channels,
  *   otherwise an empty optional.
  */
-static std::optional<int> get_music_num_channels() {
-  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+static std::optional<int> get_music_num_channels(lua_State* l) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_num_channels");
   MusicPtr music = audio_context->get_common_music();
 
   if (music->get_format() != Music::FORMAT_IT) {
@@ -100,8 +172,8 @@ static std::optional<int> get_music_num_channels() {
  * \return If the playing music has channels, volume of the channel,
  *   otherwise an empty optional.
  */
-static std::optional<int> get_music_channel_volume(lua_State * l, int channel) {
-  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+static std::optional<int> get_music_channel_volume(lua_State* l, int channel) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_channel_volume");
   MusicPtr music = audio_context->get_common_music();
   
   if (music->get_format() != Music::FORMAT_IT) {
@@ -128,8 +200,8 @@ static std::optional<int> get_music_channel_volume(lua_State * l, int channel) {
  * \param volume The new volume for the channel.
  * \return Whether or not the current music has channels.
  */
-static bool set_music_channel_volume(lua_State * l, int channel, int volume) {
-  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+static bool set_music_channel_volume(lua_State* l, int channel, int volume) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "set_music_channel_volume");
   MusicPtr music = audio_context->get_common_music();
 
   if (music->get_format() != Music::FORMAT_IT) {
@@ -154,8 +226,8 @@ static bool set_music_channel_volume(lua_State * l, int channel, int volume) {
  * \return The tempo value of the current music if it supports it,
  *   otherwise an empty optional.
  */
-static std::optional<int> get_music_tempo() {
-  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+static std::optional<int> get_music_tempo(lua_State* l) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_tempo");
   MusicPtr music = audio_context->get_common_music();
 
   if (music->get_format() != Music::FORMAT_IT) {
@@ -170,8 +242,8 @@ static std::optional<int> get_music_tempo() {
  * \param tempo The new tempo value for the current music.
  * \return Whether or not the current music supports tempo.
  */
-static bool set_music_tempo(int tempo) {
-  auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+static bool set_music_tempo(lua_State* l, int tempo) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "set_music_channel_volume");
   MusicPtr music = audio_context->get_common_music();
 
   if (music->get_format() != Music::FORMAT_IT) {
@@ -212,8 +284,8 @@ int LuaContext::audio_api_play_music(lua_State* l) {
   return state_boundary_handle(l, [&] {
     const std::string& music_id = LuaTools::check_string(l, 1);
     MusicPtr music = Music::create(music_id);
-    music->set_audio_context_id(AudioContext::Identifier::MAIN);
-    auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+    auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_music");
+    music->set_audio_context_id(audio_context->get_identifier());
     audio_context->play_common_music(music);
 
     return 0;
@@ -222,7 +294,7 @@ int LuaContext::audio_api_play_music(lua_State* l) {
 
 int LuaContext::audio_api_stop_music(lua_State* l) {
   return state_boundary_handle(l, [&] {    
-    auto audio_context = AudioContext::get_context(AudioContext::Identifier::MAIN);
+    auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "stop_music");
     audio_context->stop_common_music();
 
     return 0;
@@ -231,34 +303,13 @@ int LuaContext::audio_api_stop_music(lua_State* l) {
 
 int LuaContext::audio_api_play_sound(lua_State* l) {
   return state_boundary_handle(l, [&] {
-    bool use_default_audio_context = true;
-    auto audio_context_id = AudioContext::Identifier::MAIN;
-
-    if (CurrentQuest::is_format_at_least({ 2, 1 })) {
-      // Check the presence of a context passed as first argument
-      if (LuaContext::is_main(l, 1)) {
-        use_default_audio_context = false;
-        audio_context_id = AudioContext::Identifier::MAIN;
-      } else if (LuaContext::is_game(l, 1)) {
-        use_default_audio_context = false;
-        audio_context_id = AudioContext::Identifier::GAME;
-      } else if (LuaContext::is_map(l, 1)) {
-        use_default_audio_context = false;
-        audio_context_id = AudioContext::Identifier::MAP;
-      }
-    }
+    auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_sound");
     
-    if (use_default_audio_context) {
-      // Push the main context in the first argument
-      LuaContext::push_main(l);
-      lua_insert(l, 1);
-    }
-
-    const std::string& sound_id = LuaTools::check_string(l, 2);
+    const std::string& sound_id = LuaTools::check_string(l, 1);
     SoundBuffer& sound_buffer = get().get_main_loop().get_resource_provider().get_sound(sound_id);
     SoundPtr sound = Sound::create(sound_buffer);
-    sound->set_audio_context_id(audio_context_id);
-    auto audio_context = AudioContext::get_context(audio_context_id);
+    
+    sound->set_audio_context_id(audio_context->get_identifier());
     audio_context->play_sound(sound);
 
     return 0;

@@ -155,6 +155,13 @@ void AudioContext::update() {
 }
 
 /**
+ * \brief Returns the identifier for this context.
+ */
+const AudioContext::Identifier& AudioContext::get_identifier() const {
+  return identifier;
+}
+
+/**
  * \brief Updates all sounds currently playing and removes the ones that are stopped.
  */
 void AudioContext::update_sounds() {
