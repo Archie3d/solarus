@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "solarus/audio/ALWrapper.h"
 #include "solarus/audio/AudioContext.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Logger.h"
@@ -33,6 +34,8 @@ void AudioContext::initialize() {
   audio_contexts[MAIN] = std::make_shared<AudioContext>(MAIN);
   audio_contexts[GAME] = std::make_shared<AudioContext>(GAME);
   audio_contexts[MAP] = std::make_shared<AudioContext>(MAP);
+
+  audio_contexts[MAP]->add_effect(AudioEffect::Identifier::REVERB);
 }
 
 /**
@@ -214,6 +217,7 @@ void AudioContext::update_musics() {
 void AudioContext::play_sound(SoundPtr sound) {
   current_sounds.remove(sound);  // To avoid duplicates.
   current_sounds.push_back(sound);
+  sound->set_auxiliary_effect_slot(effects[AudioEffect::REVERB]->get_auxiliary_slot());
   sound->start();
 }
 
@@ -308,6 +312,18 @@ void AudioContext::set_pause_to_all_musics(bool is_paused) {
   for (const auto& music : current_musics) {
     music->set_paused(is_paused);
   }
+}
+
+void AudioContext::add_effect(AudioEffect::Identifier identifier) {
+  effects.insert({ identifier, std::make_shared<AudioEffect>(identifier) });
+}
+
+void AudioContext::remove_effect(AudioEffect::Identifier) {
+
+}
+
+void AudioContext::remove_all_effects() {
+  effects.clear();
 }
 
 /**
