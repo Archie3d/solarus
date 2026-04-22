@@ -151,10 +151,10 @@ ALenum ALWrapper::stop_source(ALuint source, const std::string& file_name) {
   return check_for_errors("Stopping source for " + file_name);
 }
 
-ALenum ALWrapper::generate_effect_slots(ALsizei n, ALuint *slots, const std::string& file_name) {
+ALenum ALWrapper::generate_effect_slots(ALsizei n, ALuint *slots, const std::string& context_name) {
   clean_errors();
   alGenAuxiliaryEffectSlots(n, slots);
-  return check_for_errors("Generating " + std::to_string(n) + " effect slots for " + file_name);
+  return check_for_errors("Generating " + std::to_string(n) + " effect slots for " + context_name);
 }
 
 } // namepsace Solarus

@@ -310,6 +310,11 @@ bool Music::update_playing() {
     return true;
   }
 
+  if (source == AL_NONE) {
+    // Music failed to start (e.g. file not found).
+    return false;
+  }
+
   // Check if the music is paused.
   ALint status;
   ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, file_name);
@@ -523,17 +528,6 @@ bool Music::start() {
   // start the streaming
   bool start_successful = true;
   ALWrapper::queue_source_buffers(source, nb_buffers, buffers, file_name);
-  
-  // TODO: Comment this and find a way to bring error context to wrapper
-
-  // ALenum error = alGetError();
-  // if (error != AL_NO_ERROR) {
-  //   std::ostringstream oss;
-  //   oss << "Cannot initialize buffers for music '"
-  //       << file_name << "': error " << error;
-  //   Debug::error(oss.str());
-  //   start_successful = false;
-  // }
 
   // The update() function will then take care of filling the buffers
 
