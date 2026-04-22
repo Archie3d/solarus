@@ -55,6 +55,8 @@ class SOLARUS_API AudioContext {
 
     void update();
 
+    const Identifier& get_identifier() const;
+
     // Sounds
     void play_sound(SoundPtr sound);
     void stop_sound(SoundPtr sound);
