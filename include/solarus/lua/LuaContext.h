@@ -589,23 +589,6 @@ class LuaContext {
       audio_api_stop_music,
       audio_api_play_sound,
 
-      // Sound API.
-      sound_api_create,
-      sound_api_stop_all,
-      sound_api_play,
-      sound_api_stop,
-      sound_api_is_playing,
-      sound_api_is_paused,
-      sound_api_set_paused,
-      sound_api_is_looped,
-      sound_api_set_looped,
-      sound_api_get_volume,
-      sound_api_set_volume,
-      sound_api_get_pan,
-      sound_api_set_pan,
-      sound_api_get_pitch,
-      sound_api_set_pitch,
-
       // Music API.
       music_api_create,
       music_api_play,
