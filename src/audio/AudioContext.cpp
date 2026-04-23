@@ -243,6 +243,7 @@ void AudioContext::stop_all_sounds() {
   for (const auto& sound : current_sounds) {
     sound->stop();
   }
+  current_sounds.clear();
 }
 
 /**
@@ -305,6 +306,7 @@ void AudioContext::stop_all_musics() {
   for (const auto& music : current_musics) {
     music->stop();
   }
+  current_musics.clear();
 }
 
 /**
