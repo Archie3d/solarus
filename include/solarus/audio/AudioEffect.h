@@ -19,33 +19,40 @@
 #define SOLARUS_AUDIO_EFFECT_H
 
 #include "solarus/audio/ALWrapper.h"
+#include "solarus/core/Common.h"
+#include "solarus/core/EnumInfo.h"
 
 namespace Solarus {
 
+/**
+ * \brief Types of audio effects
+ */
+enum class AudioEffectId {
+  LOW_PASS,
+  HIGH_PASS,
+  REVERB,
+  ECHO,
+  CHORUS,
+  FLANGER,
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<AudioEffectId> {
+  static const std::string pretty_name;
+  static const EnumInfo<AudioEffectId>::names_type names;
+};
+
 class AudioEffect {
   public:
-    /**
-     * \brief Types of audio effects
-     */
-    enum Identifier {
-      NONE,
-      REVERB,
-      ECHO,
-      DELAY,
-      CHORUS,
-      FLANGER,
-    };
-
     AudioEffect();
-    AudioEffect(Identifier identifier);
+    AudioEffect(AudioEffectId id);
 
     const ALuint& get_auxiliary_slot() const;
 
-  private:
-    void create_reverb_effect(EFXEAXREVERBPROPERTIES props);
+  protected:
     void create_slot();
 
-    Identifier identifier;              /**< Identifier for this effect. */
+    AudioEffectId id;                   /**< Identifier for this effect. */
     ALuint effect;                      /**< AL effect */
     ALuint auxiliary_slot;              /**< AL auxiliary slot */
 

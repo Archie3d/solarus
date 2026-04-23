@@ -17,57 +17,45 @@
 
 #include "solarus/audio/ALWrapper.h"
 #include "solarus/audio/AudioEffect.h"
+#include "solarus/core/EnumInfo.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Logger.h"
 
 namespace Solarus
 {
 
+const std::string EnumInfoTraits<AudioEffectId>::pretty_name = "audio_effect";
+
+const EnumInfo<AudioEffectId>::names_type EnumInfoTraits<AudioEffectId>::names = {
+  { AudioEffectId::LOW_PASS, "low_pass" },
+  { AudioEffectId::HIGH_PASS, "high_pass" },
+  { AudioEffectId::REVERB, "reverb" },
+  { AudioEffectId::ECHO, "echo" },
+  { AudioEffectId::CHORUS, "chorus" },
+  { AudioEffectId::FLANGER, "flanger" },
+}; 
+
 /**
  * \brief Default constructor.
  */
-AudioEffect::AudioEffect()
-  : identifier(NONE) {
+AudioEffect::AudioEffect() {
+  effect = 0;
 }
 
 /**
  * \brief Constructor with a context identifier.
  * \param identifier The identifier of this context.
  */
-AudioEffect::AudioEffect(Identifier identifier)
-  : identifier(identifier) {
-  
-  if (identifier == REVERB) {
-    create_reverb_effect(EFX_REVERB_PRESET_ARENA);
-    create_slot();
-  }
-}
-
-void AudioEffect::create_reverb_effect(EFXEAXREVERBPROPERTIES props) {
-  ALWrapper::generate_effect(1, &effect, "test");
-
-  ALWrapper::set_effect_int(effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_DENSITY, props.flDensity, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_DIFFUSION, props.flDiffusion, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_GAIN, props.flGain, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_GAINHF, props.flGainHF, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_DECAY_TIME, props.flDecayTime, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_DECAY_HFRATIO, props.flDecayHFRatio, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_REFLECTIONS_GAIN, props.flReflectionsGain, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_REFLECTIONS_DELAY, props.flReflectionsDelay, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_LATE_REVERB_GAIN, props.flLateReverbGain, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_LATE_REVERB_DELAY, props.flLateReverbDelay, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_AIR_ABSORPTION_GAINHF, props.flAirAbsorptionGainHF, "test");
-  ALWrapper::set_effect_float(effect, AL_REVERB_ROOM_ROLLOFF_FACTOR, props.flRoomRolloffFactor, "test");
-  ALWrapper::set_effect_int(effect, AL_REVERB_DECAY_HFLIMIT, props.iDecayHFLimit, "test");
+AudioEffect::AudioEffect(AudioEffectId id)
+  : id(id) {
 }
 
 void AudioEffect::create_slot() {
   // Create effect slot
-  ALWrapper::generate_effect_slots(1, &auxiliary_slot, "test");
+  ALWrapper::generate_effect_slots(1, &auxiliary_slot, "create_slot");
 
   // Bind effect to slot
-  ALWrapper::set_effect_slot_int(auxiliary_slot, AL_EFFECTSLOT_EFFECT, effect, "test");
+  ALWrapper::set_effect_slot_int(auxiliary_slot, AL_EFFECTSLOT_EFFECT, effect, "create_slot");
 }
 
 const ALuint& AudioEffect::get_auxiliary_slot() const {
