@@ -33,7 +33,7 @@ Before submitting, make sure the project compiles and tests pass on your machine
 
 ## Code style
 
-- Match the style of the surrounding code. The project uses C++11.
+- Match the style of the surrounding code. The project uses C++17.
 - No trailing whitespace, no unnecessary blank lines.
 - Name things clearly; avoid abbreviations unless they are well-established in the codebase.
 - Do not add comments that restate what the code already says. Comments should explain *why*, not *what*.
