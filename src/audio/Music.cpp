@@ -550,6 +550,10 @@ void Music::stop() {
   // Release the callback if any.
   callback_ref.clear();
 
+  if (source == AL_NONE) {
+    return;  // Already stopped or never started.
+  }
+
   // Empty the source.
   ALWrapper::stop_source(source, file_name);
 
@@ -574,6 +578,7 @@ void Music::stop() {
 
   // Delete the source.
   ALWrapper::delete_sources(1, &source, file_name);
+  source = AL_NONE;
 
   // Delete the buffers.
   ALWrapper::delete_buffers(nb_buffers, buffers, file_name);
