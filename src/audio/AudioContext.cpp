@@ -21,6 +21,7 @@
 #include "solarus/core/Logger.h"
 #include "solarus/audio/Music.h"
 #include "solarus/audio/Sound.h"
+#include <vector>
 
 namespace Solarus
 {
@@ -34,8 +35,6 @@ void AudioContext::initialize() {
   audio_contexts[MAIN] = std::make_shared<AudioContext>(MAIN);
   audio_contexts[GAME] = std::make_shared<AudioContext>(GAME);
   audio_contexts[MAP] = std::make_shared<AudioContext>(MAP);
-
-  audio_contexts[MAP]->add_effect(AudioEffect::Identifier::REVERB);
 }
 
 /**
@@ -217,7 +216,14 @@ void AudioContext::update_musics() {
 void AudioContext::play_sound(SoundPtr sound) {
   current_sounds.remove(sound);  // To avoid duplicates.
   current_sounds.push_back(sound);
-  sound->set_auxiliary_effect_slot(effects[AudioEffect::REVERB]->get_auxiliary_slot());
+
+  std::vector<ALuint> slots;
+  for (const auto& effect : effects) {
+    slots.push_back(effect.second->get_auxiliary_slot());
+  }
+  if (!slots.empty()) {
+    sound->set_auxiliary_effect_slots(slots);
+  }
   sound->start();
 }
 
@@ -314,12 +320,16 @@ void AudioContext::set_pause_to_all_musics(bool is_paused) {
   }
 }
 
-void AudioContext::add_effect(AudioEffect::Identifier identifier) {
-  effects.insert({ identifier, std::make_shared<AudioEffect>(identifier) });
+bool AudioContext::is_effect_enabled(AudioEffectId id) const {
+  return effects.count(id) > 0;
 }
 
-void AudioContext::remove_effect(AudioEffect::Identifier) {
+void AudioContext::add_reverb_effect(ReverbPreset preset) {
+  effects.insert({ AudioEffectId::REVERB, std::make_shared<ReverbAudioEffect>(preset) });
+}
 
+void AudioContext::remove_effect(AudioEffectId id) {
+  effects.erase(id);
 }
 
 void AudioContext::remove_all_effects() {

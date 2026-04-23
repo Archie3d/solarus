@@ -470,11 +470,48 @@ void Sound::set_audio_context_id(const AudioContext::Identifier& id) {
 }
 
 /**
- * \brief Sets the AL auxiliary effect slot to the source.
- * \param slot The AL effect slot to set
+ * \brief Sets the AL auxiliary effect slots to the source.
+ * \param slot The AL effect slot vector to set
  */
-void Sound::set_auxiliary_effect_slot(ALint slot) {
-  auxiliary_effect_slot = slot;
+void Sound::set_auxiliary_effect_slots(std::vector<ALuint> slots) {
+  auxiliary_effect_slots = std::move(slots);
+  apply_auxiliary_effect_slots();
+}
+
+/**
+ * \brief Clears all sends then re-binds the current auxiliary effect slots to the source.
+ *
+ * Safe to call on a live source: clears all sends up to ALC_MAX_AUXILIARY_SENDS
+ * before rebinding, so stale sends from a previous effect configuration cannot linger.
+ * No-op if the source is not yet created.
+ */
+void Sound::apply_auxiliary_effect_slots() {
+  if (source == AL_NONE) {
+    return;
+  }
+
+  ALint max_sends = 0;
+  alcGetIntegerv(device, ALC_MAX_AUXILIARY_SENDS, 1, &max_sends);
+
+  for (int i = 0; i < max_sends; i++) {
+    ALWrapper::set_source_3ints(
+      source,
+      AL_AUXILIARY_SEND_FILTER,
+      AL_EFFECTSLOT_NULL, i, AL_FILTER_NULL,
+      get_id()
+    );
+  }
+
+  int send = 0;
+  for (const ALuint slot : auxiliary_effect_slots) {
+    ALWrapper::set_source_3ints(
+      source,
+      AL_AUXILIARY_SEND_FILTER,
+      slot, send, AL_FILTER_NULL,
+      get_id()
+    );
+    send++;
+  }
 }
 
 /**
@@ -548,13 +585,7 @@ bool Sound::start() {
       return false;
     }
 
-    // bind auxiliary effect slot to source
-    ALWrapper::set_source_3ints(
-      source,
-      AL_AUXILIARY_SEND_FILTER,
-      auxiliary_effect_slot, 0, AL_FILTER_NULL,
-      get_id()
-    );
+    apply_auxiliary_effect_slots();
 
     // update initial parameters
     set_pan(pan);

@@ -833,12 +833,6 @@ class LuaContext {
       game_api_remove_audio_effect,
       game_api_remove_all_audio_effects,
 
-      // Map API.
-      map_api_add_audio_effect,
-      map_api_set_audio_effect,
-      map_api_remove_audio_effect,
-      map_api_remove_all_audio_effects,
-
       // Equipment item API.
       item_api_get_name,
       item_api_get_game,
