@@ -34,6 +34,7 @@
 
 namespace Solarus {
 
+ALint Sound::max_send_count = 8; // default value for Solarus, will be updated at system init
 bool Sound::audio_enabled = false;
 ALCdevice* Sound::device = nullptr;
 ALCcontext* Sound::context = nullptr;
@@ -95,11 +96,15 @@ void Sound::initialize(const Arguments& args, ResourceProvider* resource_provide
   pc_play = args.get_argument_value("-perf-sound-play") == "yes";
 
   Sound::resource_provider = resource_provider;
+  
   // Initialize OpenAL.
   update_device_connection();
   if (device == nullptr) {
     return;
   }
+
+  // Retrive max auxiliary sends value from device
+  alcGetIntegerv(device, ALC_MAX_AUXILIARY_SENDS, 1, &Sound::max_send_count);
 
   // Initialize OpenAL EAX effects system
   ALWrapper::init_efx_system();
@@ -490,10 +495,7 @@ void Sound::apply_auxiliary_effect_slots() {
     return;
   }
 
-  ALint max_sends = 0;
-  alcGetIntegerv(device, ALC_MAX_AUXILIARY_SENDS, 1, &max_sends);
-
-  for (int i = 0; i < max_sends; i++) {
+  for (int i = 0; i < Sound::max_send_count; i++) {
     ALWrapper::set_source_3ints(
       source,
       AL_AUXILIARY_SEND_FILTER,
