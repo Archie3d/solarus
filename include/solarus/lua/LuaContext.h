@@ -815,10 +815,6 @@ class LuaContext {
       game_api_remove_camera,
       game_api_get_cameras,
       game_api_get_maps,
-      game_api_add_audio_effect,
-      game_api_set_audio_effect,
-      game_api_remove_audio_effect,
-      game_api_remove_all_audio_effects,
 
       // Equipment item API.
       item_api_get_name,

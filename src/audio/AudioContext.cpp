@@ -259,10 +259,20 @@ MusicPtr AudioContext::get_common_music() const {
  * \param music The music to play.
  */
 void AudioContext::play_common_music(MusicPtr music) {
+  // Stops the current music if any
   if (current_common_music != nullptr) {
     current_common_music->stop();
     current_common_music = nullptr;
   }
+
+  std::vector<ALuint> slots;
+  for (const auto& effect : effects) {
+    slots.push_back(effect.second->get_auxiliary_slot());
+  }
+  if (!slots.empty()) {
+    music->set_auxiliary_effect_slots(slots);
+  }
+
   current_common_music = music;
   current_common_music->start();
 }
@@ -273,6 +283,15 @@ void AudioContext::play_common_music(MusicPtr music) {
  */
 void AudioContext::play_music(MusicPtr music) {
   current_musics.push_back(music);
+
+  std::vector<ALuint> slots;
+  for (const auto& effect : effects) {
+    slots.push_back(effect.second->get_auxiliary_slot());
+  }
+  if (!slots.empty()) {
+    music->set_auxiliary_effect_slots(slots);
+  }
+
   music->start();
 }
 

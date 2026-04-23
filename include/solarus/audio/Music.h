@@ -73,6 +73,7 @@ class SOLARUS_API Music: public ExportableToLua {
     void set_tempo(int tempo);
     const AudioContext::Identifier& get_audio_context_id() const;
     void set_audio_context_id(const AudioContext::Identifier& id);
+    void set_auxiliary_effect_slots(std::vector<ALuint> slots);
 
     bool start();
     void stop();
@@ -97,6 +98,7 @@ class SOLARUS_API Music: public ExportableToLua {
     void decode_spc(ALuint destination_buffer, ALsizei nb_samples);
     void decode_it(ALuint destination_buffer, ALsizei nb_samples);
     void decode_ogg(ALuint destination_buffer, ALsizei nb_samples);
+    void apply_auxiliary_effect_slots();
 
     bool load_successful;                        /**< If the music loading phase has been successful. */
     bool playing;                                /**< If the music is currently playing. */
@@ -105,7 +107,9 @@ class SOLARUS_API Music: public ExportableToLua {
     Format format;                               /**< format of the music, detected from the file name */
     bool loop;                                   /**< Whether the music should loop. */
     ScopedLuaRef callback_ref;                   /**< Lua ref to a function to call when the music finishes. */
-    AudioContext::Identifier audio_context_id;
+    std::vector<ALuint> auxiliary_effect_slots;  /**< AL aux slots bound to the source. */
+    AudioContext::Identifier audio_context_id;   /**< Audio context within the music will be played. */
+    
 
     static constexpr int nb_buffers = 8;
     static constexpr int buffer_size = 4096;

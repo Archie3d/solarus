@@ -56,15 +56,10 @@ static void show_context_error(lua_State* l, const std::string& function_name) {
 static std::optional<AudioContext::Identifier> get_context_id(lua_State* l) {
   if (LuaContext::is_main(l, 1)) {
     return AudioContext::Identifier::MAIN;
-  }
-  std::string module_name;
-  if (LuaContext::is_solarus_userdata(l, 1, module_name)) {
-    if (module_name == LuaContext::game_module_name) {
-      return AudioContext::Identifier::GAME;
-    }
-    if (module_name == LuaContext::map_module_name) {
-      return AudioContext::Identifier::MAP;
-    }
+  } else if (LuaContext::is_game(l, 1)) {
+    return AudioContext::Identifier::GAME;
+  } else if (LuaContext::is_map(l, 1)) {
+    return AudioContext::Identifier::MAP;
   }
   return std::nullopt;
 }

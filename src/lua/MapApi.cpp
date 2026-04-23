@@ -685,7 +685,7 @@ static void add_audio_effect(lua_State* l) {
 
   auto context = AudioContext::get_context(AudioContext::MAP);
   if (context->is_effect_enabled(audio_effect_id)) {
-    LuaTools::error(l, "Unable to add audio effect because it's already defined in 'map' context.");
+    LuaTools::error(l, "Unable to add audio effect because it's already defined in map audio context.");
     return;
   }
 
