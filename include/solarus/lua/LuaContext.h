@@ -584,11 +584,6 @@ class LuaContext {
       main_api_remove_audio_effect,
       main_api_remove_all_audio_effects,
 
-      // Audio API.
-      audio_api_play_music,
-      audio_api_stop_music,
-      audio_api_play_sound,
-
       // Video API.
       video_api_get_window_title,
       video_api_set_window_title,
