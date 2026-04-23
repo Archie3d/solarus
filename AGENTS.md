@@ -9,7 +9,7 @@ You are a senior C++ developer and expert in video game development.
 
 ## Project Overview
 
-Solarus is a free and open-source 2D game engine written in C++ (C++11) designed for creating 16-bit style Action-RPG games. The engine runs games scripted in Lua, separating the performance-critical engine code (C++) from game logic (Lua scripts).
+Solarus is a free and open-source 2D game engine written in C++ (C++17) designed for creating 16-bit style Action-RPG games. The engine runs games scripted in Lua, separating the performance-critical engine code (C++) from game logic (Lua scripts).
 
 **Key Components:**
 - `libsolarus` - Core C++ engine library
@@ -265,7 +265,7 @@ cmake -DSOLARUS_ARCH=x86_64 ..
 
 **Build Requirements:**
 - CMake (3.10+)
-- C++11 compiler (GCC 4.8.1+, Clang 3.4+)
+- C++17 compiler (GCC 4.8.1+, Clang 3.4+)
 - pkg-config
 
 **Runtime Libraries:**
