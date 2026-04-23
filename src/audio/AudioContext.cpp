@@ -15,11 +15,13 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "solarus/audio/ALWrapper.h"
 #include "solarus/audio/AudioContext.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Logger.h"
 #include "solarus/audio/Music.h"
 #include "solarus/audio/Sound.h"
+#include <vector>
 
 namespace Solarus
 {
@@ -214,6 +216,14 @@ void AudioContext::update_musics() {
 void AudioContext::play_sound(SoundPtr sound) {
   current_sounds.remove(sound);  // To avoid duplicates.
   current_sounds.push_back(sound);
+
+  std::vector<ALuint> slots;
+  for (const auto& effect : effects) {
+    slots.push_back(effect.second->get_auxiliary_slot());
+  }
+  if (!slots.empty()) {
+    sound->set_auxiliary_effect_slots(slots);
+  }
   sound->start();
 }
 
@@ -233,6 +243,7 @@ void AudioContext::stop_all_sounds() {
   for (const auto& sound : current_sounds) {
     sound->stop();
   }
+  current_sounds.clear();
 }
 
 /**
@@ -248,10 +259,20 @@ MusicPtr AudioContext::get_common_music() const {
  * \param music The music to play.
  */
 void AudioContext::play_common_music(MusicPtr music) {
+  // Stops the current music if any
   if (current_common_music != nullptr) {
     current_common_music->stop();
     current_common_music = nullptr;
   }
+
+  std::vector<ALuint> slots;
+  for (const auto& effect : effects) {
+    slots.push_back(effect.second->get_auxiliary_slot());
+  }
+  if (!slots.empty()) {
+    music->set_auxiliary_effect_slots(slots);
+  }
+
   current_common_music = music;
   current_common_music->start();
 }
@@ -262,6 +283,15 @@ void AudioContext::play_common_music(MusicPtr music) {
  */
 void AudioContext::play_music(MusicPtr music) {
   current_musics.push_back(music);
+
+  std::vector<ALuint> slots;
+  for (const auto& effect : effects) {
+    slots.push_back(effect.second->get_auxiliary_slot());
+  }
+  if (!slots.empty()) {
+    music->set_auxiliary_effect_slots(slots);
+  }
+
   music->start();
 }
 
@@ -295,6 +325,7 @@ void AudioContext::stop_all_musics() {
   for (const auto& music : current_musics) {
     music->stop();
   }
+  current_musics.clear();
 }
 
 /**
@@ -308,6 +339,22 @@ void AudioContext::set_pause_to_all_musics(bool is_paused) {
   for (const auto& music : current_musics) {
     music->set_paused(is_paused);
   }
+}
+
+bool AudioContext::is_effect_enabled(AudioEffectId id) const {
+  return effects.count(id) > 0;
+}
+
+void AudioContext::add_reverb_effect(ReverbPreset preset) {
+  effects.insert({ AudioEffectId::REVERB, std::make_shared<ReverbAudioEffect>(preset) });
+}
+
+void AudioContext::remove_effect(AudioEffectId id) {
+  effects.erase(id);
+}
+
+void AudioContext::remove_all_effects() {
+  effects.clear();
 }
 
 /**

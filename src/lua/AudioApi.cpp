@@ -33,18 +33,6 @@ namespace Solarus {
 const std::string LuaContext::audio_module_name = "sol.audio";
 
 /**
- * \brief Implementation of sol.audio.preload_sounds().
- * \param context The LuaContext that is calling this function.
- */
-static void preload_sounds(LuaContext & context) {
-  context.warning_deprecated(
-      { 2, 0 },
-      "sol.audio.preload_sounds()",
-      "Sounds are always preloaded now."
-  );
-}
-
-/**
  * \brief Shows a lua error in the console about the incompatible audio context as first argument of audio functions.
  */
 static void show_context_error(lua_State* l, const std::string& function_name) {
@@ -68,15 +56,10 @@ static void show_context_error(lua_State* l, const std::string& function_name) {
 static std::optional<AudioContext::Identifier> get_context_id(lua_State* l) {
   if (LuaContext::is_main(l, 1)) {
     return AudioContext::Identifier::MAIN;
-  }
-  std::string module_name;
-  if (LuaContext::is_solarus_userdata(l, 1, module_name)) {
-    if (module_name == LuaContext::game_module_name) {
-      return AudioContext::Identifier::GAME;
-    }
-    if (module_name == LuaContext::map_module_name) {
-      return AudioContext::Identifier::MAP;
-    }
+  } else if (LuaContext::is_game(l, 1)) {
+    return AudioContext::Identifier::GAME;
+  } else if (LuaContext::is_map(l, 1)) {
+    return AudioContext::Identifier::MAP;
   }
   return std::nullopt;
 }
@@ -114,6 +97,56 @@ static std::shared_ptr<AudioContext> get_context(
   }
 
   return AudioContext::get_context(context_id);
+}
+
+/**
+ * \brief Implementation of sol.audio.preload_sounds().
+ * \param context The LuaContext that is calling this function.
+ */
+static void preload_sounds(LuaContext & context) {
+  context.warning_deprecated(
+      { 2, 0 },
+      "sol.audio.preload_sounds()",
+      "Sounds are always preloaded now."
+  );
+}
+
+/**
+ * \brief Implementation of sol.audio.play_sound().
+ * \param l The lua state
+ */
+static void play_sound(LuaContext& lua_context) {
+  lua_State* l = lua_context.get_internal_state();
+
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_sound");
+  
+  const std::string& sound_id = LuaTools::check_string(l, 1);
+  SoundBuffer& sound_buffer = lua_context.get_main_loop().get_resource_provider().get_sound(sound_id);
+  SoundPtr sound = Sound::create(sound_buffer);
+  
+  sound->set_audio_context_id(audio_context->get_identifier());
+  audio_context->play_sound(sound);
+}
+
+/**
+ * \brief Implementation of sol.audio.play_music().
+ * \param l The lua state
+ */
+static void play_music(lua_State* l) {
+  const std::string& music_id = LuaTools::check_string(l, 1);
+  MusicPtr music = Music::create(music_id);
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_music");
+  music->set_audio_context_id(audio_context->get_identifier());
+  audio_context->play_common_music(music);
+}
+
+/**
+ * \brief Implementation of sol.audio.stop_music().
+ * \param l The lua state
+ */
+static void stop_music(lua_State* l) {
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "stop_music");
+  audio_context->stop_common_music();
 }
 
 /**
@@ -258,62 +291,25 @@ static bool set_music_tempo(lua_State* l, int tempo) {
  * \brief Initializes the audio features provided to Lua.
  */
 void LuaContext::register_audio_module() {
-
   // Functions of sol.audio.
   const std::vector<luaL_Reg> functions = {
-      { "get_sound_volume", LUA_TO_C_BIND(Sound::get_global_volume) },
-      { "set_sound_volume", LUA_TO_C_BIND(Sound::set_global_volume) },
-      { "play_sound", audio_api_play_sound },
-      { "preload_sounds", LUA_TO_C_BIND(preload_sounds) },
-      { "get_music_volume", LUA_TO_C_BIND(MusicSystem::get_global_volume) },
-      { "set_music_volume", LUA_TO_C_BIND(MusicSystem::set_global_volume) },
-      { "play_music", audio_api_play_music },
-      { "stop_music", audio_api_stop_music },
-      { "get_music", LUA_TO_C_BIND(get_music) },
-      { "get_music_format", LUA_TO_C_BIND(get_music_format) },
-      { "get_music_num_channels", LUA_TO_C_BIND(get_music_num_channels) },
-      { "get_music_channel_volume", LUA_TO_C_BIND(get_music_channel_volume) },
-      { "set_music_channel_volume", LUA_TO_C_BIND(set_music_channel_volume) },
-      { "get_music_tempo", LUA_TO_C_BIND(get_music_tempo) },
-      { "set_music_tempo", LUA_TO_C_BIND(set_music_tempo) }
+    { "preload_sounds", LUA_TO_C_BIND(preload_sounds) },  
+    { "play_sound", LUA_TO_C_BIND(play_sound) },
+    { "get_sound_volume", LUA_TO_C_BIND(Sound::get_global_volume) },
+    { "set_sound_volume", LUA_TO_C_BIND(Sound::set_global_volume) },
+    { "play_music", LUA_TO_C_BIND(play_music) },
+    { "stop_music", LUA_TO_C_BIND(stop_music) },
+    { "get_music_volume", LUA_TO_C_BIND(MusicSystem::get_global_volume) },
+    { "set_music_volume", LUA_TO_C_BIND(MusicSystem::set_global_volume) },
+    { "get_music", LUA_TO_C_BIND(get_music) },
+    { "get_music_format", LUA_TO_C_BIND(get_music_format) },
+    { "get_music_num_channels", LUA_TO_C_BIND(get_music_num_channels) },
+    { "get_music_channel_volume", LUA_TO_C_BIND(get_music_channel_volume) },
+    { "set_music_channel_volume", LUA_TO_C_BIND(set_music_channel_volume) },
+    { "get_music_tempo", LUA_TO_C_BIND(get_music_tempo) },
+    { "set_music_tempo", LUA_TO_C_BIND(set_music_tempo) }
   };
   register_functions(audio_module_name, functions);
-}
-
-int LuaContext::audio_api_play_music(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    const std::string& music_id = LuaTools::check_string(l, 1);
-    MusicPtr music = Music::create(music_id);
-    auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_music");
-    music->set_audio_context_id(audio_context->get_identifier());
-    audio_context->play_common_music(music);
-
-    return 0;
-  });
-}
-
-int LuaContext::audio_api_stop_music(lua_State* l) {
-  return state_boundary_handle(l, [&] {    
-    auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "stop_music");
-    audio_context->stop_common_music();
-
-    return 0;
-  });
-}
-
-int LuaContext::audio_api_play_sound(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_sound");
-    
-    const std::string& sound_id = LuaTools::check_string(l, 1);
-    SoundBuffer& sound_buffer = get().get_main_loop().get_resource_provider().get_sound(sound_id);
-    SoundPtr sound = Sound::create(sound_buffer);
-    
-    sound->set_audio_context_id(audio_context->get_identifier());
-    audio_context->play_sound(sound);
-
-    return 0;
-  });
 }
 
 }

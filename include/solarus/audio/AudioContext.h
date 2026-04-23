@@ -19,6 +19,8 @@
 #define SOLARUS_AUDIO_CONTEXT_H
 
 #include "solarus/core/Common.h"
+#include "solarus/audio/AudioEffect.h"
+#include "solarus/audio/effects/ReverbAudioEffect.h"
 #include "solarus/audio/MusicPtr.h"
 #include "solarus/audio/SoundPtr.h"
 #include <list>
@@ -71,6 +73,12 @@ class SOLARUS_API AudioContext {
     void stop_all_musics();
     void set_pause_to_all_musics(bool is_paused);
 
+    // Effects
+    bool is_effect_enabled(AudioEffectId id) const;
+    void add_reverb_effect(ReverbPreset preset);
+    void remove_effect(AudioEffectId id);
+    void remove_all_effects();
+
     // Events
     void notify_music_global_volume_changed();
     void notify_sound_global_volume_changed();
@@ -83,11 +91,13 @@ class SOLARUS_API AudioContext {
 
     static std::map<AudioContext::Identifier, std::shared_ptr<AudioContext>> audio_contexts;
 
-    Identifier identifier;              /**< Identifier for this context. */
-    std::list<SoundPtr> current_sounds; /**< The sounds currently playing. */
+    Identifier identifier;                          /**< Identifier for this context. */
+    std::list<SoundPtr> current_sounds;             /**< The sounds currently playing. */
 
-    MusicPtr current_common_music;   /**< Music currently playing from sol.audio api */
-    std::list<MusicPtr> current_musics; /**< The musics currently playing from sol.music.api */
+    MusicPtr current_common_music;                  /**< Music currently playing from sol.audio api */
+    std::list<MusicPtr> current_musics;             /**< The musics currently playing from sol.music.api */
+
+    std::map<AudioEffectId, std::shared_ptr<AudioEffect>> effects;  /**< Effects currently bound to the context. */
 };
 
 } // namespace Solarus

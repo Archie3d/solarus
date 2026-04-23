@@ -76,6 +76,9 @@ Game::Game(MainLoop& main_loop, const SavegamePtr& savegame):
   if (get_equipment().get_life() <= 0) {
     get_equipment().restore_all_life();
   }
+
+  // Remove all effects defined in the game context by a previous game
+  AudioContext::get_context(AudioContext::GAME)->remove_all_effects();
 }
 
 /**
