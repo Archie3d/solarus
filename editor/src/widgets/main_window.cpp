@@ -63,21 +63,6 @@ using EntityType = Solarus::EntityType;
  */
 MainWindow::MainWindow(QWidget* parent) :
   QMainWindow(parent),
-  quest_runner(),
-  recent_quests_menu(nullptr),
-  zoom_menu(nullptr),
-  zoom_button(nullptr),
-  zoom_actions(),
-  show_layers_menu(nullptr),
-  show_layers_button(nullptr),
-  show_layers_action(nullptr),
-  show_layers_subactions(),
-  lock_layers_menu(nullptr),
-  lock_layers_subactions(),
-  show_entities_menu(nullptr),
-  show_entities_button(nullptr),
-  show_entities_subactions(),
-  common_actions(),
   settings_dialog(this) {
 
   // Set up widgets.
@@ -134,7 +119,7 @@ MainWindow::MainWindow(QWidget* parent) :
   zoom_button = new QToolButton();
   zoom_button->setIcon(QIcon(":/images/icon_zoom.svg"));
   zoom_button->setToolTip(tr("Zoom"));
-  zoom_menu = create_zoom_menu();
+  create_zoom_menu();
   zoom_button->setMenu(zoom_menu);
   zoom_button->setPopupMode(QToolButton::InstantPopup);
   ui.tool_bar->insertWidget(ui.action_show_grid, zoom_button);
@@ -374,11 +359,31 @@ void MainWindow::update_recent_quests_menu() {
 
 /**
  * @brief Creates a menu with zoom actions.
- * @return The created menu. It has no parent initially.
  */
-QMenu* MainWindow::create_zoom_menu() {
+void MainWindow::create_zoom_menu() {
 
-  QMenu* zoom_menu = new QMenu(tr("Zoom"));
+  zoom_menu = new QMenu(tr("Zoom"));
+
+  zoom_in_action = new QAction("Zoom in");
+  zoom_in_action->setShortcut(tr("Ctrl++"));
+  connect(zoom_in_action, &QAction::triggered, this, [this](){
+    Editor* editor = get_current_editor();
+    if (editor != nullptr) {
+      editor->get_view_settings().zoom_in();
+    }
+  });
+  zoom_menu->addAction(zoom_in_action);
+
+  zoom_out_action = new QAction("Zoom out");
+  zoom_out_action->setShortcut(tr("Ctrl+-"));
+  connect(zoom_out_action, &QAction::triggered, this, [this](){
+      Editor* editor = get_current_editor();
+      if (editor != nullptr) {
+        editor->get_view_settings().zoom_out();
+      }
+  });
+  zoom_menu->addAction(zoom_out_action);
+
   std::vector<std::pair<QString, double>> zooms = {
     { tr("25 %"), 0.25 },
     { tr("50 %"), 0.5 },
@@ -399,8 +404,6 @@ QMenu* MainWindow::create_zoom_menu() {
     });
     zoom_menu->addAction(action);
   }
-
-  return zoom_menu;
 }
 
 /**
@@ -1617,6 +1620,9 @@ void MainWindow::update_zoom() {
   if (zoom_actions.contains(zoom)) {
     zoom_actions[zoom]->setChecked(true);
   }
+
+  zoom_in_action->setEnabled(zoom < 4);
+  zoom_out_action->setEnabled(zoom > 0.25);
 }
 
 /**

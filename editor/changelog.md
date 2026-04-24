@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus Editor 2.1.0 (in progress)
+
+* Add menu actions and keyboard shortcuts to zoom in and zoom out (#1844).
+
 ## Solarus Editor 2.0.3 (2026-01-21)
 
 * Fix crash on editor startup if the quest was not found (#1962).
