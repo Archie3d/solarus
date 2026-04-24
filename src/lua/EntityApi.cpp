@@ -6915,14 +6915,17 @@ int LuaContext::stairs_api_set_subtype(lua_State* l) {
  *
  * \param stairs Stairs entity.
  */
-void LuaContext::stairs_on_entered(Stairs& stairs) {
+void LuaContext::stairs_on_entered(Stairs& stairs, Stairs::Way way) {
 
   if (!userdata_has_field(stairs, "on_entered")) {
     return;
   }
-  run_on_main([this, &stairs](lua_State* l){
+  run_on_main([this, &stairs, &way](lua_State* l){
     push_stairs(l, stairs);
-    on_entered();
+    if (find_method("on_entered")) {
+      push_string(l, way == Stairs::NORMAL_WAY ? "normal" : "reverse");
+      call_function(2, 0, "on_entered");
+    }
     lua_pop(l, 1);
   });
 }

@@ -30,6 +30,7 @@
 #include "solarus/entities/EntityType.h"
 #include "solarus/entities/Ground.h"
 #include "solarus/entities/HeroPtr.h"
+#include "solarus/entities/Stairs.h"
 #include "solarus/graphics/DrawablePtr.h"
 #include "solarus/graphics/ShaderPtr.h"
 #include "solarus/graphics/SpritePtr.h"
@@ -88,7 +89,6 @@ class Shader;
 class ShopTreasure;
 class Sprite;
 class StraightMovement;
-class Stairs;
 class Stream;
 class Switch;
 class TargetMovement;
@@ -517,7 +517,7 @@ class LuaContext {
     void separator_on_activated(Separator& separator, int direction4);
     void door_on_opened(Door& door);
     void door_on_closed(Door& door);
-    void stairs_on_entered(Stairs& stairs);
+    void stairs_on_entered(Stairs& stairs, Stairs::Way way);
     void stairs_on_exited(Stairs& stairs);
     bool shop_treasure_on_buying(ShopTreasure& shop_treasure);
     void shop_treasure_on_bought(ShopTreasure& shop_treasure);

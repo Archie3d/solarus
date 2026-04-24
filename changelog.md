@@ -3,6 +3,7 @@
 ## Solarus 2.1.0 (In progress)
 
 * Add getter methods to shop_treasure entities.
+* Add `way` parmater to on_entered event of Stairs entities.
 * Entity collision checks are now performed with multiples of 4 pixels (#1655).
 * Fix ice grounds to be more natural and playable.
 * Fix test collisions by facing point with entities nearby consideration (#1934).
