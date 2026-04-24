@@ -99,6 +99,21 @@ void Hero::BackToSolidGroundState::start(const State* previous_state) {
     lua_pop(l, 3);
   }
 
+  if (!is_current_state()) {
+    // A Lua callback fired during HeroState::start() (typically
+    // entity:on_state_changed()) replaced this state with another one
+    // (e.g. a custom state that re-applies itself on every state change).
+    // Do NOT attach a TargetMovement to the overriding state: that movement
+    // would carry the hero across prickle tiles while a state that is
+    // unaware of BackToSolidGroundState is active, causing repeated
+    // notify_ground_below_changed() → start_prickle() calls and rapid life
+    // drain.  Instead, immediately teleport the hero to the safe position so
+    // the behaviour matches that of FreeState (hero ends up at solid ground).
+    get_entities().set_entity_layer(hero, layer);
+    hero.set_xy(xy);
+    return;
+  }
+
   hero.set_movement(std::make_shared<TargetMovement>(
       nullptr, xy.x, xy.y, 144, true
   ));

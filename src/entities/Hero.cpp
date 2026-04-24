@@ -3320,9 +3320,14 @@ void Hero::start_state_from_ground() {
     break;
 
   case Ground::PRICKLE:
-    // There is no specific state for prickles (yet?).
-    set_state(std::make_shared<FreeState>(*this));
-    start_prickle(0);
+    // There is no specific state for prickles.
+    // Do not call start_prickle() here: the hero has just been placed back on
+    // solid ground by BackToSolidGroundState, and start_prickle(0) with
+    // delay=0 would immediately re-enter BackToSolidGroundState and loop
+    // infinitely.  Prickle damage is handled by notify_ground_below_changed()
+    // with the normal 500 ms delay whenever the hero actually steps on prickle
+    // ground, so we simply restore the free state here.
+    start_free_carrying_loading_or_running();
     break;
 
   case Ground::SHALLOW_WATER:
