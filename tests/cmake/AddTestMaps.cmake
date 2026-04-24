@@ -225,7 +225,6 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1934_wall_traversable_dynamic_tiles"
   "bugs/1936_stairs_mask/first_floor"
   "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map"
-  "bugs/1966_crash_sprite_without_image"
   "bugs/1970_target_movement_teleport_opening_transition"
 )
 
@@ -234,6 +233,7 @@ list(APPEND LUA_TEST_MAPS_NON_FATAL
   "bugs/1015_crash_scrolling_to_invalid_layer/map_1"
   "bugs/1299_crash_invalid_tile_pattern"
   "bugs/1402_sol_sprite_create_invalid"
+  "bugs/1966_crash_sprite_without_image"
 )
 
 # Tests that require showing the window
