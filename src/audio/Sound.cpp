@@ -34,6 +34,7 @@
 
 namespace Solarus {
 
+ALint Sound::max_send_count = 8; // default value for Solarus, will be updated at system init
 bool Sound::audio_enabled = false;
 ALCdevice* Sound::device = nullptr;
 ALCcontext* Sound::context = nullptr;
@@ -95,14 +96,18 @@ void Sound::initialize(const Arguments& args, ResourceProvider* resource_provide
   pc_play = args.get_argument_value("-perf-sound-play") == "yes";
 
   Sound::resource_provider = resource_provider;
+  
   // Initialize OpenAL.
   update_device_connection();
   if (device == nullptr) {
     return;
   }
 
+  // Retrive max auxiliary sends value from device
+  alcGetIntegerv(device, ALC_MAX_AUXILIARY_SENDS, 1, &Sound::max_send_count);
+
   // Initialize OpenAL EAX effects system
-  ALWrapper::init_eax_system();
+  ALWrapper::init_efx_system();
 
   ALWrapper::generate_buffers(0, nullptr, "<init>");  // Necessary on some systems to avoid errors with the first sound loaded.
 
@@ -470,6 +475,48 @@ void Sound::set_audio_context_id(const AudioContext::Identifier& id) {
 }
 
 /**
+ * \brief Sets the AL auxiliary effect slots to the source.
+ * \param slot The AL effect slot vector to set
+ */
+void Sound::set_auxiliary_effect_slots(std::vector<ALuint> slots) {
+  auxiliary_effect_slots = std::move(slots);
+  apply_auxiliary_effect_slots();
+}
+
+/**
+ * \brief Clears all sends then re-binds the current auxiliary effect slots to the source.
+ *
+ * Safe to call on a live source: clears all sends up to ALC_MAX_AUXILIARY_SENDS
+ * before rebinding, so stale sends from a previous effect configuration cannot linger.
+ * No-op if the source is not yet created.
+ */
+void Sound::apply_auxiliary_effect_slots() {
+  if (source == AL_NONE) {
+    return;
+  }
+
+  for (int i = 0; i < Sound::max_send_count; i++) {
+    ALWrapper::set_source_3ints(
+      source,
+      AL_AUXILIARY_SEND_FILTER,
+      AL_EFFECTSLOT_NULL, i, AL_FILTER_NULL,
+      get_id()
+    );
+  }
+
+  int send = 0;
+  for (const ALuint slot : auxiliary_effect_slots) {
+    ALWrapper::set_source_3ints(
+      source,
+      AL_AUXILIARY_SEND_FILTER,
+      slot, send, AL_FILTER_NULL,
+      get_id()
+    );
+    send++;
+  }
+}
+
+/**
  * \brief Updates the audio (music and sound) system.
  *
  * This function is called repeatedly by the game.
@@ -539,6 +586,8 @@ bool Sound::start() {
       source = AL_NONE;
       return false;
     }
+
+    apply_auxiliary_effect_slots();
 
     // update initial parameters
     set_pan(pan);

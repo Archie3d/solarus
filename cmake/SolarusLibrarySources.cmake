@@ -4,6 +4,7 @@ target_sources(solarus
   PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/ALWrapper.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/AudioContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/AudioEffect.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/Music.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/MusicPtr.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/MusicSystem.h"
@@ -13,6 +14,7 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/decoders/ItDecoder.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/decoders/OggDecoder.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/decoders/SpcDecoder.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/effects/ReverbAudioEffect.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/containers/FreeList.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/containers/Grid.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/containers/Quadtree.h"
@@ -247,6 +249,7 @@ target_sources(solarus
   PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/ALWrapper.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/AudioContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/AudioEffect.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/Music.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/MusicSystem.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/Sound.cpp"
@@ -254,6 +257,7 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/decoders/ItDecoder.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/decoders/OggDecoder.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/decoders/SpcDecoder.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/audio/effects/ReverbAudioEffect.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core/AbilityInfo.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core/Arguments.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core/Command.cpp"

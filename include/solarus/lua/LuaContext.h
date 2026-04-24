@@ -584,11 +584,6 @@ class LuaContext {
       main_api_remove_audio_effect,
       main_api_remove_all_audio_effects,
 
-      // Audio API.
-      audio_api_play_music,
-      audio_api_stop_music,
-      audio_api_play_sound,
-
       // Video API.
       video_api_get_window_title,
       video_api_set_window_title,
@@ -820,16 +815,6 @@ class LuaContext {
       game_api_remove_camera,
       game_api_get_cameras,
       game_api_get_maps,
-      game_api_add_audio_effect,
-      game_api_set_audio_effect,
-      game_api_remove_audio_effect,
-      game_api_remove_all_audio_effects,
-
-      // Map API.
-      map_api_add_audio_effect,
-      map_api_set_audio_effect,
-      map_api_remove_audio_effect,
-      map_api_remove_all_audio_effects,
 
       // Equipment item API.
       item_api_get_name,

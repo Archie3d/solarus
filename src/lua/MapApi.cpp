@@ -676,6 +676,56 @@ static LuaBind::OnStack get_heroes(lua_State* l, Map& map) {
 }
 
 /**
+ * \brief Implementation of map:add_audio_effect().
+ */
+static void add_audio_effect(lua_State* l) {
+  // first arg is the map
+  // second arg is the audio effect
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+
+  auto context = AudioContext::get_context(AudioContext::MAP);
+  if (context->is_effect_enabled(audio_effect_id)) {
+    LuaTools::error(l, "Unable to add audio effect because it's already defined in map audio context.");
+    return;
+  }
+
+  switch (audio_effect_id) {
+    case AudioEffectId::REVERB: {
+      // third arg is the reverb preset
+      auto preset = LuaTools::check_enum<ReverbPreset>(l, 3);
+      context->add_reverb_effect(preset);
+      break;
+    }
+    case AudioEffectId::CHORUS:
+    case AudioEffectId::ECHO:
+    case AudioEffectId::FLANGER:
+    case AudioEffectId::LOW_PASS:
+    case AudioEffectId::HIGH_PASS:
+      LuaTools::error(l, "Audio effect not yet implemented.");
+      break;
+  }
+}
+
+/**
+ * \brief Implementation of map:remove_audio_effect().
+ */
+static void remove_audio_effect(lua_State* l) {
+  // first arg is the map
+  // second arg is the audio effect
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+  auto context = AudioContext::get_context(AudioContext::MAP);
+  context->remove_effect(audio_effect_id);
+}
+
+/**
+ * \brief Implementation of map:remove_all_audio_effect().
+ */
+static void remove_all_audio_effects() {
+  auto context = AudioContext::get_context(AudioContext::MAP);
+  context->remove_all_effects();
+}
+
+/**
  * \brief Initializes the map features provided to Lua.
  */
 void LuaContext::register_map_module() {
@@ -728,10 +778,9 @@ void LuaContext::register_map_module() {
 
   if (CurrentQuest::is_format_at_least({ 2, 1 })) {
     methods.insert(methods.end(), {
-      { "add_audio_effect", map_api_add_audio_effect },
-      { "set_audio_effect", map_api_set_audio_effect },
-      { "remove_audio_effect", map_api_remove_audio_effect },
-      { "remove_all_audio_effects", map_api_remove_all_audio_effects },
+      { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
+      { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
+      { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
     });
   }
 
@@ -2306,62 +2355,6 @@ void LuaContext::check_map_has_game(lua_State* l, const Map& map) {
     // Return nil if the game is already destroyed.
     LuaTools::error(l, "The game of this map is no longer running");
   }
-}
-
-/**
- * \brief Implementation of map:add_audio_effect().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::map_api_add_audio_effect(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    MapPtr map = check_map(l, 1);
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of map:set_audio_effect().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::map_api_set_audio_effect(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    MapPtr map = check_map(l, 1);
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of map:remove_audio_effect().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::map_api_remove_audio_effect(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    MapPtr map = check_map(l, 1);
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of map:remove_all_audio_effect().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::map_api_remove_all_audio_effects(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    MapPtr map = check_map(l, 1);
-
-    return 1;
-  });
 }
 
 /**

@@ -22,21 +22,25 @@
 namespace Solarus {
 
 /**
- * EAX and effect procedure pointers
+ * EFX and effect procedure pointers
  */
-static LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
 static LPALGENEFFECTS alGenEffects;
 static LPALDELETEEFFECTS alDeleteEffects;
 static LPALEFFECTI alEffecti;
+static LPALEFFECTF alEffectf;
+static LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
+static LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti;
 
 /**
- * Init the EAX effect system by retrieving procedure pointers
+ * Init the EFX effect system by retrieving procedure pointers
  */
-void ALWrapper::init_eax_system() {
-  alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
+void ALWrapper::init_efx_system() {
   alGenEffects = (LPALGENEFFECTS)alGetProcAddress("alGenEffects");
   alDeleteEffects = (LPALDELETEEFFECTS)alGetProcAddress("alDeleteEffects");
   alEffecti = (LPALEFFECTI)alGetProcAddress("alEffecti");
+  alEffectf = (LPALEFFECTF)alGetProcAddress("alEffectf");
+  alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
+  alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alGetProcAddress("alAuxiliaryEffectSloti");
 }
 
 /**
@@ -121,6 +125,12 @@ ALenum ALWrapper::set_source_float(ALuint source, ALenum param, ALfloat value, c
   return check_for_errors("Setting source param float " + std::to_string(param) + " for " + file_name);
 }
 
+ALenum ALWrapper::set_source_3ints(ALuint source, ALenum param, ALint i1, ALint i2, ALint i3, const std::string& file_name) {
+  clean_errors();
+  alSource3i(source, param, i1, i2, i3);
+  return check_for_errors("Setting source 3 ints for " + file_name);
+}
+
 ALenum ALWrapper::set_source_vector3(ALuint source, ALenum param, ALfloat x, ALfloat y, ALfloat z, const std::string& file_name) {
   clean_errors();
   alSource3f(source, param, x, y, z);
@@ -151,10 +161,34 @@ ALenum ALWrapper::stop_source(ALuint source, const std::string& file_name) {
   return check_for_errors("Stopping source for " + file_name);
 }
 
+ALenum ALWrapper::generate_effect(ALsizei n, ALuint *effects, const std::string& context_name) {
+  clean_errors();
+  alGenEffects(n, effects);
+  return check_for_errors("Generating " + std::to_string(n) + " effect for " + context_name);
+}
+
 ALenum ALWrapper::generate_effect_slots(ALsizei n, ALuint *slots, const std::string& context_name) {
   clean_errors();
   alGenAuxiliaryEffectSlots(n, slots);
   return check_for_errors("Generating " + std::to_string(n) + " effect slots for " + context_name);
+}
+
+ALenum ALWrapper::set_effect_int(ALuint effect, ALenum param, ALint value, const std::string& context_name) {
+  clean_errors();
+  alEffecti(effect, param, value);
+  return check_for_errors("Setting effect param int " + std::to_string(param) + " for " + context_name);
+}
+
+ALenum ALWrapper::set_effect_float(ALuint effect, ALenum param, ALfloat value, const std::string& context_name) {
+  clean_errors();
+  alEffectf(effect, param, value);
+  return check_for_errors("Setting effect param float " + std::to_string(param) + " for " + context_name);
+}
+
+ALenum ALWrapper::set_effect_slot_int(ALuint slot, ALenum param, ALint value, const std::string& context_name) {
+  clean_errors();
+  alAuxiliaryEffectSloti(slot, param, value);
+  return check_for_errors("Setting effect slot param int " + std::to_string(param) + " for " + context_name);
 }
 
 } // namepsace Solarus

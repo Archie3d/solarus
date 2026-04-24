@@ -55,6 +55,8 @@ Map::Map(const std::string& id):
   entities(nullptr),
   suspended(false) {
 
+  // Remove all effects defined in the map context by a previous map
+  AudioContext::get_context(AudioContext::MAP)->remove_all_effects();
 }
 
 /**
