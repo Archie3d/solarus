@@ -173,9 +173,9 @@ void Stairs::notify_collision(
 /**
  * \brief this function is called when another entity has entered this entity.
  */
-void Stairs::notify_entered() {
+void Stairs::notify_entered(Stairs::Way way) {
   if (get_lua_context() != nullptr) {
-    get_lua_context()->stairs_on_entered(*this);
+    get_lua_context()->stairs_on_entered(*this, way);
   }
 }
 

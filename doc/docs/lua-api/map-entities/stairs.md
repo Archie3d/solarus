@@ -72,9 +72,12 @@ See [entity](./index.md#events-of-all-entity-types) to know these events.
 
 The following events are specific to stairs.
 
-### `stairs:on_entered()`
+### `stairs:on_entered(way)`
 
 Called when the [hero](./hero.md) has just entered these stairs.
+
+`way` (string)
+: the way the hero just entered this stairs. Can be `normal` or `reverse`.
 
 ### `stairs:on_exited()`
 
