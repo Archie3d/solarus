@@ -140,7 +140,7 @@ private:
   void add_quest_to_recent_list();
 
   void update_recent_quests_menu();
-  QMenu* create_zoom_menu();
+  void create_zoom_menu();
   void update_show_layers_menu();
   void update_lock_layers_menu();
   QMenu* create_show_entities_menu();
@@ -189,47 +189,49 @@ private:
       const QString& image_after
   );
 
-  Ui::MainWindow ui;              /**< The main window widgets. */
-  Quest quest;                    /**< The current quest open if any. */
-  QuestRunner quest_runner;       /**< The executor of the current quest. */
+  Ui::MainWindow ui;                        /**< The main window widgets. */
+  Quest quest;                              /**< The current quest open if any. */
+  QuestRunner quest_runner;                 /**< The executor of the current quest. */
 
-  QMenu* recent_quests_menu;      /**< The menu to open a recent quest. */
-  QMenu* zoom_menu;               /**< The zoom menu. */
-  QToolButton* zoom_button;       /**< The zoom toolbar button. */
+  QMenu* recent_quests_menu = nullptr;      /**< The menu to open a recent quest. */
+  QMenu* zoom_menu = nullptr;               /**< The zoom menu. */
+  QAction* zoom_in_action = nullptr;        /**< The zoom in action. */
+  QAction* zoom_out_action = nullptr;       /**< The zoom out action. */
+  QToolButton* zoom_button = nullptr;       /**< The zoom toolbar button. */
   QMap<double, QAction*>
-      zoom_actions;               /**< Action of each zoom value. */
-  PairSpinBox* grid_size;         /**< The grid size. */
+      zoom_actions;                         /**< Action of each zoom value. */
+  PairSpinBox* grid_size = nullptr;         /**< The grid size. */
 
-  QMenu* show_layers_menu;        /**< The menu with the visibility of all layers. */
+  QMenu* show_layers_menu = nullptr;        /**< The menu with the visibility of all layers. */
   QToolButton*
-      show_layers_button;         /**< The "more layers" toolbar button. */
-  QAction* show_layers_action;    /**< Action of the "more layer" toolbar button. */
+      show_layers_button = nullptr;         /**< The "more layers" toolbar button. */
+  QAction* show_layers_action = nullptr;    /**< Action of the "more layer" toolbar button. */
   QMap<QString, QAction*>
-      show_layers_subactions;     /**< Actions in the show layer menu.
-                                   * There is one action for each layer,
-                                   * plus two special actions "Show all" and "Hide all".
-                                   * The key is the layer as a string or
-                                   * "action_show_all" or "action_hide_all". */
-  QMenu* lock_layers_menu;        /**< The menu with the lock status of all layers. */
+      show_layers_subactions;               /**< Actions in the show layer menu.
+                                             * There is one action for each layer,
+                                             * plus two special actions "Show all" and "Hide all".
+                                             * The key is the layer as a string or
+                                             * "action_show_all" or "action_hide_all". */
+  QMenu* lock_layers_menu = nullptr;        /**< The menu with the lock status of all layers. */
   QMap<int, QAction*>
-      lock_layers_subactions;     /**< Actions in the lock layer menu.
-                                   * There is one action for each layer.
-                                   * The key is the layer. */
+      lock_layers_subactions;               /**< Actions in the lock layer menu.
+                                             * There is one action for each layer.
+                                             * The key is the layer. */
 
-  QMenu* show_entities_menu;      /**< The menu with the visibility of all entity types. */
+  QMenu* show_entities_menu = nullptr;      /**< The menu with the visibility of all entity types. */
   QToolButton*
-      show_entities_button;       /**< The entity type visilibity toolbar button. */
+      show_entities_button = nullptr;       /**< The entity type visilibity toolbar button. */
   QMap<QString, QAction*>
-      show_entities_subactions;   /**< Actions in the show entity type menu.
-                                   * There is one action for each entity type,
-                                   * plus two special actions "Show all" and "Hide all".
-                                   * The key is the entity type name or
-                                   * "action_show_all" or "action_hide_all". */
+      show_entities_subactions;             /**< Actions in the show entity type menu.
+                                             * There is one action for each entity type,
+                                             * plus two special actions "Show all" and "Hide all".
+                                             * The key is the entity type name or
+                                             * "action_show_all" or "action_hide_all". */
 
   QMap<QString, QAction*>
-      common_actions;             /**< Actions available to all editors. */
+      common_actions;                       /**< Actions available to all editors. */
 
-  SettingsDialog settings_dialog; /**< The settings dialog. */
+  SettingsDialog settings_dialog;           /**< The settings dialog. */
 };
 
 }
