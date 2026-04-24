@@ -8,6 +8,7 @@
 * Fix scaling factor of tileset, map and sprite editors (#1903).
 * Fix text editor syntax hightlighting when multiple instances on the same line (#1714).
 * Fix welcome tab translations.
+* Update Qlementine to 1.4.2 (#1963).
 * Meaningful error message when trying to create a map when there is no tileset (#1954).
 
 ## Solarus Editor 2.0.2 (2025-12-05)

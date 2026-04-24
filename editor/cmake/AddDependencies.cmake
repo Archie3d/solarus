@@ -65,7 +65,7 @@ else()
   FetchContent_Declare(
     qlementine
     GIT_REPOSITORY https://github.com/oclero/qlementine.git
-    GIT_TAG        v1.4.0
+    GIT_TAG        v1.4.2
     EXCLUDE_FROM_ALL
   )
 endif()
