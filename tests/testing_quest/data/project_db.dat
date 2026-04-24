@@ -148,6 +148,7 @@ map{ id = "bugs/1936_stairs_mask/first_floor" }
 map{ id = "bugs/1936_stairs_mask/second_floor" }
 map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map", description = "#1945: Duplicate teleport when hero has no linked camera" }
 map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/second_map" }
+map{ id = "bugs/1966_crash_sprite_without_image", description = "#1966: Crash when creating a sprite without image" }
 map{ id = "bugs/1970_target_movement_teleport_opening_transition", description = "#1970: Enemy teleports if the hero is moving during opening transition" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
@@ -315,6 +316,7 @@ sprite{ id = "hero/tunic1", description = "Eldran red" }
 sprite{ id = "hero/tunic2", description = "Eldran blue" }
 sprite{ id = "hero/tunic3", description = "Eldran purple" }
 sprite{ id = "menus/solarus_logo", description = "Solarus logo" }
+sprite{ id = "no_image", description = "Sprite without image" }
 sprite{ id = "npc/sign", description = "Sign" }
 sprite{ id = "npc/witch", description = "Witch" }
 sprite{ id = "pivot", description = "Pivot Test" }
@@ -793,6 +795,8 @@ file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/first_map.
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/first_map.lua", author = "Metallizer", }
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/second_map.dat", author = "Metallizer", }
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/second_map.lua", author = "Metallizer", }
+file{ path = "maps/bugs/1966_crash_sprite_without_image.dat", author = "Christopho", license = "CC-BY SA 4.0" }
+file{ path = "maps/bugs/1966_crash_sprite_without_image.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1970_target_movement_teleport_opening_transition.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/bugs/1970_target_movement_teleport_opening_transition.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -1334,6 +1338,7 @@ file{ path = "sprites/items/gem.png", author = "Bertram", license = "CC BY-SA 4.
 file{ path = "sprites/items/sword.png", author = "Diarandor", license = "CC BY-SA 4.0" }
 file{ path = "sprites/menus/solarus_logo.dat", author = "Olivier Cléro", license = "CC BY-SA 4.0" }
 file{ path = "sprites/menus/solarus_logo.png", author = "Olivier Cléro", license = "CC BY-SA 4.0" }
+file{ path = "sprites/no_image.dat", author = "Christopho", license = "CC-BY SA 4.0" }
 file{ path = "sprites/npc/sign.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "sprites/npc/sign.png", author = "Bertam", license = "CC BY-SA 4.0" }
 file{ path = "sprites/npc/witch.dat", author = "Diarandor", license = "CC BY-SA 4.0" }
