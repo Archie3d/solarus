@@ -9,6 +9,7 @@
 * Fix target movements can teleport entities while game is suspended (#1970).
 * Fix enemy hurt sound sometimes not played (#1921).
 * Fix blocks can now push enemies (#1002).
+* Fix crash when unfreezing a hero from a previous game after game-over (#1972).
 
 ## Solarus 2.0.4 (2026-04-06)
 

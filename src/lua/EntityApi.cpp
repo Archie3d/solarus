@@ -3649,6 +3649,9 @@ int LuaContext::hero_api_unfreeze(lua_State* l) {
     if (hero.get_state()->is_stopping()) {
       LuaTools::error(l, "Cannot change state: another state is already about to start");
     }
+    if (!hero.is_on_map()) {
+      LuaTools::error(l, "Cannot change state: the map is unloaded");
+    }
 
     hero.start_state_from_ground();
 
