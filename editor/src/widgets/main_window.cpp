@@ -254,13 +254,15 @@ MainWindow::MainWindow(QWidget* parent) :
           ui.action_doc, &QAction::trigger);
   connect(ui.tab_widget, &EditorTabs::website_requested,
           ui.action_website, &QAction::trigger);
+  connect(ui.tab_widget, &EditorTabs::change_tool_requested,
+          this, &MainWindow::set_tool);
 
   connect(grid_size, &PairSpinBox::value_changed,
           this, &MainWindow::change_grid_size);
   connect(ui.action_selection_tool, &QAction::triggered,
-          this, &MainWindow::selection_tool_triggered);
+          this, [this]() { set_tool(Tool::RECTANGLE); });
   connect(ui.action_brush_tool, &QAction::triggered,
-          this, &MainWindow::brush_tool_triggered);
+          this, [this]() { set_tool(Tool::BRUSH); });
 
   connect(&quest_runner, &SolarusEditor::QuestRunner::running,
           this, &MainWindow::quest_running);
@@ -373,7 +375,6 @@ void MainWindow::update_recent_quests_menu() {
  */
 void MainWindow::update_tool_actions() {
 
-  // TODO-1768 rename selection tool to rectangle tool?
   Editor* editor = get_current_editor();
   const bool has_editor = (editor != nullptr);
 
@@ -385,8 +386,32 @@ void MainWindow::update_tool_actions() {
   if (selection_tool_supported && brush_tool_supported) {
     // If Shift is on, the brush tool is selected.
     const bool brush_tool = QApplication::queryKeyboardModifiers().testFlag(Qt::ShiftModifier);
-    ui.action_brush_tool->setChecked(brush_tool);
-    ui.action_selection_tool->setChecked(!brush_tool);
+    set_tool(brush_tool ? Tool::BRUSH : Tool::RECTANGLE);
+  }
+}
+
+/**
+ * @brief Sets the current tool used in the editor.
+ * @param tool The new tool.
+ */
+void MainWindow::set_tool(Tool tool) {
+
+  switch (tool) {
+    case Tool::RECTANGLE:
+      if (!ui.action_selection_tool->isChecked()) {
+        ui.action_selection_tool->setChecked(true);
+      }
+      break;
+    case Tool::BRUSH:
+      if (!ui.action_brush_tool->isChecked()) {
+        ui.action_brush_tool->setChecked(true);
+      }
+      break;
+  }
+
+  Editor* editor = get_current_editor();
+  if (editor != nullptr) {
+    editor->tool_changed(tool);
   }
 }
 
@@ -1079,28 +1104,6 @@ void MainWindow::on_action_exit_triggered() {
     ui.tab_widget->save_open_files_list();
     ui.tab_widget->close_without_confirmation();
     QApplication::exit(0);
-  }
-}
-
-/**
- * @brief Slot called when the user triggers the "Selection tool" action.
- */
-void MainWindow::selection_tool_triggered() {
-
-  Editor* editor = get_current_editor();
-  if (editor != nullptr) {
-    editor->selection_tool_triggered();
-  }
-}
-
-/**
- * @brief Slot called when the user triggers the "Brush tool" action.
- */
-void MainWindow::brush_tool_triggered() {
-
-  Editor* editor = get_current_editor();
-  if (editor != nullptr) {
-    editor->brush_tool_triggered();
   }
 }
 

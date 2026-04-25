@@ -40,8 +40,7 @@ public:
   MapView& get_map_view();
 
   void save() override;
-  void selection_tool_triggered() override;
-  void brush_tool_triggered() override;
+  void tool_changed(Tool tool) override;
   bool can_cut() const override;
   void cut() override;
   bool can_copy() const override;
@@ -145,12 +144,12 @@ private:
       const QString& name_after
   );
 
-  Ui::MapEditor ui;                         /**< The map editor widgets. */
-  QString map_id;                           /**< Id of the map being edited. */
-  MapModel* map;                            /**< Map model being edited. */
-  QToolBar* entity_creation_toolbar;        /**< Toolbar allowing to add each type of entity. */
-  QStatusBar* status_bar;                   /**< Status bar with information about the map view. */
-  ViewSettings tileset_view_settings;       /**< What is shown and how in the tileset view. */
+  Ui::MapEditor ui;                                   /**< The map editor widgets. */
+  QString map_id;                                     /**< Id of the map being edited. */
+  MapModel* map = nullptr;                            /**< Map model being edited. */
+  QToolBar* entity_creation_toolbar = nullptr;        /**< Toolbar allowing to add each type of entity. */
+  QStatusBar* status_bar = nullptr;                   /**< Status bar with information about the map view. */
+  ViewSettings tileset_view_settings;                 /**< What is shown and how in the tileset view. */
 };
 
 }

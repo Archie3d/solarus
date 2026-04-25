@@ -528,6 +528,8 @@ void EditorTabs::insert_editor(std::unique_ptr<Editor> editor, int index) {
           this, &EditorTabs::documentation_requested);
   connect(editor.get(), &Editor::website_requested,
           this, &EditorTabs::website_requested);
+  connect(editor.get(), &Editor::change_tool_requested,
+          this, &EditorTabs::change_tool_requested);
 
   editors.emplace(path, std::move(editor));
 }

@@ -18,6 +18,7 @@
 #define SOLARUSEDITOR_MAP_VIEW_H
 
 #include "entities/entity_traits.h"
+#include "widgets/editor.h"
 #include <QGraphicsView>
 #include <QImage>
 #include <QPointer>
@@ -74,14 +75,6 @@ public:
     MapView& view;
   };
 
-  /**
-   * @brief Tool currently used in the map view.
-   */
-  enum class Tool {
-    SELECTION,
-    BRUSH
-  };
-
   explicit MapView(QWidget* parent = nullptr);
 
   MapModel* get_map();
@@ -105,6 +98,7 @@ public:
   void set_entity_and_group_selected(const EntityIndex& index, bool selected);
   void clear_selection();
   EntityModels clone_selected_entities() const;
+  void reshape_selected_entities();
 
   // Information about entities.
   EntityIndex get_entity_index_under_cursor() const;
@@ -117,6 +111,7 @@ public:
   void start_state_resizing_entities();
   void start_state_adding_entities(EntityModels&& entities, bool use_layer_under_mouse);
   void start_adding_entities_from_tileset(const QString& tileset_id, const QList<int>& indexes);
+  void start_state_brush(const EntityIndexes& indexes);
 
   QMenu* create_context_menu();
 
@@ -156,6 +151,7 @@ signals:
   void stopped_state();
 
   void undo_requested();
+  void change_tool_requested(Tool tool);
   void edit_entity_requested(const EntityIndex& index,
                              EntityModelPtr& values);
   void move_entities_requested(
@@ -217,7 +213,7 @@ private:
       view_settings;                         /**< What is displayed in the view. */
   double zoom = 1.0;                         /**< Zoom factor currently applied. */
   std::unique_ptr<State> state;              /**< Current state of the view. */
-  Tool tool = Tool::SELECTION;               /**< Current tool used in the view. */
+  Tool tool = Tool::RECTANGLE;               /**< Current reshape tool used in the view. */
 
   // Actions of the context menu.
   const QMap<QString, QAction*>*

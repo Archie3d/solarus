@@ -670,10 +670,10 @@
      <normaloff>:/images/icon_paint_brush_thin.svg</normaloff>:/images/icon_paint_brush_thin.svg</iconset>
    </property>
    <property name="text">
-    <string>Tile Brush Tool</string>
+    <string>Brush Tool</string>
    </property>
    <property name="toolTip">
-    <string>Tile Brush Tool (Shift)</string>
+    <string>Brush Tool (Shift)</string>
    </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>

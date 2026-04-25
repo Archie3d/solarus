@@ -21,6 +21,7 @@ class QUndoCommand;
 class QUndoStack;
 
 #include "view_settings.h"
+#include "tool.h"
 #include <QIcon>
 #include <QWidget>
 
@@ -79,8 +80,7 @@ public:
 
   virtual void save();
   virtual void path_changed();
-  virtual void selection_tool_triggered();
-  virtual void brush_tool_triggered();
+  virtual void tool_changed(Tool tool);
   virtual bool can_cut() const;
   virtual void cut();
   virtual bool can_copy() const;
@@ -114,6 +114,7 @@ signals:
   void open_quest_requested();
   void documentation_requested();
   void website_requested();
+  void change_tool_requested(Tool tool);
 
 public slots:
 
