@@ -65,9 +65,9 @@ public:
 
     virtual void key_pressed(QKeyEvent& event);
     virtual void key_released(QKeyEvent& event);
-    virtual void mouse_pressed(const QMouseEvent& event);
-    virtual void mouse_released(const QMouseEvent& event);
-    virtual void mouse_moved(const QMouseEvent& event);
+    virtual void mouse_pressed(QMouseEvent& event);
+    virtual void mouse_released(QMouseEvent& event);
+    virtual void mouse_moved(QMouseEvent& event);
     virtual void context_menu_requested(const QPoint& where);
     virtual void tileset_selection_changed(const QString& tileset_id, const QList<int>& indexes);
 
@@ -183,7 +183,8 @@ signals:
       const EntityIndexes& indexes, bool locked);
   void add_entities_requested(
       AddableEntities& entities,
-      bool replace_selection);
+      bool replace_selection,
+      bool allow_merge_to_previous);
   void remove_entities_requested(const EntityIndexes& indexes);
   void generate_borders_requested(
       const EntityIndexes& indexes);
