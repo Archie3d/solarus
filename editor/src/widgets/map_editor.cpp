@@ -1209,6 +1209,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
   set_icon(QIcon(":/images/icon_resource_map.svg"));
   set_close_confirm_message(
         tr("Map '%1' has been modified. Save changes?").arg(map_id));
+  set_selection_tool_supported(true);
+  set_brush_tool_supported(true);
   set_select_all_supported(true);
   set_grouping_supported(true);
   set_run_map_supported(true);
@@ -1550,6 +1552,20 @@ void MapEditor::export_to_image() {
  */
 bool MapEditor::can_cut() const {
   return can_copy();
+}
+
+/**
+ * @copydoc Editor::selection_tool_triggered
+ */
+void MapEditor::selection_tool_triggered() {
+  ui.map_view->set_tool(MapView::Tool::SELECTION);
+}
+
+/**
+ * @copydoc Editor::brush_tool_triggered
+ */
+void MapEditor::brush_tool_triggered() {
+  ui.map_view->set_tool(MapView::Tool::BRUSH);
 }
 
 /**

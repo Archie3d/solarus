@@ -40,6 +40,8 @@ public:
   MapView& get_map_view();
 
   void save() override;
+  void selection_tool_triggered() override;
+  void brush_tool_triggered() override;
   bool can_cut() const override;
   void cut() override;
   bool can_copy() const override;

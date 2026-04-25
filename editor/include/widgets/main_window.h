@@ -69,6 +69,8 @@ private slots:
   void on_action_open_quest_properties_triggered();
   void on_action_package_quest_triggered();
   void on_action_exit_triggered();
+  void selection_tool_triggered();
+  void brush_tool_triggered();
   void on_action_cut_triggered();
   void on_action_copy_triggered();
   void on_action_paste_triggered();
@@ -128,6 +130,8 @@ private slots:
 
 protected:
 
+  void keyPressEvent(QKeyEvent* event) override;
+  void keyReleaseEvent(QKeyEvent* event) override;
   void closeEvent(QCloseEvent* event) override;
   bool eventFilter(QObject* target, QEvent* evt) override;
 
@@ -140,6 +144,7 @@ private:
   void add_quest_to_recent_list();
 
   void update_recent_quests_menu();
+  void update_tool_actions();
   void create_zoom_menu();
   void update_show_layers_menu();
   void update_lock_layers_menu();

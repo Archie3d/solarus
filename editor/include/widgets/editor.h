@@ -60,6 +60,8 @@ public:
   bool confirm_before_closing();
 
   bool is_save_supported() const;
+  bool is_selection_tool_supported() const;
+  bool is_brush_tool_supported() const;
   bool is_select_all_supported() const;
   bool is_grouping_supported() const;
   bool is_run_map_supported() const;
@@ -77,6 +79,8 @@ public:
 
   virtual void save();
   virtual void path_changed();
+  virtual void selection_tool_triggered();
+  virtual void brush_tool_triggered();
   virtual bool can_cut() const;
   virtual void cut();
   virtual bool can_copy() const;
@@ -120,6 +124,8 @@ protected:
   void set_title(const QString& title);
   void set_icon(const QIcon& icon);
   void set_save_supported(bool save_supported);
+  void set_selection_tool_supported(bool selection_tool_supported);
+  void set_brush_tool_supported(bool brush_tool_supported);
   void set_select_all_supported(bool select_all_supported);
   void set_grouping_supported(bool grouping_supported);
   void set_run_map_supported(bool run_map_supported);
@@ -153,6 +159,8 @@ private:
   QString close_confirm_message;            /**< Message proposing to save changes when closing. */
   QUndoStack* undo_stack = nullptr;         /**< The undo/redo history of editing this file. */
   QMap<QString, QAction*> common_actions;   /**< Actions available to all editors. */
+  bool selection_tool_supported = false;    /**< Whether the editor supports a selection tool. */
+  bool brush_tool_supported = false;        /**< Whether the editor supports a brush tool. */
   bool save_supported = true;               /**< Whether the editor supports saving the file. */
   bool select_all_supported = false;        /**< Whether the editor supports selecting all. */
   bool grouping_supported = false;          /**< Whether the editor supports grouping and ungrouping. */

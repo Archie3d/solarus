@@ -1,6 +1,5 @@
 <RCC>
     <qresource prefix="/">
-
         <file>images/entity_block.png</file>
         <file>images/entity_chest.png</file>
         <file>images/entity_crystal_block_all.png</file>
@@ -33,7 +32,6 @@
         <file>images/entity_tile.png</file>
         <file>images/entity_wall_resizable.png</file>
         <file>images/entity_wall.png</file>
-
         <file>images/ground_deep_water.svg</file>
         <file>images/ground_empty.svg</file>
         <file>images/ground_grass.svg</file>
@@ -54,7 +52,6 @@
         <file>images/ground_wall_top_right_water.svg</file>
         <file>images/ground_wall_top_right.svg</file>
         <file>images/ground_wall.svg</file>
-
         <file>images/icon_add_folder.svg</file>
         <file>images/icon_add.svg</file>
         <file>images/icon_animation_separation_horizontal.svg</file>
@@ -191,7 +188,6 @@
         <file>images/icon_x.svg</file>
         <file>images/icon_youtube.svg</file>
         <file>images/icon_zoom.svg</file>
-
         <file>images/symbolic_icon_image.svg</file>
         <file>images/symbolic_icon_dialogs.svg</file>
         <file>images/symbolic_icon_resource_enemy.svg</file>
@@ -208,7 +204,6 @@
         <file>images/symbolic_icon_script.svg</file>
         <file>images/symbolic_icon_shader_code.svg</file>
         <file>images/symbolic_icon_strings.svg</file>
- 
         <file>images/border_kind_0.svg</file>
         <file>images/border_kind_1.svg</file>
         <file>images/border_kind_2.svg</file>
@@ -221,6 +216,9 @@
         <file>images/border_kind_9.svg</file>
         <file>images/border_kind_10.svg</file>
         <file>images/border_kind_11.svg</file>
-
+        <file>images/icon_paint_brush_thin.svg</file>
+        <file>images/icon_mouse_cursor.svg</file>
+        <file>images/icon_zoom_in.svg</file>
+        <file>images/icon_zoom_out.svg</file>
     </qresource>
 </RCC>
