@@ -111,7 +111,7 @@ public:
   void start_state_resizing_entities();
   void start_state_adding_entities(EntityModels&& entities, bool use_layer_under_mouse);
   void start_adding_entities_from_tileset(const QString& tileset_id, const QList<int>& indexes);
-  void start_state_brush(const EntityIndexes& indexes);
+  void start_state_brush();
 
   QMenu* create_context_menu();
 
@@ -220,6 +220,7 @@ private:
       common_actions;                        /**< Common actions for the context menu. */
   QAction* edit_action = nullptr;            /**< Action of editing the selected entity. */
   QAction* resize_action = nullptr;          /**< Action of resizing the selected entities. */
+  QAction* brush_action = nullptr;          /**< Action of repeating the selected entities with a brush. */
   QAction* convert_tiles_action = nullptr;   /**< Action of converting tiles to/from dynamic ones. */
   QAction* change_pattern_action = nullptr;  /**< Action of changing the pattern of selected tiles. */
   QAction*
