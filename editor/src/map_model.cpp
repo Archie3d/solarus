@@ -1736,7 +1736,7 @@ void MapModel::set_entity_field(const EntityIndex& index, const QString& key, co
  *
  * They should have a invalid index (not be on the map) before the call.
  * After this call, they belong to this map object.
- * Emits entities_added() before added them and
+ * Emits entities_about_to_be_added() before adding them and
  * entities_added() after.
  *
  * @param entities The entities to add and their future indexes.

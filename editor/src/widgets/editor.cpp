@@ -485,19 +485,12 @@ bool Editor::confirm_before_closing() {
 }
 
 /**
- * @brief Function called when the user starts the selection tool.
+ * @brief Notifies this editor that the user starts a tool.
  *
  * The default implementation does nothing.
  */
-void Editor::selection_tool_triggered() {
-}
-
-/**
- * @brief Function called when the user starts the brush tool.
- *
- * The default implementation does nothing.
- */
-void Editor::brush_tool_triggered() {
+void Editor::tool_changed(Tool tool) {
+  Q_UNUSED(tool)
 }
 
 /**

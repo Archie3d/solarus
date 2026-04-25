@@ -1184,11 +1184,7 @@ private:
  * @throws EditorException If the file could not be opened.
  */
 MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
-  Editor(quest, path, parent),
-  map_id(),
-  map(nullptr),
-  entity_creation_toolbar(nullptr),
-  status_bar(nullptr) {
+  Editor(quest, path, parent) {
 
   ui.setupUi(this);
   build_entity_creation_toolbar();
@@ -1393,6 +1389,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::uncheck_entity_creation_buttons);
   connect(ui.map_view, &MapView::undo_requested,
           this, &MapEditor::undo);
+  connect(ui.map_view, &MapView::change_tool_requested,
+          this, &MapEditor::change_tool_requested);
 
   connect(ui.map_view->get_scene(), &MapScene::selectionChanged,
           this, &MapEditor::map_selection_changed);
@@ -1555,24 +1553,16 @@ bool MapEditor::can_cut() const {
 }
 
 /**
- * @copydoc Editor::selection_tool_triggered
+ * @copydoc Editor::tool_changed
  */
-void MapEditor::selection_tool_triggered() {
-  ui.map_view->set_tool(MapView::Tool::SELECTION);
-}
-
-/**
- * @copydoc Editor::brush_tool_triggered
- */
-void MapEditor::brush_tool_triggered() {
-  ui.map_view->set_tool(MapView::Tool::BRUSH);
+void MapEditor::tool_changed(Tool tool) {
+  ui.map_view->set_tool(tool);
 }
 
 /**
  * @copydoc Editor::cut
  */
 void MapEditor::cut() {
-
   ui.map_view->cut();
 }
 

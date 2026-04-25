@@ -19,6 +19,7 @@
 
 #include "widgets/settings_dialog.h"
 #include "quest.h"
+#include "tool.h"
 #include "ui_main_window.h"
 #include <solarus/entities/EntityType.h>
 #include "quest_runner.h"
@@ -69,8 +70,6 @@ private slots:
   void on_action_open_quest_properties_triggered();
   void on_action_package_quest_triggered();
   void on_action_exit_triggered();
-  void selection_tool_triggered();
-  void brush_tool_triggered();
   void on_action_cut_triggered();
   void on_action_copy_triggered();
   void on_action_paste_triggered();
@@ -145,6 +144,7 @@ private:
 
   void update_recent_quests_menu();
   void update_tool_actions();
+  void set_tool(Tool tool);
   void create_zoom_menu();
   void update_show_layers_menu();
   void update_lock_layers_menu();

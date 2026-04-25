@@ -162,7 +162,7 @@ private:
   static bool is_vertically_resizable(
       ResizeMode resize_mode, bool horizontal_preferred);
 
-  const EntityIndexes entities;    /**< Entities to resize. */
+  const EntityIndexes entities;   /**< Entities to resize. */
   QMap<EntityIndex, QRect>
       old_boxes;                  /**< Bounding rectangle of each entity before resizing. */
   EntityIndex leader_index;       /**< Entity whose resizing follows the cursor position.
@@ -198,6 +198,24 @@ private:
   std::vector<EntityItem*> entity_items;    /**< Graphic items of entities to be added. */
   QPoint last_point;                        /**< Point where the mouse was last time it moved, in scene coordinates. */
   bool guess_layer;                         /**< Whether the layer should be guessed or kept unchanged. */
+};
+
+/**
+ * @brief State of the map view of repeating entities with the brush tool.
+ */
+class BrushState : public MapView::State {
+
+public:
+  BrushState(MapView& view, const EntityIndexes& src_indexes);
+
+  void mouse_moved(const QMouseEvent& event) override;
+  void mouse_pressed(const QMouseEvent& event) override;
+  void mouse_released(const QMouseEvent& event) override;
+
+private:
+  const EntityIndexes src_indexes;          /**< Indexes of entities to be repeated. */
+  EntityIndexes added_indexes;              /**< Indexes of entities that were added during the state so far. */
+  QPoint last_point;                        /**< Point where the mouse was last time it moved, in scene coordinates. */
 };
 
 }  // Anonymous namespace.
@@ -360,7 +378,7 @@ void MapView::set_common_actions(const QMap<QString, QAction*>* common_actions) 
  * @brief Returns the current tool used in the view.
  * @return The current tool.
  */
-MapView::Tool MapView::get_tool() const {
+Tool MapView::get_tool() const {
   return tool;
 }
 
@@ -369,7 +387,12 @@ MapView::Tool MapView::get_tool() const {
  * @param tool The new tool.
  */
 void MapView::set_tool(Tool tool) {
+
+  if (this->tool == tool) {
+    return;
+  }
   this->tool = tool;
+  emit change_tool_requested(tool);
 }
 
 /**
@@ -515,6 +538,19 @@ void MapView::start_adding_entities_from_tileset(const QString& tileset_id, cons
 }
 
 /**
+ * @brief Moves to the state of repeating entities with the brush tool.
+ */
+void MapView::start_state_brush(const EntityIndexes& indexes) {
+
+  if (indexes.isEmpty()) {
+    start_state_idle();
+    return;
+  }
+
+  set_state(std::unique_ptr<State>(new BrushState(*this, indexes)));
+}
+
+/**
  * @brief Returns whether at least one entity of a list is resizable.
  * @param indexes Indexes of entities to resize.
  * @return @c true at least one is resizable.
@@ -543,13 +579,15 @@ void MapView::build_context_menu_actions() {
           this, &MapView::edit_selected_entity);
   addAction(edit_action);
 
+  // TOOD-1768 rename resize to reshape?
   resize_action = new QAction(
         QIcon(":/images/icon_resize_all.svg"),
-        tr("Resize"), this);
-  resize_action->setShortcut(tr("R"));
+        tr("Reshape"), this);
+  resize_action->setShortcuts({ tr("R"), tr("Shift+R") });
   resize_action->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+
   connect(resize_action, &QAction::triggered,
-          this, &MapView::start_state_resizing_entities);
+          this, &MapView::reshape_selected_entities);
   addAction(resize_action);
 
   convert_tiles_action = new QAction(
@@ -576,7 +614,7 @@ void MapView::build_context_menu_actions() {
 
   add_border_action = new QAction(
         QIcon(":/images/icon_border_set.svg"),
-        tr("Generate borders around selection"), this);
+        tr("Generate contours around selection"), this);
   add_border_action->setShortcut(tr("Ctrl+B"));
   add_border_action->setShortcutContext(Qt::WindowShortcut);
   connect(add_border_action, &QAction::triggered, this, [this]() {
@@ -698,7 +736,7 @@ QMenu* MapView::create_context_menu() {
 
   // Layout of the context menu (line breaks are separators):
   //
-  // Edit, Resize, Direction
+  // Edit, Reshape, Direction
   // Change pattern, Change pattern of all, Convert to dynamic/static tile(s)
   // Cut, Copy, Paste
   // Borders
@@ -718,7 +756,7 @@ QMenu* MapView::create_context_menu() {
     Q_ASSERT(edit_action != nullptr);
     menu->addAction(edit_action);
 
-    // Resize.
+    // Reshape.
     menu->addAction(resize_action);
 
     // Direction.
@@ -1146,7 +1184,7 @@ void MapView::map_selection_changed() {
 
     const bool resizable = are_entities_resizable(indexes);
     Q_ASSERT(resize_action != nullptr);
-    resize_action->setEnabled(resizable);
+    resize_action->setEnabled(resizable);  // TODO-1768 rename to reshape_action and enable
 
     int common_layer = -1;
     bool has_common_layer = map->is_common_layer(indexes, common_layer);
@@ -1531,6 +1569,28 @@ EntityModels MapView::clone_selected_entities() const {
     clones.emplace_back(std::move(clone));
   }
   return clones;
+}
+
+/**
+ * @brief Requests to resize the selected entities using the current tool.
+ */
+void MapView::reshape_selected_entities() {
+
+  EntityIndexes indexes = get_selected_entities();
+  if (indexes.isEmpty()) {
+    return;
+  }
+
+  if (tool == Tool::BRUSH && indexes.size() > 1) {
+    // TODO-1768 Can't reshape multiple entities with the brush tool (yet?)
+    set_tool(Tool::RECTANGLE);
+  }
+
+  if (tool == Tool::BRUSH) {
+    start_state_brush(indexes);
+  } else {
+    start_state_resizing_entities();
+  }
 }
 
 /**
@@ -1931,7 +1991,7 @@ void IdleState::mouse_pressed(const QMouseEvent& event) {
   const EntityItem* entity_item = qgraphicsitem_cast<const EntityItem*>(item);
 
   EntityIndex index = entity_item != nullptr ? entity_item->get_index() : EntityIndex();
-  const bool control_or_shift = (event.modifiers() & (Qt::ControlModifier | Qt::ShiftModifier));
+  const bool control_or_shift= (event.modifiers() & (Qt::ControlModifier | Qt::ShiftModifier));
 
   bool keep_selected = false;
   if (control_or_shift) {
@@ -2494,7 +2554,7 @@ void ResizingEntitiesState::mouse_released(const QMouseEvent& event) {
     view.start_state_adding_entities(std::move(clones), guess_layer);
   }
   else {
-    get_view().start_state_idle();
+    view.start_state_idle();
   }
 }
 
@@ -3032,16 +3092,16 @@ void AddingEntitiesState::mouse_pressed(const QMouseEvent& event) {
   }
 
   // Add them.
-  const bool control_or_shift = (event.modifiers() & (Qt::ControlModifier | Qt::ShiftModifier));
-  const bool keep_selection = control_or_shift;
+  const bool control_pressed = (event.modifiers() & Qt::ControlModifier);
+  const bool keep_selection = control_pressed;
   emit view.add_entities_requested(addable_entities, !keep_selection);
 
   // Decide what to do next: resize them, add new ones or do nothing.
   if (view.are_entities_resizable(view.get_selected_entities()) &&
-      !control_or_shift) {
-    // Start resizing the newly added entities
+      !control_pressed) {
+    // Start reshaping the newly added entities
     // (until the mouse button is released).
-    view.start_state_resizing_entities();
+    view.reshape_selected_entities();
   }
   else {
     if (event.button() == Qt::RightButton) {
@@ -3132,6 +3192,109 @@ int AddingEntitiesState::find_best_layer(const EntityModel& entity) const {
   }
 
   return preferred_layer;
+}
+
+/**
+ * @brief Constructor.
+ * @param view The map view.
+ * @param src_indexes Indexes of entities to repeat with the brush tool.
+ */
+BrushState::BrushState(MapView& view, const EntityIndexes& src_indexes) :
+  MapView::State(view),
+  src_indexes(src_indexes) {
+
+    // TODO-1768 allow to start this state even with non resizable entities
+}
+
+/**
+ * @copydoc MapView::State::mouse_moved
+ */
+void BrushState::mouse_moved(const QMouseEvent& event) {
+
+  MapView& view = get_view();
+
+  QPoint current_point = Point::floor_8(to_map_point(event));
+  if (current_point == last_point) {
+    // No change after rounding.
+    return;
+  }
+  last_point = current_point;
+
+  // If we already put a new entity under the mouse, do nothing.
+  MapModel& map = get_map();
+  EntityIndexes involved_indexes = src_indexes;
+  involved_indexes.append(added_indexes);
+  for (const EntityIndex& index : involved_indexes) {
+    Q_ASSERT(map.entity_exists(index));
+    const EntityModel& entity = map.get_entity(index);
+    if (entity.get_bounding_box().contains(current_point)) {
+      return; // The mouse is already on an entity, do nothing.
+    }
+  }
+
+  // Store the number of tiles and dynamic entities of each layer,
+  // because every entity added will increment one of them.
+  QMap<int, int> num_tiles_by_layer;             // Index where to append a tile.
+  QMap<int, int> num_dynamic_entities_by_layer;  // Index where to append a dynamic entity.
+  for (int layer = map.get_min_layer(); layer <= map.get_max_layer(); ++layer) {
+    num_tiles_by_layer[layer] = map.get_num_tiles(layer);
+    num_dynamic_entities_by_layer[layer] = map.get_num_dynamic_entities(layer);
+  }
+
+  // Generate a new copy at the current position.
+  AddableEntities addable_entities;
+  for (const EntityIndex& src_index : src_indexes) {
+    EntityModel& src_entity = map.get_entity(src_index);
+    EntityModelPtr new_entity = src_entity.clone();  // TODO-1768 resize the previous one instead of cloning, if the coordinates allow that
+    const int layer = src_entity.get_layer();
+    new_entity->set_layer(layer);
+    new_entity->set_top_left(current_point);
+
+    const bool overlaps = std::find_if(involved_indexes.cbegin(), involved_indexes.cend(),
+        [&map, &new_entity](const EntityIndex& index) {
+          return new_entity->get_bounding_box().intersects(map.get_entity(index).get_bounding_box());
+        }) != involved_indexes.cend();
+    if (overlaps) {
+      // The new entity overlaps an already created one, so do nothing.
+      continue;
+    }
+
+    int i = 0;
+    if (new_entity->is_dynamic()) {
+      i = num_tiles_by_layer[layer] + num_dynamic_entities_by_layer[layer];
+      ++num_dynamic_entities_by_layer[layer];
+    }
+    else {
+      i = num_tiles_by_layer[layer];
+      ++num_tiles_by_layer[layer];
+    }
+
+    EntityIndex new_index = { layer, i };
+    new_entity->notify_being_added();
+    addable_entities.emplace_back(std::move(new_entity), new_index);
+    added_indexes.append(new_index);
+  }
+
+  if (!addable_entities.empty()) {
+    // TODO-1768 merge with previous brush action to avoid filling the undo stack with many small actions
+    emit view.add_entities_requested(addable_entities, false /* replace_selection */);
+  }
+}
+
+/**
+ * @copydoc MapView::State::mouse_pressed
+ */
+void BrushState::mouse_pressed(const QMouseEvent& event) {
+  Q_UNUSED(event)
+  get_view().start_state_idle();
+}
+
+/**
+ * @copydoc MapView::State::mouse_released
+ */
+void BrushState::mouse_released(const QMouseEvent& event) {
+  Q_UNUSED(event)
+  get_view().start_state_idle();
 }
 
 }

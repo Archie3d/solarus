@@ -137,6 +137,7 @@ set(SOLARUSEDITOR_SOURCES
   include/starting_location_mode_traits.h
   include/strings_model.h
   include/tileset_model.h
+  include/tool.h
   include/transition_traits.h
   include/version.h.in
   include/view_settings.h
