@@ -1405,6 +1405,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::bring_entities_to_back_requested);
   connect(ui.map_view, &MapView::set_entities_locked_requested,
           this, &MapEditor::set_entities_locked_requested);
+  connect(ui.map_view, &MapView::set_entities_grouped_requested,
+          this, &MapEditor::set_entities_grouped_requested);
   connect(ui.map_view, &MapView::add_entities_requested,
           this, &MapEditor::add_entities_requested);
   connect(ui.map_view, &MapView::remove_entities_requested,
@@ -2648,7 +2650,7 @@ void MapEditor::set_entities_locked_requested(const EntityIndexes& indexes, bool
 /**
  * @brief Slot called when the user wants to group or ungroup some entities.
  * @param indexes Indexes of the entities to change.
- * @param locked @c true to lock, @c false to unlock.
+ * @param locked @c true to group, @c false to ungroup.
  */
 void MapEditor::set_entities_grouped_requested(const EntityIndexes& indexes, bool grouped) {
 
