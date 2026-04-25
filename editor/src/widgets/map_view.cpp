@@ -208,6 +208,7 @@ class BrushState : public MapView::State {
 public:
   BrushState(MapView& view, const EntityIndexes& src_indexes);
 
+  void stop() override;
   void mouse_moved(QMouseEvent& event) override;
   void mouse_pressed(QMouseEvent& event) override;
   void mouse_released(QMouseEvent& event) override;
@@ -752,7 +753,7 @@ QMenu* MapView::create_context_menu() {
   // Cut, Copy, Paste
   // Borders
   // Layers, One layer up, One layer down
-  // Bring to front, Bring to back, Lock
+  // Bring to front, Bring to back, Lock, Unlock, Group, Ungroup
   // Delete
 
   QMenu* menu = new QMenu(this);
@@ -3212,6 +3213,24 @@ BrushState::BrushState(MapView& view, const EntityIndexes& src_indexes) :
   src_indexes(src_indexes) {
 }
 
+// TODO-1768: cancel()?
+
+/**
+ * @copydoc MapView::State::stop
+ */
+void BrushState::stop() {
+
+  if (added_indexes.isEmpty()) {
+    return;
+  }
+
+  // Final step: group the new entities with the original ones.
+  // TODO-1768: can we merge this undo action with the previous one?
+  EntityIndexes involved_indexes = src_indexes;
+  involved_indexes.append(added_indexes);
+  get_view().set_entities_grouped_requested(involved_indexes, true);
+}
+
 /**
  * @copydoc MapView::State::mouse_moved
  */
@@ -3282,13 +3301,15 @@ void BrushState::mouse_moved(QMouseEvent& event) {
     added_indexes.append(new_index);
   }
 
-  if (!addable_entities.empty()) {
-    emit view.add_entities_requested(
-      addable_entities,
-      false /* replace_selection */,
-      allow_merge_to_previous
-    );
+  if (addable_entities.empty()) {
+    return;
   }
+
+  emit view.add_entities_requested(
+    addable_entities,
+    false /* replace_selection */,
+    allow_merge_to_previous
+  );
 }
 
 /**

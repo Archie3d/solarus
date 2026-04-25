@@ -181,6 +181,8 @@ signals:
       const EntityIndexes& indexes);
   void set_entities_locked_requested(
       const EntityIndexes& indexes, bool locked);
+  void set_entities_grouped_requested(
+    const EntityIndexes& indexes, bool grouped);
   void add_entities_requested(
       AddableEntities& entities,
       bool replace_selection,
@@ -221,7 +223,7 @@ private:
       common_actions;                        /**< Common actions for the context menu. */
   QAction* edit_action = nullptr;            /**< Action of editing the selected entity. */
   QAction* resize_action = nullptr;          /**< Action of resizing the selected entities. */
-  QAction* brush_action = nullptr;          /**< Action of repeating the selected entities with a brush. */
+  QAction* brush_action = nullptr;           /**< Action of repeating the selected entities with a brush. */
   QAction* convert_tiles_action = nullptr;   /**< Action of converting tiles to/from dynamic ones. */
   QAction* change_pattern_action = nullptr;  /**< Action of changing the pattern of selected tiles. */
   QAction*
