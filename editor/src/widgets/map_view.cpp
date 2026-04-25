@@ -49,14 +49,14 @@ namespace {
 /**
  * @brief State of the map view corresponding to the user doing nothing special.
  *
- * He can select or unselect entities.
+ * They can select or unselect entities.
  */
 class IdleState : public MapView::State {
 
 public:
   explicit IdleState(MapView& view);
 
-  void key_pressed(const QKeyEvent& event) override;
+  void key_pressed(QKeyEvent& event) override;
   void mouse_pressed(const QMouseEvent& event) override;
   void mouse_moved(const QMouseEvent& event) override;
   void mouse_released(const QMouseEvent& event) override;
@@ -207,26 +207,7 @@ private:
  * @param parent The parent widget or nullptr.
  */
 MapView::MapView(QWidget* parent) :
-  QGraphicsView(parent),
-  map(),
-  scene(nullptr),
-  view_settings(nullptr),
-  zoom(1.0),
-  state(),
-  common_actions(nullptr),
-  edit_action(nullptr),
-  resize_action(nullptr),
-  convert_tiles_action(nullptr),
-  set_layer_actions(),
-  set_layer_actions_group(nullptr),
-  up_one_layer_action(nullptr),
-  down_one_layer_action(nullptr),
-  bring_to_front_action(nullptr),
-  bring_to_back_action(nullptr),
-  lock_action(nullptr),
-  unlock_action(nullptr),
-  remove_action(nullptr),
-  cancel_action(nullptr) {
+  QGraphicsView(parent) {
 
   setAlignment(Qt::AlignTop | Qt::AlignLeft);
 
@@ -373,6 +354,22 @@ const QMap<QString, QAction*>* MapView::get_common_actions() const {
  */
 void MapView::set_common_actions(const QMap<QString, QAction*>* common_actions) {
   this->common_actions = common_actions;
+}
+
+/**
+ * @brief Returns the current tool used in the view.
+ * @return The current tool.
+ */
+MapView::Tool MapView::get_tool() const {
+  return tool;
+}
+
+/**
+ * @brief Changes the current tool used in the view.
+ * @param tool The new tool.
+ */
+void MapView::set_tool(Tool tool) {
+  this->tool = tool;
 }
 
 /**
@@ -1324,6 +1321,7 @@ void MapView::paintEvent(QPaintEvent* event) {
 void MapView::keyPressEvent(QKeyEvent* event) {
 
   state->key_pressed(*event);
+  QGraphicsView::keyPressEvent(event);
 }
 
 /**
@@ -1333,6 +1331,7 @@ void MapView::keyPressEvent(QKeyEvent* event) {
 void MapView::keyReleaseEvent(QKeyEvent* event) {
 
   state->key_released(*event);
+  QGraphicsView::keyReleaseEvent(event);
 }
 
 /**
@@ -1799,16 +1798,16 @@ void MapView::State::cancel() {
  * @brief Called when a keyboard key is pressed during this state.
  * @param event The event to handle.
  */
-void MapView::State::key_pressed(const QKeyEvent& event) {
-  Q_UNUSED(event);
+void MapView::State::key_pressed(QKeyEvent& event) {
+  event.ignore();
 }
 
 /**
  * @brief Called when a keyboard key is released during this state.
  * @param event The event to handle.
  */
-void MapView::State::key_released(const QKeyEvent& event) {
-  Q_UNUSED(event);
+void MapView::State::key_released(QKeyEvent& event) {
+  event.ignore();
 }
 
 /**
@@ -1881,7 +1880,7 @@ IdleState::IdleState(MapView& view) :
 /**
  * @copydoc MapView::State::key_pressed
  */
-void IdleState::key_pressed(const QKeyEvent& event) {
+void IdleState::key_pressed(QKeyEvent& event) {
 
   switch (event.key()) {
 
@@ -1903,6 +1902,7 @@ void IdleState::key_pressed(const QKeyEvent& event) {
     break;
 
   default:
+    event.ignore();
     break;
   }
 }

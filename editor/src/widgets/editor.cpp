@@ -485,6 +485,22 @@ bool Editor::confirm_before_closing() {
 }
 
 /**
+ * @brief Function called when the user starts the selection tool.
+ *
+ * The default implementation does nothing.
+ */
+void Editor::selection_tool_triggered() {
+}
+
+/**
+ * @brief Function called when the user starts the brush tool.
+ *
+ * The default implementation does nothing.
+ */
+void Editor::brush_tool_triggered() {
+}
+
+/**
  * @brief Returns whether a cut action is currently possible.
  *
  * The default implementation returns can_copy().
@@ -628,6 +644,22 @@ bool Editor::is_save_supported() const {
 }
 
 /**
+ * @brief Returns whether this editor supports the selection tool.
+ * @return @c true if selection tool is supported.
+ */
+bool Editor::is_selection_tool_supported() const {
+  return selection_tool_supported;
+}
+
+/**
+ * @brief Returns whether this editor supports the brush tool.
+ * @return @c true if the brush tool is supported.
+ */
+bool Editor::is_brush_tool_supported() const {
+  return brush_tool_supported;
+}
+
+/**
  * @brief Sets whether this editor supports saving the file.
  *
  * If your editor supports save operations, you are responsible to
@@ -637,6 +669,22 @@ bool Editor::is_save_supported() const {
  */
 void Editor::set_save_supported(bool save_supported) {
   this->save_supported = save_supported;
+}
+
+/**
+ * @brief Sets whether this editor supports the selection tool.
+ * @param selection_tool_supported @c true to support the selection tool.
+ */
+void Editor::set_selection_tool_supported(bool selection_tool_supported) {
+  this->selection_tool_supported = selection_tool_supported;
+}
+
+/**
+ * @brief Sets whether this editor supports the brush tool.
+ * @param brush_tool_supported @c true to support the brush tool.
+ */
+void Editor::set_brush_tool_supported(bool brush_tool_supported) {
+  this->brush_tool_supported = brush_tool_supported;
 }
 
 /**

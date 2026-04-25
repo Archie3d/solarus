@@ -99,6 +99,11 @@ MainWindow::MainWindow(QWidget* parent) :
   ui.action_package_quest->setEnabled(false);
   ui.action_open_quest_properties->setEnabled(false);
 
+  QActionGroup* tool_group = new QActionGroup(this);
+  tool_group->addAction(ui.action_selection_tool);
+  tool_group->addAction(ui.action_brush_tool);
+  ui.action_selection_tool->setChecked(true);
+
   QUndoGroup& undo_group = ui.tab_widget->get_undo_group();
   QAction* undo_action = undo_group.createUndoAction(this);
   undo_action->setIcon(QIcon(":/images/icon_undo.svg"));
@@ -189,6 +194,8 @@ MainWindow::MainWindow(QWidget* parent) :
   addAction(ui.action_close);
   addAction(ui.action_save);
   addAction(ui.action_import);
+  addAction(ui.action_selection_tool);
+  addAction(ui.action_brush_tool);
   addAction(ui.action_cut);
   addAction(ui.action_copy);
   addAction(ui.action_paste);
@@ -250,6 +257,10 @@ MainWindow::MainWindow(QWidget* parent) :
 
   connect(grid_size, &PairSpinBox::value_changed,
           this, &MainWindow::change_grid_size);
+  connect(ui.action_selection_tool, &QAction::triggered,
+          this, &MainWindow::selection_tool_triggered);
+  connect(ui.action_brush_tool, &QAction::triggered,
+          this, &MainWindow::brush_tool_triggered);
 
   connect(&quest_runner, &SolarusEditor::QuestRunner::running,
           this, &MainWindow::quest_running);
@@ -358,6 +369,28 @@ void MainWindow::update_recent_quests_menu() {
 }
 
 /**
+ * @brief Updates selection and brush tool actions depending on the keyboard state.
+ */
+void MainWindow::update_tool_actions() {
+
+  // TODO-1768 rename selection tool to rectangle tool?
+  Editor* editor = get_current_editor();
+  const bool has_editor = (editor != nullptr);
+
+  const bool selection_tool_supported = has_editor && editor->is_selection_tool_supported();
+  ui.action_selection_tool->setEnabled(selection_tool_supported);
+  const bool brush_tool_supported = has_editor && editor->is_brush_tool_supported();
+  ui.action_brush_tool->setEnabled(brush_tool_supported);
+
+  if (selection_tool_supported && brush_tool_supported) {
+    // If Shift is on, the brush tool is selected.
+    const bool brush_tool = QApplication::queryKeyboardModifiers().testFlag(Qt::ShiftModifier);
+    ui.action_brush_tool->setChecked(brush_tool);
+    ui.action_selection_tool->setChecked(!brush_tool);
+  }
+}
+
+/**
  * @brief Creates a menu with zoom actions.
  */
 void MainWindow::create_zoom_menu() {
@@ -365,6 +398,7 @@ void MainWindow::create_zoom_menu() {
   zoom_menu = new QMenu(tr("Zoom"));
 
   zoom_in_action = new QAction("Zoom in");
+  zoom_in_action->setIcon(QIcon(":/images/icon_zoom_in.svg"));
   zoom_in_action->setShortcut(tr("Ctrl++"));
   connect(zoom_in_action, &QAction::triggered, this, [this](){
     Editor* editor = get_current_editor();
@@ -375,12 +409,13 @@ void MainWindow::create_zoom_menu() {
   zoom_menu->addAction(zoom_in_action);
 
   zoom_out_action = new QAction("Zoom out");
+  zoom_out_action->setIcon(QIcon(":/images/icon_zoom_out.svg"));
   zoom_out_action->setShortcut(tr("Ctrl+-"));
   connect(zoom_out_action, &QAction::triggered, this, [this](){
-      Editor* editor = get_current_editor();
-      if (editor != nullptr) {
-        editor->get_view_settings().zoom_out();
-      }
+    Editor* editor = get_current_editor();
+    if (editor != nullptr) {
+      editor->get_view_settings().zoom_out();
+    }
   });
   zoom_menu->addAction(zoom_out_action);
 
@@ -1048,6 +1083,28 @@ void MainWindow::on_action_exit_triggered() {
 }
 
 /**
+ * @brief Slot called when the user triggers the "Selection tool" action.
+ */
+void MainWindow::selection_tool_triggered() {
+
+  Editor* editor = get_current_editor();
+  if (editor != nullptr) {
+    editor->selection_tool_triggered();
+  }
+}
+
+/**
+ * @brief Slot called when the user triggers the "Brush tool" action.
+ */
+void MainWindow::brush_tool_triggered() {
+
+  Editor* editor = get_current_editor();
+  if (editor != nullptr) {
+    editor->brush_tool_triggered();
+  }
+}
+
+/**
  * @brief Slot called when the user triggers the "Cut" action.
  */
 void MainWindow::on_action_cut_triggered() {
@@ -1526,6 +1583,8 @@ void MainWindow::current_editor_changed(int index) {
 
   const bool save_supported = has_editor && editor->is_save_supported();
   ui.action_save->setEnabled(save_supported);
+
+  update_tool_actions();
 
   const bool select_all_supported = has_editor && editor->is_select_all_supported();
   ui.action_select_all->setEnabled(select_all_supported);
@@ -2024,6 +2083,26 @@ void MainWindow::open_file(Quest& quest, const QString& path) {
  */
 void MainWindow::open_welcome() {
   ui.tab_widget->open_welcome_editor_requested(quest);
+}
+
+/**
+ * @brief Receives a key press event.
+ * @param event The event to handle.
+ */
+void MainWindow::keyPressEvent(QKeyEvent* event) {
+  if (event->key() == Qt::Key_Shift) {
+    update_tool_actions();
+  }
+}
+
+/**
+ * @brief Receives a key release event.
+ * @param event The event to handle.
+ */
+void MainWindow::keyReleaseEvent(QKeyEvent* event) {
+  if (event->key() == Qt::Key_Shift) {
+    update_tool_actions();
+  }
 }
 
 /**

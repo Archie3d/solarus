@@ -47,7 +47,6 @@ public:
   class State {
 
   public:
-
     explicit State(MapView& view);
     virtual ~State() = default;
 
@@ -63,8 +62,8 @@ public:
     virtual void stop();
     virtual void cancel();
 
-    virtual void key_pressed(const QKeyEvent& event);
-    virtual void key_released(const QKeyEvent& event);
+    virtual void key_pressed(QKeyEvent& event);
+    virtual void key_released(QKeyEvent& event);
     virtual void mouse_pressed(const QMouseEvent& event);
     virtual void mouse_released(const QMouseEvent& event);
     virtual void mouse_moved(const QMouseEvent& event);
@@ -72,9 +71,15 @@ public:
     virtual void tileset_selection_changed(const QString& tileset_id, const QList<int>& indexes);
 
   private:
-
     MapView& view;
+  };
 
+  /**
+   * @brief Tool currently used in the map view.
+   */
+  enum class Tool {
+    SELECTION,
+    BRUSH
   };
 
   explicit MapView(QWidget* parent = nullptr);
@@ -87,6 +92,8 @@ public:
   QImage export_to_image();
   const QMap<QString, QAction*>* get_common_actions() const;
   void set_common_actions(const QMap<QString, QAction*>* common_actions);
+  Tool get_tool() const;
+  void set_tool(Tool tool);
 
   // Selection.
   bool is_selection_empty() const;
@@ -204,36 +211,37 @@ private:
   QMenu* create_direction_context_menu(const EntityIndexes& indexes);
   void set_state(std::unique_ptr<State> state);
 
-  QPointer<MapModel> map;          /**< The map model. */
-  MapScene* scene;                 /**< The scene viewed. */
+  QPointer<MapModel> map;                    /**< The map model. */
+  MapScene* scene = nullptr;                 /**< The scene viewed. */
   QPointer<ViewSettings>
-      view_settings;               /**< What is displayed in the view. */
-  double zoom;                     /**< Zoom factor currently applied. */
-  std::unique_ptr<State> state;    /**< Current state of the view. */
+      view_settings;                         /**< What is displayed in the view. */
+  double zoom = 1.0;                         /**< Zoom factor currently applied. */
+  std::unique_ptr<State> state;              /**< Current state of the view. */
+  Tool tool = Tool::SELECTION;               /**< Current tool used in the view. */
 
   // Actions of the context menu.
   const QMap<QString, QAction*>*
-      common_actions;              /**< Common actions for the context menu. */
-  QAction* edit_action;            /**< Action of editing the selected entity. */
-  QAction* resize_action;          /**< Action of resizing the selected entities. */
-  QAction* convert_tiles_action;   /**< Action of converting tiles to/from dynamic ones. */
-  QAction* change_pattern_action;  /**< Action of changing the pattern of selected tiles. */
+      common_actions;                        /**< Common actions for the context menu. */
+  QAction* edit_action = nullptr;            /**< Action of editing the selected entity. */
+  QAction* resize_action = nullptr;          /**< Action of resizing the selected entities. */
+  QAction* convert_tiles_action = nullptr;   /**< Action of converting tiles to/from dynamic ones. */
+  QAction* change_pattern_action = nullptr;  /**< Action of changing the pattern of selected tiles. */
   QAction*
-      change_pattern_all_action;   /**< Action of changing the pattern of all tiles that
-                                    * have the same pattern as the selected ones. */
-  QAction* add_border_action;      /**< Action of adding border tiles to the selection. */
+      change_pattern_all_action = nullptr;   /**< Action of changing the pattern of all tiles that
+                                              * have the same pattern as the selected ones. */
+  QAction* add_border_action = nullptr;      /**< Action of adding border tiles to the selection. */
   QList<QAction*>
-      set_layer_actions;           /**< Actions of changing the layer of the selected entities. */
+      set_layer_actions;                     /**< Actions of changing the layer of the selected entities. */
   QActionGroup*
-      set_layer_actions_group;     /**< Groups of exclusive actions to change the layer. */
-  QAction* up_one_layer_action;    /**< Action of putting selecting entities one layer up. */
-  QAction* down_one_layer_action;  /**< Action of putting selecting entities one layer down. */
-  QAction* bring_to_front_action;  /**< Action of bringing selected entities to front. */
-  QAction* bring_to_back_action;   /**< Action of bringing selected entities to back. */
-  QAction* lock_action;            /**< Action of locking entities. */
-  QAction* unlock_action;          /**< Action of unlocking entities. */
-  QAction* remove_action;          /**< Action of deleting selected entities. */
-  QAction* cancel_action;          /**< Action of stopping the current state. */
+      set_layer_actions_group = nullptr;     /**< Groups of exclusive actions to change the layer. */
+  QAction* up_one_layer_action = nullptr;    /**< Action of putting selecting entities one layer up. */
+  QAction* down_one_layer_action = nullptr;  /**< Action of putting selecting entities one layer down. */
+  QAction* bring_to_front_action = nullptr;  /**< Action of bringing selected entities to front. */
+  QAction* bring_to_back_action = nullptr;   /**< Action of bringing selected entities to back. */
+  QAction* lock_action = nullptr;            /**< Action of locking entities. */
+  QAction* unlock_action = nullptr;          /**< Action of unlocking entities. */
+  QAction* remove_action = nullptr;          /**< Action of deleting selected entities. */
+  QAction* cancel_action = nullptr;          /**< Action of stopping the current state. */
 
 };
 
