@@ -57,9 +57,9 @@ public:
   explicit IdleState(MapView& view);
 
   void key_pressed(QKeyEvent& event) override;
-  void mouse_pressed(const QMouseEvent& event) override;
-  void mouse_moved(const QMouseEvent& event) override;
-  void mouse_released(const QMouseEvent& event) override;
+  void mouse_pressed(QMouseEvent& event) override;
+  void mouse_moved(QMouseEvent& event) override;
+  void mouse_released(QMouseEvent& event) override;
   void context_menu_requested(const QPoint& where) override;
   void tileset_selection_changed(const QString& tileset_id, const QList<int>& indexes) override;
 
@@ -83,8 +83,8 @@ public:
   void start() override;
   void stop() override;
 
-  void mouse_moved(const QMouseEvent& event) override;
-  void mouse_released(const QMouseEvent& event) override;
+  void mouse_moved(QMouseEvent& event) override;
+  void mouse_released(QMouseEvent& event) override;
 
 private:
   void remove_incomplete_groups(std::set<EntityIndex>& indexes);
@@ -106,8 +106,8 @@ public:
 
   void cancel() override;
 
-  void mouse_moved(const QMouseEvent& event) override;
-  void mouse_released(const QMouseEvent& event) override;
+  void mouse_moved(QMouseEvent& event) override;
+  void mouse_released(QMouseEvent& event) override;
 
 private:
   QPoint initial_point;      /**< Point where the dragging started, in scene coordinates. */
@@ -125,8 +125,8 @@ public:
   void start() override;
   void cancel() override;
 
-  void mouse_moved(const QMouseEvent& event) override;
-  void mouse_released(const QMouseEvent& event) override;
+  void mouse_moved(QMouseEvent& event) override;
+  void mouse_released(QMouseEvent& event) override;
 
 private:
   void compute_center();
@@ -171,8 +171,8 @@ private:
   QPoint fixed_corner;            /**< Which corner of the initial entities box
                                    * is fixed (+-1, +-1).
                                    * The opposite one follows the mouse. */
-  bool first_resize_done;         /**< Whether at least one resizing was done during the state. */
-  int num_free_entities;          /**< Number of entities freely resizable (mode ResizeMode::MULTI_DIMENSION_ALL). */
+  bool first_resize_done = false; /**< Whether at least one resizing was done during the state. */
+  int num_free_entities = 0;      /**< Number of entities freely resizable (mode ResizeMode::MULTI_DIMENSION_ALL). */
 
 };
 
@@ -185,8 +185,8 @@ public:
   AddingEntitiesState(MapView& view, EntityModels&& entities, bool guess_layer);
   void start() override;
   void stop() override;
-  void mouse_pressed(const QMouseEvent& event) override;
-  void mouse_moved(const QMouseEvent& event) override;
+  void mouse_pressed(QMouseEvent& event) override;
+  void mouse_moved(QMouseEvent& event) override;
   void tileset_selection_changed(const QString& tileset_id, const QList<int>& indexes) override;
 
 private:
@@ -208,9 +208,10 @@ class BrushState : public MapView::State {
 public:
   BrushState(MapView& view, const EntityIndexes& src_indexes);
 
-  void mouse_moved(const QMouseEvent& event) override;
-  void mouse_pressed(const QMouseEvent& event) override;
-  void mouse_released(const QMouseEvent& event) override;
+  void mouse_moved(QMouseEvent& event) override;
+  void mouse_pressed(QMouseEvent& event) override;
+  void mouse_released(QMouseEvent& event) override;
+  void key_released(QKeyEvent& event) override;
 
 private:
   const EntityIndexes src_indexes;          /**< Indexes of entities to be repeated. */
@@ -1890,7 +1891,7 @@ void MapView::State::key_released(QKeyEvent& event) {
  *
  * @param event The event to handle.
  */
-void MapView::State::mouse_pressed(const QMouseEvent& event) {
+void MapView::State::mouse_pressed(QMouseEvent& event) {
   Q_UNUSED(event);
 }
 
@@ -1901,7 +1902,7 @@ void MapView::State::mouse_pressed(const QMouseEvent& event) {
  *
  * @param event The event to handle.
  */
-void MapView::State::mouse_released(const QMouseEvent& event) {
+void MapView::State::mouse_released(QMouseEvent& event) {
   Q_UNUSED(event);
 }
 
@@ -1912,7 +1913,7 @@ void MapView::State::mouse_released(const QMouseEvent& event) {
  *
  * @param event The event to handle.
  */
-void MapView::State::mouse_moved(const QMouseEvent& event) {
+void MapView::State::mouse_moved(QMouseEvent& event) {
   Q_UNUSED(event);
 }
 
@@ -1983,7 +1984,7 @@ void IdleState::key_pressed(QKeyEvent& event) {
 /**
  * @copydoc MapView::State::mouse_pressed
  */
-void IdleState::mouse_pressed(const QMouseEvent& event) {
+void IdleState::mouse_pressed(QMouseEvent& event) {
 
   if (event.button() != Qt::LeftButton && event.button() != Qt::RightButton) {
     return;
@@ -2066,7 +2067,7 @@ void IdleState::mouse_pressed(const QMouseEvent& event) {
 /**
  * @copydoc MapView::State::mouse_moved
  */
-void IdleState::mouse_moved(const QMouseEvent& event) {
+void IdleState::mouse_moved(QMouseEvent& event) {
 
   MapView& view = get_view();
   if (selection_delayed && (event.buttons() & Qt::LeftButton)) {
@@ -2083,7 +2084,7 @@ void IdleState::mouse_moved(const QMouseEvent& event) {
 /**
  * @copydoc MapView::State::mouse_released
  */
-void IdleState::mouse_released(const QMouseEvent& event) {
+void IdleState::mouse_released(QMouseEvent& event) {
 
   if (event.button() != Qt::LeftButton) {
     return;
@@ -2176,7 +2177,7 @@ void DrawingRectangleState::stop() {
 /**
  * @copydoc MapView::State::mouse_moved
  */
-void DrawingRectangleState::mouse_moved(const QMouseEvent& event) {
+void DrawingRectangleState::mouse_moved(QMouseEvent& event) {
 
   MapView& view = get_view();
   MapScene& scene = get_scene();
@@ -2272,7 +2273,7 @@ void DrawingRectangleState::remove_incomplete_groups(std::set<EntityIndex>& inde
 /**
  * @copydoc MapView::State::mouse_released
  */
-void DrawingRectangleState::mouse_released(const QMouseEvent& event) {
+void DrawingRectangleState::mouse_released(QMouseEvent& event) {
 
   Q_UNUSED(event);
 
@@ -2297,13 +2298,15 @@ MovingEntitiesState::MovingEntitiesState(MapView& view, const QPoint& initial_po
  */
 void MovingEntitiesState::cancel() {
 
-  get_view().undo_last_command();
+  if (first_move_done) {
+    get_view().undo_last_command();
+  }
 }
 
 /**
  * @copydoc MapView::State::mouse_moved
  */
-void MovingEntitiesState::mouse_moved(const QMouseEvent& event) {
+void MovingEntitiesState::mouse_moved(QMouseEvent& event) {
 
   MapView& view = get_view();
 
@@ -2327,7 +2330,7 @@ void MovingEntitiesState::mouse_moved(const QMouseEvent& event) {
 /**
  * @copydoc MapView::State::mouse_released
  */
-void MovingEntitiesState::mouse_released(const QMouseEvent& event) {
+void MovingEntitiesState::mouse_released(QMouseEvent& event) {
 
   Q_UNUSED(event);
 
@@ -2342,12 +2345,7 @@ void MovingEntitiesState::mouse_released(const QMouseEvent& event) {
 ResizingEntitiesState::ResizingEntitiesState(
     MapView& view, const EntityIndexes& entities) :
   MapView::State(view),
-  entities(entities),
-  old_boxes(),
-  leader_index(),
-  center(),
-  first_resize_done(false),
-  num_free_entities(0) {
+  entities(entities) {
 }
 
 /**
@@ -2355,7 +2353,9 @@ ResizingEntitiesState::ResizingEntitiesState(
  */
 void ResizingEntitiesState::cancel() {
 
-  get_view().undo_last_command();
+  if (first_resize_done) {
+    get_view().undo_last_command();
+  }
 }
 
 /**
@@ -2472,7 +2472,7 @@ void ResizingEntitiesState::start() {
 /**
  * @copydoc MapView::State::mouse_moved
  */
-void ResizingEntitiesState::mouse_moved(const QMouseEvent& event) {
+void ResizingEntitiesState::mouse_moved(QMouseEvent& event) {
 
   const MapModel& map = get_map();
   const EntityModel& leader = map.get_entity(leader_index);
@@ -2547,7 +2547,7 @@ void ResizingEntitiesState::mouse_moved(const QMouseEvent& event) {
 /**
  * @copydoc MapView::State::mouse_released
  */
-void ResizingEntitiesState::mouse_released(const QMouseEvent& event) {
+void ResizingEntitiesState::mouse_released(QMouseEvent& event) {
 
   MapView& view = get_view();
   if (event.button() == Qt::RightButton) {
@@ -3026,7 +3026,7 @@ void AddingEntitiesState::sort_entities() {
 /**
  * @copydoc MapView::State::mouse_pressed
  */
-void AddingEntitiesState::mouse_pressed(const QMouseEvent& event) {
+void AddingEntitiesState::mouse_pressed(QMouseEvent& event) {
 
   Q_UNUSED(event);
   MapModel& map = get_map();
@@ -3106,8 +3106,8 @@ void AddingEntitiesState::mouse_pressed(const QMouseEvent& event) {
 
   // Add them.
   const bool control_pressed = (event.modifiers() & Qt::ControlModifier);
-  const bool keep_selection = control_pressed;
-  emit view.add_entities_requested(addable_entities, !keep_selection);
+  const bool replace_selection = !control_pressed;
+  emit view.add_entities_requested(addable_entities, replace_selection, true);
 
   // Decide what to do next: resize them, add new ones or do nothing.
   if (!control_pressed) {
@@ -3127,7 +3127,7 @@ void AddingEntitiesState::mouse_pressed(const QMouseEvent& event) {
 /**
  * @copydoc MapView::State::mouse_moved
  */
-void AddingEntitiesState::mouse_moved(const QMouseEvent& event) {
+void AddingEntitiesState::mouse_moved(QMouseEvent& event) {
 
   MapView& view = get_view();
 
@@ -3210,14 +3210,12 @@ int AddingEntitiesState::find_best_layer(const EntityModel& entity) const {
 BrushState::BrushState(MapView& view, const EntityIndexes& src_indexes) :
   MapView::State(view),
   src_indexes(src_indexes) {
-
-    // TODO-1768 allow to start this state even with non resizable entities
 }
 
 /**
  * @copydoc MapView::State::mouse_moved
  */
-void BrushState::mouse_moved(const QMouseEvent& event) {
+void BrushState::mouse_moved(QMouseEvent& event) {
 
   MapView& view = get_view();
 
@@ -3236,7 +3234,7 @@ void BrushState::mouse_moved(const QMouseEvent& event) {
     Q_ASSERT(map.entity_exists(index));
     const EntityModel& entity = map.get_entity(index);
     if (entity.get_bounding_box().contains(current_point)) {
-      return; // The mouse is already on an entity, do nothing.
+      return;  // The mouse is already on an entity from this brush group: do nothing.
     }
   }
 
@@ -3251,6 +3249,7 @@ void BrushState::mouse_moved(const QMouseEvent& event) {
 
   // Generate a new copy at the current position.
   AddableEntities addable_entities;
+  const bool allow_merge_to_previous = !added_indexes.isEmpty();
   for (const EntityIndex& src_index : src_indexes) {
     EntityModel& src_entity = map.get_entity(src_index);
     EntityModelPtr new_entity = src_entity.clone();  // TODO-1768 resize the previous one instead of cloning, if the coordinates allow that
@@ -3284,15 +3283,18 @@ void BrushState::mouse_moved(const QMouseEvent& event) {
   }
 
   if (!addable_entities.empty()) {
-    // TODO-1768 merge with previous brush action to avoid filling the undo stack with many small actions
-    emit view.add_entities_requested(addable_entities, false /* replace_selection */);
+    emit view.add_entities_requested(
+      addable_entities,
+      false /* replace_selection */,
+      allow_merge_to_previous
+    );
   }
 }
 
 /**
  * @copydoc MapView::State::mouse_pressed
  */
-void BrushState::mouse_pressed(const QMouseEvent& event) {
+void BrushState::mouse_pressed(QMouseEvent& event) {
   Q_UNUSED(event)
   get_view().start_state_idle();
 }
@@ -3300,9 +3302,19 @@ void BrushState::mouse_pressed(const QMouseEvent& event) {
 /**
  * @copydoc MapView::State::mouse_released
  */
-void BrushState::mouse_released(const QMouseEvent& event) {
+void BrushState::mouse_released(QMouseEvent& event) {
   Q_UNUSED(event)
   get_view().start_state_idle();
+}
+
+/**
+ * @copydoc MapView::State::key_released
+ */
+void BrushState::key_released(QKeyEvent& event) {
+
+  if (event.key() == Qt::Key_Shift) {
+    get_view().start_state_idle();
+  }
 }
 
 }
