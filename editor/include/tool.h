@@ -20,6 +20,6 @@
  * @brief Reshape tool currently used in the editor, when supported.
  */
 enum class Tool {
-  RECTANGLE,
-  BRUSH
+  RECTANGLE,   /**< Resize entities by extending a rectangle. */
+  BRUSH        /**< Repeat entities by painting with a brush. */
 };

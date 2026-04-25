@@ -459,6 +459,7 @@ void MapView::start_state_resizing_entities() {
     return;
   }
 
+  set_tool(Tool::RECTANGLE);
   set_state(std::unique_ptr<State>(new ResizingEntitiesState(*this, selection)));
 }
 
@@ -538,15 +539,17 @@ void MapView::start_adding_entities_from_tileset(const QString& tileset_id, cons
 }
 
 /**
- * @brief Moves to the state of repeating entities with the brush tool.
+ * @brief Moves to the state of repeating selected entities with the brush tool.
  */
-void MapView::start_state_brush(const EntityIndexes& indexes) {
+void MapView::start_state_brush() {
 
+  const EntityIndexes indexes = get_selected_entities();
   if (indexes.isEmpty()) {
     start_state_idle();
     return;
   }
 
+  set_tool(Tool::BRUSH);
   set_state(std::unique_ptr<State>(new BrushState(*this, indexes)));
 }
 
@@ -579,16 +582,23 @@ void MapView::build_context_menu_actions() {
           this, &MapView::edit_selected_entity);
   addAction(edit_action);
 
-  // TOOD-1768 rename resize to reshape?
   resize_action = new QAction(
         QIcon(":/images/icon_resize_all.svg"),
-        tr("Reshape"), this);
-  resize_action->setShortcuts({ tr("R"), tr("Shift+R") });
+        tr("Resize"), this);
+  resize_action->setShortcut(tr("R"));
   resize_action->setShortcutContext(Qt::WidgetWithChildrenShortcut);
-
   connect(resize_action, &QAction::triggered,
-          this, &MapView::reshape_selected_entities);
+          this, &MapView::start_state_resizing_entities);
   addAction(resize_action);
+
+  brush_action = new QAction(
+        QIcon(":/images/icon_paint_brush_thin.svg"),
+        tr("Brush"), this);
+  brush_action->setShortcut(tr("Shift+R"));
+  brush_action->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+  connect(brush_action, &QAction::triggered,
+          this, &MapView::start_state_brush);
+  addAction(brush_action);
 
   convert_tiles_action = new QAction(
         QIcon(":/images/icon_dynamic_tile.svg"),
@@ -736,7 +746,7 @@ QMenu* MapView::create_context_menu() {
 
   // Layout of the context menu (line breaks are separators):
   //
-  // Edit, Reshape, Direction
+  // Edit, Resize, Brush, Direction
   // Change pattern, Change pattern of all, Convert to dynamic/static tile(s)
   // Cut, Copy, Paste
   // Borders
@@ -756,8 +766,9 @@ QMenu* MapView::create_context_menu() {
     Q_ASSERT(edit_action != nullptr);
     menu->addAction(edit_action);
 
-    // Reshape.
+    // Resize/brush.
     menu->addAction(resize_action);
+    menu->addAction(brush_action);
 
     // Direction.
     QMenu* direction_menu = create_direction_context_menu(indexes);
@@ -1181,10 +1192,12 @@ void MapView::map_selection_changed() {
 
     Q_ASSERT(edit_action != nullptr);
     edit_action->setEnabled(single_selection);
+    Q_ASSERT(brush_action != nullptr);
+    brush_action->setEnabled(single_selection);  // TOOD-1768: allow brush with multiple entities?
 
     const bool resizable = are_entities_resizable(indexes);
     Q_ASSERT(resize_action != nullptr);
-    resize_action->setEnabled(resizable);  // TODO-1768 rename to reshape_action and enable
+    resize_action->setEnabled(resizable);
 
     int common_layer = -1;
     bool has_common_layer = map->is_common_layer(indexes, common_layer);
@@ -1572,7 +1585,7 @@ EntityModels MapView::clone_selected_entities() const {
 }
 
 /**
- * @brief Requests to resize the selected entities using the current tool.
+ * @brief Requests to reshape the selected entities using the current tool.
  */
 void MapView::reshape_selected_entities() {
 
@@ -1587,7 +1600,7 @@ void MapView::reshape_selected_entities() {
   }
 
   if (tool == Tool::BRUSH) {
-    start_state_brush(indexes);
+    start_state_brush();
   } else {
     start_state_resizing_entities();
   }
@@ -3097,22 +3110,17 @@ void AddingEntitiesState::mouse_pressed(const QMouseEvent& event) {
   emit view.add_entities_requested(addable_entities, !keep_selection);
 
   // Decide what to do next: resize them, add new ones or do nothing.
-  if (view.are_entities_resizable(view.get_selected_entities()) &&
-      !control_pressed) {
-    // Start reshaping the newly added entities
-    // (until the mouse button is released).
+  if (!control_pressed) {
+    // Start resizing/repeating the newly added entities
+    // until the mouse button is released.
     view.reshape_selected_entities();
-  }
-  else {
-    if (event.button() == Qt::RightButton) {
-      // Entities were added with the right mouse button: add new ones again.
-      const bool guess_layer = false;
-      view.start_state_adding_entities(std::move(clones), guess_layer);
-    }
-    else {
-      // Get back to normal state.
-      view.start_state_idle();
-    }
+  } else if (event.button() == Qt::RightButton) {
+    // Entities were added with the right mouse button: add new ones again.
+    const bool guess_layer = false;
+    view.start_state_adding_entities(std::move(clones), guess_layer);
+  } else {
+    // Get back to normal state.
+    view.start_state_idle();
   }
 }
 
