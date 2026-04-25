@@ -258,7 +258,7 @@ void LuaContext::register_entity_module() {
       { "get_max_magic", hero_get_max_magic },
       { "set_max_magic", hero_set_max_magic },
       { "has_ability", hero_has_ability },
-      { "get_abiltiy", hero_get_ability },
+      { "get_ability", hero_get_ability },
       { "set_ability", hero_set_ability },
       { "get_item", hero_get_item },
       { "has_item", hero_has_item },

@@ -12,6 +12,7 @@
 * Fix blocks can now push enemies (#1002).
 * Fix crash when unfreezing a hero from a previous game after game-over (#1972).
 * Fix crash when creating a sprite that has no image (#1966).
+* Fix `hero:get_ability()` being nil.
 
 ## Solarus 2.0.5 (2026-08-27)
 
