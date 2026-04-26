@@ -216,6 +216,8 @@ public:
   void key_released(QKeyEvent& event) override;
 
 private:
+  void fill_with_brush(const QRect& new_box, const EntityModel& src_entity, AddableEntities& addable_entities);
+
   const EntityIndexes src_indexes;          /**< Indexes of entities to be repeated. */
   EntityIndexes added_indexes;              /**< Indexes of entities that were added during the state so far. */
   QPoint last_point;                        /**< Point where the mouse was last time it moved, in scene coordinates. */
@@ -1598,7 +1600,7 @@ void MapView::reshape_selected_entities() {
   }
 
   if (tool == Tool::BRUSH && indexes.size() > 1) {
-    // TODO-1768 Can't reshape multiple entities with the brush tool (yet?)
+    // Can't reshape multiple entities with the brush tool (yet?)
     set_tool(Tool::RECTANGLE);
   }
 
@@ -3266,48 +3268,23 @@ void BrushState::mouse_moved(QMouseEvent& event) {
     }
   }
 
-  // Store the number of tiles and dynamic entities of each layer,
-  // because every entity added will increment one of them.
-  QMap<int, int> num_tiles_by_layer;             // Index where to append a tile.
-  QMap<int, int> num_dynamic_entities_by_layer;  // Index where to append a dynamic entity.
-  for (int layer = map.get_min_layer(); layer <= map.get_max_layer(); ++layer) {
-    num_tiles_by_layer[layer] = map.get_num_tiles(layer);
-    num_dynamic_entities_by_layer[layer] = map.get_num_dynamic_entities(layer);
-  }
-
   // Generate a new copy at the current position.
   AddableEntities addable_entities;
   const bool allow_merge_to_previous = !added_indexes.isEmpty();
   for (const EntityIndex& src_index : src_indexes) {
     EntityModel& src_entity = map.get_entity(src_index);
-    EntityModelPtr new_entity = src_entity.clone();  // TODO-1768 resize the previous one instead of cloning, if the coordinates allow that
-    const int layer = src_entity.get_layer();
-    new_entity->set_layer(layer);
-    new_entity->set_top_left(current_point);
+    const QRect new_box = { current_point, src_entity.get_size() };
 
     const bool overlaps = std::find_if(involved_indexes.cbegin(), involved_indexes.cend(),
-        [&map, &new_entity](const EntityIndex& index) {
-          return new_entity->get_bounding_box().intersects(map.get_entity(index).get_bounding_box());
+        [&map, &new_box](const EntityIndex& index) {
+          return new_box.intersects(map.get_entity(index).get_bounding_box());
         }) != involved_indexes.cend();
     if (overlaps) {
       // The new entity overlaps an already created one, so do nothing.
       continue;
     }
 
-    int i = 0;
-    if (new_entity->is_dynamic()) {
-      i = num_tiles_by_layer[layer] + num_dynamic_entities_by_layer[layer];
-      ++num_dynamic_entities_by_layer[layer];
-    }
-    else {
-      i = num_tiles_by_layer[layer];
-      ++num_tiles_by_layer[layer];
-    }
-
-    EntityIndex new_index = { layer, i };
-    new_entity->notify_being_added();
-    addable_entities.emplace_back(std::move(new_entity), new_index);
-    added_indexes.append(new_index);
+    fill_with_brush(new_box, src_entity, addable_entities);
   }
 
   if (addable_entities.empty()) {
@@ -3319,6 +3296,77 @@ void BrushState::mouse_moved(QMouseEvent& event) {
     false /* replace_selection */,
     allow_merge_to_previous
   );
+}
+
+/**
+ * @brief Fills a rectangle with either a new entity or by extending the last added one.
+ * @param new_box The place to fill. It should have the size of src_entity and have no added entities there yet.
+ * @param src_entity The source entity to use for filling.
+ * @param addable_entities The list of entities to add, to be filled by this function if a new entity is needed.
+ */
+void BrushState::fill_with_brush(const QRect& new_box, const EntityModel& src_entity, AddableEntities& addable_entities) {
+
+  // See if we need to create a new entity or if we can we just resize the last added one.
+  if (!added_indexes.empty() && src_entity.is_resizable()) {
+    const EntityIndex& last_index = added_indexes.back();
+    const QRect& last_box = get_map().get_entity(last_index).get_bounding_box();
+    if (last_box.y() == new_box.y() &&
+        last_box.height() == new_box.height()) {
+      // They are on the same line.
+      if (last_box.x() + last_box.width() == new_box.x()) {
+        // The new box is on the right of the last one: just extend the last one.
+        const QSize size = { last_box.width() + new_box.width(), last_box.height() };
+        if (get_map().is_entity_size_valid(last_index, size)) {
+          get_map().set_entity_size(last_index, size);
+        }
+        return;
+      }
+      if (last_box.x() == new_box.x() + new_box.width()) {
+        // The new box is on the left of the last one: just extend the last one.
+        const QSize size = { last_box.width() + new_box.width(), last_box.height() };
+        if (get_map().is_entity_size_valid(last_index, size)) {
+          get_map().set_entity_bounding_box(last_index, QRect({new_box.x(), last_box.y() }, size));
+        };
+        return;
+      }
+    }
+
+    if (last_box.x() == new_box.x() &&
+        last_box.width() == new_box.width()) {
+      // They are on the same column.
+      if (last_box.y() + last_box.height() == new_box.y()) {
+        // The new box is below the last one: just extend the last one.
+        const QSize size = { last_box.width(), last_box.height() + new_box.height() };
+        if (get_map().is_entity_size_valid(last_index, size)) {
+          get_map().set_entity_size(last_index, size);
+        }
+        return;
+      }
+      if (last_box.y() == new_box.y() + new_box.height()) {
+        // The new box is above the last one: just extend the last one.
+        const QSize size = { last_box.width(), last_box.height() + new_box.height() };
+        if (get_map().is_entity_size_valid(last_index, size)) {
+          get_map().set_entity_bounding_box(last_index, QRect({ last_box.x(), new_box.y()}, size));
+        };
+        return;
+      }
+    }
+  }
+
+  // Create a new entity.
+  EntityModelPtr new_entity = src_entity.clone();
+  const int layer = src_entity.get_layer();
+  new_entity->set_layer(layer);
+  new_entity->set_top_left(new_box.topLeft());
+
+  const MapModel& map = get_map();
+  const int num_tiles = map.get_num_tiles(layer);
+  const int num_dynamic_entities = map.get_num_dynamic_entities(layer);
+  const int i = (new_entity->is_dynamic() ? num_tiles + num_dynamic_entities : num_tiles);
+  EntityIndex new_index = { layer, i };
+  new_entity->notify_being_added();
+  addable_entities.emplace_back(std::move(new_entity), new_index);
+  added_indexes.append(new_index);
 }
 
 /**
