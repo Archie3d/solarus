@@ -1431,7 +1431,7 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::map_props_resized);
 
   // Qlementine-related stuff.
-  for (auto* widget : std::vector<QWidget*>{
+  for (QWidget* widget : std::vector<QWidget*>{
            ui.patterns_tileset_edit_button,
            ui.tileset_edit_button,
            ui.generate_borders_button,
