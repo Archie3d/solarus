@@ -209,6 +209,7 @@ public:
   BrushState(MapView& view, const EntityIndexes& src_indexes);
 
   void stop() override;
+  void cancel() override;
   void mouse_moved(QMouseEvent& event) override;
   void mouse_pressed(QMouseEvent& event) override;
   void mouse_released(QMouseEvent& event) override;
@@ -702,7 +703,7 @@ void MapView::build_context_menu_actions() {
   addAction(remove_action);
 
   cancel_action = new QAction(tr("Cancel"), this);
-  cancel_action->setShortcut(Qt::Key_Escape);
+  cancel_action->setShortcuts({ Qt::Key_Escape, (Qt::Key_Escape | Qt::ShiftModifier) });
   cancel_action->setShortcutContext(Qt::WindowShortcut);
   connect(cancel_action, &QAction::triggered,
           this, &MapView::cancel_state_requested);
@@ -3213,7 +3214,16 @@ BrushState::BrushState(MapView& view, const EntityIndexes& src_indexes) :
   src_indexes(src_indexes) {
 }
 
-// TODO-1768: cancel()?
+/**
+ * @copydoc MapView::State::cancel
+ */
+ void BrushState::cancel() {
+
+  if (!added_indexes.isEmpty()) {
+    get_view().undo_last_command();
+    added_indexes.clear();
+  }
+}
 
 /**
  * @copydoc MapView::State::stop
@@ -3225,10 +3235,9 @@ void BrushState::stop() {
   }
 
   // Final step: group the new entities with the original ones.
-  // TODO-1768: can we merge this undo action with the previous one?
   EntityIndexes involved_indexes = src_indexes;
   involved_indexes.append(added_indexes);
-  get_view().set_entities_grouped_requested(involved_indexes, true);
+  emit get_view().set_entities_grouped_requested(involved_indexes, true);
 }
 
 /**
