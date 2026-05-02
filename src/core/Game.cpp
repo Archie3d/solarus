@@ -975,6 +975,9 @@ void Game::leave_map(const EntityPtr &leaving, const MapPtr& map) {
 
   //check if map is empty
   if(!map->has_cameras()) {
+    // Clear the MAP audio context now, before the next map's on_started fires.
+    // Map::leave() runs later (deferred unload) and must not kill sounds the new map started.
+    AudioContext::notify_map_finished();
     // unload the map on next tick
     maps_to_unload.insert(map);
   }
