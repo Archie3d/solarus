@@ -738,7 +738,6 @@ void Map::leave() {
   if (is_loaded()) {
     get_lua_context().map_on_finished(*this);
     this->get_entities().notify_map_finished();
-    AudioContext::notify_map_finished();
   }
 }
 
