@@ -16,7 +16,6 @@
  */
 #include "solarus/audio/Music.h"
 #include "solarus/audio/Sound.h"
-#include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Equipment.h"
@@ -692,7 +691,6 @@ static void add_audio_effect(lua_State* l) {
 
   switch (audio_effect_id) {
     case AudioEffectId::REVERB: {
-      // third arg is the reverb preset
       auto preset = LuaTools::check_enum<ReverbPreset>(l, 3);
       context->add_reverb_effect(preset);
       break;
@@ -719,6 +717,11 @@ static void set_audio_effect(lua_State* l) {
   auto context = AudioContext::get_context(AudioContext::MAP);
 
   switch (audio_effect_id) {
+    case AudioEffectId::REVERB: {
+      auto preset = LuaTools::check_enum<ReverbPreset>(l, 3);
+      context->set_reverb_preset(preset);
+      break;
+    }
     case AudioEffectId::CHORUS: {
       auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
       context->set_chorus_preset(preset);

@@ -73,6 +73,27 @@ ReverbAudioEffect::ReverbAudioEffect(ReverbPreset preset): AudioEffect(AudioEffe
   AudioEffect::create_slot();
 }
 
+void ReverbAudioEffect::set_preset(ReverbPreset preset) {
+  switch (preset) {
+    case ReverbPreset::ARENA: init_props(EFX_REVERB_PRESET_ARENA); break;
+    case ReverbPreset::AUDITORIUM: init_props(EFX_REVERB_PRESET_AUDITORIUM); break;
+    case ReverbPreset::BATHROOM: init_props(EFX_REVERB_PRESET_BATHROOM); break;
+    case ReverbPreset::CAVE: init_props(EFX_REVERB_PRESET_CAVE); break;
+    case ReverbPreset::CHAPEL: init_props(EFX_REVERB_PRESET_CHAPEL); break;
+    case ReverbPreset::CITY: init_props(EFX_REVERB_PRESET_CITY); break;
+    case ReverbPreset::FOREST: init_props(EFX_REVERB_PRESET_FOREST); break;
+    case ReverbPreset::HALLWAY: init_props(EFX_REVERB_PRESET_HALLWAY); break;
+    case ReverbPreset::HANGAR: init_props(EFX_REVERB_PRESET_HANGAR); break;
+    case ReverbPreset::ICEPALACE: init_props(EFX_REVERB_PRESET_ICEPALACE_MEDIUMROOM); break;
+    case ReverbPreset::MOUNTAINS: init_props(EFX_REVERB_PRESET_MOUNTAINS); break;
+    case ReverbPreset::QUARRY: init_props(EFX_REVERB_PRESET_QUARRY); break;
+    case ReverbPreset::SEWERPIPE: init_props(EFX_REVERB_PRESET_SEWERPIPE); break;
+    case ReverbPreset::SMALLWATERROOM: init_props(EFX_REVERB_PRESET_SMALLWATERROOM); break;
+    default: init_props(EFX_REVERB_PRESET_GENERIC); break;
+  }
+  ALWrapper::set_effect_slot_int(auxiliary_slot, AL_EFFECTSLOT_EFFECT, static_cast<ALint>(effect), "set_reverb_preset");
+}
+
 void ReverbAudioEffect::init_props(EFXEAXREVERBPROPERTIES props) {
   ALWrapper::set_effect_int(effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB, "create_reverb_effect");
   ALWrapper::set_effect_float(effect, AL_REVERB_DENSITY, props.flDensity, "create_reverb_effect");

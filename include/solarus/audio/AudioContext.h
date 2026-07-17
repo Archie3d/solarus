@@ -78,6 +78,7 @@ class SOLARUS_API AudioContext {
     bool is_effect_enabled(AudioEffectId id) const;
     void add_reverb_effect(ReverbPreset preset);
     void add_chorus_effect(ChorusPreset preset);
+    void set_reverb_preset(ReverbPreset preset);
     void set_chorus_preset(ChorusPreset preset);
     void remove_effect(AudioEffectId id);
     void remove_all_effects();
