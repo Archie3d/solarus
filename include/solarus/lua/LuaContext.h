@@ -582,11 +582,6 @@ class LuaContext {
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
 
-      main_api_add_audio_effect,
-      main_api_set_audio_effect,
-      main_api_remove_audio_effect,
-      main_api_remove_all_audio_effects,
-
       // Video API.
       video_api_get_window_title,
       video_api_set_window_title,

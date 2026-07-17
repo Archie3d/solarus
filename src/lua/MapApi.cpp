@@ -16,7 +16,6 @@
  */
 #include "solarus/audio/Music.h"
 #include "solarus/audio/Sound.h"
-#include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Equipment.h"
