@@ -286,6 +286,9 @@ class LuaContext {
         int context_index,
         bool on_top
     );
+    void stop_menu(const ScopedLuaRef& ref);
+    void bring_menu_to_front(int index);
+    void bring_menu_to_back(int index);
     void remove_menus(int context_index);
     void remove_menus();
     void destroy_menus();
@@ -629,22 +632,6 @@ class LuaContext {
       input_api_simulate_key_released,
       input_api_get_joypad_count,
       input_api_get_joypads,
-
-      // File API.
-      file_api_open,
-      file_api_exists,
-      file_api_remove,
-      file_api_mkdir,
-      file_api_is_dir,
-      file_api_list_dir,
-
-      // Menu API.
-      menu_api_start,
-      menu_api_stop,
-      menu_api_stop_all,
-      menu_api_is_started,
-      menu_api_bring_to_front,
-      menu_api_bring_to_back,
 
       // Language API.
       language_api_get_language,
