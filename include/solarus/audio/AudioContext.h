@@ -20,6 +20,7 @@
 
 #include "solarus/core/Common.h"
 #include "solarus/audio/AudioEffect.h"
+#include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/audio/effects/ReverbAudioEffect.h"
 #include "solarus/audio/MusicPtr.h"
 #include "solarus/audio/SoundPtr.h"
@@ -76,6 +77,8 @@ class SOLARUS_API AudioContext {
     // Effects
     bool is_effect_enabled(AudioEffectId id) const;
     void add_reverb_effect(ReverbPreset preset);
+    void add_chorus_effect(ChorusPreset preset);
+    void set_chorus_preset(ChorusPreset preset);
     void remove_effect(AudioEffectId id);
     void remove_all_effects();
 
