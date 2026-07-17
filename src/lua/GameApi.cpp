@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/audio/AudioContext.h"
+#include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/core/AbilityInfo.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
@@ -53,7 +54,11 @@ static void add_audio_effect(lua_State* l) {
       context->add_reverb_effect(preset);
       break;
     }
-    case AudioEffectId::CHORUS:
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
+      context->add_chorus_effect(preset);
+      break;
+    }
     case AudioEffectId::ECHO:
     case AudioEffectId::FLANGER:
     case AudioEffectId::LOW_PASS:
@@ -63,8 +68,20 @@ static void add_audio_effect(lua_State* l) {
   }
 }
 
-static void set_audio_effect() {
+static void set_audio_effect(lua_State* l) {
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+  auto context = AudioContext::get_context(AudioContext::GAME);
 
+  switch (audio_effect_id) {
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
+      context->set_chorus_preset(preset);
+      break;
+    }
+    default:
+      LuaTools::error(l, "set_audio_effect not supported for this effect.");
+      break;
+  }
 }
 
 static void remove_audio_effect(lua_State* l) {

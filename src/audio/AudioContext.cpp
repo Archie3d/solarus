@@ -17,6 +17,7 @@
 
 #include "solarus/audio/ALWrapper.h"
 #include "solarus/audio/AudioContext.h"
+#include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Logger.h"
 #include "solarus/audio/Music.h"
@@ -347,6 +348,17 @@ bool AudioContext::is_effect_enabled(AudioEffectId id) const {
 
 void AudioContext::add_reverb_effect(ReverbPreset preset) {
   effects.insert({ AudioEffectId::REVERB, std::make_shared<ReverbAudioEffect>(preset) });
+}
+
+void AudioContext::add_chorus_effect(ChorusPreset preset) {
+  effects.insert({ AudioEffectId::CHORUS, std::make_shared<ChorusAudioEffect>(preset) });
+}
+
+void AudioContext::set_chorus_preset(ChorusPreset preset) {
+  auto it = effects.find(AudioEffectId::CHORUS);
+  if (it != effects.end()) {
+    static_cast<ChorusAudioEffect*>(it->second.get())->set_preset(preset);
+  }
 }
 
 void AudioContext::remove_effect(AudioEffectId id) {
