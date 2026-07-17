@@ -17,6 +17,7 @@
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/graphics/Surface.h"
 #include "solarus/lua/ExportableToLuaPtr.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include <list>
@@ -30,21 +31,92 @@ namespace Solarus {
 const std::string LuaContext::menu_module_name = "sol.menu";
 
 /**
+ * \brief Implementation of sol.menu.start().
+ * \param l The Lua context that is calling this function.
+ */
+static void menu_start(lua_State* l) {
+  if (lua_type(l, 1) != LUA_TTABLE
+      && lua_type(l, 1) != LUA_TUSERDATA) {
+    LuaTools::type_error(l, 1, "table or userdata");
+  }
+  LuaTools::check_type(l, 2, LUA_TTABLE);
+  bool on_top = LuaTools::opt_boolean(l, 3, true);
+  lua_settop(l, 2);
+
+  LuaContext& lua_context = LuaContext::get();
+  const ScopedLuaRef& menu_ref = lua_context.create_ref();
+  lua_context.add_menu(menu_ref, 1, on_top);
+}
+
+/**
+ * \brief Implementation of sol.menu.stop().
+ * \param l The Lua context that is calling this function.
+ */
+static void menu_stop(lua_State* l) {
+  LuaTools::check_type(l, 1, LUA_TTABLE);
+  ScopedLuaRef ref = LuaTools::create_ref(l, 1);
+  LuaContext::run_on_main([ref](lua_State*) {
+    LuaContext::get().stop_menu(ref);
+  });
+}
+
+/**
+ * \brief Implementation of sol.menu.stop_all().
+ * \param l The Lua context that is calling this function.
+ */
+static void menu_stop_all(lua_State* l) {
+  if (lua_type(l, 1) != LUA_TTABLE
+      && lua_type(l, 1) != LUA_TUSERDATA) {
+    LuaTools::type_error(l, 1, "table, game or map");
+  }
+
+  LuaContext::get().remove_menus(1);
+}
+
+/**
+ * \brief Implementation of sol.menu.is_started().
+ * \param l The Lua context that is calling this function.
+ * \return true if the menu is started.
+ */
+static bool menu_is_started(lua_State* l) {
+  LuaTools::check_type(l, 1, LUA_TTABLE);
+  return LuaContext::is_menu(l, 1);
+}
+
+/**
+ * \brief Implementation of sol.menu.bring_to_front().
+ * \param l The Lua context that is calling this function.
+ */
+static void menu_bring_to_front(lua_State* l) {
+  LuaTools::check_type(l, 1, LUA_TTABLE);
+  LuaContext::get().bring_menu_to_front(1);
+}
+
+/**
+ * \brief Implementation of sol.menu.bring_to_back().
+ * \param l The Lua context that is calling this function.
+ */
+static void menu_bring_to_back(lua_State* l) {
+  LuaTools::check_type(l, 1, LUA_TTABLE);
+  LuaContext::get().bring_menu_to_back(1);
+}
+
+/**
  * \brief Initializes the menu features provided to Lua.
  */
 void LuaContext::register_menu_module() {
 
   // Functions of sol.menu.
   std::vector<luaL_Reg> functions = {
-      { "start", menu_api_start },
-      { "stop", menu_api_stop },
-      { "stop_all", menu_api_stop_all },
-      { "is_started", menu_api_is_started },
+    { "start", LUA_TO_C_BIND(menu_start) },
+    { "stop", LUA_TO_C_BIND(menu_stop) },
+    { "stop_all", LUA_TO_C_BIND(menu_stop_all) },
+    { "is_started", LUA_TO_C_BIND(menu_is_started) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     functions.insert(functions.end(), {
-        { "bring_to_front", menu_api_bring_to_front },
-        { "bring_to_back", menu_api_bring_to_back },
+      { "bring_to_front", LUA_TO_C_BIND(menu_bring_to_front) },
+      { "bring_to_back", LUA_TO_C_BIND(menu_bring_to_back) },
     });
   }
 
@@ -85,6 +157,61 @@ void LuaContext::add_menu(
     }
     menu_on_started(menu_ref);
   });
+}
+
+/**
+ * \brief Stops a single menu identified by its Lua ref.
+ *
+ * This function can be called safely even while iterating on the menus list.
+ *
+ * \param ref Lua ref of the menu to stop.
+ */
+void LuaContext::stop_menu(const ScopedLuaRef& ref) {
+  for (LuaMenuData& menu: menus) {
+    if (menu.ref == ref) {
+      ScopedLuaRef menu_ref = menu.ref;
+      menu.ref.clear();
+      menu.context.clear();
+      menu_on_finished(menu_ref);
+      break;
+    }
+  }
+}
+
+/**
+ * \brief Moves a menu to the front of the draw order.
+ * \param index Stack index of the menu table.
+ */
+void LuaContext::bring_menu_to_front(int index) {
+  for (auto it = menus.begin(); it != menus.end(); ++it) {
+    LuaMenuData menu = *it;
+    push_ref(current_l, menu.ref);
+    if (lua_equal(current_l, index, -1)) {
+      menus.erase(it);
+      menus.push_back(menu);
+      lua_pop(current_l, 1);
+      break;
+    }
+    lua_pop(current_l, 1);
+  }
+}
+
+/**
+ * \brief Moves a menu to the back of the draw order.
+ * \param index Stack index of the menu table.
+ */
+void LuaContext::bring_menu_to_back(int index) {
+  for (auto it = menus.begin(); it != menus.end(); ++it) {
+    LuaMenuData menu = *it;
+    push_ref(current_l, menu.ref);
+    if (lua_equal(current_l, index, -1)) {
+      menus.erase(it);
+      menus.push_front(menu);
+      lua_pop(current_l, 1);
+      break;
+    }
+    lua_pop(current_l, 1);
+  }
 }
 
 /**
@@ -200,172 +327,6 @@ bool LuaContext::is_menu(lua_State* l, int index) {
   return result;
 }
 
-/**
- * \brief Implementation of sol.menu.start().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::menu_api_start(lua_State *l) {
-
-  return state_boundary_handle(l, [&] {
-    // Parameters: context table.
-    if (lua_type(l, 1) != LUA_TTABLE
-        && lua_type(l, 1) != LUA_TUSERDATA) {
-      LuaTools::type_error(l, 1, "table or userdata");
-    }
-    LuaTools::check_type(l, 2, LUA_TTABLE);
-    bool on_top = LuaTools::opt_boolean(l, 3, true);
-    lua_settop(l, 2);
-
-    LuaContext& lua_context = get();
-    const ScopedLuaRef& menu_ref = lua_context.create_ref();
-    lua_context.add_menu(menu_ref, 1, on_top);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sol.menu.stop().
- * \param l the Lua context that is calling this function
- * \return number of values to return to Lua
- */
-int LuaContext::menu_api_stop(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    //LuaContext& lua_context = get();
-
-    LuaTools::check_type(l, 1, LUA_TTABLE);
-    ScopedLuaRef ref = LuaTools::create_ref(l,1);
-    run_on_main([ref](lua_State*){
-      LuaContext& lua_context = get();
-      std::list<LuaMenuData>& menus = lua_context.menus;
-      for (LuaMenuData& menu: menus) {
-        if (menu.ref == ref) {
-          ScopedLuaRef menu_ref = menu.ref;  // Don't erase it immediately since we may be iterating over menus.
-          menu.ref.clear();
-          menu.context.clear();
-          lua_context.menu_on_finished(menu_ref);
-          break;
-        }
-      }
-    });
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sol.menu.stop_all().
- * \param l the Lua context that is calling this function
- * \return number of values to return to Lua
- */
-int LuaContext::menu_api_stop_all(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    if (lua_type(l, 1) != LUA_TTABLE
-        && lua_type(l, 1) != LUA_TUSERDATA) {
-      LuaTools::type_error(l, 1, "table, game or map");
-    }
-
-    get().remove_menus(1);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sol.menu.is_started().
- * \param l the Lua context that is calling this function
- * \return number of values to return to Lua
- */
-int LuaContext::menu_api_is_started(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    LuaContext& lua_context = get();
-
-    LuaTools::check_type(l, 1, LUA_TTABLE);
-
-    bool found = false;
-    std::list<LuaMenuData>& menus = lua_context.menus;
-    for (LuaMenuData& menu: menus) {
-      push_ref(l, menu.ref);
-      found = lua_equal(l, 1, -1);
-      lua_pop(l, 1);
-
-      if (found) {
-        break;
-      }
-    }
-
-    lua_pushboolean(l, found);
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sol.menu.bring_to_front().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::menu_api_bring_to_front(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    LuaContext& lua_context = get();
-
-    LuaTools::check_type(l, 1, LUA_TTABLE);
-
-    std::list<LuaMenuData>& menus = lua_context.menus;
-    for (auto it = menus.begin();
-         it != menus.end();
-         ++it
-    ) {
-      LuaMenuData menu = *it;
-      push_ref(l, menu.ref);
-      if (lua_equal(l, 1, -1)) {
-        menus.erase(it);
-        menus.push_back(menu);
-        lua_pop(l, 1);
-        break;
-      }
-      lua_pop(l, 1);
-    }
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sol.menu.bring_to_back().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::menu_api_bring_to_back(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    LuaContext& lua_context = get();
-
-    LuaTools::check_type(l, 1, LUA_TTABLE);
-
-    std::list<LuaMenuData>& menus = lua_context.menus;
-    for (auto it = menus.begin();
-         it != menus.end();
-         ++it
-    ) {
-      LuaMenuData menu = *it;
-      push_ref(l, menu.ref);
-      if (lua_equal(l, 1, -1)) {
-        menus.erase(it);
-        menus.push_front(menu);
-        lua_pop(l, 1);
-        break;
-      }
-      lua_pop(l, 1);
-    }
-
-    return 0;
-  });
-}
 
 /**
  * \brief Calls the on_started() method of a Lua menu.
