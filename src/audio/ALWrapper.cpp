@@ -32,6 +32,13 @@ static LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
 static LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti;
 
 /**
+ * EFX filter procedure pointers
+ */
+static LPALGENFILTERS alGenFilters;
+static LPALFILTERI alFilteri;
+static LPALFILTERF alFilterf;
+
+/**
  * Init the EFX effect system by retrieving procedure pointers
  */
 void ALWrapper::init_efx_system() {
@@ -41,6 +48,10 @@ void ALWrapper::init_efx_system() {
   alEffectf = (LPALEFFECTF)alGetProcAddress("alEffectf");
   alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
   alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alGetProcAddress("alAuxiliaryEffectSloti");
+
+  alGenFilters = (LPALGENFILTERS)alGetProcAddress("alGenFilters");
+  alFilteri    = (LPALFILTERI)alGetProcAddress("alFilteri");
+  alFilterf    = (LPALFILTERF)alGetProcAddress("alFilterf");
 }
 
 /**
@@ -189,6 +200,24 @@ ALenum ALWrapper::set_effect_slot_int(ALuint slot, ALenum param, ALint value, co
   clean_errors();
   alAuxiliaryEffectSloti(slot, param, value);
   return check_for_errors("Setting effect slot param int " + std::to_string(param) + " for " + context_name);
+}
+
+ALenum ALWrapper::generate_filter(ALsizei n, ALuint *filters, const std::string& context_name) {
+  clean_errors();
+  alGenFilters(n, filters);
+  return check_for_errors("Generating " + std::to_string(n) + " filter for " + context_name);
+}
+
+ALenum ALWrapper::set_filter_int(ALuint filter, ALenum param, ALint value, const std::string& context_name) {
+  clean_errors();
+  alFilteri(filter, param, value);
+  return check_for_errors("Setting filter param int " + std::to_string(param) + " for " + context_name);
+}
+
+ALenum ALWrapper::set_filter_float(ALuint filter, ALenum param, ALfloat value, const std::string& context_name) {
+  clean_errors();
+  alFilterf(filter, param, value);
+  return check_for_errors("Setting filter param float " + std::to_string(param) + " for " + context_name);
 }
 
 } // namepsace Solarus

@@ -74,6 +74,7 @@ class SOLARUS_API Music: public ExportableToLua {
     const AudioContext::Identifier& get_audio_context_id() const;
     void set_audio_context_id(const AudioContext::Identifier& id);
     void set_auxiliary_effect_slots(std::vector<ALuint> slots);
+    void set_direct_filter(ALuint filter);
 
     bool start();
     void stop();
@@ -99,6 +100,7 @@ class SOLARUS_API Music: public ExportableToLua {
     void decode_it(ALuint destination_buffer, ALsizei nb_samples);
     void decode_ogg(ALuint destination_buffer, ALsizei nb_samples);
     void apply_auxiliary_effect_slots();
+    void apply_direct_filter();
 
     bool load_successful;                        /**< If the music loading phase has been successful. */
     bool playing;                                /**< If the music is currently playing. */
@@ -108,6 +110,7 @@ class SOLARUS_API Music: public ExportableToLua {
     bool loop;                                   /**< Whether the music should loop. */
     ScopedLuaRef callback_ref;                   /**< Lua ref to a function to call when the music finishes. */
     std::vector<ALuint> auxiliary_effect_slots;  /**< AL aux slots bound to the source. */
+    ALuint direct_filter = AL_FILTER_NULL;       /**< AL direct filter applied to the source. */
     AudioContext::Identifier audio_context_id;   /**< Audio context within the music will be played. */
     
 
