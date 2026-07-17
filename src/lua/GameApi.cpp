@@ -15,7 +15,6 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/audio/AudioContext.h"
-#include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/core/AbilityInfo.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"

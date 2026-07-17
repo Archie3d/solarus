@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include "solarus/audio/AudioContext.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Game.h"
 #include "solarus/core/Savegame.h"
@@ -334,6 +335,74 @@ static LuaBind::OnStack rawset(lua_State* l) {
 }
 
 /**
+ * \brief Implementation of sol.main.add_audio_effect().
+ */
+static void add_audio_effect(lua_State* l) {
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 1);
+
+  auto context = AudioContext::get_context(AudioContext::MAIN);
+  if (context->is_effect_enabled(audio_effect_id)) {
+    LuaTools::error(l, "Unable to add audio effect because it's already defined in main audio context.");
+    return;
+  }
+
+  switch (audio_effect_id) {
+    case AudioEffectId::REVERB: {
+      auto preset = LuaTools::check_enum<ReverbPreset>(l, 2);
+      context->add_reverb_effect(preset);
+      break;
+    }
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 2);
+      context->add_chorus_effect(preset);
+      break;
+    }
+    case AudioEffectId::ECHO:
+    case AudioEffectId::FLANGER:
+    case AudioEffectId::LOW_PASS:
+    case AudioEffectId::HIGH_PASS:
+      LuaTools::error(l, "Audio effect not yet implemented.");
+      break;
+  }
+}
+
+/**
+ * \brief Implementation of sol.main.set_audio_effect().
+ */
+static void set_audio_effect(lua_State* l) {
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 1);
+  auto context = AudioContext::get_context(AudioContext::MAIN);
+
+  switch (audio_effect_id) {
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 2);
+      context->set_chorus_preset(preset);
+      break;
+    }
+    default:
+      LuaTools::error(l, "set_audio_effect not supported for this effect.");
+      break;
+  }
+}
+
+/**
+ * \brief Implementation of sol.main.remove_audio_effect().
+ */
+static void remove_audio_effect(lua_State* l) {
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 1);
+  auto context = AudioContext::get_context(AudioContext::MAIN);
+  context->remove_effect(audio_effect_id);
+}
+
+/**
+ * \brief Implementation of sol.main.remove_all_audio_effects().
+ */
+static void remove_all_audio_effects() {
+  auto context = AudioContext::get_context(AudioContext::MAIN);
+  context->remove_all_effects();
+}
+
+/**
  * \brief Initializes the main features provided to Lua.
  */
 void LuaContext::register_main_module() {
@@ -375,10 +444,10 @@ void LuaContext::register_main_module() {
   }
   if (CurrentQuest::is_format_at_least({ 2, 1 })) {
     functions.insert(functions.end(), {
-        { "add_audio_effect", main_api_add_audio_effect },
-        { "set_audio_effect", main_api_set_audio_effect },
-        { "remove_audio_effect", main_api_remove_audio_effect },
-        { "remove_all_audio_effects", main_api_remove_all_audio_effects },
+        { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
+        { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
+        { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
+        { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
     });
   }
 
@@ -516,29 +585,6 @@ bool LuaContext::main_on_control(const ControlEvent& event) {
   return handled;
 }
 
-int LuaContext::main_api_add_audio_effect(lua_State* l) {
-  push_main(l);
-  lua_pop(l, 1);
-  return 1;
-}
-
-int LuaContext::main_api_set_audio_effect(lua_State* l) {
-  push_main(l);
-  lua_pop(l, 1);
-  return 1;
-}
-
-int LuaContext::main_api_remove_audio_effect(lua_State* l) {
-  push_main(l);
-  lua_pop(l, 1);
-  return 1;
-}
-
-int LuaContext::main_api_remove_all_audio_effects(lua_State* l) {
-  push_main(l);
-  lua_pop(l, 1);
-  return 1;
-}
 
 }
 
