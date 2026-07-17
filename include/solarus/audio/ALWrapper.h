@@ -58,6 +58,11 @@ class ALWrapper {
     static ALenum set_effect_float(ALuint effect, ALenum param, ALfloat value, const std::string& context_name);
     static ALenum set_effect_slot_int(ALuint slot, ALenum param, ALint value, const std::string& context_name);
 
+    // Filters
+    static ALenum generate_filter(ALsizei n, ALuint *filters, const std::string& context_name);
+    static ALenum set_filter_int(ALuint filter, ALenum param, ALint value, const std::string& context_name);
+    static ALenum set_filter_float(ALuint filter, ALenum param, ALfloat value, const std::string& context_name);
+
   private:
     static void clean_errors();
     static ALenum check_for_errors(const std::string& message);

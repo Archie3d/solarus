@@ -484,6 +484,27 @@ void Sound::set_auxiliary_effect_slots(std::vector<ALuint> slots) {
 }
 
 /**
+ * \brief Sets the AL direct filter on the source.
+ * \param filter The AL filter handle to set, or AL_FILTER_NULL to remove.
+ */
+void Sound::set_direct_filter(ALuint filter) {
+  direct_filter = filter;
+  apply_direct_filter();
+}
+
+/**
+ * \brief Applies the current direct filter to the source.
+ *
+ * No-op if the source is not yet created.
+ */
+void Sound::apply_direct_filter() {
+  if (source == AL_NONE) {
+    return;
+  }
+  ALWrapper::set_source_int(source, AL_DIRECT_FILTER, static_cast<ALint>(direct_filter), get_id());
+}
+
+/**
  * \brief Clears all sends then re-binds the current auxiliary effect slots to the source.
  *
  * Safe to call on a live source: clears all sends up to ALC_MAX_AUXILIARY_SENDS
@@ -588,6 +609,7 @@ bool Sound::start() {
     }
 
     apply_auxiliary_effect_slots();
+    apply_direct_filter();
 
     // update initial parameters
     set_pan(pan);
@@ -622,6 +644,7 @@ void Sound::stop() {
     // Stops the source if still active.
     ALWrapper::stop_source(source, get_id());
   }
+  ALWrapper::set_source_int(source, AL_DIRECT_FILTER, AL_FILTER_NULL, get_id());
   ALWrapper::set_source_int(source, AL_BUFFER, 0, get_id());  // This allows the buffer to get deleted later.
   ALWrapper::delete_sources(1, &source, get_id());
 
