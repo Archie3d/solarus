@@ -19,6 +19,8 @@
 #include "solarus/audio/AudioContext.h"
 #include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/audio/effects/ReverbAudioEffect.h"
+#include "solarus/audio/filters/LowPassAudioFilter.h"
+#include "solarus/audio/filters/HighPassAudioFilter.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Logger.h"
 #include "solarus/audio/Music.h"
@@ -226,6 +228,15 @@ void AudioContext::play_sound(SoundPtr sound) {
   if (!slots.empty()) {
     sound->set_auxiliary_effect_slots(slots);
   }
+
+  std::vector<ALuint> filter_handles;
+  for (const auto& f : filters) {
+    filter_handles.push_back(f.second->get_filter());
+  }
+  if (!filter_handles.empty()) {
+    sound->set_direct_filter(filter_handles[0]);
+  }
+
   sound->start();
 }
 
@@ -275,6 +286,14 @@ void AudioContext::play_common_music(MusicPtr music) {
     music->set_auxiliary_effect_slots(slots);
   }
 
+  std::vector<ALuint> filter_handles;
+  for (const auto& f : filters) {
+    filter_handles.push_back(f.second->get_filter());
+  }
+  if (!filter_handles.empty()) {
+    music->set_direct_filter(filter_handles[0]);
+  }
+
   current_common_music = music;
   current_common_music->start();
 }
@@ -292,6 +311,14 @@ void AudioContext::play_music(MusicPtr music) {
   }
   if (!slots.empty()) {
     music->set_auxiliary_effect_slots(slots);
+  }
+
+  std::vector<ALuint> filter_handles;
+  for (const auto& f : filters) {
+    filter_handles.push_back(f.second->get_filter());
+  }
+  if (!filter_handles.empty()) {
+    music->set_direct_filter(filter_handles[0]);
   }
 
   music->start();
@@ -344,7 +371,7 @@ void AudioContext::set_pause_to_all_musics(bool is_paused) {
 }
 
 bool AudioContext::is_effect_enabled(AudioEffectId id) const {
-  return effects.count(id) > 0;
+  return effects.count(id) > 0 || filters.count(id) > 0;
 }
 
 void AudioContext::add_reverb_effect(ReverbPreset preset) {
@@ -369,12 +396,36 @@ void AudioContext::set_chorus_preset(ChorusPreset preset) {
   }
 }
 
+void AudioContext::add_low_pass_filter(float gain, float gainhf) {
+  filters.insert({ AudioEffectId::LOW_PASS, std::make_shared<LowPassAudioFilter>(gain, gainhf) });
+}
+
+void AudioContext::set_low_pass_params(float gain, float gainhf) {
+  auto it = filters.find(AudioEffectId::LOW_PASS);
+  if (it != filters.end()) {
+    static_cast<LowPassAudioFilter*>(it->second.get())->set_params(gain, gainhf);
+  }
+}
+
+void AudioContext::add_high_pass_filter(float gain, float gainlf) {
+  filters.insert({ AudioEffectId::HIGH_PASS, std::make_shared<HighPassAudioFilter>(gain, gainlf) });
+}
+
+void AudioContext::set_high_pass_params(float gain, float gainlf) {
+  auto it = filters.find(AudioEffectId::HIGH_PASS);
+  if (it != filters.end()) {
+    static_cast<HighPassAudioFilter*>(it->second.get())->set_params(gain, gainlf);
+  }
+}
+
 void AudioContext::remove_effect(AudioEffectId id) {
   effects.erase(id);
+  filters.erase(id);
 }
 
 void AudioContext::remove_all_effects() {
   effects.clear();
+  filters.clear();
 }
 
 /**

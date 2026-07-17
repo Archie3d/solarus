@@ -700,10 +700,20 @@ static void add_audio_effect(lua_State* l) {
       context->add_chorus_effect(preset);
       break;
     }
+    case AudioEffectId::LOW_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainhf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->add_low_pass_filter(gain, gainhf);
+      break;
+    }
+    case AudioEffectId::HIGH_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainlf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->add_high_pass_filter(gain, gainlf);
+      break;
+    }
     case AudioEffectId::ECHO:
     case AudioEffectId::FLANGER:
-    case AudioEffectId::LOW_PASS:
-    case AudioEffectId::HIGH_PASS:
       LuaTools::error(l, "Audio effect not yet implemented.");
       break;
   }
@@ -725,6 +735,18 @@ static void set_audio_effect(lua_State* l) {
     case AudioEffectId::CHORUS: {
       auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
       context->set_chorus_preset(preset);
+      break;
+    }
+    case AudioEffectId::LOW_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainhf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->set_low_pass_params(gain, gainhf);
+      break;
+    }
+    case AudioEffectId::HIGH_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainlf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->set_high_pass_params(gain, gainlf);
       break;
     }
     default:

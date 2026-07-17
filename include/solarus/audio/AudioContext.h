@@ -20,8 +20,11 @@
 
 #include "solarus/core/Common.h"
 #include "solarus/audio/AudioEffect.h"
+#include "solarus/audio/AudioFilter.h"
 #include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/audio/effects/ReverbAudioEffect.h"
+#include "solarus/audio/filters/HighPassAudioFilter.h"
+#include "solarus/audio/filters/LowPassAudioFilter.h"
 #include "solarus/audio/MusicPtr.h"
 #include "solarus/audio/SoundPtr.h"
 #include <list>
@@ -80,6 +83,10 @@ class SOLARUS_API AudioContext {
     void add_chorus_effect(ChorusPreset preset);
     void set_reverb_preset(ReverbPreset preset);
     void set_chorus_preset(ChorusPreset preset);
+    void add_low_pass_filter(float gain, float gainhf);
+    void set_low_pass_params(float gain, float gainhf);
+    void add_high_pass_filter(float gain, float gainlf);
+    void set_high_pass_params(float gain, float gainlf);
     void remove_effect(AudioEffectId id);
     void remove_all_effects();
 
@@ -102,6 +109,7 @@ class SOLARUS_API AudioContext {
     std::list<MusicPtr> current_musics;             /**< The musics currently playing from sol.music.api */
 
     std::map<AudioEffectId, std::shared_ptr<AudioEffect>> effects;  /**< Effects currently bound to the context. */
+    std::map<AudioEffectId, std::shared_ptr<AudioFilter>> filters;  /**< Filters currently bound to the context. */
 };
 
 } // namespace Solarus

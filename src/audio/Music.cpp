@@ -498,6 +498,7 @@ bool Music::start() {
   ALWrapper::set_source_float(source, AL_GAIN, volume * (MusicSystem::get_global_volume() / 100.0f), file_name);
 
   apply_auxiliary_effect_slots();
+  apply_direct_filter();
 
   // decode music from memory
   switch (format) {
@@ -579,6 +580,7 @@ void Music::stop() {
   }
 
   // Delete the source.
+  ALWrapper::set_source_int(source, AL_DIRECT_FILTER, AL_FILTER_NULL, file_name);
   ALWrapper::delete_sources(1, &source, file_name);
   source = AL_NONE;
 
@@ -652,6 +654,18 @@ void Music::set_paused(bool pause) {
 void Music::set_auxiliary_effect_slots(std::vector<ALuint> slots) {
   auxiliary_effect_slots = std::move(slots);
   apply_auxiliary_effect_slots();
+}
+
+void Music::set_direct_filter(ALuint filter) {
+  direct_filter = filter;
+  apply_direct_filter();
+}
+
+void Music::apply_direct_filter() {
+  if (source == AL_NONE) {
+    return;
+  }
+  ALWrapper::set_source_int(source, AL_DIRECT_FILTER, static_cast<ALint>(direct_filter), get_id());
 }
 
 /**
