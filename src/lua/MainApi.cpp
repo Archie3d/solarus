@@ -374,6 +374,11 @@ static void set_audio_effect(lua_State* l) {
   auto context = AudioContext::get_context(AudioContext::MAIN);
 
   switch (audio_effect_id) {
+    case AudioEffectId::REVERB: {
+      auto preset = LuaTools::check_enum<ReverbPreset>(l, 2);
+      context->set_reverb_preset(preset);
+      break;
+    }
     case AudioEffectId::CHORUS: {
       auto preset = LuaTools::check_enum<ChorusPreset>(l, 2);
       context->set_chorus_preset(preset);
