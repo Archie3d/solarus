@@ -51,6 +51,8 @@ class ReverbAudioEffect: public AudioEffect {
     ReverbAudioEffect();
     ReverbAudioEffect(ReverbPreset preset);
 
+    void set_preset(ReverbPreset preset);
+
   private:
     void init_props(EFXEAXREVERBPROPERTIES props);
 };
