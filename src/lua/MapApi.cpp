@@ -16,6 +16,7 @@
  */
 #include "solarus/audio/Music.h"
 #include "solarus/audio/Sound.h"
+#include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Equipment.h"
@@ -696,12 +697,35 @@ static void add_audio_effect(lua_State* l) {
       context->add_reverb_effect(preset);
       break;
     }
-    case AudioEffectId::CHORUS:
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
+      context->add_chorus_effect(preset);
+      break;
+    }
     case AudioEffectId::ECHO:
     case AudioEffectId::FLANGER:
     case AudioEffectId::LOW_PASS:
     case AudioEffectId::HIGH_PASS:
       LuaTools::error(l, "Audio effect not yet implemented.");
+      break;
+  }
+}
+
+/**
+ * \brief Implementation of map:set_audio_effect().
+ */
+static void set_audio_effect(lua_State* l) {
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+  auto context = AudioContext::get_context(AudioContext::MAP);
+
+  switch (audio_effect_id) {
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
+      context->set_chorus_preset(preset);
+      break;
+    }
+    default:
+      LuaTools::error(l, "set_audio_effect not supported for this effect.");
       break;
   }
 }
@@ -779,6 +803,7 @@ void LuaContext::register_map_module() {
   if (CurrentQuest::is_format_at_least({ 2, 1 })) {
     methods.insert(methods.end(), {
       { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
+      { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
       { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
       { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
     });
