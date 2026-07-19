@@ -249,6 +249,7 @@ map{ id = "multiplayer/heroes", description = "Multiple heroes test" }
 map{ id = "multiplayer/heroes2", description = "Second heroes map" }
 map{ id = "multiplayer/heroes_game_over", description = "Heroes Transitions" }
 map{ id = "oriented_collisions", description = "Test rotation and scaled collisions" }
+map{ id = "path_finding_snap_deadlock", description = "Regression: path_finding snap deadlock near an obstacle" }
 map{ id = "straight_movement", description = "Test straight movement quirks" }
 map{ id = "surface_tests", description = "Surface tests" }
 map{ id = "teletransportation_tests/main", description = "Main map" }

@@ -14,6 +14,7 @@
 * Fix crash when creating a sprite that has no image (#1966).
 * Fix `hero:get_ability()` being nil.
 * Fix swim faster not always possible.
+* Fix a bug where path finding movements can stuck entities against obstacles.
 
 ## Solarus 2.0.5 (2026-08-27)
 
