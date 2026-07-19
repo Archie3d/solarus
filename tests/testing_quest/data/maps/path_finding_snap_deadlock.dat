@@ -1,0 +1,56 @@
+properties{
+  x = 0,
+  y = 0,
+  width = 200,
+  height = 160,
+  min_layer = 0,
+  max_layer = 0,
+  tileset = "castle",
+}
+
+tile{
+  layer = 0,
+  x = 0,
+  y = 0,
+  width = 200,
+  height = 160,
+  pattern = "3",
+}
+
+tile{
+  layer = 0,
+  x = 0,
+  y = 64,
+  width = 200,
+  height = 16,
+  pattern = "27",
+}
+
+destination{
+  name = "destination",
+  layer = 0,
+  x = 8,
+  y = 8,
+  direction = 1,
+}
+
+custom_entity{
+  name = "e",
+  layer = 0,
+  x = 102,
+  y = 61,
+  width = 16,
+  height = 16,
+  direction = 0,
+  sprite = "enemies/test_enemy",
+}
+
+sensor{
+  name = "target",
+  layer = 0,
+  x = 96,
+  y = 20,
+  width = 8,
+  height = 8,
+}
+
