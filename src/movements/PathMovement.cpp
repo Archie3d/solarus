@@ -63,7 +63,9 @@ PathMovement::PathMovement(
   loop(loop),
   snap_to_grid(must_be_aligned),
   snapping(false),
-  stop_snapping_date(0) {
+  stop_snapping_date(0),
+  snap_tried_opposite(false),
+  alignment_abandoned(false) {
 
   set_path(path);
 }
@@ -209,10 +211,21 @@ bool PathMovement::is_finished() const {
 void PathMovement::restart() {
 
   this->remaining_path = initial_path;
-  this->snapping = false;
-  this->stop_snapping_date = 0;
   this->stopped_by_obstacle = false;
 
+  // Note: snapping, stop_snapping_date, snap_tried_opposite and
+  // alignment_abandoned are intentionally not reset here. Callers like
+  // PathFindingMovement may call restart() (via set_path()) very
+  // frequently while the entity is stuck against an obstacle (e.g. every
+  // time a fresh random path is picked because no path was found). If
+  // this ongoing snapping attempt was reset every time, the timeout-based
+  // escalation in snap() (try the closest grid intersection, then the
+  // opposite one, then give up) would never get a chance to run and the
+  // entity could stay deadlocked forever. This state is instead reset
+  // in start_next_elementary_move() once the entity is genuinely aligned
+  // again, and in notify_step_done() once it manages to move for real
+  // after giving up, which are the right points to give a future
+  // misalignment a fresh attempt.
   start_next_elementary_move();
 }
 
@@ -226,6 +239,14 @@ void PathMovement::notify_step_done(int /* step_index */, bool success) {
   if (success) {
     if (!snapping) {
       total_distance_covered++;
+
+      if (alignment_abandoned) {
+        // The entity just managed to move for real after giving up on
+        // grid alignment: it may now be away from whatever obstacle
+        // blocked snapping, so give alignment another chance from here.
+        alignment_abandoned = false;
+        snap_tried_opposite = false;
+      }
     }
   }
   else {
@@ -260,14 +281,22 @@ void PathMovement::start_next_elementary_move() {
   }
 
   // before starting the move, check that the entity is aligned with the 8*8 squares grid if necessary
-  if (snap_to_grid && !entity->is_aligned_to_grid()) {
-
+  if (entity->is_aligned_to_grid()) {
+    // The entity is not (or no longer) struggling to align: clear any
+    // leftover snapping state so that a future misalignment gets a fresh
+    // attempt instead of immediately reusing a long-expired timeout or a
+    // stale "already gave up" flag.
+    snapping = false;
+    snap_tried_opposite = false;
+    alignment_abandoned = false;
+  }
+  else if (snap_to_grid && !alignment_abandoned) {
     // the entity has to be aligned but is not
     snap();
   }
 
   // start the next step if we are ready
-  if (!snap_to_grid || entity->is_aligned_to_grid()) {
+  if (!snap_to_grid || alignment_abandoned || entity->is_aligned_to_grid()) {
 
     snapping = false;
 
@@ -367,6 +396,10 @@ int PathMovement::get_displayed_direction4() const {
  */
 void PathMovement::snap() {
 
+  // Timeout before giving up on a candidate grid intersection and trying
+  // the next one, in nanoseconds.
+  constexpr uint64_t snap_timeout_ns = 500000000; // 500 ms.
+
   // calculate the coordinates of the closest grid intersection from the top-left corner of the entity
   int x = get_entity()->get_top_left_x();
   int y = get_entity()->get_top_left_y();
@@ -375,17 +408,18 @@ void PathMovement::snap() {
   snapped_x -= snapped_x % 8;
   snapped_y -= snapped_y % 8;
 
-  const uint32_t now = static_cast<uint32_t>(System::now_ns());
+  const uint64_t now = System::now_ns();
 
   if (!snapping) {
     // if we haven't started to move the entity towards an intersection of the grid, do it now
     set_snapping_trajectory(Point(x, y), Point(snapped_x, snapped_y));
     snapping = true;
-    stop_snapping_date = now + 500; // timeout
+    snap_tried_opposite = false;
+    stop_snapping_date = now + snap_timeout_ns;
   }
-  else {
-    // the entity is currently trying to move towards the closest grid intersection
-    if (now >= stop_snapping_date) {
+  else if (now >= stop_snapping_date) {
+    // the entity failed to reach the grid intersection we were trying to snap it to
+    if (!snap_tried_opposite) {
       // we could not snap the entity after the timeout:
       // this is possible when there is an (unlikely) collision with an obstacle that is not aligned to the grid
       // (typically a statue that is being moved);
@@ -393,7 +427,21 @@ void PathMovement::snap() {
       snapped_x += (snapped_x < x) ? 8 : -8;
       snapped_y += (snapped_y < y) ? 8 : -8;
       set_snapping_trajectory(Point(x, y), Point(snapped_x, snapped_y));
-      stop_snapping_date = now + 500000000;
+      snap_tried_opposite = true;
+      stop_snapping_date = now + snap_timeout_ns;
+    }
+    else {
+      // Both candidate grid intersections are unreachable: the entity is
+      // wedged against obstacles on every side. Give up snapping instead
+      // of retrying the same two unreachable points forever, so the
+      // movement can still make progress from its current, unaligned
+      // position instead of deadlocking permanently.
+      // notify_step_done() will give snapping another chance once the
+      // entity manages a real move (e.g. away from the obstacle), and
+      // start_next_elementary_move() will do so as soon as it is
+      // genuinely aligned again.
+      snapping = false;
+      alignment_abandoned = true;
     }
   }
 }

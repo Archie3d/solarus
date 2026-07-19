@@ -7,6 +7,7 @@ list(APPEND LUA_TEST_MAPS
   "lua_interface"
   "surface_tests"
   "oriented_collisions"
+  "path_finding_snap_deadlock"
   "text_predict"
   "straight_movement"
   "custom_state/can_traverse"
