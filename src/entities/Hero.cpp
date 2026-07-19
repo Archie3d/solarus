@@ -138,6 +138,7 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   spin_attack_release_sound_id("sword_spin_attack_release"),
   victory_sound_id("victory"),
   swimming_speed(44),
+  can_swim_faster(true),
   last_solid_ground_coords(0, 0),
   last_solid_ground_layer(0),
   target_solid_ground_callback(),
