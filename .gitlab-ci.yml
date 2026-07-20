@@ -28,6 +28,7 @@ stages:
   - test
   - install-engine
   - build-clients
+  - install-clients
   - package
   - deploy
 
@@ -206,10 +207,13 @@ editor-mingw-x64-build:
   extends: .build
   stage: build-clients
   image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
+  artifacts:
+    paths:
+      - editor/build
   dependencies:
     - engine-mingw-x64-install
   variables:
-    CMAKE_GEN_CMD: x86_64-w64-mingw32-cmake  
+    CMAKE_GEN_CMD: x86_64-w64-mingw32-cmake
 
 #------------------------------------------------------------------------------------
 # LAUNCHER - Linux Build Job (64-bit)
@@ -239,6 +243,19 @@ launcher-mingw-x64-build:
     - engine-mingw-x64-install
   variables:
     CMAKE_GEN_CMD: x86_64-w64-mingw32-cmake 
+
+#------------------------------------------------------------------------------------
+# EDITOR - MinGW Staging Install Job (64-bit)
+
+editor-mingw-x64-install:
+  before_script:
+    - cd editor
+  extends: .install
+  stage: install-clients
+  image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
+  dependencies:
+    - engine-mingw-x64-install
+    - editor-mingw-x64-build
 
 #------------------------------------------------------------------------------------
 # MinGW Package Job (64-bit)
@@ -291,6 +308,73 @@ engine-mingw-x64-package:
       changelog.md
       license
       license-details.md
+
+#------------------------------------------------------------------------------------
+# EDITOR - MinGW Package Job (64-bit)
+#
+# An artifact is generated with binaries, libraries and assets required to
+# run the Solarus Editor that expires one month after creation unless
+# the pipeline is for the most recent commit on a branch or tag.
+#
+# The generated packages are named `<package-prefix>-<commit-hash>.zip` for
+# non-releases (based on commits) or `<package-prefix>-<tag-name>.zip` for
+# releases (based on tags). Text files are newline-converted for Windows.
+
+editor-mingw-x64-package:
+  stage: package
+  image: $IMAGE_REPOSITORY/mingw-build-env:$IMAGE_VERSION
+  dependencies:
+    - docs-build
+    - editor-mingw-x64-install
+  before_script:
+    - PACKAGE_REF=${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
+    - PACKAGE=$PACKAGE_PREFIX-$PACKAGE_REF.zip
+    - 'echo "Package: $PACKAGE"'
+  script:
+    - find staging/share/solarus-editor/assets/initial_quest
+        \( -iname "*.dat" -or -iname "*.lua" \)
+        -print0 | xargs -0 unix2dos -k -o
+    - mingw_make_pkg.sh $ARCH $PACKAGE $BASE_DIR $BINARIES
+    - if [[ -n $EXTRAS ]]; then pkg_add.sh $PACKAGE $BASE_DIR $EXTRAS; fi
+    - if [[ -n $TEXT_FILES ]]; then
+        unix2dos -k -o $TEXT_FILES;
+        pkg_add.sh $PACKAGE . $TEXT_FILES;
+      fi
+    - TMP_DIR=$(mktemp -d)
+    - mkdir $TMP_DIR/assets
+    - mv doc/offline $TMP_DIR/assets/doc
+    - pkg_add.sh $PACKAGE $BASE_DIR $TMP_DIR/assets
+    # START-HOTFIX: ensure that the LuaJIT library is used in the package
+    - cp /usr/$ARCH-w64-mingw32/bin/luajit-2.1.dll lua51.dll
+    - pkg_add.sh $PACKAGE $BASE_DIR lua51.dll
+    # END-HOTFIX: will be properly fixed in mingw_make_pkg.sh later
+  artifacts:
+    name: $CI_JOB_NAME
+    paths:
+      - $PACKAGE_PREFIX-*.zip
+    expire_in: 1 month
+  variables:
+    ARCH: x86_64
+    BASE_DIR: solarus
+    PACKAGE_PREFIX: solarus-x64
+    BINARIES: >-
+      staging/bin/libsolarus.dll
+      staging/bin/solarus-run.exe
+      staging/bin/solarus-editor.exe
+    EXTRAS: >-
+      staging/share/solarus-editor/assets
+      staging/share/solarus-editor/translations
+      /usr/$ARCH-w64-mingw32/lib/qt6/plugins/iconengines
+      /usr/$ARCH-w64-mingw32/lib/qt6/plugins/imageformats
+      /usr/$ARCH-w64-mingw32/lib/qt6/plugins/platforms
+      /usr/$ARCH-w64-mingw32/lib/qt6/plugins/styles
+      editor/cmake/win32/bzip2.dll
+      editor/cmake/win32/zip.exe
+    TEXT_FILES: >-
+      editor/changelog.md
+      editor/license.md
+      editor/license_gpl.txt
+      editor/cmake/win32/readme.txt
 
 #------------------------------------------------------------------------------------
 # Documentation Deploy Job
