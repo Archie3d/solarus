@@ -627,6 +627,8 @@ class LuaContext {
       input_api_simulate_key_released,
       input_api_get_joypad_count,
       input_api_get_joypads,
+      input_api_get_joypad_deadzone,
+      input_api_set_joypad_deadzone,
 
       // Language API.
       language_api_get_language,

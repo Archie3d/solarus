@@ -20,6 +20,7 @@
 #include "solarus/lua/ExportableToLua.h"
 #include "solarus/core/EnumInfo.h"
 
+#include <map>
 #include <memory>
 #include <SDL_events.h>
 #include <SDL_joystick.h>
@@ -95,11 +96,14 @@ public:
   bool has_rumble();
   bool is_attached();
   void reset();
+  int get_axis_deadzone(JoyPadAxis axis) const;
+  void set_axis_deadzone(JoyPadAxis axis, int deadzone);
   const std::string& get_lua_type_name() const override;
-  static double compute_axis_val(int16_t axis);
+  static double compute_axis_val(int16_t axis, int deadzone);
 private:
   SDL_GameControllerUniquePtr controller;
   SDL_JoystickUniquePtr joystick;
+  std::map<JoyPadAxis, int> axis_deadzones;
 };
 
 template <>
