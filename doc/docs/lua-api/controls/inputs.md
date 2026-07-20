@@ -156,6 +156,24 @@ Return value (number)
 Return value (array of [joypad](./joypad.md))
 : Array of connected joypad objects.
 
+### `sol.input.get_joypad_deadzone()`
+
+Returns the global default deadzone applied to all joypad axes that do not have a per-axis override set via [`joypad:set_axis_deadzone()`](./joypad.md#joypadset_axis_deadzoneaxis-deadzone).
+
+The default value is `~0.24` (corresponding to the engine's internal default of 8000 out of 32767). It can also be set at launch via the `-joypad-deadzone` command-line argument.
+
+Return value (number)
+: The global deadzone threshold, normalized between `0.0` and `1.0`.
+
+### `sol.input.set_joypad_deadzone(deadzone)`
+
+Sets the global default deadzone for all joypad axes.
+
+This affects all axes that do not have a per-axis override. It does not retroactively override per-axis deadzones already set via [`joypad:set_axis_deadzone()`](./joypad.md#joypadset_axis_deadzoneaxis-deadzone).
+
+`deadzone` (number)
+: Deadzone threshold, normalized between `0.0` and `1.0`.
+
 ## Events of `sol.input`
 
 ### `sol.input.on_joypad_connected(joypad)`

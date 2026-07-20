@@ -4,6 +4,7 @@
 
 * Add getter methods to shop_treasure entities.
 * Add `way` parmater to on_entered event of Stairs entities.
+* Add ability to get and set joypad axes deadzones (#1573).
 * Entity collision checks are now performed with multiples of 4 pixels (#1655).
 * Fix ice grounds to be more natural and playable.
 * Fix test collisions by facing point with entities nearby consideration (#1934).
