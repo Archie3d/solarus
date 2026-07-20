@@ -54,7 +54,13 @@ void LuaContext::register_input_module() {
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     functions.insert(functions.end(), {
         { "get_joypad_count", input_api_get_joypad_count},
-        { "get_joypads", input_api_get_joypads}
+        { "get_joypads", input_api_get_joypads},
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    functions.insert(functions.end(), {
+        { "get_joypad_deadzone", input_api_get_joypad_deadzone},
+        { "set_joypad_deadzone", input_api_set_joypad_deadzone},
     });
   }
 
@@ -377,6 +383,34 @@ int LuaContext::input_api_get_joypads(lua_State* l) {
       i++;
     }
     return 1;
+  });
+}
+
+/**
+ * \brief Implementation of sol.input.get_joypad_deadzone().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::input_api_get_joypad_deadzone(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    lua_pushnumber(l, InputEvent::get_joypad_deadzone() / 32767.0);
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of sol.input.set_joypad_deadzone().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::input_api_set_joypad_deadzone(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    double deadzone = LuaTools::check_number(l, 1);
+    if (deadzone < 0.0 || deadzone > 1.0) {
+      LuaTools::arg_error(l, 1, "joypad deadzone must be in range [0, 1]");
+    }
+    InputEvent::set_joypad_deadzone(static_cast<int>(deadzone * 32767));
+    return 0;
   });
 }
 

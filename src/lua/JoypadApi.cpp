@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include "solarus/core/CurrentQuest.h"
 #include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
@@ -36,21 +37,48 @@ static void rumble(Joypad& joypad, double low_frequency_intensity, double high_f
   joypad.rumble(low_frequency_intensity, high_frequency_intensity, duration);
 }
 
+/**
+ * \brief Implementation of joypad:get_axis_deadzone(axis).
+ * \return the deadzone for the given axis normalized to [0, 1].
+ */
+static double get_axis_deadzone(Joypad& joypad, JoyPadAxis axis) {
+  return joypad.get_axis_deadzone(axis) / 32767.0;
+}
+
+/**
+ * \brief Implementation of joypad:set_axis_deadzone(axis, deadzone).
+ *        deadzone is normalized [0, 1] and converted to raw SDL units internally.
+ */
+static void set_axis_deadzone(Joypad& joypad, JoyPadAxis axis, double deadzone) {
+  if (deadzone < 0.0 || deadzone > 1.0) {
+    Debug::error("joypad deadzone must be in range [0, 1]");
+    return;
+  }
+  joypad.set_axis_deadzone(axis, static_cast<int>(deadzone * 32767));
+}
+
 void LuaContext::register_joypad_module() {
 
-  const std::vector<luaL_Reg> methods = {
+  std::vector<luaL_Reg> methods = {
     { "get_axis", LUA_TO_C_BIND(&Joypad::get_axis) },
     { "is_button_pressed", LUA_TO_C_BIND(&Joypad::is_button_pressed) },
     { "get_name", LUA_TO_C_BIND(&Joypad::get_name) },
     { "rumble", LUA_TO_C_BIND(rumble) },
     { "has_rumble", LUA_TO_C_BIND(&Joypad::has_rumble) },
-    { "is_attached", LUA_TO_C_BIND(&Joypad::is_attached) }
+    { "is_attached", LUA_TO_C_BIND(&Joypad::is_attached) },
   };
 
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    methods.insert(methods.end(), {
+      { "get_axis_deadzone", LUA_TO_C_BIND(get_axis_deadzone) },
+      { "set_axis_deadzone", LUA_TO_C_BIND(set_axis_deadzone) },
+    });
+  }
+
   const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
   };
 
   register_type(joypad_module_name, {}, methods, metamethods);
