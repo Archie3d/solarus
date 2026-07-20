@@ -52,6 +52,8 @@ class Jumper: public Entity {
 
     int get_jump_length() const;
     void set_jump_length(int length);
+    int get_delay() const;
+    void set_delay(int delay);
     bool is_jump_horizontal() const;
     bool is_jump_vertical() const;
     bool is_jump_diagonal() const;
@@ -72,6 +74,7 @@ class Jumper: public Entity {
     bool is_point_in_extended_diagonal(const Point& point) const;
 
     int jump_length; /**< length of the jump in pixels (should be a multiple of 8) */
+    int delay; /**< delay in milliseconds before the jump is triggered */
 
 };
 

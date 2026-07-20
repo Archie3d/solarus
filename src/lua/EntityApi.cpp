@@ -803,6 +803,12 @@ void LuaContext::register_entity_module() {
       { "set_jump_length", jumper_api_set_jump_length},
     });
   }
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    jumper_methods.insert(jumper_methods.end(), {
+      { "get_delay", jumper_api_get_delay},
+      { "set_delay", jumper_api_set_delay},
+    });
+  }
 
   jumper_methods.insert(jumper_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
@@ -9378,6 +9384,38 @@ int LuaContext::jumper_api_set_jump_length(lua_State* l) {
     Jumper& jumper = *check_jumper(l, 1);
     int length = LuaTools::check_int(l, 2);
     jumper.set_jump_length(length);
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of jumper:get_delay().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ * */
+
+int LuaContext::jumper_api_get_delay(lua_State* l) {
+  return state_boundary_handle(l, [&]{
+    const Jumper& jumper = *check_jumper(l, 1);
+    lua_pushinteger(l, jumper.get_delay());
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of jumper:set_delay().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ * */
+
+int LuaContext::jumper_api_set_delay(lua_State* l) {
+  return state_boundary_handle(l, [&]{
+    Jumper& jumper = *check_jumper(l, 1);
+    int delay = LuaTools::check_int(l, 2);
+    if (delay < 0) {
+      LuaTools::arg_error(l, 2, "Jumper delay should be positive or zero");
+    }
+    jumper.set_delay(delay);
     return 0;
   });
 }
