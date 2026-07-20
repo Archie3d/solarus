@@ -34,6 +34,26 @@ Sets the length of the jump.
 `jump` (number)
 : the length in pixels.
 
+### `jumper:get_delay()`
+
+Returns the delay before the jump is triggered, once the hero is correctly
+positioned in front of the jumper.
+
+Return value (number)
+: The delay in milliseconds (`0` means no delay).
+
+### `jumper:set_delay(delay)`
+
+Sets the delay before the jump is triggered, once the hero is correctly
+positioned in front of the jumper.
+
+This delay applies uniformly in all states, including built-in ones like the
+normal walking state. See [`state:set_jumper_delay()`](../custom-states.md#statesetjumper_delayjumper_delay)
+for a way to override it from a specific custom state.
+
+`delay` (number, default: `200`)
+: The delay in milliseconds (`0` for no delay).
+
 ## Events Inherited from `entity`
 
 Events are callback methods automatically called by the engine if you define them.

@@ -84,6 +84,7 @@ CustomState::CustomState(
   current_jumper(nullptr),
   jumper_start_date(0),
   jumper_delay(200),
+  jumper_delay_set(false),
   previous_carried_object_behavior(CarriedObject::Behavior::THROW),
   carried_object(nullptr),
   can_traverse_entities_general(),
@@ -1464,6 +1465,7 @@ uint32_t CustomState::get_jumper_delay() const {
  */
 void CustomState::set_jumper_delay(uint32_t jumper_delay) {
   this->jumper_delay = jumper_delay;
+  this->jumper_delay_set = true;
 }
 
 /**
@@ -1624,7 +1626,8 @@ void CustomState::notify_jumper_activated(Jumper& jumper) {
 
   // Add a small delay before jumping.
   current_jumper = std::static_pointer_cast<Jumper>(jumper.shared_from_this());
-  jumper_start_date = System::now_ms() + get_jumper_delay();
+  const uint32_t delay = jumper_delay_set ? jumper_delay : jumper.get_delay();
+  jumper_start_date = System::now_ms() + delay;
   update_jumper();
 }
 

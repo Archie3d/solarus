@@ -539,9 +539,14 @@ Return value (number)
 
 ### `state:set_jumper_delay(jumper_delay)`
 
-Sets the delay before jumping when taking a jumper during this state.
+Sets the delay before jumping when taking a jumper during this state,
+overriding the delay of the jumper itself
+(see [`jumper:set_delay()`](map-entities/jumper.md#jumpersetdelaydelay)) for this state.
 
-This only has an effect if [`state:get_can_use_jumper()`](#stateget_can_use_jumper) is `true`
+This only has an effect if [`state:get_can_use_jumper()`](#stateget_can_use_jumper) is `true`.
+
+If this method is never called, the state uses the delay of the jumper being
+triggered instead, like built-in states do.
 
 `jumper_delay` (number, default: `200`)
 : The jump delay in milliseconds (`0` for no delay).

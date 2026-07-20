@@ -60,8 +60,6 @@ class Hero::PlayerMovementState: public HeroState {
     bool get_can_pick_treasure(EquipmentItem& item) const override;
     bool get_can_take_jumper() const override;
     void notify_jumper_activated(Jumper& jumper) override;
-    uint32_t get_jumper_delay() const;
-    void set_jumper_delay(uint32_t jumper_delay);
 
   protected:
 
@@ -82,7 +80,6 @@ class Hero::PlayerMovementState: public HeroState {
         current_jumper;                /**< The jumper about to be triggered or nullptr */
     uint32_t jumper_start_date;        /**< Date to trigger the jumper
                                         * (because a small delay is necessary) */
-    uint32_t jumper_delay;             /**< Delay before a jumper activates. */
 
 };
 
