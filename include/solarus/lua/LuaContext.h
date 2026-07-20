@@ -1231,6 +1231,8 @@ class LuaContext {
       enemy_api_create_enemy,
       jumper_api_get_jump_length,
       jumper_api_set_jump_length,
+      jumper_api_get_delay,
+      jumper_api_set_delay,
       custom_entity_api_get_model,
       custom_entity_api_get_direction,
       custom_entity_api_set_direction,

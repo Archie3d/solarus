@@ -236,7 +236,10 @@ class CustomState: public HeroState {
         current_jumper;                    /**< The jumper about to be triggered or nullptr. */
     uint32_t jumper_start_date;            /**< Date when to trigger the jumper
                                             * (in case there is a delay). */
-    uint32_t jumper_delay;                 /**< Delay before a jumper activates. */
+    uint32_t jumper_delay;                 /**< Delay before a jumper activates, when overridden
+                                            * with set_jumper_delay(). */
+    bool jumper_delay_set;                 /**< Whether set_jumper_delay() was called: if so,
+                                            * jumper_delay overrides the jumper's own delay. */
     CarriedObject::Behavior
         previous_carried_object_behavior;  /**< What happens during this state to an object that
                                             * was carried in the previous state. */
