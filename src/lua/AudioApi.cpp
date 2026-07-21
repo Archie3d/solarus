@@ -134,8 +134,25 @@ static void play_sound(LuaContext& lua_context) {
  */
 static void play_music(lua_State* l) {
   const std::string& music_id = LuaTools::check_string(l, 1);
-  MusicPtr music = Music::create(music_id);
   auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_music");
+
+  if (music_id == Music::unchanged) {
+    // Special value "same": keep the current music as it is.
+    return;
+  }
+
+  const MusicPtr& current_music = audio_context->get_common_music();
+  if (current_music != nullptr && current_music->get_id() == music_id) {
+    // This music is already playing: let it continue instead of restarting it.
+    return;
+  }
+
+  if (music_id == Music::none) {
+    audio_context->stop_common_music();
+    return;
+  }
+
+  MusicPtr music = Music::create(music_id);
   music->set_audio_context_id(audio_context->get_identifier());
   audio_context->play_common_music(music);
 }
