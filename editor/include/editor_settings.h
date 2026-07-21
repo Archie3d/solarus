@@ -135,6 +135,8 @@ public:
 
   void restore_default();
 
+  void sync();
+
 private:
   const QMap<QString, QVariant>& get_default_values();
 
