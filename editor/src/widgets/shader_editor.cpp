@@ -379,11 +379,15 @@ void ShaderEditor::reload_settings() {
   QString animation = settings.get_value_string(EditorSettings::shader_preview_sprite_animation);
   int direction = settings.get_value_int(EditorSettings::shader_preview_sprite_direction);
   ui.preview_sprite_field->set_selected_id(sprite_id);
-  preview_selected_sprite_changed();
-  ui.preview_sprite_animation_field->setCurrentText(animation);
-  preview_sprite_animation_changed();
-  ui.preview_sprite_direction_field->setValue(direction);
 
+  // Restore which preview source (picture/map/sprite) was last used before
+  // calling preview_selected_sprite_changed() below: when there is no
+  // (valid) sprite configured, that function calls update_preview_image(),
+  // which reads the radio buttons' *current* state to decide what to
+  // write back to settings. If that happens before the persisted preview
+  // type has been applied here, it would still see the widgets' default
+  // state (picture) and overwrite the persisted value with it before it
+  // is even read below.
   QString preview_type = settings.get_value_string(EditorSettings::shader_preview_type);
   if (preview_type.isEmpty() || preview_type == "picture") {
     ui.preview_picture_radio->setChecked(true);
@@ -397,6 +401,12 @@ void ShaderEditor::reload_settings() {
     ui.preview_sprite_radio->setChecked(true);
     ui.preview_file_widget->setCurrentWidget(ui.preview_sprite_page);
   }
+
+  preview_selected_sprite_changed();
+  ui.preview_sprite_animation_field->setCurrentText(animation);
+  preview_sprite_animation_changed();
+  ui.preview_sprite_direction_field->setValue(direction);
+
   update_preview_image();
 }
 
@@ -840,6 +850,7 @@ void ShaderEditor::preview_sprite_animation_changed() {
       ui.preview_sprite_direction_field->setMaximum(num_directions - 1);
     }
   }
+  update_preview_image();
 }
 
 /**
@@ -928,6 +939,13 @@ void ShaderEditor::update_preview_image() {
     }
     settings.set_value(EditorSettings::shader_preview_type, "sprite");
   }
+
+  // Flush the preview settings to disk right away instead of relying on
+  // the application to reach a clean shutdown path. On Linux/Unix,
+  // QSettings otherwise only writes to disk periodically (see
+  // EditorSettings::sync()), so a change made shortly before the
+  // application quits (however it quits) could otherwise be lost.
+  settings.sync();
 
   ui.shader_previewer->set_preview_image(image);
 }

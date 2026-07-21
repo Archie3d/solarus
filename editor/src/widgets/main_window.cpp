@@ -46,6 +46,7 @@
 #include <QFileDialog>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QOpenGLWidget>
 #include <QSplitter>
 #include <QToolButton>
 #include <QUndoGroup>
@@ -67,6 +68,23 @@ MainWindow::MainWindow(QWidget* parent) :
 
   // Set up widgets.
   ui.setupUi(this);
+
+  // Since Qt 6.4, dynamically parenting the first QOpenGLWidget to a
+  // widget hierarchy whose top-level window is already shown on screen
+  // forces that window's native handle to be destroyed and recreated
+  // (its surface type changes from RasterSurface to OpenGLSurface). The
+  // shader editor's preview (ShaderPreviewer) is the only QOpenGLWidget
+  // in the application and is created lazily, the first time a shader
+  // is opened, long after this window is shown. On X11 (most visible
+  // under virtualized OpenGL drivers, e.g. inside a VirtualBox VM) that
+  // recreation shows up as the whole window flickering closed and
+  // reopened, with a stale first frame in the preview. Parenting a
+  // hidden, zero-sized placeholder QOpenGLWidget here, before this
+  // window is ever shown, makes its native window an OpenGLSurface
+  // right from its first creation, so no such recreation is needed
+  // later when a real QOpenGLWidget is created.
+  QOpenGLWidget* opengl_surface_warmup = new QOpenGLWidget(this);
+  opengl_surface_warmup->setFixedSize(0, 0);
 
   // Title.
   update_title();
@@ -1100,11 +1118,10 @@ void MainWindow::on_action_package_quest_triggered() {
  */
 void MainWindow::on_action_exit_triggered() {
 
-  if (confirm_before_closing()) {
-    ui.tab_widget->save_open_files_list();
-    ui.tab_widget->close_without_confirmation();
-    QApplication::exit(0);
-  }
+  // Go through close()/closeEvent() instead of duplicating its logic here,
+  // so both quit paths (window close button and this "Exit" action) always
+  // behave identically, notably regarding settings sync (see closeEvent()).
+  close();
 }
 
 /**
@@ -2117,6 +2134,13 @@ void MainWindow::closeEvent(QCloseEvent* event) {
   if (confirm_before_closing()) {
     ui.tab_widget->save_open_files_list();
     ui.tab_widget->close_without_confirmation();
+
+    // Force settings written during this session (e.g. by editors, like
+    // the shader preview source) to actually reach permanent storage
+    // before the process exits. On Linux/Unix, QSettings only flushes to
+    // disk periodically otherwise, so recent changes could be lost.
+    EditorSettings().sync();
+
     event->accept();
   }
   else {

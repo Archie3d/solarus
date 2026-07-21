@@ -444,4 +444,19 @@ void EditorSettings::restore_default() {
   }
 }
 
+/**
+ * @brief Forces pending settings changes to be written to permanent storage.
+ *
+ * On Windows, values are written to the registry immediately, so this is
+ * a no-op in practice. On Linux/Unix (INI file storage), QSettings batches
+ * writes and only flushes them to disk periodically (about every 30
+ * seconds) or when the underlying file is otherwise released. Without an
+ * explicit sync(), settings changed shortly before the application quits
+ * can be lost.
+ */
+void EditorSettings::sync() {
+
+  settings.sync();
+}
+
 }

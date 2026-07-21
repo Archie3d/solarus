@@ -55,6 +55,7 @@ class ShaderPreviewer : public QOpenGLWidget {
 public:
 
   ShaderPreviewer(QWidget* parent = nullptr);
+  ~ShaderPreviewer() override;
 
   void set_model(ShaderModel* model);
   void set_view_settings(ViewSettings& view_settings);
