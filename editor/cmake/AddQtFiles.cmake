@@ -57,6 +57,7 @@ qt6_add_resources(SOLARUSEDITOR_RESOURCES_RCC
 
 # Translations.
 set(SOLARUSEDITOR_TRANSLATIONS
+  translations/solarus_editor_de.ts
   translations/solarus_editor_es.ts
   translations/solarus_editor_fr.ts
   translations/solarus_editor_zh_CN.ts
