@@ -550,8 +550,13 @@ void Hero::stop_ice_movement() {
  * \brief Applies ice movement with collision detection.
  *
  * Tries to move the hero by (dx, dy) pixels. If blocked, tries X-only,
- * then Y-only. Zeroes the ice velocity on any blocked axis so the hero
- * does not keep pushing into walls.
+ * then Y-only. When the hero is moving on a single axis and is stopped
+ * by a barely misaligned obstacle (e.g. crossing a gap exactly its own
+ * size), this also tries to nudge the hero sideways to slip through,
+ * the same way normal ground movement does
+ * (see StraightMovement::update_smooth_x/y). Zeroes the ice velocity on
+ * any axis that stays blocked so the hero does not keep pushing into
+ * walls.
  *
  * \param dx Horizontal displacement in pixels.
  * \param dy Vertical displacement in pixels.
@@ -560,6 +565,7 @@ void Hero::apply_ice_movement(int dx, int dy) {
 
   bool moved_x = false;
   bool moved_y = false;
+  bool slid = false;  // Whether a perpendicular nudge unblocked the move.
 
   // Try full movement.
   Rectangle collision_box = get_bounding_box();
@@ -571,8 +577,18 @@ void Hero::apply_ice_movement(int dx, int dy) {
     moved_x = (dx != 0);
     moved_y = (dy != 0);
   }
+  else if (dx != 0 && dy == 0) {
+    // Pure horizontal movement blocked: look for a nearby vertical
+    // offset that lets the hero through, instead of stopping dead
+    // against a single misaligned obstacle pixel.
+    slid = slide_ice_movement(dx, 0, 0, 1);
+  }
+  else if (dy != 0 && dx == 0) {
+    // Same idea for pure vertical movement.
+    slid = slide_ice_movement(0, dy, 1, 0);
+  }
   else {
-    // Full movement blocked: try X-only.
+    // Diagonal movement blocked: try each axis alone.
     if (dx != 0) {
       collision_box = get_bounding_box();
       collision_box.add_xy(dx, 0);
@@ -595,21 +611,74 @@ void Hero::apply_ice_movement(int dx, int dy) {
     }
   }
 
-  // Zero velocity on blocked axes.
-  if (dx != 0 && !moved_x) {
+  // Zero velocity on axes that stay blocked. A successful slide keeps
+  // the velocity so the hero can complete the crossing on the following
+  // frames instead of restarting from a standstill.
+  if (dx != 0 && !moved_x && !slid) {
     ice_velocity_x = 0.0;
     ice_remainder_x = 0.0;
   }
-  if (dy != 0 && !moved_y) {
+  if (dy != 0 && !moved_y && !slid) {
     ice_velocity_y = 0.0;
     ice_remainder_y = 0.0;
   }
 
   // Check if we're stuck on a hole while on ice.
-  if (!moved_x && !moved_y && get_ground_below() == Ground::HOLE) {
+  if (!moved_x && !moved_y && !slid && get_ground_below() == Ground::HOLE) {
     stop_ice_movement();
     set_state(std::make_shared<FallingState>(*this));
   }
+}
+
+/**
+ * \brief Looks for a nearby perpendicular offset that lets a blocked
+ * single-axis ice move through, and applies it.
+ *
+ * This mirrors the corner-sliding search done by
+ * StraightMovement::update_smooth_x/y for normal ground movement: since
+ * the hero is exactly the size of some passages, a single obstacle pixel
+ * on the wrong side should not be enough to stop it. Up to 8 pixels are
+ * tried on each side of the requested direction; the first free spot
+ * found is used, and the hero is nudged there by 1 pixel.
+ *
+ * \param dx Blocked horizontal displacement (0 if the blocked axis is Y).
+ * \param dy Blocked vertical displacement (0 if the blocked axis is X).
+ * \param perp_x X component of the perpendicular unit direction to search.
+ * \param perp_y Y component of the perpendicular unit direction to search.
+ * \return \c true if a free spot was found and the hero was moved there.
+ */
+bool Hero::slide_ice_movement(int dx, int dy, int perp_x, int perp_y) {
+
+  const Rectangle initial_box = get_bounding_box();
+
+  for (int i = 1; i <= 8; ++i) {
+
+    Rectangle diagonal_box = initial_box;
+    diagonal_box.add_xy(dx + perp_x * i, dy + perp_y * i);
+    Rectangle nudge_box = initial_box;
+    nudge_box.add_xy(perp_x, perp_y);
+
+    if (!get_map().test_collision_with_obstacles(get_layer(), diagonal_box, *this) &&
+        !get_map().test_collision_with_obstacles(get_layer(), nudge_box, *this)) {
+      set_bounding_box(nudge_box);
+      notify_position_changed();
+      return true;
+    }
+
+    Rectangle diagonal_box_neg = initial_box;
+    diagonal_box_neg.add_xy(dx - perp_x * i, dy - perp_y * i);
+    Rectangle nudge_box_neg = initial_box;
+    nudge_box_neg.add_xy(-perp_x, -perp_y);
+
+    if (!get_map().test_collision_with_obstacles(get_layer(), diagonal_box_neg, *this) &&
+        !get_map().test_collision_with_obstacles(get_layer(), nudge_box_neg, *this)) {
+      set_bounding_box(nudge_box_neg);
+      notify_position_changed();
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /**

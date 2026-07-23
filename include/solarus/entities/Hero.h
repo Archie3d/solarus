@@ -413,6 +413,7 @@ class Hero: public Entity {
     void update_ice();
     void stop_ice_movement();
     void apply_ice_movement(int dx, int dy);
+    bool slide_ice_movement(int dx, int dy, int perp_x, int perp_y);
 
     // life
     void check_gameover();
