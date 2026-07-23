@@ -1011,6 +1011,7 @@ Only one effect of each kind can be active in this context at the same time. Gen
     - `"reverb"`: makes the sound reflect as if played in a large or enclosed physical space.
     - `"chorus"`: thickens the sound by layering slightly delayed and detuned copies of it.
     - `"echo"`: adds one or more distinct, repeating reflections of the sound.
+    - `"flanger"`: sweeps a short, moving delay through the sound for a "jet swoosh" effect.
     - `"low_pass"`: attenuates high frequencies, muffling the sound.
     - `"high_pass"`: attenuates low frequencies, thinning the sound.
 
@@ -1036,6 +1037,15 @@ The extra parameters after `effect` depend on its value:
         - `"cave"`: denser, more muffled repeats.
         - `"canyon"`: long, wide, ringing repeats.
 
+- `"flanger"`:
+
+    `preset` (string)
+    : Name of a flanger preset. Must be one of:
+
+        - `"subtle"`: a light shimmer, barely noticeable.
+        - `"classic"`: the recognizable "jet swoosh" sound.
+        - `"metallic"`: a deep, harsh, robotic-sounding sweep.
+
 - `"low_pass"`:
 
     `gain` (number, optional, default: `1.0`)
@@ -1051,10 +1061,6 @@ The extra parameters after `effect` depend on its value:
 
     `gainlf` (number, optional, default: `1.0`)
     : Volume factor of low frequencies, between `0.0` and `1.0`. Lower values thin the sound more.
-
-!!! note "Note"
-
-    `"flanger"` is planned but not implemented yet: calling `add_audio_effect("flanger", ...)` currently generates a Lua error.
 
 !!! note "Note"
 

@@ -407,6 +407,17 @@ void AudioContext::set_echo_preset(EchoPreset preset) {
   }
 }
 
+void AudioContext::add_flanger_effect(FlangerPreset preset) {
+  effects.insert({ AudioEffectId::FLANGER, std::make_shared<FlangerAudioEffect>(preset) });
+}
+
+void AudioContext::set_flanger_preset(FlangerPreset preset) {
+  auto it = effects.find(AudioEffectId::FLANGER);
+  if (it != effects.end()) {
+    static_cast<FlangerAudioEffect*>(it->second.get())->set_preset(preset);
+  }
+}
+
 void AudioContext::add_low_pass_filter(float gain, float gainhf) {
   filters.insert({ AudioEffectId::LOW_PASS, std::make_shared<LowPassAudioFilter>(gain, gainhf) });
 }
