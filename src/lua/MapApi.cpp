@@ -717,9 +717,11 @@ static void add_audio_effect(lua_State* l) {
       context->add_echo_effect(preset);
       break;
     }
-    case AudioEffectId::FLANGER:
-      LuaTools::error(l, "Audio effect not yet implemented.");
+    case AudioEffectId::FLANGER: {
+      auto preset = LuaTools::check_enum<FlangerPreset>(l, 3);
+      context->add_flanger_effect(preset);
       break;
+    }
   }
 }
 
@@ -756,6 +758,11 @@ static void set_audio_effect(lua_State* l) {
     case AudioEffectId::ECHO: {
       auto preset = LuaTools::check_enum<EchoPreset>(l, 3);
       context->set_echo_preset(preset);
+      break;
+    }
+    case AudioEffectId::FLANGER: {
+      auto preset = LuaTools::check_enum<FlangerPreset>(l, 3);
+      context->set_flanger_preset(preset);
       break;
     }
     default:
