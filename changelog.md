@@ -2,7 +2,7 @@
 
 ## Solarus 2.1.0 (In progress)
 
-* Add audio effects such as reverb, echo, low pass, high pass...
+* Add audio effects such as reverb, echo, flanger, low pass, high pass...
 * Add getter methods to shop_treasure entities.
 * Add `jumper:get_delay()` and `jumper:set_delay()` methods, so the jump delay applies uniformly in all states, built-in included.
 * Add `way` parmater to `on_entered` event of Stairs entities.

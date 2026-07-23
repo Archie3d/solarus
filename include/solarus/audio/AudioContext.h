@@ -23,6 +23,7 @@
 #include "solarus/audio/AudioFilter.h"
 #include "solarus/audio/effects/ChorusAudioEffect.h"
 #include "solarus/audio/effects/EchoAudioEffect.h"
+#include "solarus/audio/effects/FlangerAudioEffect.h"
 #include "solarus/audio/effects/ReverbAudioEffect.h"
 #include "solarus/audio/filters/HighPassAudioFilter.h"
 #include "solarus/audio/filters/LowPassAudioFilter.h"
@@ -83,9 +84,11 @@ class SOLARUS_API AudioContext {
     void add_reverb_effect(ReverbPreset preset);
     void add_chorus_effect(ChorusPreset preset);
     void add_echo_effect(EchoPreset preset);
+    void add_flanger_effect(FlangerPreset preset);
     void set_reverb_preset(ReverbPreset preset);
     void set_chorus_preset(ChorusPreset preset);
     void set_echo_preset(EchoPreset preset);
+    void set_flanger_preset(FlangerPreset preset);
     void add_low_pass_filter(float gain, float gainhf);
     void set_low_pass_params(float gain, float gainhf);
     void add_high_pass_filter(float gain, float gainlf);
