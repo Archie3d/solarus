@@ -69,7 +69,11 @@ static void add_audio_effect(lua_State* l) {
       context->add_high_pass_filter(gain, gainlf);
       break;
     }
-    case AudioEffectId::ECHO:
+    case AudioEffectId::ECHO: {
+      auto preset = LuaTools::check_enum<EchoPreset>(l, 3);
+      context->add_echo_effect(preset);
+      break;
+    }
     case AudioEffectId::FLANGER:
       LuaTools::error(l, "Audio effect not yet implemented.");
       break;
@@ -101,6 +105,11 @@ static void set_audio_effect(lua_State* l) {
       float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
       float gainlf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
       context->set_high_pass_params(gain, gainlf);
+      break;
+    }
+    case AudioEffectId::ECHO: {
+      auto preset = LuaTools::check_enum<EchoPreset>(l, 3);
+      context->set_echo_preset(preset);
       break;
     }
     default:

@@ -396,6 +396,17 @@ void AudioContext::set_chorus_preset(ChorusPreset preset) {
   }
 }
 
+void AudioContext::add_echo_effect(EchoPreset preset) {
+  effects.insert({ AudioEffectId::ECHO, std::make_shared<EchoAudioEffect>(preset) });
+}
+
+void AudioContext::set_echo_preset(EchoPreset preset) {
+  auto it = effects.find(AudioEffectId::ECHO);
+  if (it != effects.end()) {
+    static_cast<EchoAudioEffect*>(it->second.get())->set_preset(preset);
+  }
+}
+
 void AudioContext::add_low_pass_filter(float gain, float gainhf) {
   filters.insert({ AudioEffectId::LOW_PASS, std::make_shared<LowPassAudioFilter>(gain, gainhf) });
 }
