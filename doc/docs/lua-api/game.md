@@ -1064,7 +1064,7 @@ The extra parameters after `effect` depend on its value:
 
 !!! note "Note"
 
-    By default, no sound or music automatically belongs to a game's audio context. A sound or music only belongs to it if you pass this game as the first argument, e.g. `sol.sound.create(game, sound_id)` or `sol.music.create(game, music_id)`. Sounds and musics created without a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundsound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musicmusic_id-action), play in the global context of [`sol.main`](./general-features.md#solmainadd_audio_effecteffect) instead.
+    By default, no sound or music automatically belongs to a game's audio context. A sound or music only belongs to it if you pass this game as its context, e.g. `sol.sound.create(game, sound_id)`, `sol.music.create(game, music_id)` or [`sol.audio.play_sound(game, sound_id)`](./audio/index.md#solaudioplay_soundcontext-sound_id). Sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), play in the global context of [`sol.main`](./general-features.md#solmainadd_audio_effecteffect) instead.
 
 ### `game:set_audio_effect(effect, ...)`
 

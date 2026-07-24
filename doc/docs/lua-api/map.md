@@ -283,7 +283,7 @@ It is your responsability to make sure that the new tileset is be compatible wit
 
 Returns the name of the music associated to this map.
 
-This is the music to play when the map starts, as specified in the map file. It may be different from the music currently being played. To get the music currently being played, see [`sol.audio.get_music()`](./audio/index.md#solaudioplay_musicmusic_id-action).
+This is the music to play when the map starts, as specified in the map file. It may be different from the music currently being played. To get the music currently being played, see [`sol.audio.get_music()`](./audio/index.md#solaudioget_musiccontext).
 
 Return value (string or `nil`)
 : Name of the music of this map, relative to the `musics` directory and without extension. It can also be the special value `"same"` if the map specifies to keep the music unchanged, or `nil`. If the map specifies to play no music.
@@ -395,7 +395,7 @@ Inverts the configuration of [crystal blocks](./map-entities/crystal-block.md).
 
 ### `map:open_doors(prefix)`
 
-Opens the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_open"` [sound](./audio/index.md#solaudioplay_soundsound_id).
+Opens the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_open"` [sound](./audio/index.md#solaudioplay_soundcontext-sound_id).
 
 Opening a door may be more complex than just modifying a single [door entity](./map-entities/door.md). Indeed, there is often a corresponding door is the adjacent room that you also want to open (that corresponding door is another [entity](./map-entities/index.md)). Name both doors with the same prefix, and you can use this function to open both of them.
 
@@ -410,7 +410,7 @@ Furthermore, you sometimes want [dynamic tiles](./map-entities/dynamic-tile.md) 
 
 ### `map:close_doors(prefix)`
 
-Closes the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_closed"` [sound](./audio/index.md#solaudioplay_soundsound_id).
+Closes the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_closed"` [sound](./audio/index.md#solaudioplay_soundcontext-sound_id).
 
 Closing a door may be more complex than just modifying a single [door entity](./map-entities/door.md). Indeed, there is often a corresponding door is the adjacent room that you also want to open (that corresponding door is another [entity](./map-entities/index.md)). Name both doors with the same prefix, and you can use this function to close both of them.
 
@@ -722,7 +722,7 @@ Creates an entity of type [teletransporter](./map-entities/teletransporter.md) o
     : Id of the animation set of a [sprite](./drawable-objects/sprite.md) to create for the teletransporter. No value means no sprite (the teletransporter will then be invisible).
 
     `sound` (string, optional)
-    : Sound to [play](./audio/index.md#solaudioplay_soundsound_id) when the [hero](./map-entities/hero.md) uses the teletransporter. No value means no sound.
+    : Sound to [play](./audio/index.md#solaudioplay_soundcontext-sound_id) when the [hero](./map-entities/hero.md) uses the teletransporter. No value means no sound.
 
     `transition` (string, optional, default: `"fade"`)
     : Style of transition to play when the hero uses the teletransporter. Must be one of:
@@ -815,7 +815,7 @@ Creates an entity of type [destructible object](./map-entities/destructible.md) 
     : Name of the animation set of a [sprite](./drawable-objects/sprite.md) to create for the destructible object.
 
     `destruction_sound` (string, optional)
-    : Sound to [play](./audio/index.md#solaudioplay_soundsound_id) when the destructible object is cut or broken after being thrown. No value means no sound.
+    : Sound to [play](./audio/index.md#solaudioplay_soundcontext-sound_id) when the destructible object is cut or broken after being thrown. No value means no sound.
 
     `weight` (number, optional, default: `0`)
     : Level of `"lift"` [ability](./game.md#gameget_abilityability_name) required to lift the object. `0` allows the player to lift the object unconditionally. The special value `-1` means that the object can never be lifted.
@@ -1764,7 +1764,7 @@ The extra parameters after `effect` depend on its value:
 
 !!! note "Note"
 
-    By default, only the built-in sound effects triggered by the map itself (footsteps, sword, enemies, etc.) play in this map's audio context. A sound or music created from Lua only belongs to it if you pass this map as the first argument, e.g. `sol.sound.create(map, sound_id)` or `sol.music.create(map, music_id)`. Sounds and musics created without a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundsound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musicmusic_id-action), play in the global context of [`sol.main`](./general-features.md#solmainadd_audio_effecteffect) instead.
+    By default, only the built-in sound effects triggered by the map itself (footsteps, sword, enemies, etc.) play in this map's audio context. A sound or music created from Lua only belongs to it if you pass this map as its context, e.g. `sol.sound.create(map, sound_id)`, `sol.music.create(map, music_id)` or [`sol.audio.play_sound(map, sound_id)`](./audio/index.md#solaudioplay_soundcontext-sound_id). Sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), play in the global context of [`sol.main`](./general-features.md#solmainadd_audio_effecteffect) instead.
 
 ### `map:set_audio_effect(effect, ...)`
 
