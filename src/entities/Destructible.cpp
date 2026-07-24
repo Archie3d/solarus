@@ -482,6 +482,26 @@ bool Destructible::is_waiting_for_regeneration() const {
 }
 
 /**
+ * \brief Triggers the cut behavior on this destructible object programmatically.
+ */
+void Destructible::cut() {
+
+  if (get_can_be_cut()
+      && !is_being_cut
+      && !is_waiting_for_regeneration()
+      && !is_regenerating) {
+
+    play_destroy_animation();
+    create_treasure();
+    get_lua_context()->destructible_on_cut(*this);
+
+    if (get_can_explode()) {
+      explode();
+    }
+  }
+}
+
+/**
  * \brief Creates an explosion on this object.
  */
 void Destructible::explode() {
