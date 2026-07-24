@@ -470,7 +470,7 @@ void AudioContext::notify_sound_global_volume_changed() {
 }
 
 /**
- * \brief Notifies all musics in this context that the audio device has been disconnected.
+ * \brief Notifies all musics and sounds in this context that the audio device has been disconnected.
  */
 void AudioContext::notify_device_disconnected() {
   if (current_common_music != nullptr) {
@@ -479,10 +479,13 @@ void AudioContext::notify_device_disconnected() {
   for (const auto& music: current_musics) {
     music->notify_device_disconnected();
   }
+  for (const auto& sound: current_sounds) {
+    sound->notify_device_disconnected();
+  }
 }
 
 /**
- * \brief Notifies all musics in this context that the audio device has been reconnected.
+ * \brief Notifies all musics and sounds in this context that the audio device has been reconnected.
  */
 void AudioContext::notify_device_reconnected() {
   if (current_common_music != nullptr) {
@@ -490,6 +493,9 @@ void AudioContext::notify_device_reconnected() {
   }
   for (const auto& music: current_musics) {
     music->notify_device_reconnected();
+  }
+  for (const auto& sound: current_sounds) {
+    sound->notify_device_reconnected();
   }
 }
 

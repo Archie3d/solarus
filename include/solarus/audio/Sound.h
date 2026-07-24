@@ -44,7 +44,7 @@ class SOLARUS_API Sound: public ExportableToLua {
 
   public:
     static ALint max_send_count;
-    static SoundPtr create(const SoundBuffer& data);
+    static SoundPtr create(SoundBuffer& data);
     ~Sound();
 
     const std::string& get_id() const;
@@ -70,6 +70,9 @@ class SOLARUS_API Sound: public ExportableToLua {
     void set_auxiliary_effect_slots(std::vector<ALuint> slots);
     void set_direct_filter(ALuint filter);
 
+    void notify_device_disconnected();
+    void notify_device_reconnected();
+
     static bool exists(const std::string& sound_id);
     static void play(const std::string& sound_id);
     static void play_on_map(const std::string& sound_id);
@@ -86,14 +89,13 @@ class SOLARUS_API Sound: public ExportableToLua {
 
   private:
 
-    explicit Sound(const SoundBuffer& data);
+    explicit Sound(SoundBuffer& data);
     float get_actual_volume() const;
     void apply_auxiliary_effect_slots();
     void apply_direct_filter();
     static void update_device_connection();
-    void notify_device_disconnected();
 
-    const SoundBuffer& data;                     /**< The loaded sound data. */
+    SoundBuffer& data;                           /**< The loaded sound data. */
     ALuint source = 0;                           /**< The source currently playing this sound. */
     bool looped = false;                         /**< If the sound should be played in a loop. */
     bool paused_by_script = false;               /**< Whether the sound is paused by a Lua script. */
