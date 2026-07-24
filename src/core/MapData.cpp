@@ -844,6 +844,12 @@ int l_properties(lua_State* l) {
     const std::string& tileset_id = LuaTools::check_string_field(l, 1, "tileset");
     const std::string& music_id = LuaTools::opt_string_field(l, 1, "music", "none");
 
+    if (width <= 0 || width % 8 != 0) {
+      LuaTools::arg_error(l, 1, "Invalid map width " + std::to_string(width) + ": must be a positive multiple of 8");
+    }
+    if (height <= 0 || height % 8 != 0) {
+      LuaTools::arg_error(l, 1, "Invalid map height " + std::to_string(height) + ": must be a positive multiple of 8");
+    }
     if (min_layer > 0) {
       LuaTools::arg_error(l, 1, "min_layer must be lower than or equal to 0");
     }
