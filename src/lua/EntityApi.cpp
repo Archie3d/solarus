@@ -738,8 +738,11 @@ void LuaContext::register_entity_module() {
       { "set_attack_consequence_sprite", enemy_api_set_attack_consequence_sprite },
       { "set_default_attack_consequences", enemy_api_set_default_attack_consequences },
       { "set_default_attack_consequences_sprite", enemy_api_set_default_attack_consequences_sprite },
+      { "is_invincible", enemy_api_is_invincible },
       { "set_invincible", enemy_api_set_invincible },
       { "set_invincible_sprite", enemy_api_set_invincible_sprite },
+      { "set_no_attack_consequences", enemy_api_set_no_attack_consequences },
+      { "set_no_attack_consequences_sprite", enemy_api_set_no_attack_consequences_sprite },
       { "has_layer_independent_collisions", entity_api_has_layer_independent_collisions },
       { "set_layer_independent_collisions", entity_api_set_layer_independent_collisions },
       { "get_treasure", enemy_api_get_treasure },
@@ -8765,6 +8768,21 @@ int LuaContext::enemy_api_get_savegame_variable(lua_State* l) {
 }
 
 /**
+ * \brief Implementation of enemy:is_invincible().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::enemy_api_is_invincible(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    const Enemy& enemy = *check_enemy(l, 1);
+
+    lua_pushboolean(l, enemy.is_invulnerable());
+    return 1;
+  });
+}
+
+/**
  * \brief Implementation of enemy:set_invincible().
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
@@ -8773,9 +8791,9 @@ int LuaContext::enemy_api_set_invincible(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
     Enemy& enemy = *check_enemy(l, 1);
-
-    enemy.set_no_attack_consequences();
-
+    bool invincible = LuaTools::opt_boolean(l, 2, true);
+    uint32_t duration = LuaTools::opt_int(l, 3, 500);
+    enemy.set_invincible(invincible, duration);
     return 0;
   });
 }
@@ -8784,6 +8802,8 @@ int LuaContext::enemy_api_set_invincible(lua_State* l) {
  * \brief Implementation of enemy:set_invincible_sprite().
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
+ *
+ * \deprecated Since Solarus 2.1. Use enemy:set_no_attack_consequences_sprite() instead.
  */
 int LuaContext::enemy_api_set_invincible_sprite(lua_State* l) {
 
@@ -8791,8 +8811,41 @@ int LuaContext::enemy_api_set_invincible_sprite(lua_State* l) {
     Enemy& enemy = *check_enemy(l, 1);
     Sprite& sprite = *check_sprite(l, 2);
 
+    get().warning_deprecated(
+      { 2, 1 },
+      "enemy:set_invincible_sprite()",
+      "Use enemy:set_no_attack_consequences_sprite() instead.");
     enemy.set_no_attack_consequences_sprite(sprite);
 
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of enemy:set_no_attack_consequences().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::enemy_api_set_no_attack_consequences(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Enemy& enemy = *check_enemy(l, 1);
+    enemy.set_no_attack_consequences();
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of enemy:set_no_attack_consequences_sprite().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::enemy_api_set_no_attack_consequences_sprite(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Enemy& enemy = *check_enemy(l, 1);
+    Sprite& sprite = *check_sprite(l, 2);
+    enemy.set_no_attack_consequences_sprite(sprite);
     return 0;
   });
 }
