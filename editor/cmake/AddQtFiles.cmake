@@ -60,6 +60,7 @@ set(SOLARUSEDITOR_TRANSLATIONS
   translations/solarus_editor_de.ts
   translations/solarus_editor_es.ts
   translations/solarus_editor_fr.ts
+  translations/solarus_editor_pt_BR.ts
   translations/solarus_editor_zh_CN.ts
   translations/solarus_editor_zh_TW.ts
 )
@@ -75,7 +76,7 @@ get_filename_component(QT6_PREFIX_DIR "${QT6_BIN_DIR}" DIRECTORY)
 set(QT6_TRANSLATIONS_DIR "${QT6_PREFIX_DIR}/translations")
 
 set(SOLARUSEDITOR_QT_TRANSLATIONS)
-foreach(lang es fr zh_CN zh_TW)
+foreach(lang es fr pt_BR zh_CN zh_TW)
   set(qtbase_qm "${QT6_TRANSLATIONS_DIR}/qtbase_${lang}.qm")
   if(EXISTS "${qtbase_qm}")
     list(APPEND SOLARUSEDITOR_QT_TRANSLATIONS "${qtbase_qm}")

@@ -3,7 +3,7 @@ if (Qt6_VERSION VERSION_LESS 6.7)
   qt_standard_project_setup()
 else()
   qt_standard_project_setup(
-    I18N_TRANSLATED_LANGUAGES en_US fr_FR
+    I18N_TRANSLATED_LANGUAGES en_US fr_FR pt_BR
     I18N_SOURCE_LANGUAGE en_US
   )
 endif()
@@ -67,6 +67,7 @@ if (Qt6_VERSION VERSION_LESS 6.7)
     TS_FILES
       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_en_US.ts
       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_fr_FR.ts
+      ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_pt_BR.ts
   )
 else()
   qt_add_translations(${PROJECT_NAME}
