@@ -23,6 +23,7 @@
 * Fix swim faster not always possible.
 * Fix a bug where path finding movements can stuck entities against obstacles.
 * Fix arrow against an exploding entity performed double event trigger (#1979).
+* Fix looped sounds stopped when audio device changed (#1976).
 
 ## Solarus 2.0.4 (2026-04-06)
 
