@@ -3604,6 +3604,11 @@ Please fix it in the tileset.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/widgets/new_element_dialog.ui" line="56"/>
+        <source>Ownership</source>
+        <translation type="unfinished">所有權</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <source>License:</source>
         <translation type="unfinished">授權許可證:</translation>

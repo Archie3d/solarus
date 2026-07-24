@@ -2111,6 +2111,11 @@ Verifique se o Solarus Editor está devidamente instalado.</translation>
         <translation>Novo elemento</translation>
     </message>
     <message>
+        <location filename="../src/widgets/new_element_dialog.ui" line="56"/>
+        <source>Ownership</source>
+        <translation>Autoria</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <source>License:</source>
         <translation>Licença:</translation>
