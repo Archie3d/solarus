@@ -428,7 +428,7 @@ The extra parameters after `effect` depend on its value:
 
 !!! note "Note"
 
-    This is the default audio context: sounds and musics created without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundsound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musicmusic_id-action), automatically belong to it. A [game](./game.md#gameadd_audio_effecteffect) or a [map](./map.md#mapadd_audio_effecteffect) has its own separate audio context instead.
+    This is the default audio context: sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), automatically belong to it. A [game](./game.md#gameadd_audio_effecteffect) or a [map](./map.md#mapadd_audio_effecteffect) has its own separate audio context instead, and can be passed explicitly as the first argument to these functions.
 
 ### `sol.main.set_audio_effect(effect, ...)`
 

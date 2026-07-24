@@ -60,7 +60,7 @@ Return value (boolean)
 
 ### `door:open()`
 
-Opens this door, enables [dynamic tiles](./dynamic-tile.md) whose name starts with the door's name followed by `_open` and plays the `"door_open"` [sound](../audio/index.md#solaudioplay_soundsound_id).
+Opens this door, enables [dynamic tiles](./dynamic-tile.md) whose name starts with the door's name followed by `_open` and plays the `"door_open"` [sound](../audio/index.md#solaudioplay_soundcontext-sound_id).
 
 !!! note "Note"
 
@@ -68,7 +68,7 @@ Opens this door, enables [dynamic tiles](./dynamic-tile.md) whose name starts wi
 
 ### `door:close()`
 
-Closes this door, disables [dynamic tiles](./dynamic-tile.md) whose name starts with the door's name followed by `_closed` and plays the `"door_closed"` [sound](../audio/index.md#solaudioplay_soundsound_id).
+Closes this door, disables [dynamic tiles](./dynamic-tile.md) whose name starts with the door's name followed by `_closed` and plays the `"door_closed"` [sound](../audio/index.md#solaudioplay_soundcontext-sound_id).
 
 ### `door:set_open([open])`
 

@@ -204,7 +204,7 @@ Return value (string or `nil`)
 Sets the sound to play when the hero [picks a treasure](./map-entities/pickable.md) of this kind.
 
 `sound_when_picked` (string or `nil`, default: `"picked_item"`)
-: Name of the sound to play (as in [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundsound_id)) when the hero picks a treasure of this kind (`nil` means no sound).
+: Name of the sound to play (as in [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id)) when the hero picks a treasure of this kind (`nil` means no sound).
 
 !!! note "Note"
 
@@ -224,7 +224,7 @@ Sets the sound to play when the hero brandishes a treasure of this kind.
 The hero can brandish treasures in various situations: when opening a [chest](./map-entities/chest.md), when buying a [shop treasure](./map-entities/shop-treasure.md), when picking up a [pickable treasure](./map-entities/pickable.md) (unless you called [`item:set_brandish_when_picked(false)`](#itemset_brandish_when_pickedbrandish_when_picked)), and also when you call [`hero:start_treasure()`](./map-entities/hero.md#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback) directly.
 
 `sound_when_brandished` (string or `nil`, default: `"treasure"`)
-: Name of the sound to play (as in [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundsound_id)) when the hero brandishes a treasure of this kind (`nil` means no sound).
+: Name of the sound to play (as in [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id)) when the hero brandishes a treasure of this kind (`nil` means no sound).
 
 ### `item:has_variant([variant])`
 

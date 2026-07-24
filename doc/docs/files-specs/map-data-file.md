@@ -375,7 +375,7 @@ Additional properties:
 : Name of the animation set of a [sprite](../lua-api/drawable-objects/sprite.md) to create for the destructible object.
 
 `destruction_sound` (string, optional)
-: Sound to [play](../lua-api/audio/index.md#solaudioplay_soundsound_id) when the destructible object is cut or broken after being thrown. No value means no sound.
+: Sound to [play](../lua-api/audio/index.md#solaudioplay_soundcontext-sound_id) when the destructible object is cut or broken after being thrown. No value means no sound.
 
 `weight` (number, optional)
 : Level of `"lift"` [ability](../lua-api/game.md#gameset_abilityability_name-level) required to lift the object. `0` allows the player to lift the object unconditionally. The special value `-1` means that the object can never be lifted. The default value is `0`
