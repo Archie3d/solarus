@@ -388,8 +388,6 @@ void Destructible::notify_collision(
       && !is_waiting_for_regeneration()
       && !is_regenerating) {
 
-    play_destroy_animation();
-    create_treasure();
     explode();
   }
 }
@@ -488,6 +486,10 @@ bool Destructible::is_waiting_for_regeneration() const {
  */
 void Destructible::explode() {
 
+  if (!is_being_cut) {
+    play_destroy_animation();
+    create_treasure();
+  }
   get_entities().add_entity(std::make_shared<Explosion>(
       "", get_layer(), get_xy(), true
   ));

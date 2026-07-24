@@ -18,6 +18,7 @@
 * Fix `hero:get_ability()` being nil.
 * Fix swim faster not always possible.
 * Fix a bug where path finding movements can stuck entities against obstacles.
+* Fix arrow against an exploding entity performed double event trigger (#1979).
 
 ## Solarus 2.0.5 (2026-08-27)
 
