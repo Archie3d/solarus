@@ -19,6 +19,7 @@
 #include "solarus/audio/AudioContext.h"
 #include "solarus/audio/MusicSystem.h"
 #include "solarus/audio/Sound.h"
+#include "solarus/audio/SoundBuffer.h"
 #include "solarus/core/Arguments.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/PerfCounter.h"
@@ -48,7 +49,7 @@ ResourceProvider* Sound::resource_provider = nullptr;
  * \brief Creates a new Ogg Vorbis sound.
  * \param data The loaded sound data ready to be played.
  */
-Sound::Sound(const SoundBuffer& data):
+Sound::Sound(SoundBuffer& data):
   data(data),
   source(AL_NONE),
   paused_by_script(false),
@@ -67,7 +68,7 @@ Sound::~Sound() {
  * \brief Creates a new Ogg Vorbis sound.
  * \param data The loaded sound data ready to be played.
  */
-SoundPtr Sound::create(const SoundBuffer& data) {
+SoundPtr Sound::create(SoundBuffer& data) {
   Sound* sound = new Sound(data);
   return SoundPtr(sound);
 }
@@ -224,7 +225,9 @@ void Sound::update_device_connection() {
         } else {
           const ALchar* current_device_name = alcGetString(device, SOLARUS_OPENAL_DEVICE_SPECIFIER);
           Logger::info(std::string("Connected to audio device '") + (current_device_name ? current_device_name : "") + "'");
-          //MusicSystem::notify_device_reconnected_all();
+          if (AudioContext::is_initialized()) {
+            AudioContext::notify_device_reconnected_to_all_contexts();
+          }
         }
       }
       if (device == nullptr) {
@@ -242,6 +245,24 @@ void Sound::notify_device_disconnected() {
 
   // All sources and buffers are already destroyed by OpenAL at this point.
   source = AL_NONE;
+}
+
+/**
+ * \brief Notifies this sound that the audio device was reconnected.
+ */
+void Sound::notify_device_reconnected() {
+
+  if (source != AL_NONE) {
+    // This sound was not playing when the device got disconnected.
+    return;
+  }
+
+  // The OpenAL buffer was destroyed together with the device: reload it.
+  data.load();
+
+  // Recreate the source and resume playback (looped sounds keep looping,
+  // one-shot sounds simply restart from the beginning).
+  start();
 }
 
 /**
