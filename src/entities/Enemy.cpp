@@ -852,7 +852,7 @@ void Enemy::update() {
     }
   }
 
-  if (life > 0 && invulnerable && now >= vulnerable_again_date && !being_hurt) {
+  if (life > 0 && invulnerable && vulnerable_again_date != 0 && now >= vulnerable_again_date && !being_hurt) {
     invulnerable = false;
   }
 
@@ -1199,6 +1199,19 @@ bool Enemy::is_in_normal_state() const {
  */
 bool Enemy::is_invulnerable() const {
   return invulnerable;
+}
+
+/**
+ * \brief Sets whether this enemy is temporarily invincible.
+ * \param invincible \c true to make the enemy invincible, \c false to remove invincibility.
+ * \param duration Duration in milliseconds (0 means infinite, default is 500).
+ */
+void Enemy::set_invincible(bool invincible, uint32_t duration) {
+  this->invulnerable = invincible;
+  this->vulnerable_again_date = 0;
+  if (invincible && duration > 0) {
+    this->vulnerable_again_date = System::now_ms() + duration;
+  }
 }
 
 /**
