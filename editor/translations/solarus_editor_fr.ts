@@ -4075,6 +4075,11 @@ Veuillez les corriger dans le tileset.</translation>
         <translation>Nouvel élément</translation>
     </message>
     <message>
+        <location filename="../src/widgets/new_element_dialog.ui" line="56"/>
+        <source>Ownership</source>
+        <translation>Attribution</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <source>License:</source>
         <translation>Licence :</translation>
