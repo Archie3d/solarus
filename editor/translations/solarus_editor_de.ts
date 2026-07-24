@@ -4078,6 +4078,11 @@ Bitte korrigieren Sie dies im Tileset.</translation>
         <translation>Neues Element</translation>
     </message>
     <message>
+        <location filename="../src/widgets/new_element_dialog.ui" line="56"/>
+        <source>Ownership</source>
+        <translation>Urheberschaft</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <source>License:</source>
         <translation>Lizenz:</translation>
