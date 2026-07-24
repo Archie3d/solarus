@@ -84,6 +84,7 @@ class Destructible: public Entity {
     void set_damage_on_enemies(int damage_on_enemies);
 
     // State.
+    void cut();
     void explode();
     bool is_waiting_for_regeneration() const;
 

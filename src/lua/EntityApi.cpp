@@ -633,6 +633,11 @@ void LuaContext::register_entity_module() {
       { "set_damage_on_enemies", destructible_api_set_damage_on_enemies },
       { "get_modified_ground", destructible_api_get_modified_ground },
   };
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    destructible_methods.insert(destructible_methods.end(), {
+        { "cut", destructible_api_cut },
+    });
+  }
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     destructible_methods.insert(destructible_methods.end(), {
         // Available to all entities since 1.6.
@@ -7746,6 +7751,22 @@ int LuaContext::destructible_api_get_modified_ground(lua_State* l) {
 
     push_string(l, enum_to_name(modified_ground));
     return 1;
+  });
+}
+
+/**
+ * \brief Implementation of destructible:cut().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::destructible_api_cut(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Destructible& destructible = *check_destructible(l, 1);
+
+    destructible.cut();
+
+    return 0;
   });
 }
 
