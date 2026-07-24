@@ -389,13 +389,32 @@ Returns the name of the savegame variable where the state of this enemy is store
 Return value (string or `nil`)
 : the name of the variable (or `nil` if the enemy is not saved).
 
-### `enemy:set_invincible()`
+### `enemy:is_invincible()`
+
+Returns whether this enemy is currently invincible.
+
+Return value (boolean)
+: `true` if this enemy is currently invincible.
+
+### `enemy:set_invincible([invincible, [duration]])`
+
+Sets or unsets this enemy temporarily invincible.
+
+When the enemy is invincible, attacks are blocked at the damage level regardless of the enemy's attack reaction table. The default post-hurt invincibility (500 ms) is applied automatically by the engine; call this method in [`enemy:on_hurt()`](#enemyon_hurtattack) to override it.
+
+`invincible` (boolean, optional, default: `true`)
+: `true` to make the enemy invincible, `false` to remove invincibility immediately.
+
+`duration` (number, optional, default: `500`)
+: Duration of the invincibility in milliseconds. Only valid when `invincible` is `true`. Use `0` for unlimited invincibility.
+
+### `enemy:set_no_attack_consequences()`
 
 Makes this enemy ignore all attacks.
 
 Equivalent to calling [`enemy:set_attack_consequence(attack, "ignored")`](#enemyset_attack_consequenceattack-consequence) for each attack.
 
-### `enemy:set_invincible_sprite(sprite)`
+### `enemy:set_no_attack_consequences_sprite(sprite)`
 
 Makes a sprite of this enemy ignore all attacks.
 
@@ -801,3 +820,18 @@ If you don't define this event, the hero is hurt with the predefined behavior as
 !!! note "Note"
 
     If you call [`hero:start_hurt()`](./hero.md#herostart_hurtsource_x-source_y-damage-herostart_hurtsource_entity-source_sprite-damage), you will obtain something equivalent to the default behavior. But if you don't, keep in mind that if the hero can still be hurt after your call, this event will continue to be called while there is a collision with the enemy. To avoid this, see for example [`hero:set_invincible()`](./hero.md#heroset_invincibleinvincible-duration) to make the hero temporarily invincible.
+
+## Deprecated methods of Enemy
+
+### `enemy:set_invincible_sprite(sprite)`
+
+Makes a sprite of this enemy ignore all attacks.
+
+Equivalent to calling [`enemy:set_attack_consequence(sprite, attack, "ignored")`](#enemyset_attack_consequence_spritesprite-attack-consequence) for each attack.
+
+`sprite` ([sprite](../drawable-objects/sprite.md))
+: A sprite of this enemy.
+
+!!! warning "Deprecated"
+
+    This method is deprecated since Solarus 2.1. Use [`enemy:set_no_attack_consequences_sprite()`](#enemyset_no_attack_consequences_spritesprite) instead.

@@ -228,6 +228,7 @@ map{ id = "bugs/971_sol_file_list", description = "#971: sol.file.list()" }
 map{ id = "bugs/983_timer_delay", description = "#983: Allow to change the delay of timers" }
 map{ id = "bugs/988_crash_treasure_dialog", description = "#988: Crash when giving a treasure during a dialog" }
 map{ id = "features/1457_destructible_cut", description = "#1457: Should call cut on destructible entity"}
+map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()"}
 map{ id = "custom_state/can_traverse", description = "state:set_can_traverse()" }
 map{ id = "custom_state/can_traverse_ground", description = "state:get/set_can_traverse_ground" }
 map{ id = "custom_state/carried_object", description = "State with carried object" }
@@ -962,6 +963,8 @@ file{ path = "maps/bugs/988_crash_treasure_dialog.dat", author = "Christopho", l
 file{ path = "maps/bugs/988_crash_treasure_dialog.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/features/1457_destructible_cut.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1457_destructible_cut.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1544_enemy_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1544_enemy_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/custom_state/can_traverse.dat", author = "std::gregwar", license = "CC BY-SA 4.0" }
 file{ path = "maps/custom_state/can_traverse.lua", author = "std::gregwar", license = "GPL v3" }
 file{ path = "maps/custom_state/can_traverse_ground.dat", author = "std::gregwar", license = "CC BY-SA 4.0" }

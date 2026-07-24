@@ -230,6 +230,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1979_destructible_explode_arrow"
   "bugs/2048_reset_from_no_game"
   "features/1457_destructible_cut"
+  "features/1544_enemy_set_invincible"
 )
 
 # Test that should succeed when there are non-fatal errors
