@@ -199,7 +199,7 @@ class Enemy: public Entity {
     void restart();
     bool is_in_normal_state() const;
     bool is_invulnerable() const;
-    void set_invincible(bool invincible, uint32_t duration = 500);
+    void set_invincible(bool invincible, uint32_t duration = 0);
     bool is_being_hurt() const;
     bool is_immobilized() const;
     bool is_killed() const;

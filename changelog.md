@@ -9,7 +9,8 @@
 * Add ability to get and set joypad axes deadzones (#1573).
 * Add `destructible:cut()` method (#1457).
 * Add `enemy:is_invincible()`.
-* Add duration to `enemy:set_invincible()`, old behavior renamed `enemy:set_no_attack_consequences()` (#1544).
+* Add duration to `enemy:set_invincible()` (#1544).
+* Add `enemy:set_no_attack_consequences()`.
 * Deprecated method `enemy:set_invincible_sprite(sprite)` renamed `enemy:set_no_attack_consequences_sprite(sprite)`.
 * Entity collision checks are now performed with multiples of 4 pixels (#1655).
 * Fix ice grounds to be more natural and playable.
