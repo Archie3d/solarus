@@ -701,6 +701,13 @@ void Enemy::set_attack_consequence(
     const ScopedLuaRef& callback) {
 
   attack_reactions[attack].set_general_reaction(reaction, life_lost, callback);
+
+  if (invulnerable && vulnerable_again_date == 0) {
+    // Indefinite invincibility only blocks attacks whose reaction was not
+    // explicitly overridden since: let this override take effect right away.
+    // Timed invincibility (vulnerable_again_date != 0) is left untouched.
+    invulnerable = false;
+  }
 }
 
 /**
@@ -718,6 +725,11 @@ void Enemy::set_attack_consequence_sprite(
     const ScopedLuaRef& callback) {
 
   attack_reactions[attack].set_sprite_reaction(&sprite, reaction, life_lost, callback);
+
+  if (invulnerable && vulnerable_again_date == 0) {
+    // See set_attack_consequence().
+    invulnerable = false;
+  }
 }
 
 /**
@@ -941,7 +953,9 @@ void Enemy::set_suspended(bool suspended) {
   if (!suspended) {
     uint32_t diff = System::now_ms() - get_when_suspended();
     stop_hurt_date += diff;
-    vulnerable_again_date += diff;
+    if (vulnerable_again_date != 0) {
+      vulnerable_again_date += diff;
+    }
     if (can_attack_again_date != 0) {
       can_attack_again_date += diff;
     }
@@ -1204,9 +1218,19 @@ bool Enemy::is_invulnerable() const {
 /**
  * \brief Sets whether this enemy is temporarily invincible.
  * \param invincible \c true to make the enemy invincible, \c false to remove invincibility.
- * \param duration Duration in milliseconds (0 means infinite, default is 500).
+ * \param duration Duration in milliseconds (0 means infinite, and is the default).
  */
 void Enemy::set_invincible(bool invincible, uint32_t duration) {
+
+  if (invincible && duration == 0) {
+    // Indefinite invincibility is equivalent to the historic set_invincible()
+    // (now set_no_attack_consequences()): ignore every attack through the
+    // reaction table, so that set_attack_consequence() calls made afterwards
+    // can still selectively make this enemy vulnerable again to specific
+    // attacks, like quests made before the duration parameter existed.
+    set_no_attack_consequences();
+  }
+
   this->invulnerable = invincible;
   this->vulnerable_again_date = 0;
   if (invincible && duration > 0) {

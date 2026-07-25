@@ -8792,7 +8792,7 @@ int LuaContext::enemy_api_set_invincible(lua_State* l) {
   return state_boundary_handle(l, [&] {
     Enemy& enemy = *check_enemy(l, 1);
     bool invincible = LuaTools::opt_boolean(l, 2, true);
-    uint32_t duration = LuaTools::opt_int(l, 3, 500);
+    uint32_t duration = LuaTools::opt_int(l, 3, 0);
     enemy.set_invincible(invincible, duration);
     return 0;
   });
