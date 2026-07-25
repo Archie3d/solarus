@@ -76,6 +76,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     static bool exists(const std::string& sound_id);
     static void play(const std::string& sound_id);
     static void play_on_map(const std::string& sound_id);
+    static void play_on_game(const std::string& sound_id);
 
     static void initialize(const Arguments& args, ResourceProvider* resource_provider);
     static void quit();
@@ -93,6 +94,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     float get_actual_volume() const;
     void apply_auxiliary_effect_slots();
     void apply_direct_filter();
+    static void play_in_context(const std::string& sound_id, const AudioContext::Identifier& context_id);
     static void update_device_connection();
 
     SoundBuffer& data;                           /**< The loaded sound data. */

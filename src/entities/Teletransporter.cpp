@@ -340,7 +340,10 @@ void Teletransporter::transport_hero(Hero& hero) {
   }
 
   if (!sound_id.empty()) {
-    Sound::play_on_map(sound_id);
+    // Play on the game context rather than the map one: the map is about
+    // to be left (and its audio context stopped) as part of this very
+    // teleportation, which would otherwise cut this sound off.
+    Sound::play_on_game(sound_id);
   }
 
   HeroPtr hero_ptr = std::static_pointer_cast<Hero>(hero.shared_from_this());

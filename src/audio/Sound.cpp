@@ -325,10 +325,11 @@ void Sound::play(const std::string& sound_id) {
 }
 
 /**
- * \brief Starts playing the specified sound on the map audio context.
+ * \brief Starts playing the specified sound in the given built-in audio context.
  * \param sound_id Id of the sound to play. An empty string does nothing.
+ * \param context_id The audio context to play the sound into.
  */
-void Sound::play_on_map(const std::string& sound_id) {
+void Sound::play_in_context(const std::string& sound_id, const AudioContext::Identifier& context_id) {
 
   if (device == nullptr) {
     // Sound might be disabled.
@@ -348,9 +349,31 @@ void Sound::play_on_map(const std::string& sound_id) {
 
   SoundBuffer& buffer = resource_provider->get_sound(sound_id);
   SoundPtr sound = Sound::create(buffer);
-  auto audio_context = AudioContext::get_context(AudioContext::MAP);
-  sound->set_audio_context_id(AudioContext::MAP);
+  auto audio_context = AudioContext::get_context(context_id);
+  sound->set_audio_context_id(context_id);
   audio_context->play_sound(sound);
+}
+
+/**
+ * \brief Starts playing the specified sound on the map audio context.
+ * \param sound_id Id of the sound to play. An empty string does nothing.
+ */
+void Sound::play_on_map(const std::string& sound_id) {
+  play_in_context(sound_id, AudioContext::MAP);
+}
+
+/**
+ * \brief Starts playing the specified sound on the game audio context.
+ *
+ * Unlike play_on_map(), the sound is not stopped when the current map
+ * finishes: only when the game itself finishes. Use this for built-in
+ * sounds that are conceptually tied to the hero or to a transition between
+ * maps rather than to the map being left (e.g. the teletransporter sound),
+ * so they are not cut off by the map teardown they trigger.
+ * \param sound_id Id of the sound to play. An empty string does nothing.
+ */
+void Sound::play_on_game(const std::string& sound_id) {
+  play_in_context(sound_id, AudioContext::GAME);
 }
 
 /**
