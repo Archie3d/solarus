@@ -60,6 +60,7 @@ execute_process(COMMAND xcrun codesign
   --deep
   --options runtime
   --timestamp
+  --entitlements "@CMAKE_CURRENT_SOURCE_DIR@/cmake/macOS/Entitlements.plist"
   --sign "@SOLARUSLAUNCHER_CODESIGN_IDENTITY@"
   "${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@"
   COMMAND_ERROR_IS_FATAL ANY
