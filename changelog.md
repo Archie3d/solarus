@@ -1,6 +1,6 @@
 # Changelog
 
-## Solarus 2.1.0 (In progress)
+## Solarus 2.1.0 (2026-07-27)
 
 * Add audio effects such as reverb, echo, flanger, low pass, high pass...
 * Add getter methods to shop_treasure entities.

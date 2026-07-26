@@ -1,6 +1,6 @@
 # Changelog
 
-## Solarus Editor 2.1.0 (in progress)
+## Solarus Editor 2.1.0 (2026-07-27)
 
 * Add a brush tool to repeat entities along the mouse (#1768).
 * Add menu actions and keyboard shortcuts to zoom in and zoom out (#1844).
