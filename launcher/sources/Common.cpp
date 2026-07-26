@@ -22,6 +22,7 @@ QIcon Common::languageIcon(const QString& langCode) {
     { "en_US", "en.svg" },
     { "fr_FR", "fr.svg" },
     { "de_DE", "de.svg" },
+    { "pt_BR", "pt_BR.svg" },
   };
   const auto svgFileName = mapping.value(langCode);
   return svgFileName.isEmpty() ? QIcon() : QIcon(flagsDirPath + svgFileName);
