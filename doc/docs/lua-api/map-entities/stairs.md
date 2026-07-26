@@ -46,6 +46,20 @@ Returns whether these stairs go from a layer to another layer on the same map or
 Return value (boolean)
 : `true` if the stairs entity is considered inner.
 
+### `stairs:get_subtype()`
+
+Returns this stairs entity subtype. Can be one of the following: `"inside_floor"`, `"spiral_downstairs"`, `"spiral_upstairs"`, `"straight_downstairs"` or `"straight_upstairs"`.
+
+Return value (string)
+: the stairs entity subtype.
+
+### `stairs:set_subtype(subtype)`
+
+Changes the subtype for this stairs entity.
+
+`subtype` (string)
+: the new subtype, can be one of the following: `"inside_floor"`, `"spiral_downstairs"`, `"spiral_upstairs"`, `"straight_downstairs"` or `"straight_upstairs"`.
+
 ## Events inherited from map entity
 
 Events are callback methods automatically called by the engine if you define them.
@@ -58,9 +72,12 @@ See [entity](./index.md#events-of-all-entity-types) to know these events.
 
 The following events are specific to stairs.
 
-### `stairs:on_entered()`
+### `stairs:on_entered(way)`
 
 Called when the [hero](./hero.md) has just entered these stairs.
+
+`way` (string)
+: the way the hero just entered this stairs. Can be `normal` or `reverse`.
 
 ### `stairs:on_exited()`
 

@@ -57,11 +57,32 @@ qt6_add_resources(SOLARUSEDITOR_RESOURCES_RCC
 
 # Translations.
 set(SOLARUSEDITOR_TRANSLATIONS
+  translations/solarus_editor_de.ts
   translations/solarus_editor_es.ts
   translations/solarus_editor_fr.ts
+  translations/solarus_editor_pt_BR.ts
   translations/solarus_editor_zh_CN.ts
   translations/solarus_editor_zh_TW.ts
 )
 qt6_add_translation(SOLARUSEDITOR_TRANSLATIONS_QM
   ${SOLARUSEDITOR_TRANSLATIONS}
 )
+
+# Get Qt base translations (qtbase_*.qm) for the same languages as the editor.
+# These provide translations for Qt's built-in dialogs and widgets.
+# QT6_INSTALL_PREFIX and QT6_INSTALL_TRANSLATIONS are set by Qt6's own CMake
+# config (QtInstallPaths.cmake) when find_package(Qt6Core) is called: some Qt
+# distributions (e.g. Homebrew, where each Qt module is a separate keg) do not
+# keep "translations/" directly under the qmake binary's prefix directory, so
+# deriving the path from the qmake executable location is not reliable.
+set(QT6_TRANSLATIONS_DIR "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_TRANSLATIONS}")
+
+set(SOLARUSEDITOR_QT_TRANSLATIONS)
+foreach(lang es fr pt_BR zh_CN zh_TW)
+  set(qtbase_qm "${QT6_TRANSLATIONS_DIR}/qtbase_${lang}.qm")
+  if(EXISTS "${qtbase_qm}")
+    list(APPEND SOLARUSEDITOR_QT_TRANSLATIONS "${qtbase_qm}")
+  else()
+    message(WARNING "Qt base translation not found: ${qtbase_qm}")
+  endif()
+endforeach()

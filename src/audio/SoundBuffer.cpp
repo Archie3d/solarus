@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include "solarus/audio/ALWrapper.h"
 #include "solarus/audio/Sound.h"
 #include "solarus/audio/SoundBuffer.h"
 #include "solarus/core/Debug.h"
@@ -138,13 +139,7 @@ SoundBuffer::~SoundBuffer() {
   }
 
   if (buffer != AL_NONE) {
-    alDeleteBuffers(1, &buffer);
-    ALenum error = alGetError();
-    if (error != AL_NO_ERROR) {
-      std::ostringstream oss;
-      oss << "Failed to delete audio buffer for sound '" << id << "': error " << std::hex << error;
-      Debug::error(oss.str());
-    }
+    ALWrapper::delete_buffers(1, &buffer, get_id());
   }
 }
 
@@ -184,13 +179,6 @@ void SoundBuffer::load() {
     return;
   }
 
-  ALenum error = alGetError();
-  if (error != AL_NO_ERROR) {
-    std::ostringstream oss;
-    oss << "Previous audio error not cleaned in SoundBuffer::load(): " << std::hex << error;
-    Debug::error(oss.str());
-  }
-
   std::string file_name = std::string("sounds/" + id);
   if (id.find(".") == std::string::npos) {
     file_name += ".ogg";
@@ -200,6 +188,12 @@ void SoundBuffer::load() {
   buffer = decode_file(file_name);
 
   // buffer is now AL_NONE if there was an error.
+  // Ensure any OpenAL error generated during decode_file() is consumed here.
+  // This is critical because load() may be called from the background preloader
+  // thread, and a lingering error would be picked up by the main thread's
+  // check_openal_clean_state() in Sound::start(), causing sounds to silently fail.
+  alGetError();
+
   loaded = true;
 }
 
@@ -292,26 +286,15 @@ ALuint SoundBuffer::decode_file(const std::string& file_name) {
       while (bytes_read > 0);
 
       // copy the samples into an OpenAL buffer
-      alGenBuffers(1, &buffer);
-      ALenum error = alGetError();
-      if (error != AL_NO_ERROR) {
-        std::ostringstream oss;
-        oss << "Failed to generate audio buffer for sound file '" << file_name << "': error " << std::hex << error;
-        Debug::error(oss.str());
-      }
-      alBufferData(buffer,
-          format,
-          reinterpret_cast<ALshort*>(samples.data()),
-          ALsizei(samples.size()),
-          sample_rate);
-      if (error != AL_NO_ERROR) {
-        std::ostringstream oss;
-        oss << "Cannot copy the sound samples of '"
-            << file_name << "' into buffer " << buffer
-            << ": error " << std::hex << error;
-        Debug::error(oss.str());
-        buffer = AL_NONE;
-      }
+      ALWrapper::generate_buffers(1, &buffer, get_id());
+      ALWrapper::set_buffer_data(
+        buffer,
+        format,
+        reinterpret_cast<ALshort*>(samples.data()),
+        ALsizei(samples.size()),
+        sample_rate,
+        get_id()
+      );
     }
     ov_clear(&file);
   }

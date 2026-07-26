@@ -19,43 +19,11 @@
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/MainLoop.h"
 #include "solarus/core/ResourceProvider.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
+#include "solarus/lua/LuaTools.h"
 
 namespace Solarus {
-
-/**
- * Name of the Lua table representing the music module.
- */
-const std::string LuaContext::music_module_name = "sol.music";
-
-void LuaContext::register_music_module() {
-  // Functions of sol.music.
-  const std::vector<luaL_Reg> functions = {
-    { "create", music_api_create },
-  };
-
-  // Methods of the music type.
-  const std::vector<luaL_Reg> methods = {
-    { "play", music_api_play },
-    { "stop", music_api_stop },
-    { "is_paused", music_api_is_paused },
-    { "set_paused", music_api_set_paused },
-    { "get_volume", music_api_get_volume },
-    { "set_volume", music_api_set_volume },
-    { "get_channel_volume", music_api_get_channel_volume },
-    { "set_channel_volume", music_api_set_channel_volume },
-    { "get_channel_pan", music_api_get_channel_pan },
-    { "set_channel_pan", music_api_set_channel_pan },
-  };
-
-  const std::vector<luaL_Reg> metamethods = {
-    { "__gc", userdata_meta_gc },
-    { "__newindex", userdata_meta_newindex_as_table },
-    { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(music_module_name, functions, methods, metamethods);
-}
 
 /**
  * \brief Returns whether a value is a userdata of type sound.
@@ -92,16 +60,37 @@ void LuaContext::push_music(lua_State* l, Music& music) {
 /**
  * \brief Implementation of sol.music.create().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The created music object
  */
-int LuaContext::music_api_create(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    const std::string& music_id = LuaTools::check_string(l, 1);
-    MusicPtr music = Music::create(music_id);
-    MusicSystem::add_music(music);
-    push_music(l, *music);
-    return 1;
-  });
+static MusicPtr create(lua_State* l) {
+  bool use_default_audio_context = true;
+  auto audio_context_id = AudioContext::Identifier::MAIN;
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    // Check the presence of a context passed as first argument
+    if (LuaContext::is_main(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::MAIN;
+    } else if (LuaContext::is_game(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::GAME;
+    } else if (LuaContext::is_map(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::MAP;
+    }
+  }
+  
+  if (use_default_audio_context) {
+    // Push the main context in the first argument
+    LuaContext::push_main(l);
+    lua_insert(l, 1);
+  }
+
+  const std::string& music_id = LuaTools::check_string(l, 2);
+  MusicPtr music = Music::create(music_id);
+  music->set_audio_context_id(audio_context_id);
+  
+  return music;
 }
 
 /**
@@ -109,14 +98,11 @@ int LuaContext::music_api_create(lua_State* l) {
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
  */
-int LuaContext::music_api_play(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    music.start();
-
-    return 0;
-  });
+static void play(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  auto audio_context_id = music->get_audio_context_id();
+  auto audio_context = AudioContext::get_context(audio_context_id);
+  audio_context->play_music(music);
 }
 
 /**
@@ -124,14 +110,11 @@ int LuaContext::music_api_play(lua_State* l) {
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
  */
-int LuaContext::music_api_stop(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    music.stop();
-
-    return 0;
-  });
+static void stop(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  auto audio_context_id = music->get_audio_context_id();
+  auto audio_context = AudioContext::get_context(audio_context_id);
+  audio_context->stop_music(music);
 }
 
 /**
@@ -139,132 +122,117 @@ int LuaContext::music_api_stop(lua_State* l) {
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
  */
-int LuaContext::music_api_is_paused(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    lua_pushboolean(l, music.is_paused());
-
-    return 1;
-  });
+static bool is_paused(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  return music->is_paused();
 }
 
 /**
  * \brief Implementation of music:set_paused().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::music_api_set_paused(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    bool paused = LuaTools::check_boolean(l, 2);
-    music.set_paused(paused);
-
-    return 0;
-  });
+static void set_paused(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  bool paused = LuaTools::check_boolean(l, 2);
+  music->set_paused(paused);
 }
 
 /**
  * \brief Implementation of music:get_volume().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The volume
  */
-int LuaContext::music_api_get_volume(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-
-    lua_pushinteger(l, music.get_volume());
-
-    return 1;
-  });
+static int get_volume(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  return music->get_volume();
 }
 
 /**
  * \brief Implementation of music:set_volume().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::music_api_set_volume(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    int volume = LuaTools::check_int(l, 2);
-
-    music.set_volume(volume);
-
-    return 0;
-  });
+static void set_volume(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  int volume = LuaTools::check_int(l, 2);
+  music->set_volume(volume);
 }
 
 /**
  * \brief Implementation of music:get_channel_volume).
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The channel volume
  */
-int LuaContext::music_api_get_channel_volume(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    int channel_index = LuaTools::check_int(l, 2);
-
-    lua_pushinteger(l, music.get_channel_volume(channel_index));
-
-    return 1;
-  });
+static int get_channel_volume(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  int channel_index = LuaTools::check_int(l, 2);
+  return music->get_channel_volume(channel_index);
 }
 
 /**
  * \brief Implementation of music:set_channel_volume().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::music_api_set_channel_volume(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    int channel_index = LuaTools::check_int(l, 2);
-    int pan = LuaTools::check_int(l, 3);
-
-    music.set_channel_volume(channel_index, pan);
-
-    return 0;
-  });
+static void set_channel_volume(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  int channel_index = LuaTools::check_int(l, 2);
+  int pan = LuaTools::check_int(l, 3);
+  music->set_channel_volume(channel_index, pan);
 }
 
 /**
  * \brief Implementation of music:get_channel_pan().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The channel pan
  */
-int LuaContext::music_api_get_channel_pan(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    int channel_index = LuaTools::check_int(l, 2);
-
-    lua_pushinteger(l, music.get_channel_pan(channel_index));
-
-    return 1;
-  });
+static int get_channel_pan(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  int channel_index = LuaTools::check_int(l, 2);
+  return music->get_channel_pan(channel_index);
 }
 
 /**
  * \brief Implementation of music:set_channel_pan().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::music_api_set_channel_pan(lua_State* l) {
+static void set_channel_pan(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  int channel_index = LuaTools::check_int(l, 2);
+  int pan = LuaTools::check_int(l, 3);
+  music->set_channel_pan(channel_index, pan);
+}
 
-  return state_boundary_handle(l, [&] {
-    Music& music = *check_music(l, 1);
-    int channel_index = LuaTools::check_int(l, 2);
-    int pan = LuaTools::check_int(l, 3);
+/**
+ * Name of the Lua table representing the music module.
+ */
+const std::string LuaContext::music_module_name = "sol.music";
 
-    music.set_channel_pan(channel_index, pan);
+void LuaContext::register_music_module() {
+  // Functions of sol.music.
+  const std::vector<luaL_Reg> functions = {
+    { "create", LUA_TO_C_BIND(create) },
+  };
 
-    return 0;
-  });
+  // Methods of the music type.
+  const std::vector<luaL_Reg> methods = {
+    { "play", LUA_TO_C_BIND(play) },
+    { "stop", LUA_TO_C_BIND(stop) },
+    { "is_paused", LUA_TO_C_BIND(is_paused) },
+    { "set_paused", LUA_TO_C_BIND(set_paused) },
+    { "get_volume", LUA_TO_C_BIND(get_volume) },
+    { "set_volume", LUA_TO_C_BIND(set_volume) },
+    { "get_channel_volume", LUA_TO_C_BIND(get_channel_volume) },
+    { "set_channel_volume", LUA_TO_C_BIND(set_channel_volume) },
+    { "get_channel_pan", LUA_TO_C_BIND(get_channel_pan) },
+    { "set_channel_pan", LUA_TO_C_BIND(set_channel_pan) },
+  };
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(music_module_name, functions, methods, metamethods);
 }
 
 }

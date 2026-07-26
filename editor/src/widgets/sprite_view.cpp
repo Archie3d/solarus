@@ -196,7 +196,7 @@ void SpriteView::zoom_in() {
     return;
   }
 
-  view_settings->set_zoom(view_settings->get_zoom() * 2.0);
+  view_settings->zoom_in();
 }
 
 /**
@@ -212,7 +212,7 @@ void SpriteView::zoom_out() {
     return;
   }
 
-  view_settings->set_zoom(view_settings->get_zoom() / 2.0);
+  view_settings->zoom_out();
 }
 
 /**

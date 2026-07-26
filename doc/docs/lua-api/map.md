@@ -283,7 +283,7 @@ It is your responsability to make sure that the new tileset is be compatible wit
 
 Returns the name of the music associated to this map.
 
-This is the music to play when the map starts, as specified in the map file. It may be different from the music currently being played. To get the music currently being played, see [`sol.audio.get_music()`](./audio/index.md#solaudioplay_musicmusic_id-action).
+This is the music to play when the map starts, as specified in the map file. It may be different from the music currently being played. To get the music currently being played, see [`sol.audio.get_music()`](./audio/index.md#solaudioget_musiccontext).
 
 Return value (string or `nil`)
 : Name of the music of this map, relative to the `musics` directory and without extension. It can also be the special value `"same"` if the map specifies to keep the music unchanged, or `nil`. If the map specifies to play no music.
@@ -395,7 +395,7 @@ Inverts the configuration of [crystal blocks](./map-entities/crystal-block.md).
 
 ### `map:open_doors(prefix)`
 
-Opens the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_open"` [sound](./audio/index.md#solaudioplay_soundsound_id).
+Opens the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_open"` [sound](./audio/index.md#solaudioplay_soundcontext-sound_id).
 
 Opening a door may be more complex than just modifying a single [door entity](./map-entities/door.md). Indeed, there is often a corresponding door is the adjacent room that you also want to open (that corresponding door is another [entity](./map-entities/index.md)). Name both doors with the same prefix, and you can use this function to open both of them.
 
@@ -410,7 +410,7 @@ Furthermore, you sometimes want [dynamic tiles](./map-entities/dynamic-tile.md) 
 
 ### `map:close_doors(prefix)`
 
-Closes the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_closed"` [sound](./audio/index.md#solaudioplay_soundsound_id).
+Closes the [doors](./map-entities/door.md) whose name starts with the specified prefix, enables or disables relative [dynamic tiles](./map-entities/dynamic-tile.md) accordingly and plays the `"door_closed"` [sound](./audio/index.md#solaudioplay_soundcontext-sound_id).
 
 Closing a door may be more complex than just modifying a single [door entity](./map-entities/door.md). Indeed, there is often a corresponding door is the adjacent room that you also want to open (that corresponding door is another [entity](./map-entities/index.md)). Name both doors with the same prefix, and you can use this function to close both of them.
 
@@ -722,7 +722,7 @@ Creates an entity of type [teletransporter](./map-entities/teletransporter.md) o
     : Id of the animation set of a [sprite](./drawable-objects/sprite.md) to create for the teletransporter. No value means no sprite (the teletransporter will then be invisible).
 
     `sound` (string, optional)
-    : Sound to [play](./audio/index.md#solaudioplay_soundsound_id) when the [hero](./map-entities/hero.md) uses the teletransporter. No value means no sound.
+    : Sound to [play](./audio/index.md#solaudioplay_soundcontext-sound_id) when the [hero](./map-entities/hero.md) uses the teletransporter. No value means no sound.
 
     `transition` (string, optional, default: `"fade"`)
     : Style of transition to play when the hero uses the teletransporter. Must be one of:
@@ -815,7 +815,7 @@ Creates an entity of type [destructible object](./map-entities/destructible.md) 
     : Name of the animation set of a [sprite](./drawable-objects/sprite.md) to create for the destructible object.
 
     `destruction_sound` (string, optional)
-    : Sound to [play](./audio/index.md#solaudioplay_soundsound_id) when the destructible object is cut or broken after being thrown. No value means no sound.
+    : Sound to [play](./audio/index.md#solaudioplay_soundcontext-sound_id) when the destructible object is cut or broken after being thrown. No value means no sound.
 
     `weight` (number, optional, default: `0`)
     : Level of `"lift"` [ability](./game.md#gameget_abilityability_name) required to lift the object. `0` allows the player to lift the object unconditionally. The special value `-1` means that the object can never be lifted.
@@ -1698,6 +1698,90 @@ Creates an entity of type [custom entity](./map-entities/custom-entity.md) on th
 
 Return value ([custom entity](./map-entities/custom-entity.md))
 : The custom entity created.
+
+### `map:add_audio_effect(effect, ...)`
+
+Adds an audio effect applied to sounds and musics played in the audio context of this map.
+
+Only one effect of each kind can be active in this context at the same time. Generates a Lua error if this exact effect is already active (use [`map:set_audio_effect()`](#mapset_audio_effecteffect) to change its parameters instead), or if the parameters are invalid.
+
+`effect` (string)
+: Name of the audio effect to add. Must be one of:
+
+    - `"reverb"`: makes the sound reflect as if played in a large or enclosed physical space.
+    - `"chorus"`: thickens the sound by layering slightly delayed and detuned copies of it.
+    - `"echo"`: adds one or more distinct, repeating reflections of the sound.
+    - `"flanger"`: sweeps a short, moving delay through the sound for a "jet swoosh" effect.
+    - `"low_pass"`: attenuates high frequencies, muffling the sound.
+    - `"high_pass"`: attenuates low frequencies, thinning the sound.
+
+The extra parameters after `effect` depend on its value:
+
+- `"reverb"`:
+
+    `preset` (string)
+    : Name of a reverb preset. Must be one of `"arena"`, `"auditorium"`, `"bathroom"`, `"cave"`, `"chapel"`, `"city"`, `"forest"`, `"hallway"`, `"hangar"`, `"icepalace"`, `"mountains"`, `"quarry"`, `"sewerpipe"`, `"smallwaterroom"`.
+
+- `"chorus"`:
+
+    `preset` (string)
+    : Name of a chorus preset. Must be one of `"ensemble"`, `"heavy"`, `"light"`, `"standard"`, `"vibrato"`.
+
+- `"echo"`:
+
+    `preset` (string)
+    : Name of an echo preset. Must be one of:
+
+        - `"close"`: a single, quiet, quick repeat.
+        - `"hall"`: a few clear, evenly spaced repeats.
+        - `"cave"`: denser, more muffled repeats.
+        - `"canyon"`: long, wide, ringing repeats.
+
+- `"flanger"`:
+
+    `preset` (string)
+    : Name of a flanger preset. Must be one of:
+
+        - `"subtle"`: a light shimmer, barely noticeable.
+        - `"classic"`: the recognizable "jet swoosh" sound.
+        - `"metallic"`: a deep, harsh, robotic-sounding sweep.
+
+- `"low_pass"`:
+
+    `gain` (number, optional, default: `1.0`)
+    : Overall volume factor of the filtered sound, between `0.0` and `1.0`.
+
+    `gainhf` (number, optional, default: `1.0`)
+    : Volume factor of high frequencies, between `0.0` and `1.0`. Lower values muffle the sound more.
+
+- `"high_pass"`:
+
+    `gain` (number, optional, default: `1.0`)
+    : Overall volume factor of the filtered sound, between `0.0` and `1.0`.
+
+    `gainlf` (number, optional, default: `1.0`)
+    : Volume factor of low frequencies, between `0.0` and `1.0`. Lower values thin the sound more.
+
+!!! note "Note"
+
+    By default, only the built-in sound effects triggered by the map itself (footsteps, sword, enemies, etc.) play in this map's audio context. A sound or music created from Lua only belongs to it if you pass this map as its context, e.g. `sol.sound.create(map, sound_id)`, `sol.music.create(map, music_id)` or [`sol.audio.play_sound(map, sound_id)`](./audio/index.md#solaudioplay_soundcontext-sound_id). Sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), play in the global context of [`sol.main`](./general-features.md#solmainadd_audio_effecteffect) instead.
+
+### `map:set_audio_effect(effect, ...)`
+
+Changes the parameters of an audio effect already active on this map.
+
+`effect` and the following parameters are the same as in [`map:add_audio_effect()`](#mapadd_audio_effecteffect). If this effect is not currently active on the map, this function does nothing.
+
+### `map:remove_audio_effect(effect)`
+
+Removes an audio effect previously added to this map with [`map:add_audio_effect()`](#mapadd_audio_effecteffect). Does nothing if this effect was not active.
+
+`effect` (string)
+: Name of the audio effect to remove. See [`map:add_audio_effect()`](#mapadd_audio_effecteffect) for the list of valid values.
+
+### `map:remove_all_audio_effects()`
+
+Removes all audio effects currently active on this map.
 
 ## Events of the type `map`
 

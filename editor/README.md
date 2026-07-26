@@ -23,7 +23,7 @@ This software is written in C++ with Qt.
 
 To build Solarus Editor, you need:
 
-- A C++ compiler with support of C++11 (gcc 4.8 and clang 3.4 are okay).
+- A C++ compiler with support of C++17 (gcc 4.8 and clang 3.4 are okay).
 - CMake 3.10 or greater.
 - Solarus and its dependencies:
   - SDL2 (2.0.18 or greater)

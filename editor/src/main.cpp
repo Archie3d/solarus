@@ -29,6 +29,7 @@
 #include <QApplication>
 #include <QLibraryInfo>
 #include <QStyleFactory>
+#include <QSurfaceFormat>
 #include <QTranslator>
 #include <QIcon>
 #include <QPixmap>
@@ -60,6 +61,28 @@ void setup_application_information() {
   // Set desktop filename so that the QtWayland backend will report the correct AppID
   // based on this and make the launcher icon and startup notification work.
   QGuiApplication::setDesktopFileName(SOLARUSEDITOR_APP_ID);
+
+  // Set the default OpenGL surface format before the QApplication and the
+  // main window are created. The shader editor's preview is a QOpenGLWidget,
+  // created lazily the first time a shader is opened. If no default format
+  // is set here, Qt has to promote the already-shown, already-native
+  // top-level window to a GL-composition-capable one at that point, which
+  // on X11 (typically noticeable on Linux, especially under virtualized
+  // OpenGL drivers such as VirtualBox's) forces the window's native handle
+  // to be destroyed and recreated, causing a visible close/reopen flicker
+  // and a stale first frame in the preview.
+  QSurfaceFormat format;
+  format.setProfile(QSurfaceFormat::CoreProfile);
+#ifdef SOLARUSEDITOR_DEBUG_GL
+  format.setMajorVersion(3);
+  format.setMinorVersion(2);
+  format.setOption(QSurfaceFormat::DebugContext);
+#endif
+  QSurfaceFormat::setDefaultFormat(format);
+
+  // Let all QOpenGLWidgets in the process share a single context, so that
+  // reparenting or top-level native window changes never invalidate it.
+  QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 }
 
 
@@ -157,6 +180,19 @@ int run_editor_gui(int argc, char* argv[]) {
   // Choose an appropriate initial window size and position.
   window.initialize_geometry_on_screen();
 
+  // Show the (still empty) main window before restoring any quest/tabs.
+  // If a shader tab happens to be restored as the active one, this
+  // ensures its QOpenGLWidget preview is added to the window *after* the
+  // window has already displayed its first frame, exactly like when a
+  // shader is opened manually during a normal session. Restoring tabs
+  // (in particular a shader tab) before the window's first show can
+  // otherwise make that widget part of the window's very first composited
+  // frame, which on X11 (especially under virtualized OpenGL drivers,
+  // e.g. VirtualBox) can leave the shader preview showing a glitched
+  // first frame that doesn't self-correct until something else forces a
+  // repaint.
+  window.show();
+
   // Determine the quest and files to open,
   // from the command line or from recent files.
   QString quest_path;
@@ -210,8 +246,6 @@ int run_editor_gui(int argc, char* argv[]) {
   if (!open_success) {
     window.open_welcome();
   }
-
-  window.show();
 
   return application.exec();
 }

@@ -119,7 +119,7 @@ void Hero::StairsState::start(const State* previous_state) {
   }
   hero.set_movement(movement);
 
-  stairs->notify_entered();
+  stairs->notify_entered(way);
 }
 
 /**

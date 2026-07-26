@@ -40,6 +40,7 @@ public:
   MapView& get_map_view();
 
   void save() override;
+  void tool_changed(Tool tool) override;
   bool can_cut() const override;
   void cut() override;
   bool can_copy() const override;
@@ -114,7 +115,7 @@ private slots:
   void bring_entities_to_back_requested(const EntityIndexes& indexes);
   void set_entities_locked_requested(const EntityIndexes& indexes, bool locked);
   void set_entities_grouped_requested(const EntityIndexes& indexes, bool grouped);
-  void add_entities_requested(AddableEntities& entities, bool replace_selection);
+  void add_entities_requested(AddableEntities& entities, bool replace_selection, bool allow_merge_to_previous);
   void remove_entities_requested(const EntityIndexes& indexes);
   void generate_borders_requested(const EntityIndexes& indexes);
   void map_side_resized(int pos, int index);
@@ -143,12 +144,12 @@ private:
       const QString& name_after
   );
 
-  Ui::MapEditor ui;                         /**< The map editor widgets. */
-  QString map_id;                           /**< Id of the map being edited. */
-  MapModel* map;                            /**< Map model being edited. */
-  QToolBar* entity_creation_toolbar;        /**< Toolbar allowing to add each type of entity. */
-  QStatusBar* status_bar;                   /**< Status bar with information about the map view. */
-  ViewSettings tileset_view_settings;       /**< What is shown and how in the tileset view. */
+  Ui::MapEditor ui;                                   /**< The map editor widgets. */
+  QString map_id;                                     /**< Id of the map being edited. */
+  MapModel* map = nullptr;                            /**< Map model being edited. */
+  QToolBar* entity_creation_toolbar = nullptr;        /**< Toolbar allowing to add each type of entity. */
+  QStatusBar* status_bar = nullptr;                   /**< Status bar with information about the map view. */
+  ViewSettings tileset_view_settings;                 /**< What is shown and how in the tileset view. */
 };
 
 }

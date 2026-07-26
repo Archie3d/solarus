@@ -56,6 +56,7 @@
 #include "solarus/hero/HurtState.h"
 #include "solarus/hero/JumpingState.h"
 #include "solarus/hero/LiftingState.h"
+#include "solarus/hero/PlayerMovementState.h"
 #include "solarus/hero/PlungingState.h"
 #include "solarus/hero/PullingState.h"
 #include "solarus/hero/PushingState.h"
@@ -76,6 +77,14 @@
 #include <sstream>
 
 namespace Solarus {
+
+// Ice physics constants.
+// Acceleration when the player presses a direction on ice (pixels/second^2).
+constexpr double ICE_ACCELERATION = 60.0;
+// Deceleration when the player releases a direction on ice (pixels/second^2).
+constexpr double ICE_DECELERATION = 60.0;
+// Velocity threshold below which ice speed is clamped to zero (pixels/second).
+constexpr double ICE_VELOCITY_EPSILON = 0.5;
 
 namespace {
 
@@ -129,12 +138,17 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   spin_attack_release_sound_id("sword_spin_attack_release"),
   victory_sound_id("victory"),
   swimming_speed(44),
+  can_swim_faster(true),
   last_solid_ground_coords(0, 0),
   last_solid_ground_layer(0),
   target_solid_ground_callback(),
   next_ground_date(0),
-  next_ice_date(0),
-  ice_movement_direction8(0),
+  ice_velocity_x(0.0),
+  ice_velocity_y(0.0),
+  ice_remainder_x(0.0),
+  ice_remainder_y(0.0),
+  on_ice(false),
+  ice_last_update_ns(0),
   equipment(equipment),
   push_delay(800)
 {
@@ -305,7 +319,18 @@ void Hero::update_commands_effects() {
  */
 void Hero::update_ground_effects() {
 
-  // see if it's time to do something (depending on the ground)
+  // Ice physics runs every frame, independent of the ground date timer.
+  if (get_ground_below() == Ground::ICE && !get_state()->can_avoid_ice()) {
+    if (!on_ice) {
+      // The hero is on ice but ice physics was not started yet.
+      // This happens when a state that avoids ice (e.g. PushingState)
+      // ends while standing on ice ground.
+      start_ice();
+    }
+    update_ice();
+  }
+
+  // Timer-based ground effects (sounds, hole attraction).
   uint32_t now = System::now_ms();
   if (now >= next_ground_date) {
 
@@ -342,72 +367,318 @@ void Hero::update_ground_effects() {
           apply_additional_ground_movement();
         }
       }
-      else if (ground == Ground::ICE) {
-
-        // Slide on ice.
-        if (!get_state()->can_avoid_ice()) {
-          apply_additional_ground_movement();
-        }
-
-        next_ground_date = now + 30;
-
-        if (now >= next_ice_date) {
-          // Time to update the additional movement.
-          update_ice();
-          ice_movement_direction8 = get_wanted_movement_direction8();
-        }
-      }
     }
   }
 }
 
 /**
- * \brief Updates the additional movement applied when the hero is on ice ground.
+ * \brief Updates the ice physics simulation.
+ *
+ * Called every frame when the hero is on ice ground.
+ * Uses independent X and Y floating-point velocities with acceleration
+ * and deceleration for smooth ALttP-style ice sliding.
+ *
+ * When the player presses a direction, that axis accelerates at ICE_ACCELERATION.
+ * When the player releases a direction, that axis decelerates at ICE_DECELERATION.
+ * The velocity magnitude is clamped to normal_walking_speed.
+ * Sub-pixel remainders are accumulated for precision.
  */
 void Hero::update_ice() {
 
-  uint32_t now = System::now_ms();
-  int wanted_movement_direction8 = get_wanted_movement_direction8();
-  if (wanted_movement_direction8 == -1) {
-    // The player wants to stop.
-    if (ice_movement_direction8 == -1) {
-      // And he does for a while so stop.
-      ground_dxy = { 0, 0 };
-      next_ice_date = now + 300;
-    }
-    else {
-      // But he was just moving on ice: continue the ice movement.
-      ground_dxy = direction_to_xy_move(ice_movement_direction8) * 2;
-      next_ice_date = now + 300;
+  uint64_t now_ns = System::now_ns();
+  if (ice_last_update_ns == 0) {
+    ice_last_update_ns = now_ns;
+    return;
+  }
+
+  // Compute delta time in seconds.
+  double dt = static_cast<double>(now_ns - ice_last_update_ns) / 1000000000.0;
+  ice_last_update_ns = now_ns;
+
+  // Clamp dt to prevent physics explosion after pause/lag.
+  if (dt > 0.1) {
+    dt = 0.1;
+  }
+  if (dt <= 0.0) {
+    return;
+  }
+
+  double max_speed = static_cast<double>(normal_walking_speed);
+
+  // Get player input as a 2D unit vector.
+  auto [norm, ang] = get_controls()->get_wanted_polar();
+  double input_x = 0.0;
+  double input_y = 0.0;
+  if (norm > 1e-3) {
+    input_x = std::cos(ang);
+    input_y = -std::sin(ang);  // Y is inverted (screen coords: down is positive).
+
+    // Update sprite facing direction from player input.
+    // Convert the angle to a direction8 and then to a 4-direction for sprites.
+    int direction8 = static_cast<int>((Geometry::radians_to_degrees(ang) + 360.0) / 45.0) % 8;
+    int direction4 = sprites->get_animation_direction(direction8, direction8);
+    if (direction4 != -1 && direction4 != sprites->get_animation_direction()) {
+      sprites->set_animation_direction(direction4);
     }
   }
-  else {
-    // The player wants to move.
-    if (ice_movement_direction8 == -1) {
-      // But he was not just moving on ice: resist to the wanted movement.
-      ground_dxy = direction_to_xy_move((wanted_movement_direction8 + 4) % 8);
-      next_ice_date = now + 300;
+
+  // X axis: accelerate or decelerate.
+  if (std::abs(input_x) > 1e-3) {
+    ice_velocity_x += input_x * ICE_ACCELERATION * dt;
+  } else {
+    if (ice_velocity_x > 0.0) {
+      ice_velocity_x -= ICE_DECELERATION * dt;
+      if (ice_velocity_x < 0.0) ice_velocity_x = 0.0;
+    } else if (ice_velocity_x < 0.0) {
+      ice_velocity_x += ICE_DECELERATION * dt;
+      if (ice_velocity_x > 0.0) ice_velocity_x = 0.0;
     }
-    else if (ice_movement_direction8 != wanted_movement_direction8) {
-      // He changed his direction: continue the ice movement strongly.
-      ground_dxy = direction_to_xy_move(ice_movement_direction8) * 2;
-      next_ice_date = now + 300;
+  }
+
+  // Y axis: accelerate or decelerate.
+  if (std::abs(input_y) > 1e-3) {
+    ice_velocity_y += input_y * ICE_ACCELERATION * dt;
+  } else {
+    if (ice_velocity_y > 0.0) {
+      ice_velocity_y -= ICE_DECELERATION * dt;
+      if (ice_velocity_y < 0.0) ice_velocity_y = 0.0;
+    } else if (ice_velocity_y < 0.0) {
+      ice_velocity_y += ICE_DECELERATION * dt;
+      if (ice_velocity_y > 0.0) ice_velocity_y = 0.0;
     }
-    else {
-      // He continues in the same direction.
-      ground_dxy = direction_to_xy_move(wanted_movement_direction8);
-      next_ice_date = now + 300;
+  }
+
+  // Clamp velocity magnitude to max_speed.
+  double speed_sq = ice_velocity_x * ice_velocity_x + ice_velocity_y * ice_velocity_y;
+  if (speed_sq > max_speed * max_speed) {
+    double scale = max_speed / std::sqrt(speed_sq);
+    ice_velocity_x *= scale;
+    ice_velocity_y *= scale;
+  }
+
+  // Epsilon clamp: stop tiny drift when no input.
+  if (std::abs(ice_velocity_x) < ICE_VELOCITY_EPSILON && std::abs(input_x) < 1e-3) {
+    ice_velocity_x = 0.0;
+  }
+  if (std::abs(ice_velocity_y) < ICE_VELOCITY_EPSILON && std::abs(input_y) < 1e-3) {
+    ice_velocity_y = 0.0;
+  }
+
+  // Convert velocity to pixel displacement this frame.
+  double move_x = ice_velocity_x * dt + ice_remainder_x;
+  double move_y = ice_velocity_y * dt + ice_remainder_y;
+
+  // Truncate toward zero to get integer pixels.
+  int pixel_dx = (move_x >= 0.0)
+      ? static_cast<int>(std::floor(move_x))
+      : static_cast<int>(std::ceil(move_x));
+  int pixel_dy = (move_y >= 0.0)
+      ? static_cast<int>(std::floor(move_y))
+      : static_cast<int>(std::ceil(move_y));
+
+  // Store remainder for next frame.
+  ice_remainder_x = move_x - static_cast<double>(pixel_dx);
+  ice_remainder_y = move_y - static_cast<double>(pixel_dy);
+
+  // Apply movement with collision detection.
+  if (pixel_dx != 0 || pixel_dy != 0) {
+    apply_ice_movement(pixel_dx, pixel_dy);
+  }
+
+  // Update sprite animation based on ice velocity.
+  // Guard: apply_ice_movement may have moved the hero off ice,
+  // triggering stop_ice_movement() mid-frame. Don't override animations
+  // that were already restored to normal by the ground transition.
+  if (!on_ice) {
+    return;
+  }
+
+  // Notify the current state every frame when the hero is pressing into
+  // an obstacle, so that FreeState can manage the push timer.
+  // On normal ground, StraightMovement does this automatically.  On ice,
+  // PlayerMovement has zero speed and never fires notify_obstacle_reached(),
+  // so we must do it here.
+  if (norm > 1e-3) {
+    int face_dx = (input_x >  0.5) ?  1 : (input_x < -0.5) ? -1 : 0;
+    int face_dy = (input_y >  0.5) ?  1 : (input_y < -0.5) ? -1 : 0;
+    if (face_dx != 0 || face_dy != 0) {
+      Rectangle test_box = get_bounding_box();
+      test_box.add_xy(face_dx, face_dy);
+      if (get_map().test_collision_with_obstacles(get_layer(), test_box, *this)) {
+        notify_obstacle_reached();
+      }
+    }
+  }
+
+  // Use the state's animation methods so carrying/sword-loading states
+  // pick the right animation variant.
+  bool sliding = (std::abs(ice_velocity_x) > ICE_VELOCITY_EPSILON ||
+                  std::abs(ice_velocity_y) > ICE_VELOCITY_EPSILON);
+  bool currently_walking = sprites->is_walking();
+
+  auto* pms = dynamic_cast<PlayerMovementState*>(get_state().get());
+  if (pms != nullptr) {
+    if (sliding && !currently_walking) {
+      pms->set_animation_walking();
+    }
+    else if (!sliding && currently_walking) {
+      pms->set_animation_stopped();
     }
   }
 }
 
 /**
- * \brief Stops the additional movement applied when the hero is on ice ground.
+ * \brief Stops the ice physics and restores normal hero control.
  */
 void Hero::stop_ice_movement() {
 
-  ice_movement_direction8 = 0;
-  ground_dxy = { 0, 0 };
+  if (!on_ice) {
+    return;
+  }
+  on_ice = false;
+  ice_velocity_x = 0.0;
+  ice_velocity_y = 0.0;
+  ice_remainder_x = 0.0;
+  ice_remainder_y = 0.0;
+  ice_last_update_ns = 0;
+
+  // Restore normal walking speed so PlayerMovement takes back control.
+  set_walking_speed(normal_walking_speed);
+}
+
+/**
+ * \brief Applies ice movement with collision detection.
+ *
+ * Tries to move the hero by (dx, dy) pixels. If blocked, tries X-only,
+ * then Y-only. When the hero is moving on a single axis and is stopped
+ * by a barely misaligned obstacle (e.g. crossing a gap exactly its own
+ * size), this also tries to nudge the hero sideways to slip through,
+ * the same way normal ground movement does
+ * (see StraightMovement::update_smooth_x/y). Zeroes the ice velocity on
+ * any axis that stays blocked so the hero does not keep pushing into
+ * walls.
+ *
+ * \param dx Horizontal displacement in pixels.
+ * \param dy Vertical displacement in pixels.
+ */
+void Hero::apply_ice_movement(int dx, int dy) {
+
+  bool moved_x = false;
+  bool moved_y = false;
+  bool slid = false;  // Whether a perpendicular nudge unblocked the move.
+
+  // Try full movement.
+  Rectangle collision_box = get_bounding_box();
+  collision_box.add_xy(dx, dy);
+
+  if (!get_map().test_collision_with_obstacles(get_layer(), collision_box, *this)) {
+    set_bounding_box(collision_box);
+    notify_position_changed();
+    moved_x = (dx != 0);
+    moved_y = (dy != 0);
+  }
+  else if (dx != 0 && dy == 0) {
+    // Pure horizontal movement blocked: look for a nearby vertical
+    // offset that lets the hero through, instead of stopping dead
+    // against a single misaligned obstacle pixel.
+    slid = slide_ice_movement(dx, 0, 0, 1);
+  }
+  else if (dy != 0 && dx == 0) {
+    // Same idea for pure vertical movement.
+    slid = slide_ice_movement(0, dy, 1, 0);
+  }
+  else {
+    // Diagonal movement blocked: try each axis alone.
+    if (dx != 0) {
+      collision_box = get_bounding_box();
+      collision_box.add_xy(dx, 0);
+      if (!get_map().test_collision_with_obstacles(get_layer(), collision_box, *this)) {
+        set_bounding_box(collision_box);
+        notify_position_changed();
+        moved_x = true;
+      }
+    }
+
+    // Try Y-only (regardless of X result, to handle both axes).
+    if (dy != 0) {
+      collision_box = get_bounding_box();
+      collision_box.add_xy(0, dy);
+      if (!get_map().test_collision_with_obstacles(get_layer(), collision_box, *this)) {
+        set_bounding_box(collision_box);
+        notify_position_changed();
+        moved_y = true;
+      }
+    }
+  }
+
+  // Zero velocity on axes that stay blocked. A successful slide keeps
+  // the velocity so the hero can complete the crossing on the following
+  // frames instead of restarting from a standstill.
+  if (dx != 0 && !moved_x && !slid) {
+    ice_velocity_x = 0.0;
+    ice_remainder_x = 0.0;
+  }
+  if (dy != 0 && !moved_y && !slid) {
+    ice_velocity_y = 0.0;
+    ice_remainder_y = 0.0;
+  }
+
+  // Check if we're stuck on a hole while on ice.
+  if (!moved_x && !moved_y && !slid && get_ground_below() == Ground::HOLE) {
+    stop_ice_movement();
+    set_state(std::make_shared<FallingState>(*this));
+  }
+}
+
+/**
+ * \brief Looks for a nearby perpendicular offset that lets a blocked
+ * single-axis ice move through, and applies it.
+ *
+ * This mirrors the corner-sliding search done by
+ * StraightMovement::update_smooth_x/y for normal ground movement: since
+ * the hero is exactly the size of some passages, a single obstacle pixel
+ * on the wrong side should not be enough to stop it. Up to 8 pixels are
+ * tried on each side of the requested direction; the first free spot
+ * found is used, and the hero is nudged there by 1 pixel.
+ *
+ * \param dx Blocked horizontal displacement (0 if the blocked axis is Y).
+ * \param dy Blocked vertical displacement (0 if the blocked axis is X).
+ * \param perp_x X component of the perpendicular unit direction to search.
+ * \param perp_y Y component of the perpendicular unit direction to search.
+ * \return \c true if a free spot was found and the hero was moved there.
+ */
+bool Hero::slide_ice_movement(int dx, int dy, int perp_x, int perp_y) {
+
+  const Rectangle initial_box = get_bounding_box();
+
+  for (int i = 1; i <= 8; ++i) {
+
+    Rectangle diagonal_box = initial_box;
+    diagonal_box.add_xy(dx + perp_x * i, dy + perp_y * i);
+    Rectangle nudge_box = initial_box;
+    nudge_box.add_xy(perp_x, perp_y);
+
+    if (!get_map().test_collision_with_obstacles(get_layer(), diagonal_box, *this) &&
+        !get_map().test_collision_with_obstacles(get_layer(), nudge_box, *this)) {
+      set_bounding_box(nudge_box);
+      notify_position_changed();
+      return true;
+    }
+
+    Rectangle diagonal_box_neg = initial_box;
+    diagonal_box_neg.add_xy(dx - perp_x * i, dy - perp_y * i);
+    Rectangle nudge_box_neg = initial_box;
+    nudge_box_neg.add_xy(-perp_x, -perp_y);
+
+    if (!get_map().test_collision_with_obstacles(get_layer(), diagonal_box_neg, *this) &&
+        !get_map().test_collision_with_obstacles(get_layer(), nudge_box_neg, *this)) {
+      set_bounding_box(nudge_box_neg);
+      notify_position_changed();
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /**
@@ -1254,11 +1525,6 @@ void Hero::notify_obstacle_reached() {
   Entity::notify_obstacle_reached();
 
   get_state()->notify_obstacle_reached();
-
-  if (get_ground_below() == Ground::ICE) {
-    ground_dxy = { 0, 0 };
-    ice_movement_direction8 = -1;
-  }
 }
 
 /**
@@ -1294,9 +1560,6 @@ void Hero::notify_movement_changed() {
   get_state()->notify_movement_changed();
   check_position();
 
-  if (get_ground_below() == Ground::ICE) {
-    update_ice();
-  }
   Entity::notify_movement_changed();
 }
 
@@ -1366,7 +1629,7 @@ void Hero::check_position() {
            || new_ground == Ground::GRASS
            || new_ground == Ground::LADDER)) {
         if (!landing_sound_id.empty()) {
-          Sound::play(landing_sound_id);
+          Sound::play_on_map(landing_sound_id);
         }
       }
     }
@@ -1400,7 +1663,13 @@ void Hero::notify_ground_below_changed() {
 
   sprites->destroy_ground();
 
-  switch (get_ground_below()) {
+  // If we were on ice and the ground changed to something else, stop ice physics.
+  const Ground new_ground = get_ground_below();
+  if (on_ice && new_ground != Ground::ICE) {
+    stop_ice_movement();
+  }
+
+  switch (new_ground) {
 
   case Ground::TRAVERSABLE:
     set_walking_speed(normal_walking_speed);
@@ -2592,21 +2861,40 @@ void Hero::start_hole() {
 }
 
 /**
- * \brief Makes the hero slide on ice ground.
+ * \brief Starts ice physics when the hero enters ice ground.
+ *
+ * Captures the hero's current movement velocity so that speed is preserved
+ * when walking from traversable ground onto ice. Then disables PlayerMovement
+ * by setting walking speed to 0, giving full control to the ice physics.
  */
 void Hero::start_ice() {
 
-  next_ground_date = System::now_ms();
-  next_ice_date = System::now_ms();
+  if (on_ice) {
+    return;  // Already on ice.
+  }
+  on_ice = true;
+  ice_last_update_ns = System::now_ns();
 
-  ice_movement_direction8 = get_wanted_movement_direction8();
-  if (ice_movement_direction8 == -1) {
-    ground_dxy = { 0, 0 };
-  }
-  else {
-    // Exagerate the movement.
-    ground_dxy = direction_to_xy_move(ice_movement_direction8);
-  }
+  // Always start with zero velocity so the hero accelerates gradually,
+  // even when entering ice from normal ground.
+  ice_velocity_x = 0.0;
+  ice_velocity_y = 0.0;
+  ice_remainder_x = 0.0;
+  ice_remainder_y = 0.0;
+
+  // Suppress PlayerMovement by setting walking speed to 0.
+  // This makes PlayerMovement produce zero speed, giving ice physics full control.
+  set_walking_speed(0);
+
+  next_ground_date = System::now_ms();
+}
+
+/**
+ * \brief Returns whether the hero is currently on ice ground with ice physics active.
+ * \return \c true if ice physics is active.
+ */
+bool Hero::is_on_ice() const {
+  return on_ice;
 }
 
 /**
@@ -2624,7 +2912,7 @@ void Hero::start_lava() {
  */
 void Hero::start_prickle(uint32_t delay) {
   if (!hurt_sound_id.empty()) {
-    Sound::play(hurt_sound_id);
+    Sound::play_on_map(hurt_sound_id);
   }
   get_equipment().remove_life(2);
   start_back_to_solid_ground(true, delay, false);
@@ -3120,8 +3408,12 @@ void Hero::start_state_from_ground() {
   case Ground::TRAVERSABLE:
   case Ground::EMPTY:
   case Ground::LADDER:
+    start_free_carrying_loading_or_running();
+    break;
+
   case Ground::ICE:
     start_free_carrying_loading_or_running();
+    start_ice();
     break;
 
   case Ground::WALL:

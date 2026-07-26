@@ -50,7 +50,7 @@ void Hero::PlungingState::start(const State* previous_state) {
   }
   const std::string& sinking_sound_id = get_entity().get_sinking_sound_id();
   if (!sinking_sound_id.empty()) {
-    Sound::play(sinking_sound_id);
+    Sound::play_on_map(sinking_sound_id);
   }
 }
 

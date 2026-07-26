@@ -602,7 +602,7 @@ void Door::update() {
       })
       && !is_suspended()
       && System::now_ms() >= next_hint_sound_date) {
-    Sound::play("cane");
+    Sound::play_on_map("cane");
     next_hint_sound_date = System::now_ms() + 500;
   }
 
@@ -647,10 +647,10 @@ bool Door::notify_action_command_pressed(Hero &hero) {
 
     if (can_open(hero)) {
       if (!unlocking_sound_id.empty()) {
-        Sound::play(unlocking_sound_id);
+        Sound::play_on_map(unlocking_sound_id);
       }
       if (!opening_sound_id.empty()) {
-        Sound::play(opening_sound_id);
+        Sound::play_on_map(opening_sound_id);
       }
 
       if (is_saved()) {
@@ -667,7 +667,7 @@ bool Door::notify_action_command_pressed(Hero &hero) {
     }
     else if (!cannot_open_dialog_id.empty()) {
       if (!cannot_open_sound_id.empty()) {
-        Sound::play(cannot_open_sound_id);
+        Sound::play_on_map(cannot_open_sound_id);
       }
       get_game().start_dialog(cannot_open_dialog_id, ScopedLuaRef(), ScopedLuaRef());
     }

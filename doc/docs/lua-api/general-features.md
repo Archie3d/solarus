@@ -363,6 +363,90 @@ Set a value on a table or a Solarus userdata that acts as a table without using 
 Return value (table or userdata)
 : The `object` argument.
 
+### `sol.main.add_audio_effect(effect, ...)`
+
+Adds an audio effect applied to sounds and musics played in the global audio context, i.e. `sol.main`.
+
+Only one effect of each kind can be active in this context at the same time. Generates a Lua error if this exact effect is already active (use [`sol.main.set_audio_effect()`](#solmainset_audio_effecteffect) to change its parameters instead), or if the parameters are invalid.
+
+`effect` (string)
+: Name of the audio effect to add. Must be one of:
+
+    - `"reverb"`: makes the sound reflect as if played in a large or enclosed physical space.
+    - `"chorus"`: thickens the sound by layering slightly delayed and detuned copies of it.
+    - `"echo"`: adds one or more distinct, repeating reflections of the sound.
+    - `"flanger"`: sweeps a short, moving delay through the sound for a "jet swoosh" effect.
+    - `"low_pass"`: attenuates high frequencies, muffling the sound.
+    - `"high_pass"`: attenuates low frequencies, thinning the sound.
+
+The extra parameters after `effect` depend on its value:
+
+- `"reverb"`:
+
+    `preset` (string)
+    : Name of a reverb preset. Must be one of `"arena"`, `"auditorium"`, `"bathroom"`, `"cave"`, `"chapel"`, `"city"`, `"forest"`, `"hallway"`, `"hangar"`, `"icepalace"`, `"mountains"`, `"quarry"`, `"sewerpipe"`, `"smallwaterroom"`.
+
+- `"chorus"`:
+
+    `preset` (string)
+    : Name of a chorus preset. Must be one of `"ensemble"`, `"heavy"`, `"light"`, `"standard"`, `"vibrato"`.
+
+- `"echo"`:
+
+    `preset` (string)
+    : Name of an echo preset. Must be one of:
+
+        - `"close"`: a single, quiet, quick repeat.
+        - `"hall"`: a few clear, evenly spaced repeats.
+        - `"cave"`: denser, more muffled repeats.
+        - `"canyon"`: long, wide, ringing repeats.
+
+- `"flanger"`:
+
+    `preset` (string)
+    : Name of a flanger preset. Must be one of:
+
+        - `"subtle"`: a light shimmer, barely noticeable.
+        - `"classic"`: the recognizable "jet swoosh" sound.
+        - `"metallic"`: a deep, harsh, robotic-sounding sweep.
+
+- `"low_pass"`:
+
+    `gain` (number, optional, default: `1.0`)
+    : Overall volume factor of the filtered sound, between `0.0` and `1.0`.
+
+    `gainhf` (number, optional, default: `1.0`)
+    : Volume factor of high frequencies, between `0.0` and `1.0`. Lower values muffle the sound more.
+
+- `"high_pass"`:
+
+    `gain` (number, optional, default: `1.0`)
+    : Overall volume factor of the filtered sound, between `0.0` and `1.0`.
+
+    `gainlf` (number, optional, default: `1.0`)
+    : Volume factor of low frequencies, between `0.0` and `1.0`. Lower values thin the sound more.
+
+!!! note "Note"
+
+    This is the default audio context: sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), automatically belong to it. A [game](./game.md#gameadd_audio_effecteffect) or a [map](./map.md#mapadd_audio_effecteffect) has its own separate audio context instead, and can be passed explicitly as the first argument to these functions.
+
+### `sol.main.set_audio_effect(effect, ...)`
+
+Changes the parameters of an audio effect already active in the global audio context.
+
+`effect` and the following parameters are the same as in [`sol.main.add_audio_effect()`](#solmainadd_audio_effecteffect). If this effect is not currently active, this function does nothing.
+
+### `sol.main.remove_audio_effect(effect)`
+
+Removes an audio effect previously added with [`sol.main.add_audio_effect()`](#solmainadd_audio_effecteffect). Does nothing if this effect was not active.
+
+`effect` (string)
+: Name of the audio effect to remove. See [`sol.main.add_audio_effect()`](#solmainadd_audio_effecteffect) for the list of valid values.
+
+### `sol.main.remove_all_audio_effects()`
+
+Removes all audio effects currently active in the global audio context.
+
 ## Events of `sol.main`
 
 Events are callback methods automatically called by the engine if you define them.

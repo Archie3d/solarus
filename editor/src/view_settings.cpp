@@ -71,6 +71,28 @@ void ViewSettings::set_zoom(double zoom) {
 }
 
 /**
+ * @brief Zooms by a factor of 2.
+ *
+ * Zooming will be anchored at the mouse position.
+ * The maximum zoom value is 4.0: this function does nothing if you try to
+ * zoom more.
+ */
+void ViewSettings::zoom_in() {
+  set_zoom(get_zoom() * 2.0);
+}
+
+/**
+ * @brief Zooms by a factor of 0.5.
+ *
+ * Zooming will be anchored at the mouse position.
+ * The maximum zoom value is 0.25: this function does nothing if you try to
+ * zoom less.
+ */
+void ViewSettings::zoom_out() {
+  set_zoom(get_zoom() / 2.0);
+}
+
+/**
  * @brief Returns the current grid visibility setting.
  * @return @c true if the grid is visible, @c false if it is hidden
  * or not supported.

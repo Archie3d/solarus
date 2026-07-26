@@ -1,5 +1,12 @@
 # Changelog
 
+## Solarus Editor 2.1.0 (2026-07-27)
+
+* Add a brush tool to repeat entities along the mouse (#1768).
+* Add menu actions and keyboard shortcuts to zoom in and zoom out (#1844).
+* Add German language (#1975).
+* Fix shader editor closing/reopening and preview display on Linux (#1926).
+
 ## Solarus Editor 2.0.3 (2026-01-21)
 
 * Fix crash on editor startup if the quest was not found (#1962).
@@ -8,6 +15,7 @@
 * Fix scaling factor of tileset, map and sprite editors (#1903).
 * Fix text editor syntax hightlighting when multiple instances on the same line (#1714).
 * Fix welcome tab translations.
+* Update Qlementine to 1.4.2 (#1963).
 * Meaningful error message when trying to create a map when there is no tileset (#1954).
 
 ## Solarus Editor 2.0.2 (2025-12-05)

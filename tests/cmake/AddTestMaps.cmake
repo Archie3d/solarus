@@ -7,6 +7,7 @@ list(APPEND LUA_TEST_MAPS
   "lua_interface"
   "surface_tests"
   "oriented_collisions"
+  "path_finding_snap_deadlock"
   "text_predict"
   "straight_movement"
   "custom_state/can_traverse"
@@ -94,6 +95,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/971_sol_file_list"
   "bugs/983_timer_delay"
   "bugs/988_crash_treasure_dialog"
+  "bugs/1002_blocks_versus_enemies"
   "bugs/1007_door_open_close"
   "bugs/1024_custom_entity_set_origin"
   "bugs/1026_door_sprite_higher_than_16"
@@ -221,8 +223,13 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1918_movement_started_before_start"
   "bugs/1683_analog_diagonal"
   "bugs/1933_invalid_direction_get_touching_point"
+  "bugs/1934_wall_traversable_dynamic_tiles"
   "bugs/1936_stairs_mask/first_floor"
   "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map"
+  "bugs/1970_target_movement_teleport_opening_transition"
+  "bugs/1979_destructible_explode_arrow"
+  "features/1457_destructible_cut"
+  "features/1544_enemy_set_invincible"
 )
 
 # Test that should succeed when there are non-fatal errors
@@ -230,6 +237,7 @@ list(APPEND LUA_TEST_MAPS_NON_FATAL
   "bugs/1015_crash_scrolling_to_invalid_layer/map_1"
   "bugs/1299_crash_invalid_tile_pattern"
   "bugs/1402_sol_sprite_create_invalid"
+  "bugs/1966_crash_sprite_without_image"
 )
 
 # Tests that require showing the window

@@ -50,6 +50,7 @@ namespace {
 
 constexpr int move_entities_command_id = 1;
 constexpr int resize_entities_command_id = 2;
+constexpr int add_entities_command_id = 3;
 
 /**
  * @brief Puts the map editor in bulk update mode for performance.
@@ -405,7 +406,7 @@ public:
 private:
   EntityIndexes indexes;
   QPoint translation;
-  bool allow_merge_to_previous;
+  bool allow_merge_to_previous = false;
 };
 
 /**
@@ -487,7 +488,7 @@ public:
 private:
   QMap<EntityIndex, QRect> boxes_before;
   QMap<EntityIndex, QRect> boxes_after;
-  bool allow_merge_to_previous;
+  bool allow_merge_to_previous = false;
 };
 
 /**
@@ -1097,18 +1098,12 @@ private:
 class AddEntitiesCommand : public MapEditorCommand {
 
 public:
-  AddEntitiesCommand(MapEditor& editor, AddableEntities&& entities, bool replace_selection) :
+  AddEntitiesCommand(MapEditor& editor, AddableEntities&& entities, bool replace_selection, bool allow_merge_to_previous) :
     MapEditorCommand(editor, MapEditor::tr("Add entities")),
     entities(std::move(entities)),
-    indexes(),
-    previous_selected_indexes() {
+    allow_merge_to_previous(allow_merge_to_previous) {
 
-    std::sort(this->entities.begin(), this->entities.end());
-
-    // Store indexes alone in a separate list (useful for undo and for selection).
-    for (const AddableEntity& entity : this->entities) {
-      indexes.append(entity.index);
-    }
+    prepare_entities();
 
     if (!replace_selection) {
       previous_selected_indexes = get_map_view().get_selected_entities();
@@ -1131,11 +1126,42 @@ public:
     }
     get_map_view().set_selected_entities(selected_indexes);
   }
+  
+  int id() const override {
+    return add_entities_command_id;
+  }
+
+  bool mergeWith(const QUndoCommand* other) override {
+
+    if (other->id() != id()) {
+      return false;
+    }
+    AddEntitiesCommand& other_add = *const_cast<AddEntitiesCommand*>(static_cast<const AddEntitiesCommand*>(other));
+    if (!other_add.allow_merge_to_previous) {
+      return false;
+    }
+
+    std::move(other_add.entities.begin(), other_add.entities.end(), std::back_inserter(entities));
+    prepare_entities();  // Sort and recompute indexes again.
+    return true;
+  }
 
 private:
-  AddableEntities entities;    // Entities to be added and where (sorted).
-  EntityIndexes indexes;  // Indexes where they should be added (redundant info).
+  void prepare_entities() {
+    std::sort(this->entities.begin(), this->entities.end());
+
+    // Store indexes alone in a separate list (useful for undo and for selection).
+    indexes.clear();
+    for (const AddableEntity& entity : this->entities) {
+      indexes.append(entity.index);
+    }
+  }
+
+private:
+  AddableEntities entities;                 // Entities to be added and where (sorted).
+  EntityIndexes indexes;                    // Indexes where they should be added (redundant info).
   EntityIndexes previous_selected_indexes;  // Selection to keep after adding entities.
+  bool allow_merge_to_previous = false;     // Whether to merge this addition with the previous one if any.
 };
 
 /**
@@ -1184,11 +1210,7 @@ private:
  * @throws EditorException If the file could not be opened.
  */
 MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
-  Editor(quest, path, parent),
-  map_id(),
-  map(nullptr),
-  entity_creation_toolbar(nullptr),
-  status_bar(nullptr) {
+  Editor(quest, path, parent) {
 
   ui.setupUi(this);
   build_entity_creation_toolbar();
@@ -1209,6 +1231,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
   set_icon(QIcon(":/images/icon_resource_map.svg"));
   set_close_confirm_message(
         tr("Map '%1' has been modified. Save changes?").arg(map_id));
+  set_selection_tool_supported(true);
+  set_brush_tool_supported(true);
   set_select_all_supported(true);
   set_grouping_supported(true);
   set_run_map_supported(true);
@@ -1381,6 +1405,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::bring_entities_to_back_requested);
   connect(ui.map_view, &MapView::set_entities_locked_requested,
           this, &MapEditor::set_entities_locked_requested);
+  connect(ui.map_view, &MapView::set_entities_grouped_requested,
+          this, &MapEditor::set_entities_grouped_requested);
   connect(ui.map_view, &MapView::add_entities_requested,
           this, &MapEditor::add_entities_requested);
   connect(ui.map_view, &MapView::remove_entities_requested,
@@ -1391,6 +1417,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::uncheck_entity_creation_buttons);
   connect(ui.map_view, &MapView::undo_requested,
           this, &MapEditor::undo);
+  connect(ui.map_view, &MapView::change_tool_requested,
+          this, &MapEditor::change_tool_requested);
 
   connect(ui.map_view->get_scene(), &MapScene::selectionChanged,
           this, &MapEditor::map_selection_changed);
@@ -1403,7 +1431,7 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::map_props_resized);
 
   // Qlementine-related stuff.
-  for (auto* widget : std::vector<QWidget*>{
+  for (QWidget* widget : std::vector<QWidget*>{
            ui.patterns_tileset_edit_button,
            ui.tileset_edit_button,
            ui.generate_borders_button,
@@ -1553,10 +1581,16 @@ bool MapEditor::can_cut() const {
 }
 
 /**
+ * @copydoc Editor::tool_changed
+ */
+void MapEditor::tool_changed(Tool tool) {
+  ui.map_view->set_tool(tool);
+}
+
+/**
  * @copydoc Editor::cut
  */
 void MapEditor::cut() {
-
   ui.map_view->cut();
 }
 
@@ -2616,7 +2650,7 @@ void MapEditor::set_entities_locked_requested(const EntityIndexes& indexes, bool
 /**
  * @brief Slot called when the user wants to group or ungroup some entities.
  * @param indexes Indexes of the entities to change.
- * @param locked @c true to lock, @c false to unlock.
+ * @param locked @c true to group, @c false to ungroup.
  */
 void MapEditor::set_entities_grouped_requested(const EntityIndexes& indexes, bool grouped) {
 
@@ -2636,14 +2670,15 @@ void MapEditor::set_entities_grouped_requested(const EntityIndexes& indexes, boo
  * @param entities Entities ready to be added to the map.
  * @param replace_selection @c true to clear the previous selection.
  * Newly created entities will be selected in all cases.
+ * @param allow_merge_to_previous @c true to merge this addition with the previous one if any.
  */
-void MapEditor::add_entities_requested(AddableEntities& entities, bool replace_selection) {
+void MapEditor::add_entities_requested(AddableEntities& entities, bool replace_selection, bool allow_merge_to_previous) {
 
   if (entities.empty()) {
     return;
   }
 
-  try_command(new AddEntitiesCommand(*this, std::move(entities), replace_selection));
+  try_command(new AddEntitiesCommand(*this, std::move(entities), replace_selection, allow_merge_to_previous));
 }
 
 /**
@@ -2694,7 +2729,7 @@ void MapEditor::generate_borders_requested(const EntityIndexes& indexes) {
 
   // Do generate border tiles
   AutoTiler auto_tiler(get_map(), tileset_id, border_set_id, indexes);
-  try_command(new AddEntitiesCommand(*this, auto_tiler.generate_border_tiles(), false));
+  try_command(new AddEntitiesCommand(*this, auto_tiler.generate_border_tiles(), false, false));
 }
 
 /**

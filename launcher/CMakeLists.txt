@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.19.0)
 
 project("solarus-launcher"
   LANGUAGES CXX
-  VERSION 2.0.4
+  VERSION 2.1.0
   HOMEPAGE_URL "https://www.solarus-games.org"
   DESCRIPTION "Game Launcher for Solarus Quests"
 )
@@ -30,7 +30,7 @@ set(SOLARUSLAUNCHER_DEPLOY_ENABLED ON CACHE BOOL "Enable deployment using Qt dep
 if(SOLARUSLAUNCHER_DEPLOY_ENABLED)
   if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/macOS/macOSDeploy.cmake)
-  elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows" AND NOT MINGW)
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/windows/windowsDeploy.cmake)
   endif()
 endif()

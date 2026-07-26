@@ -40,7 +40,7 @@ You also will need the
 [pkg-config](https://www.freedesktop.org/wiki/Software/pkg-config/) helper tool
 installed.
 
-To compile Solarus, you need a C++ compiler with support of C++11.
+To compile Solarus, you need a C++ compiler with support of C++17.
 Solarus compiles fine with GCC 4.8.1 or greater and Clang 3.4 or greater, and
 probably with other recent compilers (please let us know).
 

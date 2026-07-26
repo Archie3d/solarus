@@ -19,6 +19,8 @@ endif()
 get_target_property(SOLARUSLAUNCHER_BUNDLE_BASENAME ${PROJECT_NAME} OUTPUT_NAME)
 set(SOLARUSLAUNCHER_BUNDLE_NAME "${SOLARUSLAUNCHER_BUNDLE_BASENAME}.app")
 
+get_filename_component(SOLARUS_LIB_DIR ${SOLARUS_LIBRARY} DIRECTORY)
+
 file(CONFIGURE
   OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/fixup_bundle.cmake
   @ONLY
@@ -26,16 +28,89 @@ file(CONFIGURE
   [=[
 include(BundleUtilities)
 
-# Used to generate Qt.conf & copy Qt plugins.
-execute_process(COMMAND @MAC_DEPLOY_QT@ "${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@")
+set(BUNDLE_PATH "${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@")
+set(BUNDLE_LIB_DIR "${BUNDLE_PATH}/Contents/lib")
+# Covers Intel Homebrew (/usr/local) and Apple Silicon (/opt/homebrew).
+set(HOMEBREW_LIB_DIRS /usr/local/lib /opt/homebrew/lib)
+
+file(MAKE_DIRECTORY "${BUNDLE_LIB_DIR}")
+
+# Resolve the full symlink chain and copy a library into the bundle's lib dir.
+# Using a named destination preserves the soname used by @rpath references
+# (e.g. libsharpyuv.0.dylib, not the versioned libsharpyuv.0.1.2.dylib filename).
+function(bundle_copy_lib lib_name)
+  if(EXISTS "${BUNDLE_LIB_DIR}/${lib_name}")
+    return()
+  endif()
+  foreach(search_dir ${HOMEBREW_LIB_DIRS})
+    if(EXISTS "${search_dir}/${lib_name}")
+      file(REAL_PATH "${search_dir}/${lib_name}" real_path)
+      file(COPY_FILE "${real_path}" "${BUNDLE_LIB_DIR}/${lib_name}")
+      file(CHMOD "${BUNDLE_LIB_DIR}/${lib_name}"
+        PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
+      message(STATUS "Pre-copied ${lib_name} into bundle")
+      return()
+    endif()
+  endforeach()
+  message(WARNING "Could not pre-copy ${lib_name}: not found in Homebrew lib dirs")
+endfunction()
+
+# --- sdl2-compat + SDL3 ---
+# sdl2-compat loads SDL3 via dlopen() at runtime, so macdeployqt won't follow
+# that dependency. Copy SDL3 explicitly so the bundle works on machines that
+# do not have Homebrew / SDL3 installed.
+bundle_copy_lib(libSDL3.dylib)
+
+# --- Qt 6.11 / sdl2_image 2.8.12 / jpeg-xl 0.12 @rpath chains ---
+# These libraries use @rpath with LC_RPATH = @loader_path/../lib.  macdeployqt
+# evaluates that rpath in the bundle context (Contents/lib), so they must already
+# be present there before macdeployqt processes the libraries that reference them.
+#
+#   libwebpdemux.2 -> @rpath/libwebp.7        (Qt webp plugin, sdl2_image)
+#   libwebpdemux.2 -> @rpath/libsharpyuv.0    (Qt webp plugin, sdl2_image)
+#   libwebp.7      -> @rpath/libsharpyuv.0
+#   libjxl.0.12    -> @rpath/libjxl_cms.0.12  (Qt jxl plugin, sdl2_image)
+#   libbrotlidec.1 -> @rpath/libbrotlicommon.1 (transitive via libjxl)
+bundle_copy_lib(libwebp.7.dylib)
+bundle_copy_lib(libsharpyuv.0.dylib)
+bundle_copy_lib(libjxl_cms.0.12.dylib)
+bundle_copy_lib(libbrotlicommon.1.dylib)
+
+# Deploy Qt frameworks and plugins.
+# -no-codesign: disable macdeployqt's built-in ad-hoc signing.
+# Signing is handled separately in codesign_bundle.cmake to support proper
+# identity signing and to avoid failures from unsigned subcomponents (libsolarus).
+execute_process(COMMAND @MAC_DEPLOY_QT@ "${BUNDLE_PATH}"
+  -no-codesign
+  -libpath=/usr/local/lib
+  -libpath=/opt/homebrew/lib
+)
+
+# macdeployqt places libSDL2-2.0.0.dylib (sdl2-compat) in Contents/Frameworks.
+# sdl2-compat loads SDL3 via dlopen("@loader_path/libSDL3.dylib"), where
+# @loader_path = the directory of the calling library = Contents/Frameworks.
+# We must copy libSDL3.dylib there so the dlopen() succeeds at runtime.
+set(_SDL3_FW_DEST "${BUNDLE_PATH}/Contents/Frameworks/libSDL3.dylib")
+if(NOT EXISTS "${_SDL3_FW_DEST}")
+  foreach(search_dir ${HOMEBREW_LIB_DIRS})
+    if(EXISTS "${search_dir}/libSDL3.dylib")
+      file(REAL_PATH "${search_dir}/libSDL3.dylib" _sdl3_real)
+      file(COPY_FILE "${_sdl3_real}" "${_SDL3_FW_DEST}")
+      file(CHMOD "${_SDL3_FW_DEST}"
+        PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
+      message(STATUS "Copied libSDL3.dylib into Frameworks/ for sdl2-compat")
+      break()
+    endif()
+  endforeach()
+endif()
 
 # Get installed Qt Plugins.
-file(GLOB_RECURSE QT_PLUGINS "${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@/Contents/Plugins/*.dylib")
+file(GLOB_RECURSE QT_PLUGINS "${BUNDLE_PATH}/Contents/Plugins/*.dylib")
 
-# Fixup the bundle.
-fixup_bundle("${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@"
+# Fixup the bundle: copies any remaining missing libraries and rewrites install names.
+fixup_bundle("${BUNDLE_PATH}"
   "${QT_PLUGINS}"
-  "@QT6_INSTALL_PREFIX@/lib;/opt/homebrew/lib;@CMAKE_BINARY_DIR@/_deps/solarus-build"
+  "@QT6_INSTALL_PREFIX@/lib;/opt/homebrew/lib;/usr/local/lib;@CMAKE_BINARY_DIR@/_deps/solarus-build;@SOLARUS_LIB_DIR@"
 )
 ]=]
 )
@@ -54,19 +129,57 @@ if(SOLARUSLAUNCHER_CODESIGN_ENABLED)
     CONTENT
     [=[
 message(STATUS "Executing codesign with @SOLARUSLAUNCHER_CODESIGN_IDENTITY@")
-# FIXME: --deep is deprecated....
+
+set(BUNDLE_PATH "${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@")
+
+# 1. Sign standalone dylibs (Contents/lib, Plugins, and non-framework Frameworks entries).
+file(GLOB_RECURSE ALL_DYLIBS
+  "${BUNDLE_PATH}/Contents/Frameworks/*.dylib"
+  "${BUNDLE_PATH}/Contents/lib/*.dylib"
+  "${BUNDLE_PATH}/Contents/Plugins/*.dylib"
+)
+foreach(DYLIB ${ALL_DYLIBS})
+  execute_process(COMMAND xcrun codesign
+    --force --options runtime --timestamp
+    --sign "@SOLARUSLAUNCHER_CODESIGN_IDENTITY@"
+    "${DYLIB}"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endforeach()
+
+# 2. Sign Qt framework binaries (no .dylib extension) then the framework bundle.
+# macdeployqt copies frameworks as e.g. QtCore.framework/Versions/A/QtCore.
+file(GLOB QT_FRAMEWORKS "${BUNDLE_PATH}/Contents/Frameworks/*.framework")
+foreach(FRAMEWORK ${QT_FRAMEWORKS})
+  get_filename_component(FW_NAME "${FRAMEWORK}" NAME_WE)
+  set(FW_BINARY "${FRAMEWORK}/Versions/A/${FW_NAME}")
+  if(EXISTS "${FW_BINARY}")
+    execute_process(COMMAND xcrun codesign
+      --force --options runtime --timestamp
+      --sign "@SOLARUSLAUNCHER_CODESIGN_IDENTITY@"
+      "${FW_BINARY}"
+      COMMAND_ERROR_IS_FATAL ANY
+    )
+  endif()
+  execute_process(COMMAND xcrun codesign
+    --force --options runtime --timestamp
+    --sign "@SOLARUSLAUNCHER_CODESIGN_IDENTITY@"
+    "${FRAMEWORK}"
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+endforeach()
+
+# 3. Sign the app bundle itself (with entitlements for the main executable).
 execute_process(COMMAND xcrun codesign
-  --force
-  --deep
-  --options runtime
-  --timestamp
+  --force --options runtime --timestamp
+  --entitlements "@CMAKE_CURRENT_SOURCE_DIR@/cmake/macOS/Entitlements.plist"
   --sign "@SOLARUSLAUNCHER_CODESIGN_IDENTITY@"
-  "${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@"
+  "${BUNDLE_PATH}"
   COMMAND_ERROR_IS_FATAL ANY
 )
 
-# check if the codesigning was successful
-execute_process(COMMAND codesign --verify --deep --strict --verbose=4 "${CMAKE_INSTALL_PREFIX}/@SOLARUSLAUNCHER_BUNDLE_NAME@"
+# 4. Verify.
+execute_process(COMMAND codesign --verify --deep --strict --verbose=4 "${BUNDLE_PATH}"
   COMMAND_ERROR_IS_FATAL ANY
 )
 ]=]

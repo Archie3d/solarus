@@ -36,7 +36,8 @@ Jumper::Jumper(const std::string& name,
     int direction8,
     int jump_length):
   Entity(name, 0, layer, xy, size),
-  jump_length(jump_length) {
+  jump_length(jump_length),
+  delay(200) {
 
   // Facing point detection is necessary to avoid sword tapping.
   int collision_modes = direction8 % 4 == 0 ?
@@ -240,6 +241,22 @@ int Jumper::get_jump_length() const {
  */
 void Jumper::set_jump_length(int length) {
   this->jump_length = length;
+}
+
+/**
+ * \brief Returns the delay before the jump is triggered.
+ * \return Delay in milliseconds.
+ */
+int Jumper::get_delay() const {
+  return delay;
+}
+
+/**
+ * \brief Sets the delay before the jump is triggered.
+ * \param delay Delay in milliseconds.
+ */
+void Jumper::set_delay(int delay) {
+  this->delay = delay;
 }
 
 /**

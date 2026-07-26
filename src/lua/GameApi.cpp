@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include "solarus/audio/AudioContext.h"
 #include "solarus/core/AbilityInfo.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
@@ -23,6 +24,7 @@
 #include "solarus/core/MainLoop.h"
 #include "solarus/core/QuestFiles.h"
 #include "solarus/core/Savegame.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 
@@ -32,6 +34,109 @@ namespace Solarus {
  * Name of the Lua table representing the game module.
  */
 const std::string LuaContext::game_module_name = "sol.game";
+
+static void add_audio_effect(lua_State* l) {
+  // first arg is the map
+  // second arg is the audio effect
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+
+  auto context = AudioContext::get_context(AudioContext::GAME);
+  if (context->is_effect_enabled(audio_effect_id)) {
+    LuaTools::error(l, "Unable to add audio effect because it's already defined in game audio context.");
+    return;
+  }
+
+  switch (audio_effect_id) {
+    case AudioEffectId::REVERB: {
+      auto preset = LuaTools::check_enum<ReverbPreset>(l, 3);
+      context->add_reverb_effect(preset);
+      break;
+    }
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
+      context->add_chorus_effect(preset);
+      break;
+    }
+    case AudioEffectId::LOW_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainhf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->add_low_pass_filter(gain, gainhf);
+      break;
+    }
+    case AudioEffectId::HIGH_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainlf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->add_high_pass_filter(gain, gainlf);
+      break;
+    }
+    case AudioEffectId::ECHO: {
+      auto preset = LuaTools::check_enum<EchoPreset>(l, 3);
+      context->add_echo_effect(preset);
+      break;
+    }
+    case AudioEffectId::FLANGER: {
+      auto preset = LuaTools::check_enum<FlangerPreset>(l, 3);
+      context->add_flanger_effect(preset);
+      break;
+    }
+  }
+}
+
+static void set_audio_effect(lua_State* l) {
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+  auto context = AudioContext::get_context(AudioContext::GAME);
+
+  switch (audio_effect_id) {
+    case AudioEffectId::REVERB: {
+      auto preset = LuaTools::check_enum<ReverbPreset>(l, 3);
+      context->set_reverb_preset(preset);
+      break;
+    }
+    case AudioEffectId::CHORUS: {
+      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
+      context->set_chorus_preset(preset);
+      break;
+    }
+    case AudioEffectId::LOW_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainhf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->set_low_pass_params(gain, gainhf);
+      break;
+    }
+    case AudioEffectId::HIGH_PASS: {
+      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
+      float gainlf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
+      context->set_high_pass_params(gain, gainlf);
+      break;
+    }
+    case AudioEffectId::ECHO: {
+      auto preset = LuaTools::check_enum<EchoPreset>(l, 3);
+      context->set_echo_preset(preset);
+      break;
+    }
+    case AudioEffectId::FLANGER: {
+      auto preset = LuaTools::check_enum<FlangerPreset>(l, 3);
+      context->set_flanger_preset(preset);
+      break;
+    }
+    default:
+      LuaTools::error(l, "set_audio_effect not supported for this effect.");
+      break;
+  }
+}
+
+static void remove_audio_effect(lua_State* l) {
+  // first arg is the map
+  // second arg is the audio effect
+  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+  auto context = AudioContext::get_context(AudioContext::GAME);
+  context->remove_effect(audio_effect_id);
+}
+
+static void remove_all_audio_effects() {
+  auto context = AudioContext::get_context(AudioContext::GAME);
+  context->remove_all_effects();
+}
 
 /**
  * \brief Initializes the game features provided to Lua.
@@ -108,7 +213,6 @@ void LuaContext::register_game_module() {
       { "simulate_command_released", game_api_simulate_command_released },
   };
 
-  // 2.0 methods
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     methods.insert(methods.end(), {
       { "get_controls", game_api_get_controls },
@@ -120,6 +224,15 @@ void LuaContext::register_game_module() {
       { "get_cameras", game_api_get_cameras },
       { "get_maps", game_api_get_maps },
       { "get_values", game_api_get_values },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    methods.insert(methods.end(), {
+      { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
+      { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
+      { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
+      { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
     });
   }
 

@@ -39,6 +39,8 @@ public:
 
   double get_zoom() const;
   void set_zoom(double zoom);
+  void zoom_in();
+  void zoom_out();
 
   bool is_grid_visible() const;
   void set_grid_visible(bool grid_visible);

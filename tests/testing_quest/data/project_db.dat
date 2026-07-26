@@ -1,5 +1,6 @@
 map{ id = "all_entities", description = "All entities" }
 map{ id = "basic_test", description = "Basic test" }
+map{ id = "bugs/1002_blocks_versus_enemies", description = "#1002: Blocks should push enemies" }
 map{ id = "bugs/1007_door_open_close", description = "#1007: door:open/close()" }
 map{ id = "bugs/1015_crash_scrolling_to_invalid_layer/map_1", description = "#1015: Crash when scrolling to an invalid layer" }
 map{ id = "bugs/1015_crash_scrolling_to_invalid_layer/map_2", description = "Map 2" }
@@ -142,10 +143,14 @@ map{ id = "bugs/1908_map_create_enemy_suffix", description = "#1908: map:create_
 map{ id = "bugs/1917_set_tileset_int", description = "#1917: map:set_tileset() fails with an integer" }
 map{ id = "bugs/1918_movement_started_before_start", description = "#1918: Movement should reset entity position when calling start" }
 map{ id = "bugs/1933_invalid_direction_get_touching_point", description = "#1933: Invalid direction for Entity::get_touching_point" }
+map{ id = "bugs/1934_wall_traversable_dynamic_tiles", description = "#1934: Hero can handle a wall below a traversable dynamic tile" }
 map{ id = "bugs/1936_stairs_mask/first_floor" }
 map{ id = "bugs/1936_stairs_mask/second_floor" }
 map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map", description = "#1945: Duplicate teleport when hero has no linked camera" }
 map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/second_map" }
+map{ id = "bugs/1966_crash_sprite_without_image", description = "#1966: Crash when creating a sprite without image" }
+map{ id = "bugs/1970_target_movement_teleport_opening_transition", description = "#1970: Enemy teleports if the hero is moving during opening transition" }
+map{ id = "bugs/1979_destructible_explode_arrow", description = "#1971: Destructible on_exploded called twice and regeneration ignored when hit by arrow" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
 map{ id = "bugs/514_allow_x_y_parameters_to_entity_is_in_same_region", description = "#514 Allow x,y parameters in entity:is_in_same_region()" }
@@ -221,6 +226,8 @@ map{ id = "bugs/967_blocks_max_moves", description = "#967: Allow to choose any 
 map{ id = "bugs/971_sol_file_list", description = "#971: sol.file.list()" }
 map{ id = "bugs/983_timer_delay", description = "#983: Allow to change the delay of timers" }
 map{ id = "bugs/988_crash_treasure_dialog", description = "#988: Crash when giving a treasure during a dialog" }
+map{ id = "features/1457_destructible_cut", description = "#1457: Should call cut on destructible entity"}
+map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()"}
 map{ id = "custom_state/can_traverse", description = "state:set_can_traverse()" }
 map{ id = "custom_state/can_traverse_ground", description = "state:get/set_can_traverse_ground" }
 map{ id = "custom_state/carried_object", description = "State with carried object" }
@@ -244,6 +251,7 @@ map{ id = "multiplayer/heroes", description = "Multiple heroes test" }
 map{ id = "multiplayer/heroes2", description = "Second heroes map" }
 map{ id = "multiplayer/heroes_game_over", description = "Heroes Transitions" }
 map{ id = "oriented_collisions", description = "Test rotation and scaled collisions" }
+map{ id = "path_finding_snap_deadlock", description = "Regression: path_finding snap deadlock near an obstacle" }
 map{ id = "straight_movement", description = "Test straight movement quirks" }
 map{ id = "surface_tests", description = "Surface tests" }
 map{ id = "teletransportation_tests/main", description = "Main map" }
@@ -312,6 +320,7 @@ sprite{ id = "hero/tunic1", description = "Eldran red" }
 sprite{ id = "hero/tunic2", description = "Eldran blue" }
 sprite{ id = "hero/tunic3", description = "Eldran purple" }
 sprite{ id = "menus/solarus_logo", description = "Solarus logo" }
+sprite{ id = "no_image", description = "Sprite without image" }
 sprite{ id = "npc/sign", description = "Sign" }
 sprite{ id = "npc/witch", description = "Witch" }
 sprite{ id = "pivot", description = "Pivot Test" }
@@ -453,6 +462,7 @@ enemy{ id = "bugs/1179_on_restarted_called_twice", description = "#1179: enemy:o
 enemy{ id = "slime_green", description = "Green Slime" }
 enemy{ id = "test_enemy", description = "Test enemy" }
 enemy{ id = "test_flying_enemy", description = "Flying enemy" }
+enemy{ id = "test_follower", description = "Follower enemy" }
 
 
 language{ id = "en", description = "English" }
@@ -468,6 +478,7 @@ file{ path = "enemies/bugs/1179_on_restarted_called_twice.lua", author = "Christ
 file{ path = "enemies/slime_green.lua", author = "Diarandor", license = "GPL v3" }
 file{ path = "enemies/test_enemy.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "enemies/test_flying_enemy.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "enemies/test_follower.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "fonts/8_bit.png", author = "usr_share, Christopho", license = "Public domain" }
 file{ path = "fonts/enter_command.ttf", author = "Jeti", license = "CC BY 4.0" }
 file{ path = "items/bomb.lua", author = "Christopho", license = "GPL v3" }
@@ -488,6 +499,8 @@ file{ path = "maps/all_entities.dat", author = "Christopho", license = "CC BY-SA
 file{ path = "maps/all_entities.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/basic_test.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/basic_test.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1002_blocks_versus_enemies.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/1002_blocks_versus_enemies.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1007_door_open_close.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1007_door_open_close.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1015_crash_scrolling_to_invalid_layer/map_1.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -774,6 +787,8 @@ file{ path = "maps/bugs/1918_movement_started_before_start.dat", author = "Metal
 file{ path = "maps/bugs/1918_movement_started_before_start.lua", author = "Metallizer", }
 file{ path = "maps/bugs/1933_invalid_direction_get_touching_point.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/bugs/1933_invalid_direction_get_touching_point.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/1934_wall_traversable_dynamic_tiles.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/1934_wall_traversable_dynamic_tiles.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1936_stairs_mask", author = "stdgregwar", }
 file{ path = "maps/bugs/1936_stairs_mask/first_floor.dat", author = "stdgregwar", license = "CC-BY-SA 4.0" }
 file{ path = "maps/bugs/1936_stairs_mask/first_floor.lua", author = "stdgregwar", license = "GPL v3" }
@@ -784,6 +799,12 @@ file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/first_map.
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/first_map.lua", author = "Metallizer", }
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/second_map.dat", author = "Metallizer", }
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/second_map.lua", author = "Metallizer", }
+file{ path = "maps/bugs/1966_crash_sprite_without_image.dat", author = "Christopho", license = "CC-BY SA 4.0" }
+file{ path = "maps/bugs/1966_crash_sprite_without_image.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1970_target_movement_teleport_opening_transition.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/1970_target_movement_teleport_opening_transition.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/1979_destructible_explode_arrow.dat", author = "Thomas Noury", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1979_destructible_explode_arrow.lua", author = "Thomas Noury", license = "GPL v3" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/496_stream_speed_0.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -935,6 +956,10 @@ file{ path = "maps/bugs/983_timer_delay.dat", author = "Christopho", license = "
 file{ path = "maps/bugs/983_timer_delay.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/988_crash_treasure_dialog.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/988_crash_treasure_dialog.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/features/1457_destructible_cut.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1457_destructible_cut.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1544_enemy_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1544_enemy_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/custom_state/can_traverse.dat", author = "std::gregwar", license = "CC BY-SA 4.0" }
 file{ path = "maps/custom_state/can_traverse.lua", author = "std::gregwar", license = "GPL v3" }
 file{ path = "maps/custom_state/can_traverse_ground.dat", author = "std::gregwar", license = "CC BY-SA 4.0" }
@@ -1323,6 +1348,7 @@ file{ path = "sprites/items/gem.png", author = "Bertram", license = "CC BY-SA 4.
 file{ path = "sprites/items/sword.png", author = "Diarandor", license = "CC BY-SA 4.0" }
 file{ path = "sprites/menus/solarus_logo.dat", author = "Olivier Cléro", license = "CC BY-SA 4.0" }
 file{ path = "sprites/menus/solarus_logo.png", author = "Olivier Cléro", license = "CC BY-SA 4.0" }
+file{ path = "sprites/no_image.dat", author = "Christopho", license = "CC-BY SA 4.0" }
 file{ path = "sprites/npc/sign.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "sprites/npc/sign.png", author = "Bertam", license = "CC BY-SA 4.0" }
 file{ path = "sprites/npc/witch.dat", author = "Diarandor", license = "CC BY-SA 4.0" }

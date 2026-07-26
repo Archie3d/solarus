@@ -104,6 +104,10 @@ class SOLARUS_API PathMovement: public PixelMovement {
     bool snap_to_grid;                 /**< indicates that the entity must be aligned to the grid before moving */
     bool snapping;                     /**< indicates that the entity is currently being aligned to the grid */
     uint32_t stop_snapping_date;       /**< date when we stop trying to snap the entity if it is unsuccessful */
+    bool snap_tried_opposite;          /**< whether the opposite grid intersection was already tried during
+                                        * the current snapping attempt */
+    bool alignment_abandoned;          /**< true if snapping failed on both candidate grid intersections:
+                                        * the movement is allowed to proceed unaligned instead of deadlocking */
 
     static const std::string
         elementary_moves[];            /**< 8 pixel trajectory (in the PixelMovement sense) for each direction (0 to 7) */

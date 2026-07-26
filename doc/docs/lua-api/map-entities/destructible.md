@@ -158,6 +158,16 @@ The presence of a destructible object can modify the ground of the map. The grou
 Return value (string)
 : The ground defined by this destructible object. See [`map:get_ground()`](../map.md#mapget_groundx-y-layer) for the list of possible grounds.
 
+### `destructible:cut()`
+
+Triggers the cut behavior on this destructible object programmatically, as if it were cut by the hero's sword.
+
+This plays the destroy animation, drops any hidden treasure, fires the [`destructible:on_cut()`](#destructibleon_cut) event, and triggers an explosion if [`destructible:get_can_explode()`](#destructibleget_can_explode) is `true`.
+
+Does nothing if the object cannot be cut, is already being cut, or is currently waiting to regenerate or regenerating.
+
+Available in quest format 2.1 and later.
+
 ## Events Inherited from `entity`
 
 Events are callback methods automatically called by the engine if you define them.

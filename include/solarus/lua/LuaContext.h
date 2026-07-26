@@ -30,6 +30,7 @@
 #include "solarus/entities/EntityType.h"
 #include "solarus/entities/Ground.h"
 #include "solarus/entities/HeroPtr.h"
+#include "solarus/entities/Stairs.h"
 #include "solarus/graphics/DrawablePtr.h"
 #include "solarus/graphics/ShaderPtr.h"
 #include "solarus/graphics/SpritePtr.h"
@@ -88,7 +89,6 @@ class Shader;
 class ShopTreasure;
 class Sprite;
 class StraightMovement;
-class Stairs;
 class Stream;
 class Switch;
 class TargetMovement;
@@ -286,6 +286,9 @@ class LuaContext {
         int context_index,
         bool on_top
     );
+    void stop_menu(const ScopedLuaRef& ref);
+    void bring_menu_to_front(int index);
+    void bring_menu_to_back(int index);
     void remove_menus(int context_index);
     void remove_menus();
     void destroy_menus();
@@ -517,7 +520,7 @@ class LuaContext {
     void separator_on_activated(Separator& separator, int direction4);
     void door_on_opened(Door& door);
     void door_on_closed(Door& door);
-    void stairs_on_entered(Stairs& stairs);
+    void stairs_on_entered(Stairs& stairs, Stairs::Way way);
     void stairs_on_exited(Stairs& stairs);
     bool shop_treasure_on_buying(ShopTreasure& shop_treasure);
     void shop_treasure_on_bought(ShopTreasure& shop_treasure);
@@ -579,36 +582,6 @@ class LuaContext {
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
 
-      // Sound API.
-      sound_api_create,
-      sound_api_stop_all,
-      sound_api_play,
-      sound_api_stop,
-      sound_api_is_playing,
-      sound_api_is_paused,
-      sound_api_set_paused,
-      sound_api_is_looped,
-      sound_api_set_looped,
-      sound_api_get_volume,
-      sound_api_set_volume,
-      sound_api_get_pan,
-      sound_api_set_pan,
-      sound_api_get_pitch,
-      sound_api_set_pitch,
-
-      // Music API.
-      music_api_create,
-      music_api_play,
-      music_api_stop,
-      music_api_is_paused,
-      music_api_set_paused,
-      music_api_get_volume,
-      music_api_set_volume,
-      music_api_get_channel_volume,
-      music_api_set_channel_volume,
-      music_api_get_channel_pan,
-      music_api_set_channel_pan,
-
       // Video API.
       video_api_get_window_title,
       video_api_set_window_title,
@@ -654,22 +627,8 @@ class LuaContext {
       input_api_simulate_key_released,
       input_api_get_joypad_count,
       input_api_get_joypads,
-
-      // File API.
-      file_api_open,
-      file_api_exists,
-      file_api_remove,
-      file_api_mkdir,
-      file_api_is_dir,
-      file_api_list_dir,
-
-      // Menu API.
-      menu_api_start,
-      menu_api_stop,
-      menu_api_stop_all,
-      menu_api_is_started,
-      menu_api_bring_to_front,
-      menu_api_bring_to_back,
+      input_api_get_joypad_deadzone,
+      input_api_set_joypad_deadzone,
 
       // Language API.
       language_api_get_language,
@@ -1162,6 +1121,12 @@ class LuaContext {
       door_api_set_cannot_open_sound,
       stairs_api_get_direction,
       stairs_api_is_inner,
+      stairs_api_get_subtype,
+      stairs_api_set_subtype,
+      shop_treasure_api_get_treasure,
+      shop_treasure_api_get_price,
+      shop_treasure_api_get_price_font,
+      shop_treasure_api_get_dialog_id,
       shop_treasure_api_get_cannot_buy_sound,
       shop_treasure_api_set_cannot_buy_sound,
       pickable_api_get_followed_entity,
@@ -1188,6 +1153,7 @@ class LuaContext {
       destructible_api_get_damage_on_enemies,
       destructible_api_set_damage_on_enemies,
       destructible_api_get_modified_ground,
+      destructible_api_cut,
       dynamic_tile_api_get_pattern_id,
       dynamic_tile_api_get_modified_ground,
       dynamic_tile_api_get_tileset,
@@ -1235,8 +1201,11 @@ class LuaContext {
       enemy_api_set_default_attack_consequences,
       enemy_api_set_default_attack_consequences_sprite,
       enemy_api_get_savegame_variable,
+      enemy_api_is_invincible,
       enemy_api_set_invincible,
       enemy_api_set_invincible_sprite,
+      enemy_api_set_no_attack_consequences,
+      enemy_api_set_no_attack_consequences_sprite,
       enemy_api_get_treasure,
       enemy_api_set_treasure,
       enemy_api_is_traversable,
@@ -1266,6 +1235,8 @@ class LuaContext {
       enemy_api_create_enemy,
       jumper_api_get_jump_length,
       jumper_api_set_jump_length,
+      jumper_api_get_delay,
+      jumper_api_set_delay,
       custom_entity_api_get_model,
       custom_entity_api_get_direction,
       custom_entity_api_set_direction,

@@ -388,8 +388,6 @@ void Destructible::notify_collision(
       && !is_waiting_for_regeneration()
       && !is_regenerating) {
 
-    play_destroy_animation();
-    create_treasure();
     explode();
   }
 }
@@ -422,7 +420,7 @@ bool Destructible::notify_action_command_pressed(Hero &hero) {
 
       // Play the sound.
       if (!hero.get_lifting_sound_id().empty()) {
-        Sound::play(hero.get_lifting_sound_id());
+        Sound::play_on_map(hero.get_lifting_sound_id());
       }
 
       // Create the pickable treasure.
@@ -461,7 +459,7 @@ void Destructible::play_destroy_animation() {
 
   is_being_cut = true;
   if (!destruction_sound_id.empty()) {
-    Sound::play(destruction_sound_id);
+    Sound::play_on_map(destruction_sound_id);
   }
   const SpritePtr& sprite = get_sprite();
   if (sprite != nullptr) {
@@ -484,15 +482,39 @@ bool Destructible::is_waiting_for_regeneration() const {
 }
 
 /**
+ * \brief Triggers the cut behavior on this destructible object programmatically.
+ */
+void Destructible::cut() {
+
+  if (get_can_be_cut()
+      && !is_being_cut
+      && !is_waiting_for_regeneration()
+      && !is_regenerating) {
+
+    play_destroy_animation();
+    create_treasure();
+    get_lua_context()->destructible_on_cut(*this);
+
+    if (get_can_explode()) {
+      explode();
+    }
+  }
+}
+
+/**
  * \brief Creates an explosion on this object.
  */
 void Destructible::explode() {
 
+  if (!is_being_cut) {
+    play_destroy_animation();
+    create_treasure();
+  }
   get_entities().add_entity(std::make_shared<Explosion>(
       "", get_layer(), get_xy(), true
   ));
   if (!exploding_sound_id.empty()) {
-    Sound::play(exploding_sound_id);
+    Sound::play_on_map(exploding_sound_id);
   }
   get_lua_context()->destructible_on_exploded(*this);
 }

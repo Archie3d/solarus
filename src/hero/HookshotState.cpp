@@ -219,7 +219,7 @@ void Hero::HookshotState::finish_movement() {
     if (!map.test_collision_with_obstacles(layer, hero_position, hero)) {
       const std::string& landing_sound_id = hero.get_landing_sound_id();
       if (!landing_sound_id.empty()) {
-        Sound::play(landing_sound_id);
+        Sound::play_on_map(landing_sound_id);
       }
       entities.set_entity_layer(hero, layer);
       hero.start_state_from_ground();
@@ -229,7 +229,7 @@ void Hero::HookshotState::finish_movement() {
       // TODO: get back to the closest valid point from the destination instead
       const std::string& hurt_sound_id = hero.get_hurt_sound_id();
       if (!hurt_sound_id.empty()) {
-        Sound::play(hurt_sound_id);
+        Sound::play_on_map(hurt_sound_id);
       }
       hero.set_state(std::make_shared<BackToSolidGroundState>(hero, false, 0, true));
     }

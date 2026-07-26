@@ -999,6 +999,90 @@ Gets an iterator to all the cameras in the game, note that each of cameras could
 
 Gets an iterator to all the maps currently loaded.
 
+### `game:add_audio_effect(effect, ...)`
+
+Adds an audio effect applied to sounds and musics played in the audio context of this game.
+
+Only one effect of each kind can be active in this context at the same time. Generates a Lua error if this exact effect is already active (use [`game:set_audio_effect()`](#gameset_audio_effecteffect) to change its parameters instead), or if the parameters are invalid.
+
+`effect` (string)
+: Name of the audio effect to add. Must be one of:
+
+    - `"reverb"`: makes the sound reflect as if played in a large or enclosed physical space.
+    - `"chorus"`: thickens the sound by layering slightly delayed and detuned copies of it.
+    - `"echo"`: adds one or more distinct, repeating reflections of the sound.
+    - `"flanger"`: sweeps a short, moving delay through the sound for a "jet swoosh" effect.
+    - `"low_pass"`: attenuates high frequencies, muffling the sound.
+    - `"high_pass"`: attenuates low frequencies, thinning the sound.
+
+The extra parameters after `effect` depend on its value:
+
+- `"reverb"`:
+
+    `preset` (string)
+    : Name of a reverb preset. Must be one of `"arena"`, `"auditorium"`, `"bathroom"`, `"cave"`, `"chapel"`, `"city"`, `"forest"`, `"hallway"`, `"hangar"`, `"icepalace"`, `"mountains"`, `"quarry"`, `"sewerpipe"`, `"smallwaterroom"`.
+
+- `"chorus"`:
+
+    `preset` (string)
+    : Name of a chorus preset. Must be one of `"ensemble"`, `"heavy"`, `"light"`, `"standard"`, `"vibrato"`.
+
+- `"echo"`:
+
+    `preset` (string)
+    : Name of an echo preset. Must be one of:
+
+        - `"close"`: a single, quiet, quick repeat.
+        - `"hall"`: a few clear, evenly spaced repeats.
+        - `"cave"`: denser, more muffled repeats.
+        - `"canyon"`: long, wide, ringing repeats.
+
+- `"flanger"`:
+
+    `preset` (string)
+    : Name of a flanger preset. Must be one of:
+
+        - `"subtle"`: a light shimmer, barely noticeable.
+        - `"classic"`: the recognizable "jet swoosh" sound.
+        - `"metallic"`: a deep, harsh, robotic-sounding sweep.
+
+- `"low_pass"`:
+
+    `gain` (number, optional, default: `1.0`)
+    : Overall volume factor of the filtered sound, between `0.0` and `1.0`.
+
+    `gainhf` (number, optional, default: `1.0`)
+    : Volume factor of high frequencies, between `0.0` and `1.0`. Lower values muffle the sound more.
+
+- `"high_pass"`:
+
+    `gain` (number, optional, default: `1.0`)
+    : Overall volume factor of the filtered sound, between `0.0` and `1.0`.
+
+    `gainlf` (number, optional, default: `1.0`)
+    : Volume factor of low frequencies, between `0.0` and `1.0`. Lower values thin the sound more.
+
+!!! note "Note"
+
+    By default, no sound or music automatically belongs to a game's audio context. A sound or music only belongs to it if you pass this game as its context, e.g. `sol.sound.create(game, sound_id)`, `sol.music.create(game, music_id)` or [`sol.audio.play_sound(game, sound_id)`](./audio/index.md#solaudioplay_soundcontext-sound_id). Sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), play in the global context of [`sol.main`](./general-features.md#solmainadd_audio_effecteffect) instead.
+
+### `game:set_audio_effect(effect, ...)`
+
+Changes the parameters of an audio effect already active on this game.
+
+`effect` and the following parameters are the same as in [`game:add_audio_effect()`](#gameadd_audio_effecteffect). If this effect is not currently active on the game, this function does nothing.
+
+### `game:remove_audio_effect(effect)`
+
+Removes an audio effect previously added to this game with [`game:add_audio_effect()`](#gameadd_audio_effecteffect). Does nothing if this effect was not active.
+
+`effect` (string)
+: Name of the audio effect to remove. See [`game:add_audio_effect()`](#gameadd_audio_effecteffect) for the list of valid values.
+
+### `game:remove_all_audio_effects()`
+
+Removes all audio effects currently active on this game.
+
 ## Events of the type `game`
 
 Events are callback methods automatically called by the engine if you define them. In the case of a game, they are only called on the game currently running, if any.

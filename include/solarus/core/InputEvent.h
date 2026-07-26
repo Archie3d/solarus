@@ -235,6 +235,7 @@ class InputEvent {
     static bool get_global_finger_position(int finger_id, Point& finger_xy);
     static bool get_global_finger_pressure(int finger_id, float& finger_pressure);
     static int get_joypad_deadzone();
+    static void set_joypad_deadzone(int deadzone);
 
     static int get_joypad_count();
     static const Joypads &get_joypads();

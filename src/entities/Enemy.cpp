@@ -113,6 +113,7 @@ Enemy::Enemy(
   sinking_sound_id("splash"),
   dying_sound_id("enemy_killed"),
   exploding_sound_id("explosion"),
+  has_set_hurt_sound(false),
   hurt_sound_id(""),
   treasure(treasure),
   exploding(false),
@@ -700,6 +701,13 @@ void Enemy::set_attack_consequence(
     const ScopedLuaRef& callback) {
 
   attack_reactions[attack].set_general_reaction(reaction, life_lost, callback);
+
+  if (invulnerable && vulnerable_again_date == 0) {
+    // Indefinite invincibility only blocks attacks whose reaction was not
+    // explicitly overridden since: let this override take effect right away.
+    // Timed invincibility (vulnerable_again_date != 0) is left untouched.
+    invulnerable = false;
+  }
 }
 
 /**
@@ -717,6 +725,11 @@ void Enemy::set_attack_consequence_sprite(
     const ScopedLuaRef& callback) {
 
   attack_reactions[attack].set_sprite_reaction(&sprite, reaction, life_lost, callback);
+
+  if (invulnerable && vulnerable_again_date == 0) {
+    // See set_attack_consequence().
+    invulnerable = false;
+  }
 }
 
 /**
@@ -851,7 +864,7 @@ void Enemy::update() {
     }
   }
 
-  if (life > 0 && invulnerable && now >= vulnerable_again_date && !being_hurt) {
+  if (life > 0 && invulnerable && vulnerable_again_date != 0 && now >= vulnerable_again_date && !being_hurt) {
     invulnerable = false;
   }
 
@@ -892,7 +905,7 @@ void Enemy::update() {
           "", get_map().get_max_layer(), xy, false
       ));
       if (!exploding_sound_id.empty()) {
-        Sound::play(exploding_sound_id);
+        Sound::play_on_map(exploding_sound_id);
       }
 
       next_explosion_date = now + 200;
@@ -940,7 +953,9 @@ void Enemy::set_suspended(bool suspended) {
   if (!suspended) {
     uint32_t diff = System::now_ms() - get_when_suspended();
     stop_hurt_date += diff;
-    vulnerable_again_date += diff;
+    if (vulnerable_again_date != 0) {
+      vulnerable_again_date += diff;
+    }
     if (can_attack_again_date != 0) {
       can_attack_again_date += diff;
     }
@@ -1115,7 +1130,7 @@ void Enemy::attack_hero(Hero& hero, Sprite* this_sprite) {
  */
 void Enemy::attack_stopped_by_hero_shield(Hero& hero) {
 
-  Sound::play("shield");
+  Sound::play_on_map("shield");
 
   uint32_t now = System::now_ms();
   can_attack = false;
@@ -1143,10 +1158,10 @@ void Enemy::play_hurt_sound() {
         sound_id = (life > 0) ? "boss_hurt" : "boss_killed";
         break;
     }
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   } else {
     if (!hurt_sound_id.empty()) {
-      Sound::play(hurt_sound_id);
+      Sound::play_on_map(hurt_sound_id);
     }
   }
 }
@@ -1201,6 +1216,29 @@ bool Enemy::is_invulnerable() const {
 }
 
 /**
+ * \brief Sets whether this enemy is temporarily invincible.
+ * \param invincible \c true to make the enemy invincible, \c false to remove invincibility.
+ * \param duration Duration in milliseconds (0 means infinite, and is the default).
+ */
+void Enemy::set_invincible(bool invincible, uint32_t duration) {
+
+  if (invincible && duration == 0) {
+    // Indefinite invincibility is equivalent to the historic set_invincible()
+    // (now set_no_attack_consequences()): ignore every attack through the
+    // reaction table, so that set_attack_consequence() calls made afterwards
+    // can still selectively make this enemy vulnerable again to specific
+    // attacks, like quests made before the duration parameter existed.
+    set_no_attack_consequences();
+  }
+
+  this->invulnerable = invincible;
+  this->vulnerable_again_date = 0;
+  if (invincible && duration > 0) {
+    this->vulnerable_again_date = System::now_ms() + duration;
+  }
+}
+
+/**
  * \brief Makes the enemy receive an attack.
  *
  * He might resist to the attack or get hurt.
@@ -1232,7 +1270,7 @@ void Enemy::try_hurt(EnemyAttack attack, Entity& source, Sprite* this_sprite) {
     case EnemyReaction::ReactionType::PROTECTED:
       // attack failure sound
       if (!attack_failure_sound_id.empty()) {
-        Sound::play(attack_failure_sound_id);
+        Sound::play_on_map(attack_failure_sound_id);
       }
       break;
 
@@ -1423,7 +1461,7 @@ void Enemy::kill() {
           // TODO animation of falling into a hole.
           special_ground = true;
           if (!falling_sound_id.empty()) {
-            Sound::play(falling_sound_id);
+            Sound::play_on_map(falling_sound_id);
           }
           clear_treasure();
         }
@@ -1435,7 +1473,7 @@ void Enemy::kill() {
           // TODO water animation.
           special_ground = true;
           if (!sinking_sound_id.empty()) {
-            Sound::play(sinking_sound_id);
+            Sound::play_on_map(sinking_sound_id);
           }
           clear_treasure();
         }
@@ -1447,7 +1485,7 @@ void Enemy::kill() {
           // TODO lava animation.
           special_ground = true;
           if (!sinking_sound_id.empty()) {
-            Sound::play(sinking_sound_id);
+            Sound::play_on_map(sinking_sound_id);
           }
           clear_treasure();
         }
@@ -1466,7 +1504,7 @@ void Enemy::kill() {
         create_sprite(dying_sprite_id);
       }
       if (!dying_sound_id.empty()) {
-        Sound::play(dying_sound_id);
+        Sound::play_on_map(dying_sound_id);
       }
     }
   }

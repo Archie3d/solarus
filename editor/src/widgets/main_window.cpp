@@ -46,6 +46,7 @@
 #include <QFileDialog>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QOpenGLWidget>
 #include <QSplitter>
 #include <QToolButton>
 #include <QUndoGroup>
@@ -63,25 +64,27 @@ using EntityType = Solarus::EntityType;
  */
 MainWindow::MainWindow(QWidget* parent) :
   QMainWindow(parent),
-  quest_runner(),
-  recent_quests_menu(nullptr),
-  zoom_menu(nullptr),
-  zoom_button(nullptr),
-  zoom_actions(),
-  show_layers_menu(nullptr),
-  show_layers_button(nullptr),
-  show_layers_action(nullptr),
-  show_layers_subactions(),
-  lock_layers_menu(nullptr),
-  lock_layers_subactions(),
-  show_entities_menu(nullptr),
-  show_entities_button(nullptr),
-  show_entities_subactions(),
-  common_actions(),
   settings_dialog(this) {
 
   // Set up widgets.
   ui.setupUi(this);
+
+  // Since Qt 6.4, dynamically parenting the first QOpenGLWidget to a
+  // widget hierarchy whose top-level window is already shown on screen
+  // forces that window's native handle to be destroyed and recreated
+  // (its surface type changes from RasterSurface to OpenGLSurface). The
+  // shader editor's preview (ShaderPreviewer) is the only QOpenGLWidget
+  // in the application and is created lazily, the first time a shader
+  // is opened, long after this window is shown. On X11 (most visible
+  // under virtualized OpenGL drivers, e.g. inside a VirtualBox VM) that
+  // recreation shows up as the whole window flickering closed and
+  // reopened, with a stale first frame in the preview. Parenting a
+  // hidden, zero-sized placeholder QOpenGLWidget here, before this
+  // window is ever shown, makes its native window an OpenGLSurface
+  // right from its first creation, so no such recreation is needed
+  // later when a real QOpenGLWidget is created.
+  QOpenGLWidget* opengl_surface_warmup = new QOpenGLWidget(this);
+  opengl_surface_warmup->setFixedSize(0, 0);
 
   // Title.
   update_title();
@@ -114,6 +117,11 @@ MainWindow::MainWindow(QWidget* parent) :
   ui.action_package_quest->setEnabled(false);
   ui.action_open_quest_properties->setEnabled(false);
 
+  QActionGroup* tool_group = new QActionGroup(this);
+  tool_group->addAction(ui.action_selection_tool);
+  tool_group->addAction(ui.action_brush_tool);
+  ui.action_selection_tool->setChecked(true);
+
   QUndoGroup& undo_group = ui.tab_widget->get_undo_group();
   QAction* undo_action = undo_group.createUndoAction(this);
   undo_action->setIcon(QIcon(":/images/icon_undo.svg"));
@@ -134,7 +142,7 @@ MainWindow::MainWindow(QWidget* parent) :
   zoom_button = new QToolButton();
   zoom_button->setIcon(QIcon(":/images/icon_zoom.svg"));
   zoom_button->setToolTip(tr("Zoom"));
-  zoom_menu = create_zoom_menu();
+  create_zoom_menu();
   zoom_button->setMenu(zoom_menu);
   zoom_button->setPopupMode(QToolButton::InstantPopup);
   ui.tool_bar->insertWidget(ui.action_show_grid, zoom_button);
@@ -204,6 +212,8 @@ MainWindow::MainWindow(QWidget* parent) :
   addAction(ui.action_close);
   addAction(ui.action_save);
   addAction(ui.action_import);
+  addAction(ui.action_selection_tool);
+  addAction(ui.action_brush_tool);
   addAction(ui.action_cut);
   addAction(ui.action_copy);
   addAction(ui.action_paste);
@@ -262,9 +272,15 @@ MainWindow::MainWindow(QWidget* parent) :
           ui.action_doc, &QAction::trigger);
   connect(ui.tab_widget, &EditorTabs::website_requested,
           ui.action_website, &QAction::trigger);
+  connect(ui.tab_widget, &EditorTabs::change_tool_requested,
+          this, &MainWindow::set_tool);
 
   connect(grid_size, &PairSpinBox::value_changed,
           this, &MainWindow::change_grid_size);
+  connect(ui.action_selection_tool, &QAction::triggered,
+          this, [this]() { set_tool(Tool::RECTANGLE); });
+  connect(ui.action_brush_tool, &QAction::triggered,
+          this, [this]() { set_tool(Tool::BRUSH); });
 
   connect(&quest_runner, &SolarusEditor::QuestRunner::running,
           this, &MainWindow::quest_running);
@@ -373,12 +389,79 @@ void MainWindow::update_recent_quests_menu() {
 }
 
 /**
- * @brief Creates a menu with zoom actions.
- * @return The created menu. It has no parent initially.
+ * @brief Updates selection and brush tool actions depending on the keyboard state.
  */
-QMenu* MainWindow::create_zoom_menu() {
+void MainWindow::update_tool_actions() {
 
-  QMenu* zoom_menu = new QMenu(tr("Zoom"));
+  Editor* editor = get_current_editor();
+  const bool has_editor = (editor != nullptr);
+
+  const bool selection_tool_supported = has_editor && editor->is_selection_tool_supported();
+  ui.action_selection_tool->setEnabled(selection_tool_supported);
+  const bool brush_tool_supported = has_editor && editor->is_brush_tool_supported();
+  ui.action_brush_tool->setEnabled(brush_tool_supported);
+
+  if (selection_tool_supported && brush_tool_supported) {
+    // If Shift is on, the brush tool is selected.
+    const bool brush_tool = QApplication::queryKeyboardModifiers().testFlag(Qt::ShiftModifier);
+    set_tool(brush_tool ? Tool::BRUSH : Tool::RECTANGLE);
+  }
+}
+
+/**
+ * @brief Sets the current tool used in the editor.
+ * @param tool The new tool.
+ */
+void MainWindow::set_tool(Tool tool) {
+
+  switch (tool) {
+    case Tool::RECTANGLE:
+      if (!ui.action_selection_tool->isChecked()) {
+        ui.action_selection_tool->setChecked(true);
+      }
+      break;
+    case Tool::BRUSH:
+      if (!ui.action_brush_tool->isChecked()) {
+        ui.action_brush_tool->setChecked(true);
+      }
+      break;
+  }
+
+  Editor* editor = get_current_editor();
+  if (editor != nullptr) {
+    editor->tool_changed(tool);
+  }
+}
+
+/**
+ * @brief Creates a menu with zoom actions.
+ */
+void MainWindow::create_zoom_menu() {
+
+  zoom_menu = new QMenu(tr("Zoom"));
+
+  zoom_in_action = new QAction("Zoom in");
+  zoom_in_action->setIcon(QIcon(":/images/icon_zoom_in.svg"));
+  zoom_in_action->setShortcut(tr("Ctrl++"));
+  connect(zoom_in_action, &QAction::triggered, this, [this](){
+    Editor* editor = get_current_editor();
+    if (editor != nullptr) {
+      editor->get_view_settings().zoom_in();
+    }
+  });
+  zoom_menu->addAction(zoom_in_action);
+
+  zoom_out_action = new QAction("Zoom out");
+  zoom_out_action->setIcon(QIcon(":/images/icon_zoom_out.svg"));
+  zoom_out_action->setShortcut(tr("Ctrl+-"));
+  connect(zoom_out_action, &QAction::triggered, this, [this](){
+    Editor* editor = get_current_editor();
+    if (editor != nullptr) {
+      editor->get_view_settings().zoom_out();
+    }
+  });
+  zoom_menu->addAction(zoom_out_action);
+
   std::vector<std::pair<QString, double>> zooms = {
     { tr("25 %"), 0.25 },
     { tr("50 %"), 0.5 },
@@ -399,8 +482,6 @@ QMenu* MainWindow::create_zoom_menu() {
     });
     zoom_menu->addAction(action);
   }
-
-  return zoom_menu;
 }
 
 /**
@@ -1037,11 +1118,10 @@ void MainWindow::on_action_package_quest_triggered() {
  */
 void MainWindow::on_action_exit_triggered() {
 
-  if (confirm_before_closing()) {
-    ui.tab_widget->save_open_files_list();
-    ui.tab_widget->close_without_confirmation();
-    QApplication::exit(0);
-  }
+  // Go through close()/closeEvent() instead of duplicating its logic here,
+  // so both quit paths (window close button and this "Exit" action) always
+  // behave identically, notably regarding settings sync (see closeEvent()).
+  close();
 }
 
 /**
@@ -1524,6 +1604,8 @@ void MainWindow::current_editor_changed(int index) {
   const bool save_supported = has_editor && editor->is_save_supported();
   ui.action_save->setEnabled(save_supported);
 
+  update_tool_actions();
+
   const bool select_all_supported = has_editor && editor->is_select_all_supported();
   ui.action_select_all->setEnabled(select_all_supported);
 
@@ -1617,6 +1699,9 @@ void MainWindow::update_zoom() {
   if (zoom_actions.contains(zoom)) {
     zoom_actions[zoom]->setChecked(true);
   }
+
+  zoom_in_action->setEnabled(zoom < 4);
+  zoom_out_action->setEnabled(zoom > 0.25);
 }
 
 /**
@@ -2021,6 +2106,26 @@ void MainWindow::open_welcome() {
 }
 
 /**
+ * @brief Receives a key press event.
+ * @param event The event to handle.
+ */
+void MainWindow::keyPressEvent(QKeyEvent* event) {
+  if (event->key() == Qt::Key_Shift) {
+    update_tool_actions();
+  }
+}
+
+/**
+ * @brief Receives a key release event.
+ * @param event The event to handle.
+ */
+void MainWindow::keyReleaseEvent(QKeyEvent* event) {
+  if (event->key() == Qt::Key_Shift) {
+    update_tool_actions();
+  }
+}
+
+/**
  * @brief Receives a window close event.
  * @param event The event to handle.
  */
@@ -2029,6 +2134,13 @@ void MainWindow::closeEvent(QCloseEvent* event) {
   if (confirm_before_closing()) {
     ui.tab_widget->save_open_files_list();
     ui.tab_widget->close_without_confirmation();
+
+    // Force settings written during this session (e.g. by editors, like
+    // the shader preview source) to actually reach permanent storage
+    // before the process exits. On Linux/Unix, QSettings only flushes to
+    // disk periodically otherwise, so recent changes could be lost.
+    EditorSettings().sync();
+
     event->accept();
   }
   else {

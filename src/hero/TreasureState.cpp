@@ -62,7 +62,7 @@ void Hero::TreasureState::start(const State* previous_state) {
   // Play the sound.
   const std::string& sound_id = treasure.get_item(get_entity().get_equipment()).get_sound_when_brandished();
   if (!sound_id.empty()) {
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   }
 
   // Give the treasure.
@@ -125,6 +125,13 @@ CarriedObject::Behavior Hero::TreasureState::get_previous_carried_object_behavio
  * \return \c true if the hero is brandishing a treasure.
  */
 bool Hero::TreasureState::is_brandishing_treasure() const {
+  return true;
+}
+
+/**
+ * \copydoc Entity::State::can_avoid_ice
+ */
+bool Hero::TreasureState::can_avoid_ice() const {
   return true;
 }
 

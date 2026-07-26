@@ -18,6 +18,7 @@
 #define SOLARUSEDITOR_EDITOR_TABS_H
 
 #include "quest_database.h"
+#include "tool.h"
 #include <QMap>
 #include <QPointer>
 #include <QTabWidget>
@@ -103,6 +104,7 @@ signals:
   void open_quest_requested();
   void documentation_requested();
   void website_requested();
+  void change_tool_requested(Tool tool);
 
 public slots:
 

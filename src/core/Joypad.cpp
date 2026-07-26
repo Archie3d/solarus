@@ -112,7 +112,8 @@ bool Joypad::is_button_pressed(JoyPadButton button) const {
 
 double Joypad::get_axis(JoyPadAxis axis) const {
   return compute_axis_val(SDL_GameControllerGetAxis(controller.get(),
-                                   (SDL_GameControllerAxis)axis));
+                                   (SDL_GameControllerAxis)axis),
+                          get_axis_deadzone(axis));
 }
 
 std::string Joypad::get_name() const {
@@ -149,15 +150,25 @@ const std::string& Joypad::get_lua_type_name() const {
   return LuaContext::joypad_module_name;
 }
 
-double Joypad::compute_axis_val(int16_t axis) {
-  auto deadzone = InputEvent::get_joypad_deadzone();
+double Joypad::compute_axis_val(int16_t axis, int deadzone) {
   if (std::abs(axis) < deadzone) {
     return 0.0;
   }
   else {
     return axis > 0 ? double(std::max(axis-deadzone,0)) / (32767-deadzone) : double(std::min(axis+deadzone,0)) / (32768-deadzone);
-    //return axis > 0 ? double(axis) / (32767) : double(axis) / (32768); //Old straight deadzone computation
   }
+}
+
+int Joypad::get_axis_deadzone(JoyPadAxis axis) const {
+  auto it = axis_deadzones.find(axis);
+  if (it != axis_deadzones.end()) {
+    return it->second;
+  }
+  return InputEvent::get_joypad_deadzone();
+}
+
+void Joypad::set_axis_deadzone(JoyPadAxis axis, int deadzone) {
+  axis_deadzones[axis] = deadzone;
 }
 
 }

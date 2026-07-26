@@ -224,7 +224,6 @@ public:
 
   EntityModelPtr entity;
   EntityIndex index;
-
 };
 
 }

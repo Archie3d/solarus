@@ -65,6 +65,15 @@ Application::Application(int& argc, char** argv)
     });
 }
 
+void Application::requestRestart() {
+  _restartRequested = true;
+  quit();
+}
+
+bool Application::restartRequested() const {
+  return _restartRequested;
+}
+
 bool Application::event(QEvent* event) {
   if (event->type() == QEvent::FileOpen) {
     auto* openEvent = static_cast<QFileOpenEvent*>(event);

@@ -69,6 +69,43 @@ Returns `true` if the joypad is still attached.
 Return value (boolean)
 : `true` if the joypad is still attached, `false` otherwise.
 
+### `joypad:get_axis_deadzone(axis)`
+
+Returns the deadzone for a specific axis of this joypad.
+
+If no per-axis deadzone has been set, returns the global default (see [`sol.input.get_joypad_deadzone()`](./inputs.md#solinputget_joypad_deadzone)).
+
+`axis` (string)
+: Axis name (see [axes](#axes-and-buttons-names)).
+
+Return value (number)
+: The deadzone threshold for that axis, normalized between `0.0` and `1.0`.
+
+### `joypad:set_axis_deadzone(axis, deadzone)`
+
+Sets the deadzone for a specific axis of this joypad.
+
+Axis values whose absolute value is below the deadzone are reported as `0`. Values above the deadzone are rescaled so that the output range remains `[-1, 1]`.
+
+This is useful to set a lower deadzone for triggers (which typically need less dead travel) than for sticks. The setting is per-joypad instance and resets when the joypad is disconnected.
+
+`axis` (string)
+: Axis name (see [axes](#axes-and-buttons-names)).
+
+`deadzone` (number)
+: Deadzone threshold, normalized between `0.0` and `1.0`.
+
+```lua
+function sol.input.on_joypad_connected(joypad)
+  joypad:set_axis_deadzone("left_x", 0.15)
+  joypad:set_axis_deadzone("left_y", 0.15)
+  joypad:set_axis_deadzone("right_x", 0.15)
+  joypad:set_axis_deadzone("right_y", 0.15)
+  joypad:set_axis_deadzone("trigger_left", 0.05)
+  joypad:set_axis_deadzone("trigger_right", 0.05)
+end
+```
+
 ## Events of the type `joypad`
 
 ### `joypad:on_button_pressed(button)`

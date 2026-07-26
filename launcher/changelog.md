@@ -1,5 +1,12 @@
 # Changelog
 
+## Solarus Launcher 2.1.0 (2026-07-27)
+
+* Add Spanish texts
+* Add German texts
+* Add Brazilian texts
+* Auto reboot of the app in case of language change.
+
 ## Solarus Launcher 2.0.3 (2026-01-21)
 
 * Fix quest path with special characters on Windows (#1698).

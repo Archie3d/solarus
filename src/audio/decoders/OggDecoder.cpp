@@ -15,7 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/core/Debug.h"
-#include "solarus/audio/OggDecoder.h"
+#include "solarus/audio/decoders/OggDecoder.h"
 #include "solarus/audio/Sound.h"
 #include <AL/al.h>
 #include <sstream>
@@ -116,8 +116,6 @@ void OggDecoder::unload() {
  * \param nb_samples Number of samples to write.
  */
 void OggDecoder::decode(ALuint destination_buffer, ALsizei nb_samples) {
-
-  Sound::check_openal_clean_state("OggDecoder::decode");
 
   if (ogg_info == nullptr) {
     return;

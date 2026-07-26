@@ -52,6 +52,8 @@ public:
 
   void checkForUpdates();
 
+  void restartApplication();
+
   const QStringList& languages() const;
   static QString themeName(const QString& themeName);
 

@@ -127,14 +127,12 @@ ShaderPreviewer::ShaderPreviewer(QWidget *parent) :
 #endif
 {
 
-  QSurfaceFormat format;
-  format.setProfile(QSurfaceFormat::CoreProfile);
-#ifdef SOLARUSEDITOR_DEBUG_GL
-  format.setMajorVersion(3);
-  format.setMinorVersion(2);
-  format.setOption(QSurfaceFormat::DebugContext);
-#endif
-  setFormat(format);
+  // The surface format (core profile, debug options) is set once for the
+  // whole application in main(), via QSurfaceFormat::setDefaultFormat(),
+  // before the QApplication and the main window are created. Setting it
+  // here instead, on first construction of this (the only) QOpenGLWidget
+  // in the editor, would come after the main window is already shown,
+  // forcing Qt to recreate its native window to support GL compositing.
 
   // Setup cursors
   grab_cursor.setShape(Qt::ClosedHandCursor);
@@ -148,6 +146,27 @@ ShaderPreviewer::ShaderPreviewer(QWidget *parent) :
   });
   fps_timer.setInterval(10);
   fps_timer.start();
+}
+
+/**
+ * @brief Destroys the shader previewer.
+ */
+ShaderPreviewer::~ShaderPreviewer() {
+
+  // GL resource wrappers (the raw pointer members below, and the
+  // QOpenGLShaderProgram value members destroyed right after this body
+  // runs) all need a current, valid GL context to release their
+  // underlying GL objects properly. Without this, they are torn down
+  // under whatever context (if any) happens to be current at shutdown,
+  // which some drivers (e.g. Mesa's VMware SVGA/vmwgfx driver used by
+  // VirtualBox) reject with "context mismatch" errors and can leave the
+  // application hanging or needing to be force-killed on exit.
+  makeCurrent();
+  delete input_fb;
+  delete output_fb;
+  delete vertex_buffer;
+  delete vao;
+  delete input_texture;
 }
 
 /**
@@ -262,7 +281,7 @@ void ShaderPreviewer::zoom_in() {
     return;
   }
 
-  view_settings->set_zoom(view_settings->get_zoom() * 2.0);
+  view_settings->zoom_in();
 }
 
 /**
@@ -278,7 +297,7 @@ void ShaderPreviewer::zoom_out() {
     return;
   }
 
-  view_settings->set_zoom(view_settings->get_zoom() / 2.0);
+  view_settings->zoom_out();
 }
 
 /**
@@ -590,7 +609,11 @@ void ShaderPreviewer::paintGL() {
   QOpenGLFunctions* gl = context()->functions();
   gl->glClearColor(0.3f, 0.3f, 0.3f, 1);
   gl->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  if (model == nullptr || input_fb == nullptr) {
+  if (model == nullptr || input_fb == nullptr || input_texture == nullptr) {
+    // Nothing to preview: leave the widget showing the plain background
+    // color instead of rendering input_fb/output_fb, whose textures are
+    // left with undefined content by render_fbs() when there is no
+    // input texture (it returns before clearing or drawing into them).
     return;
   }
   if (should_recompile) {
@@ -664,6 +687,15 @@ void ShaderPreviewer::initializeGL() {
   gl->glClearColor(0.3f,0.3f,0.3f,1);
   gl->glDisable(GL_DEPTH_TEST);
   gl->glDisable(GL_CULL_FACE);
+  // Composite semi/fully transparent pixels (picture and sprite preview
+  // images typically have a transparent background) over the opaque
+  // background they are drawn onto instead of showing their raw,
+  // otherwise-invisible RGB values, which for transparent PNG pixels are
+  // often meaningless leftover data. Map previews are unaffected since
+  // they are always fully opaque, which is why only picture/sprite
+  // previews looked glitchy without this.
+  gl->glEnable(GL_BLEND);
+  gl->glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   vertex_buffer = new QOpenGLBuffer();
   if (!vertex_buffer->create()) {
     qWarning() << "Failed to create glbuffer!"; // TODO fail gracefully

@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include "solarus/audio/AudioContext.h"
 #include "solarus/audio/Sound.h"
 #include "solarus/core/FontResource.h"
 #include "solarus/core/InputEvent.h"
@@ -123,6 +124,7 @@ void System::initialize(const Arguments& args, ResourceProvider& resource_provid
 
   // audio
   Sound::initialize(args, &resource_provider);
+  AudioContext::initialize();
 
   // input
   InputEvent::initialize(args);

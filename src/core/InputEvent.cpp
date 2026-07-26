@@ -1087,7 +1087,7 @@ double InputEvent::get_joypad_axis_state() const {
     return 0;
   }
 
-  return Joypad::compute_axis_val(internal_event.caxis.value);
+  return Joypad::compute_axis_val(internal_event.caxis.value, InputEvent::get_joypad_deadzone());
 }
 
 /**
@@ -1466,11 +1466,19 @@ int InputEvent::get_direction() const {
 }
 
 /**
- * @brief Gets the global joypad deadzone
- * @return deadzone in the 0->32768 range
+ * \brief Gets the global joypad deadzone
+ * \return deadzone in the 0->32768 range
  */
 int InputEvent::get_joypad_deadzone() {
   return joypad_deadzone;
+}
+
+/**
+ * \brief Set the global joypad deadzone
+ * \param deadzone the deadzone in the 0->32768 range
+ */
+void InputEvent::set_joypad_deadzone(int deadzone) {
+  joypad_deadzone = deadzone;
 }
 
 /**
@@ -1608,9 +1616,11 @@ bool InputEvent::notify_joypad(LuaContext& lua_context) const {
   switch(internal_event.type) {
     case SDL_CONTROLLERAXISMOTION: {
       auto joy = joypads.at(internal_event.caxis.which);
+      auto joypad_axis = JoyPadAxis(internal_event.caxis.axis);
       return lua_context.on_joypad_axis_moved(*joy,
-                                              JoyPadAxis(internal_event.caxis.axis),
-                                              Joypad::compute_axis_val(internal_event.caxis.value));
+                                              joypad_axis,
+                                              Joypad::compute_axis_val(internal_event.caxis.value,
+                                                                       joy->get_axis_deadzone(joypad_axis)));
     }
     case SDL_CONTROLLERBUTTONUP: {
       auto joy = joypads.at(internal_event.cbutton.which);

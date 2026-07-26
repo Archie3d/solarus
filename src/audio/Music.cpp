@@ -16,11 +16,11 @@
  */
 
 #include "solarus/audio/ALWrapper.h"
-#include "solarus/audio/ItDecoder.h"
 #include "solarus/audio/Music.h"
 #include "solarus/audio/MusicSystem.h"
-#include "solarus/audio/OggDecoder.h"
-#include "solarus/audio/SpcDecoder.h"
+#include "solarus/audio/decoders/ItDecoder.h"
+#include "solarus/audio/decoders/OggDecoder.h"
+#include "solarus/audio/decoders/SpcDecoder.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/QuestFiles.h"
 #include "solarus/lua/LuaContext.h"
@@ -100,8 +100,8 @@ Music::Music(
 /**
  * \brief Creates a new music.
  */
-MusicPtr Music::create(const std::string& music_id) {
-  Music* music = new Music(music_id, true, ScopedLuaRef());
+MusicPtr Music::create(const std::string& music_id, bool is_looped) {
+  Music* music = new Music(music_id, is_looped, ScopedLuaRef());
   return MusicPtr(music);
 }
 
@@ -109,7 +109,6 @@ MusicPtr Music::create(const std::string& music_id) {
  * \brief Performs the loading of music into memory
  */
 void Music::load(const std::string& music_id) {
-  Sound::check_openal_clean_state("Music::load");
   // Detect format from file_name
   std::string file_name;
   MusicSystem::find_music_file(music_id, file_name, format);
@@ -169,7 +168,7 @@ void Music::set_volume(int volume) {
   }
 
   if (source != AL_NONE) {
-    ALWrapper::set_source_float(source, AL_GAIN, this->volume * (MusicSystem::get_global_volume() / 100.0f));
+    ALWrapper::set_source_float(source, AL_GAIN, this->volume * (MusicSystem::get_global_volume() / 100.0f), file_name);
   }
 }
 
@@ -282,6 +281,22 @@ void Music::set_tempo(int tempo) {
 }
 
 /**
+ * \brief Gets the audio context id for this music.
+ * \return The audio context identifier
+ */
+const AudioContext::Identifier& Music::get_audio_context_id() const {
+  return audio_context_id;
+}
+
+/**
+ * \brief Sets the audio context id for this music.
+ * \param id The audio context identifier
+ */
+void Music::set_audio_context_id(const AudioContext::Identifier& id) {
+  audio_context_id = id;
+}
+
+/**
  * \brief Updates this music when it is playing.
  *
  * This function handles the double buffering.
@@ -295,14 +310,27 @@ bool Music::update_playing() {
     return true;
   }
 
+  if (source == AL_NONE) {
+    // Music failed to start (e.g. file not found).
+    return false;
+  }
+
+  // Check if the music is paused.
+  ALint status;
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, file_name);
+  if (status == AL_PAUSED) {
+    // Music is paused, don't process buffers.
+    return true;
+  }
+
   // Get the empty buffers.
   ALint nb_empty;
-  ALWrapper::get_source_int(source, AL_BUFFERS_PROCESSED, &nb_empty);
+  ALWrapper::get_source_int(source, AL_BUFFERS_PROCESSED, &nb_empty, file_name);
 
   // Refill them.
   for (int i = 0; i < nb_empty; i++) {
     ALuint buffer;
-    ALWrapper::unqueue_source_buffers(source, 1, &buffer); // Unqueue the buffer.
+    ALWrapper::unqueue_source_buffers(source, 1, &buffer, file_name); // Unqueue the buffer.
 
     // Fill it by decoding more data.
     switch (format) {
@@ -320,19 +348,18 @@ bool Music::update_playing() {
         break;
     }
 
-    ALWrapper::queue_source_buffers(source, 1, &buffer);  // Queue it again.
+    ALWrapper::queue_source_buffers(source, 1, &buffer, file_name);  // Queue it again.
   }
 
   // Check whether there is still something playing.
-  ALint status;
-  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, file_name);
 
-  if (status != AL_PLAYING && status != AL_PAUSED) {
+  if (status != AL_PLAYING) {
     // The end of the file is reached, or we need to decode more data.
-    ALWrapper::play_source(source);
+    ALWrapper::play_source(source, file_name);
   }
 
-  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, file_name);
 
   return status == AL_PLAYING;
 }
@@ -342,14 +369,11 @@ bool Music::update_playing() {
  */
 void Music::notify_device_disconnected() {
 
-  Sound::check_openal_clean_state("Music::notify_device_disconnected beginning");
-
   // All sources and buffers are already destroyed by OpenAL at this point.
   source = AL_NONE;
   for (int i = 0; i < nb_buffers; ++i) {
     buffers[i] = AL_NONE;
   }
-  Sound::check_openal_clean_state("Music::notify_device_disconnected end");
 }
 
 /**
@@ -357,13 +381,11 @@ void Music::notify_device_disconnected() {
  */
 void Music::notify_device_reconnected() {
 
-  Sound::check_openal_clean_state("Music::notify_device_reconnected beginning");
-
   if (buffers[0] == AL_NONE) {
     // Recreate a source and buffers.
-    ALWrapper::generate_buffers(nb_buffers, buffers);
-    ALWrapper::generate_sources(1, &source);
-    ALWrapper::set_source_float(source, AL_GAIN, volume * (MusicSystem::get_global_volume() / 100.0f));
+    ALWrapper::generate_buffers(nb_buffers, buffers, file_name);
+    ALWrapper::generate_sources(1, &source, file_name);
+    ALWrapper::set_source_float(source, AL_GAIN, volume * (MusicSystem::get_global_volume() / 100.0f), file_name);
 
     // Continue playing music.
     // Buffer data that was already decoded to buffers before the
@@ -384,11 +406,10 @@ void Music::notify_device_reconnected() {
           Debug::die("notify_device_reconnected: Invalid music format");
           break;
       }
-      ALWrapper::queue_source_buffers(source, 1, &buffer);
+      ALWrapper::queue_source_buffers(source, 1, &buffer, file_name);
     }
-    ALWrapper::play_source(source);
+    ALWrapper::play_source(source, file_name);
   }
-  Sound::check_openal_clean_state("Music::notify_device_reconnected end");
 }
 
 /**
@@ -405,24 +426,12 @@ void Music::notify_global_volume_changed() {
  */
 void Music::decode_spc(ALuint destination_buffer, ALsizei nb_samples) {
 
-  Sound::check_openal_clean_state("Music::decode_spc");
-
   // decode the SPC data
   std::vector<ALushort> raw_data(nb_samples);
   spc_decoder->decode((int16_t*) raw_data.data(), nb_samples);
 
   // put this decoded data into the buffer
-  ALWrapper::set_buffer_data(destination_buffer, AL_FORMAT_STEREO16, raw_data.data(), nb_samples * 2, 32000);
-
-  // TODO: Comment this and find a way to bring error context to wrapper
-
-  // ALenum error = alGetError();
-  // if (error != AL_NO_ERROR) {
-  //   std::ostringstream oss;
-  //   oss << "Failed to fill the audio buffer with decoded SPC data for music file '"
-  //     << file_name << ": error " << error;
-  //   Debug::error(oss.str());
-  // }
+  ALWrapper::set_buffer_data(destination_buffer, AL_FORMAT_STEREO16, raw_data.data(), nb_samples * 2, 32000, file_name);
 }
 
 /**
@@ -432,30 +441,18 @@ void Music::decode_spc(ALuint destination_buffer, ALsizei nb_samples) {
  */
 void Music::decode_it(ALuint destination_buffer, ALsizei nb_samples) {
 
-  Sound::check_openal_clean_state("Music::decode_it");
-
   // Decode the IT data.
   std::vector<ALushort> raw_data(nb_samples);
   int bytes_read = it_decoder->decode(raw_data.data(), nb_samples);
 
   if (bytes_read == 0) {
     // End of file.
-    ALWrapper::set_buffer_data(destination_buffer, AL_FORMAT_STEREO16, raw_data.data(), 0, 44100);
+    ALWrapper::set_buffer_data(destination_buffer, AL_FORMAT_STEREO16, raw_data.data(), 0, 44100, file_name);
   }
   else {
     // Put this decoded data into the buffer.
-    ALWrapper::set_buffer_data(destination_buffer, AL_FORMAT_STEREO16, raw_data.data(), nb_samples, 44100);
+    ALWrapper::set_buffer_data(destination_buffer, AL_FORMAT_STEREO16, raw_data.data(), nb_samples, 44100, file_name);
   }
-
-  // TODO: Comment this and find a way to bring error context to wrapper
-
-  // ALenum error = alGetError();
-  // if (error != AL_NO_ERROR) {
-  //   std::ostringstream oss;
-  //   oss << "Failed to fill the audio buffer with decoded IT data for music file '"
-  //       << file_name << ": error " << std::hex << error;
-  //   Debug::error(oss.str());
-  // }
 }
 
 /**
@@ -480,8 +477,6 @@ bool Music::start() {
     return false;
   }
 
-  Sound::check_openal_clean_state("Music::start");
-
   // First time: find the file.
   if (file_name.empty()) {
     MusicSystem::find_music_file(id, file_name, format);
@@ -498,9 +493,12 @@ bool Music::start() {
   load(id);
 
   // create the buffers and the source
-  ALWrapper::generate_buffers(nb_buffers, buffers);
-  ALWrapper::generate_sources(1, &source);
-  ALWrapper::set_source_float(source, AL_GAIN, volume * (MusicSystem::get_global_volume() / 100.0f));
+  ALWrapper::generate_buffers(nb_buffers, buffers, file_name);
+  ALWrapper::generate_sources(1, &source, file_name);
+  ALWrapper::set_source_float(source, AL_GAIN, volume * (MusicSystem::get_global_volume() / 100.0f), file_name);
+
+  apply_auxiliary_effect_slots();
+  apply_direct_filter();
 
   // decode music from memory
   switch (format) {
@@ -532,18 +530,7 @@ bool Music::start() {
 
   // start the streaming
   bool start_successful = true;
-  ALWrapper::queue_source_buffers(source, nb_buffers, buffers);
-  
-  // TODO: Comment this and find a way to bring error context to wrapper
-
-  // ALenum error = alGetError();
-  // if (error != AL_NO_ERROR) {
-  //   std::ostringstream oss;
-  //   oss << "Cannot initialize buffers for music '"
-  //       << file_name << "': error " << error;
-  //   Debug::error(oss.str());
-  //   start_successful = false;
-  // }
+  ALWrapper::queue_source_buffers(source, nb_buffers, buffers, file_name);
 
   // The update() function will then take care of filling the buffers
 
@@ -563,67 +550,42 @@ void Music::stop() {
     return;
   }
 
-  Sound::check_openal_clean_state("Music::stop beginning");
-
   // Release the callback if any.
   callback_ref.clear();
 
-  // Empty the source.
-  ALWrapper::stop_source(source);
+  if (source == AL_NONE) {
+    return;  // Already stopped or never started.
+  }
 
-  // ALenum error = alGetError();
-  // if (error != AL_NO_ERROR) {
-  //   std::ostringstream oss;
-  //   oss << "Failed to stop music source" << source << ": " << std::hex << error;
-  //   Debug::error(oss.str());
-  // }
+  // Empty the source.
+  ALWrapper::stop_source(source, file_name);
 
   // Unqueue buffers.
   ALint nb_processed = 0;
   ALuint processed_buffers[nb_buffers];
-  ALWrapper::get_source_int(source, AL_BUFFERS_PROCESSED, &nb_processed);
+  ALWrapper::get_source_int(source, AL_BUFFERS_PROCESSED, &nb_processed, file_name);
 
   if (nb_processed > 0) {
-    ALWrapper::unqueue_source_buffers(source, 1, processed_buffers);
-
-    // error = alGetError();
-    // if (error != AL_NO_ERROR) {
-    //   std::ostringstream oss;
-    //   oss << "Failed to unqueue " << nb_processed << " processed buffers: " << std::hex << error;
-    //   Debug::error(oss.str());
-    // }
+    ALWrapper::unqueue_source_buffers(source, 1, processed_buffers, file_name);
   }
 
   ALint nb_queued = 0;
   ALuint queued_buffers[nb_buffers];
-  ALWrapper::get_source_int(source, AL_BUFFERS_QUEUED, &nb_queued);
+  ALWrapper::get_source_int(source, AL_BUFFERS_QUEUED, &nb_queued, file_name);
 
   if (nb_queued > 0) {
-    alSourceUnqueueBuffers(source, 1, queued_buffers);
-    alGetError();
+    ALWrapper::unqueue_source_buffers(source, 1, queued_buffers, file_name);
     // OpenAL Soft refuses to unqueue buffers that were just queued but this is fine,
     // they will still deleted properly in alDeleteBuffers().
   }
 
   // Delete the source.
-  ALWrapper::delete_sources(1, &source);
-
-  // error = alGetError();
-  // if (error != AL_NO_ERROR) {
-  //   std::ostringstream oss;
-  //   oss << "Failed to delete source " << source << ": " << std::hex << error;
-  //   Debug::error(oss.str());
-  // }
+  ALWrapper::set_source_int(source, AL_DIRECT_FILTER, AL_FILTER_NULL, file_name);
+  ALWrapper::delete_sources(1, &source, file_name);
+  source = AL_NONE;
 
   // Delete the buffers.
-  ALWrapper::delete_buffers(nb_buffers, buffers);
-
-  // error = alGetError();
-  // if (error != AL_NO_ERROR) {
-  //   std::ostringstream oss;
-  //   oss << "Failed to delete " << nb_buffers << " buffers: " << std::hex << error;
-  //   Debug::error(oss.str());
-  // }
+  ALWrapper::delete_buffers(nb_buffers, buffers, file_name);
 
   switch (format) {
     case FORMAT_SPC:
@@ -662,7 +624,7 @@ bool Music::is_paused() const {
   }
 
   ALint status;
-  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status);
+  ALWrapper::get_source_int(source, AL_SOURCE_STATE, &status, file_name);
 
   return status == AL_PAUSED;
 }
@@ -678,10 +640,64 @@ void Music::set_paused(bool pause) {
   }
 
   if (pause) {
-    ALWrapper::pause_source(source);
+    ALWrapper::pause_source(source, file_name);
   }
   else {
-    ALWrapper::play_source(source);
+    ALWrapper::play_source(source, file_name);
+  }
+}
+
+/**
+ * \brief Sets the AL auxiliary effect slots to the source.
+ * \param slot The AL effect slot vector to set
+ */
+void Music::set_auxiliary_effect_slots(std::vector<ALuint> slots) {
+  auxiliary_effect_slots = std::move(slots);
+  apply_auxiliary_effect_slots();
+}
+
+void Music::set_direct_filter(ALuint filter) {
+  direct_filter = filter;
+  apply_direct_filter();
+}
+
+void Music::apply_direct_filter() {
+  if (source == AL_NONE) {
+    return;
+  }
+  ALWrapper::set_source_int(source, AL_DIRECT_FILTER, static_cast<ALint>(direct_filter), get_id());
+}
+
+/**
+ * \brief Clears all sends then re-binds the current auxiliary effect slots to the source.
+ *
+ * Safe to call on a live source: clears all sends up to ALC_MAX_AUXILIARY_SENDS
+ * before rebinding, so stale sends from a previous effect configuration cannot linger.
+ * No-op if the source is not yet created.
+ */
+void Music::apply_auxiliary_effect_slots() {
+  if (source == AL_NONE) {
+    return;
+  }
+
+  for (int i = 0; i < Sound::max_send_count; i++) {
+    ALWrapper::set_source_3ints(
+      source,
+      AL_AUXILIARY_SEND_FILTER,
+      AL_EFFECTSLOT_NULL, i, AL_FILTER_NULL,
+      get_id()
+    );
+  }
+
+  int send = 0;
+  for (const ALuint slot : auxiliary_effect_slots) {
+    ALWrapper::set_source_3ints(
+      source,
+      AL_AUXILIARY_SEND_FILTER,
+      slot, send, AL_FILTER_NULL,
+      get_id()
+    );
+    send++;
   }
 }
 

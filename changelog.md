@@ -1,5 +1,31 @@
 # Changelog
 
+## Solarus 2.1.0 (2026-07-27)
+
+* Add audio effects such as reverb, echo, flanger, low pass, high pass...
+* Add getter methods to shop_treasure entities.
+* Add `jumper:get_delay()` and `jumper:set_delay()` methods, so the jump delay applies uniformly in all states, built-in included.
+* Add `way` parmater to `on_entered` event of Stairs entities.
+* Add ability to get and set joypad axes deadzones (#1573).
+* Add `destructible:cut()` method (#1457).
+* Add `enemy:is_invincible()`.
+* Add duration to `enemy:set_invincible()` (#1544).
+* Add `enemy:set_no_attack_consequences()`.
+* Deprecated method `enemy:set_invincible_sprite(sprite)` renamed `enemy:set_no_attack_consequences_sprite(sprite)`.
+* Entity collision checks are now performed with multiples of 4 pixels (#1655).
+* Fix ice grounds to be more natural and playable.
+* Fix test collisions by facing point with entities nearby consideration (#1934).
+* Fix target movements can teleport entities while game is suspended (#1970).
+* Fix enemy hurt sound sometimes not played (#1921).
+* Fix blocks can now push enemies (#1002).
+* Fix crash when unfreezing a hero from a previous game after game-over (#1972).
+* Fix crash when creating a sprite that has no image (#1966).
+* Fix `hero:get_ability()` being nil.
+* Fix swim faster not always possible.
+* Fix a bug where path finding movements can stuck entities against obstacles.
+* Fix arrow against an exploding entity performed double event trigger (#1979).
+* Fix looped sounds stopped when audio device changed (#1976).
+
 ## Solarus 2.0.4 (2026-04-06)
 
 * Fix crash when accumulating negative angles on a movement and use get_touching_point (#1933).
@@ -48,7 +74,6 @@
 * Fix possible duplicate name when creating an entity dynamically (#1908).
 * Fix OpenAL error A003 when stopping a music that was just started.
 * Fix OpenAL error A004 when stopping a sound.
-* Fix index offsets for channels of IT music files.
 * Fix possible error when retrieving joypad name (#1895).
 * Add hero argument to `item:on_using()` event (#1899).
 * Add hero argument to `item:on_ability_used()` event (#1915).

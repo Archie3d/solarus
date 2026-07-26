@@ -18,7 +18,10 @@
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/MainLoop.h"
 #include "solarus/core/ResourceProvider.h"
+#include "solarus/core/Savegame.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
+#include "solarus/lua/LuaTools.h"
 
 namespace Solarus {
 
@@ -26,47 +29,6 @@ namespace Solarus {
  * Name of the Lua table representing the sound module.
  */
 const std::string LuaContext::sound_module_name = "sol.sound";
-
-/**
- * \brief Initializes the sound features provided to Lua.
- */
-void LuaContext::register_sound_module() {
-
-  if (!CurrentQuest::is_format_at_least({ 2, 0 })) {
-    return;
-  }
-
-  // Functions of sol.sound.
-  const std::vector<luaL_Reg> functions = {
-      { "create", sound_api_create },
-      { "stop_all", sound_api_stop_all },
-  };
-
-  // Methods of the sound type.
-  const std::vector<luaL_Reg> methods = {
-      { "play", sound_api_play },
-      { "stop", sound_api_stop },
-      { "is_playing", sound_api_is_playing },
-      { "is_paused", sound_api_is_paused },
-      { "set_paused", sound_api_set_paused },
-      { "is_looped", sound_api_is_looped },
-      { "set_looped", sound_api_set_looped },
-      { "get_volume", sound_api_get_volume },
-      { "set_volume", sound_api_set_volume },
-      { "get_pan", sound_api_get_pan },
-      { "set_pan", sound_api_set_pan },
-      { "get_pitch", sound_api_get_pitch },
-      { "set_pitch", sound_api_set_pitch },
-  };
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(sound_module_name, functions, methods, metamethods);
-}
 
 /**
  * \brief Returns whether a value is a userdata of type sound.
@@ -105,232 +67,247 @@ void LuaContext::push_sound(lua_State* l, Sound& sound) {
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_create(lua_State* l) {
 
-  return state_boundary_handle(l, [&] {
-    const std::string& sound_id = luaL_checkstring(l, 1);
-    const bool language_specific = LuaTools::opt_boolean(l, 2, false);
-    SoundBuffer& sound_buffer = get().get_main_loop().get_resource_provider().get_sound(sound_id, language_specific);
-    SoundPtr sound = Sound::create(sound_buffer);
-    push_sound(l, *sound);
-    return 1;
-  });
+static SoundPtr create(LuaContext& lua_context) {
+  lua_State* l = lua_context.get_internal_state();
+
+  bool use_default_audio_context = true;
+  auto audio_context_id = AudioContext::Identifier::MAIN;
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    // Check the presence of a context passed as first argument
+    if (LuaContext::is_main(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::MAIN;
+    } else if (LuaContext::is_game(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::GAME;
+    } else if (LuaContext::is_map(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::MAP;
+    }
+  }
+  
+  if (use_default_audio_context) {
+    // Push the main context in the first argument
+    LuaContext::push_main(l);
+    lua_insert(l, 1);
+  }
+
+  const std::string& sound_id = LuaTools::check_string(l, 2);
+  const bool language_specific = LuaTools::opt_boolean(l, 3, false);
+  SoundBuffer& sound_buffer = lua_context.get_main_loop().get_resource_provider().get_sound(sound_id, language_specific);
+  SoundPtr sound = Sound::create(sound_buffer);
+  sound->set_audio_context_id(audio_context_id);
+
+  return sound;
 }
 
 /**
  * \brief Implementation of sol.sound.stop_all().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_stop_all(lua_State* l) {
+static void stop_all(lua_State* l) {
+  bool use_default_audio_context = true;
+  auto audio_context_id = AudioContext::Identifier::MAIN;
 
-  return state_boundary_handle(l, [&] {
-    Sound::stop_all();
-    return 0;
-  });
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    // Check the presence of a context passed as first argument
+    if (LuaContext::is_main(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::MAIN;
+    } else if (LuaContext::is_game(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::GAME;
+    } else if (LuaContext::is_map(l, 1)) {
+      use_default_audio_context = false;
+      audio_context_id = AudioContext::Identifier::MAP;
+    }
+  }
+  
+  if (use_default_audio_context) {
+    // Push the main context in the first argument
+    LuaContext::push_main(l);
+    lua_insert(l, 1);
+  }
+
+  auto audio_context = AudioContext::get_context(audio_context_id);
+  audio_context->stop_all_sounds();
 }
 
 /**
  * \brief Implementation of sound:play().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_play(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    sound.start();
-
-    return 0;
-  });
+static void play(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  auto audio_context_id = sound->get_audio_context_id();
+  auto audio_context = AudioContext::get_context(audio_context_id);
+  audio_context->play_sound(sound);
 }
 
 /**
  * \brief Implementation of sound:stop().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_stop(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    sound.stop();
-
-    return 0;
-  });
+static void stop(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  auto audio_context_id = sound->get_audio_context_id();
+  auto audio_context = AudioContext::get_context(audio_context_id);
+  audio_context->stop_sound(sound);
 }
 
 /**
  * \brief Implementation of sound:is_playing().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return true if the sound is playing
  */
-int LuaContext::sound_api_is_playing(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sound& sound = *check_sound(l, 1);
-
-    lua_pushboolean(l, sound.is_playing());
-    return 1;
-  });
+static bool is_playing(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  return sound->is_playing();
 }
 
 /**
  * \brief Implementation of sound:is_paused().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return true if the sound is paused by script
  */
-int LuaContext::sound_api_is_paused(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sound& sound = *check_sound(l, 1);
-
-    lua_pushboolean(l, sound.is_paused_by_script());
-    return 1;
-  });
+static bool is_paused(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  return sound->is_paused_by_script();
 }
 
 /**
  * \brief Implementation of sound:set_paused().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_set_paused(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    bool paused = LuaTools::opt_boolean(l, 2, true);
-
-    sound.set_paused_by_script(paused);
-
-    return 0;
-  });
+static void set_paused(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  bool paused = LuaTools::opt_boolean(l, 2, true);
+  sound->set_paused_by_script(paused);
 }
 
 /**
  * \brief Implementation of sound:is_looped().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return true if the sound is looped
  */
-int LuaContext::sound_api_is_looped(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sound& sound = *check_sound(l, 1);
-
-    lua_pushboolean(l, sound.is_looped());
-    return 1;
-  });
+static bool is_looped(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  return sound->is_looped();
 }
 
 /**
  * \brief Implementation of sound:set_looped().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_set_looped(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    bool looped = LuaTools::opt_boolean(l, 2, true);
-
-    sound.set_looped(looped);
-
-    return 0;
-  });
+static void set_looped(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  bool looped = LuaTools::opt_boolean(l, 2, true);
+  sound->set_looped(looped);
 }
 
 /**
  * \brief Implementation of sound:get_volume().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The volume
  */
-int LuaContext::sound_api_get_volume(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sound& sound = *check_sound(l, 1);
-
-    lua_pushinteger(l, sound.get_volume());
-    return 1;
-  });
+static int get_volume(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  return sound->get_volume();
 }
 
 /**
  * \brief Implementation of sound:set_volume().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_set_volume(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    const int volume = LuaTools::check_int(l, 2);
-    sound.set_volume(volume);
-    return 0;
-  });
+static void set_volume(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  const int volume = LuaTools::check_int(l, 2);
+  sound->set_volume(volume);
 }
 
 /**
  * \brief Implementation of sound:get_pan().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The pan
  */
-int LuaContext::sound_api_get_pan(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sound& sound = *check_sound(l, 1);
-
-    const float pan = sound.get_pan();
-    lua_pushnumber(l, pan);
-
-    return 1;
-  });
+static int get_pan(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  const float pan = sound->get_pan();
+  return pan;
 }
 
 /**
  * \brief Implementation of sound:set_pan().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_set_pan(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    const float pan = LuaTools::check_number(l, 2);
-    sound.set_pan(pan);
-    return 0;
-  });
+static void set_pan(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  const float pan = LuaTools::check_number(l, 2);
+  sound->set_pan(pan);
 }
 
 /**
  * \brief Implementation of sound:get_pitch().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The pitch
  */
-int LuaContext::sound_api_get_pitch(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sound& sound = *check_sound(l, 1);
-
-    const float pitch = sound.get_pitch();
-    lua_pushnumber(l, pitch);
-
-    return 1;
-  });
+static float get_pitch(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  const float pitch = sound->get_pitch();
+  return pitch;
 }
 
 /**
  * \brief Implementation of sound:set_pitch().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::sound_api_set_pitch(lua_State* l) {
+static void set_pitch(lua_State* l) {
+  auto sound = LuaContext::check_sound(l, 1);
+  const float pitch = LuaTools::check_number(l, 2);
+  sound->set_pitch(pitch);
+}
 
-  return state_boundary_handle(l, [&] {
-    Sound& sound = *check_sound(l, 1);
-    const float pitch = LuaTools::check_number(l, 2);
-    sound.set_pitch(pitch);
-    return 0;
-  });
+/**
+ * \brief Initializes the sound features provided to Lua.
+ */
+void LuaContext::register_sound_module() {
+
+  if (!CurrentQuest::is_format_at_least({ 2, 0 })) {
+    return;
+  }
+
+  // Functions of sol.sound.
+  const std::vector<luaL_Reg> functions = {
+    { "create", LUA_TO_C_BIND(create) },
+    { "stop_all", LUA_TO_C_BIND(stop_all) },
+  };
+
+  // Methods of the sound type.
+  const std::vector<luaL_Reg> methods = {
+    { "play", LUA_TO_C_BIND(play) },
+    { "stop", LUA_TO_C_BIND(stop) },
+    { "is_playing", LUA_TO_C_BIND(is_playing) },
+    { "is_paused", LUA_TO_C_BIND(is_paused) },
+    { "set_paused", LUA_TO_C_BIND(set_paused) },
+    { "is_looped", LUA_TO_C_BIND(is_looped) },
+    { "set_looped", LUA_TO_C_BIND(set_looped) },
+    { "get_volume", LUA_TO_C_BIND(get_volume) },
+    { "set_volume", LUA_TO_C_BIND(set_volume) },
+    { "get_pan", LUA_TO_C_BIND(get_pan) },
+    { "set_pan", LUA_TO_C_BIND(set_pan) },
+    { "get_pitch", LUA_TO_C_BIND(get_pitch) },
+    { "set_pitch", LUA_TO_C_BIND(set_pitch) },
+  };
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(sound_module_name, functions, methods, metamethods);
 }
 
 }

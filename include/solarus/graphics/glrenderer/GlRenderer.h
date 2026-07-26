@@ -112,6 +112,7 @@ private:
   void setup_viewport(GlTexture* target);
 
   void shader_about_to_change(GlShader* shader);
+  void notify_shader_destroyed(const GlShader* shader);
 
   glm::mat4 dst_mvp(GlTexture* dst) const;
 

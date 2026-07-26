@@ -258,7 +258,7 @@ void LuaContext::register_entity_module() {
       { "get_max_magic", hero_get_max_magic },
       { "set_max_magic", hero_set_max_magic },
       { "has_ability", hero_has_ability },
-      { "get_abiltiy", hero_get_ability },
+      { "get_ability", hero_get_ability },
       { "set_ability", hero_set_ability },
       { "get_item", hero_get_item },
       { "has_item", hero_has_item },
@@ -575,6 +575,12 @@ void LuaContext::register_entity_module() {
         { "is_inner", stairs_api_is_inner },
     });
   }
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    stairs_methods.insert(stairs_methods.end(), {
+      { "get_subtype", stairs_api_get_subtype },
+      { "set_subtype", stairs_api_set_subtype },
+    });
+  }
 
   stairs_methods.insert(stairs_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
@@ -627,6 +633,11 @@ void LuaContext::register_entity_module() {
       { "set_damage_on_enemies", destructible_api_set_damage_on_enemies },
       { "get_modified_ground", destructible_api_get_modified_ground },
   };
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    destructible_methods.insert(destructible_methods.end(), {
+        { "cut", destructible_api_cut },
+    });
+  }
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     destructible_methods.insert(destructible_methods.end(), {
         // Available to all entities since 1.6.
@@ -727,8 +738,11 @@ void LuaContext::register_entity_module() {
       { "set_attack_consequence_sprite", enemy_api_set_attack_consequence_sprite },
       { "set_default_attack_consequences", enemy_api_set_default_attack_consequences },
       { "set_default_attack_consequences_sprite", enemy_api_set_default_attack_consequences_sprite },
+      { "is_invincible", enemy_api_is_invincible },
       { "set_invincible", enemy_api_set_invincible },
       { "set_invincible_sprite", enemy_api_set_invincible_sprite },
+      { "set_no_attack_consequences", enemy_api_set_no_attack_consequences },
+      { "set_no_attack_consequences_sprite", enemy_api_set_no_attack_consequences_sprite },
       { "has_layer_independent_collisions", entity_api_has_layer_independent_collisions },
       { "set_layer_independent_collisions", entity_api_set_layer_independent_collisions },
       { "get_treasure", enemy_api_get_treasure },
@@ -797,6 +811,12 @@ void LuaContext::register_entity_module() {
       { "set_jump_length", jumper_api_set_jump_length},
     });
   }
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    jumper_methods.insert(jumper_methods.end(), {
+      { "get_delay", jumper_api_get_delay},
+      { "set_delay", jumper_api_set_delay},
+    });
+  }
 
   jumper_methods.insert(jumper_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
@@ -813,6 +833,14 @@ void LuaContext::register_entity_module() {
     shop_treasure_methods.insert(shop_treasure_methods.end(), {
       { "get_cannot_buy_sound", shop_treasure_api_get_cannot_buy_sound },
       { "set_cannot_buy_sound", shop_treasure_api_set_cannot_buy_sound },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    shop_treasure_methods.insert(shop_treasure_methods.end(), {
+      { "get_treasure", shop_treasure_api_get_treasure },
+      { "get_price", shop_treasure_api_get_price },
+      { "get_price_font", shop_treasure_api_get_price_font },
+      { "get_dialog_id", shop_treasure_api_get_dialog_id },
     });
   }
 
@@ -3634,6 +3662,9 @@ int LuaContext::hero_api_unfreeze(lua_State* l) {
 
     if (hero.get_state()->is_stopping()) {
       LuaTools::error(l, "Cannot change state: another state is already about to start");
+    }
+    if (!hero.is_on_map()) {
+      LuaTools::error(l, "Cannot change state: the map is unloaded");
     }
 
     hero.start_state_from_ground();
@@ -6471,7 +6502,7 @@ int LuaContext::door_api_open(lua_State* l) {
     if (!door.is_open() && !door.is_opening()) {
       door.open();
       if (!door.get_opening_sound_id().empty()) {
-        Sound::play(door.get_opening_sound_id());
+        Sound::play_on_map(door.get_opening_sound_id());
       }
     }
 
@@ -6492,7 +6523,7 @@ int LuaContext::door_api_close(lua_State* l) {
     if (!door.is_closed() && !door.is_closing()) {
       door.close();
       if (!door.get_closing_sound_id().empty()) {
-        Sound::play(door.get_closing_sound_id());
+        Sound::play_on_map(door.get_closing_sound_id());
       }
     }
 
@@ -6842,20 +6873,73 @@ int LuaContext::stairs_api_is_inner(lua_State* l) {
 }
 
 /**
+ * \brief Implementation of stairs:get_subtype.
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::stairs_api_get_subtype(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    const Stairs& stairs = *check_stairs(l, 1);
+
+    switch (stairs.get_subtype()) {
+      case Stairs::Subtype::INSIDE_FLOOR:
+        push_string(l, "inside_floor");
+        break;
+      case Stairs::Subtype::SPIRAL_DOWNSTAIRS:
+        push_string(l, "spiral_downstairs");
+        break;
+      case Stairs::Subtype::SPIRAL_UPSTAIRS:
+        push_string(l, "spiral_upstairs");
+        break;
+      case Stairs::Subtype::STRAIGHT_DOWNSTAIRS:
+        push_string(l, "straight_downstairs");
+        break;
+      case Stairs::Subtype::STRAIGHT_UPSTAIRS:
+        push_string(l, "straight_upstairs");
+        break;
+    }
+
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of stairs:set_subtype().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::stairs_api_set_subtype(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    Stairs& stairs = *check_stairs(l, 1);
+
+    const std::map<Stairs::Subtype, std::string>& names = Stairs::subtype_names;
+    Stairs::Subtype subtype = LuaTools::check_enum(l, 2, names);
+
+    stairs.set_subtype(subtype);
+
+    return 0;
+  });
+}
+
+/**
  * \brief Calls the on_entered() method of a Lua stairs.
  *
  * Does nothing if the method is not defined.
  *
  * \param stairs Stairs entity.
  */
-void LuaContext::stairs_on_entered(Stairs& stairs) {
+void LuaContext::stairs_on_entered(Stairs& stairs, Stairs::Way way) {
 
   if (!userdata_has_field(stairs, "on_entered")) {
     return;
   }
-  run_on_main([this, &stairs](lua_State* l){
+  run_on_main([this, &stairs, &way](lua_State* l){
     push_stairs(l, stairs);
-    on_entered();
+    if (find_method("on_entered")) {
+      push_string(l, way == Stairs::NORMAL_WAY ? "normal" : "reverse");
+      call_function(2, 0, "on_entered");
+    }
     lua_pop(l, 1);
   });
 }
@@ -6998,20 +7082,20 @@ int LuaContext::l_shop_treasure_question_dialog_finished(lua_State* l) {
       if (!treasure.is_obtainable(equipment)) {
         // This treasure is not allowed.
         if (!shop_treasure.get_cannot_buy_sound_id().empty()) {
-          Sound::play(shop_treasure.get_cannot_buy_sound_id());
+          Sound::play_on_map(shop_treasure.get_cannot_buy_sound_id());
         }
       }
       else if (equipment.get_money() < shop_treasure.get_price()) {
         // Not enough money.
         if (!shop_treasure.get_cannot_buy_sound_id().empty()) {
-          Sound::play(shop_treasure.get_cannot_buy_sound_id());
+          Sound::play_on_map(shop_treasure.get_cannot_buy_sound_id());
         }
         game.start_dialog("_shop.not_enough_money", ScopedLuaRef(), ScopedLuaRef());
       }
       else if (item.has_amount() && item.get_amount() >= item.get_max_amount()) {
         // The player already has the maximum amount of this item.
         if (!shop_treasure.get_cannot_buy_sound_id().empty()) {
-          Sound::play(shop_treasure.get_cannot_buy_sound_id());
+          Sound::play_on_map(shop_treasure.get_cannot_buy_sound_id());
         }
         game.start_dialog("_shop.amount_full", ScopedLuaRef(), ScopedLuaRef());
       }
@@ -7073,6 +7157,73 @@ int LuaContext::shop_treasure_api_set_cannot_buy_sound(lua_State* l) {
     shop_treasure.set_cannot_buy_sound_id(sound_id);
     
     return 0;
+  });
+}
+
+/**
+ * \brief Implementation of shop_treasure:get_treasure().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::shop_treasure_api_get_treasure(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    ShopTreasure& shop_treasure = *check_shop_treasure(l, 1);
+    const Treasure& treasure = shop_treasure.get_treasure();
+
+    push_item(l, treasure.get_item(shop_treasure.get_game().get_equipment()));
+    lua_pushinteger(l, treasure.get_variant());
+    if (!treasure.is_saved()) {
+      lua_pushnil(l);
+    }
+    else {
+      push_string(l, treasure.get_savegame_variable());
+    }
+    return 3;
+  });
+}
+
+/**
+ * \brief Implementation of shop_treasure:get_price().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::shop_treasure_api_get_price(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    ShopTreasure& shop_treasure = *check_shop_treasure(l, 1);
+    lua_pushinteger(l, shop_treasure.get_price());
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of shop_treasure:get_price_font().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::shop_treasure_api_get_price_font(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    ShopTreasure& shop_treasure = *check_shop_treasure(l, 1);
+    const std::string font = shop_treasure.get_price_font_id();
+    if (font.empty()) {
+      lua_pushnil(l);
+    } else {
+      push_string(l, font);
+    }
+    
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of shop_treasure:get_dialog_id().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::shop_treasure_api_get_dialog_id(lua_State* l) {
+  return state_boundary_handle(l, [&] {
+    ShopTreasure& shop_treasure = *check_shop_treasure(l, 1);
+    push_string(l, shop_treasure.get_dialog_id());
+    return 1;
   });
 }
 
@@ -7603,6 +7754,22 @@ int LuaContext::destructible_api_get_modified_ground(lua_State* l) {
 
     push_string(l, enum_to_name(modified_ground));
     return 1;
+  });
+}
+
+/**
+ * \brief Implementation of destructible:cut().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::destructible_api_cut(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Destructible& destructible = *check_destructible(l, 1);
+
+    destructible.cut();
+
+    return 0;
   });
 }
 
@@ -8601,6 +8768,21 @@ int LuaContext::enemy_api_get_savegame_variable(lua_State* l) {
 }
 
 /**
+ * \brief Implementation of enemy:is_invincible().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::enemy_api_is_invincible(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    const Enemy& enemy = *check_enemy(l, 1);
+
+    lua_pushboolean(l, enemy.is_invulnerable());
+    return 1;
+  });
+}
+
+/**
  * \brief Implementation of enemy:set_invincible().
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
@@ -8609,9 +8791,9 @@ int LuaContext::enemy_api_set_invincible(lua_State* l) {
 
   return state_boundary_handle(l, [&] {
     Enemy& enemy = *check_enemy(l, 1);
-
-    enemy.set_no_attack_consequences();
-
+    bool invincible = LuaTools::opt_boolean(l, 2, true);
+    uint32_t duration = LuaTools::opt_int(l, 3, 0);
+    enemy.set_invincible(invincible, duration);
     return 0;
   });
 }
@@ -8620,6 +8802,8 @@ int LuaContext::enemy_api_set_invincible(lua_State* l) {
  * \brief Implementation of enemy:set_invincible_sprite().
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
+ *
+ * \deprecated Since Solarus 2.1. Use enemy:set_no_attack_consequences_sprite() instead.
  */
 int LuaContext::enemy_api_set_invincible_sprite(lua_State* l) {
 
@@ -8627,8 +8811,41 @@ int LuaContext::enemy_api_set_invincible_sprite(lua_State* l) {
     Enemy& enemy = *check_enemy(l, 1);
     Sprite& sprite = *check_sprite(l, 2);
 
+    get().warning_deprecated(
+      { 2, 1 },
+      "enemy:set_invincible_sprite()",
+      "Use enemy:set_no_attack_consequences_sprite() instead.");
     enemy.set_no_attack_consequences_sprite(sprite);
 
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of enemy:set_no_attack_consequences().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::enemy_api_set_no_attack_consequences(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Enemy& enemy = *check_enemy(l, 1);
+    enemy.set_no_attack_consequences();
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of enemy:set_no_attack_consequences_sprite().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::enemy_api_set_no_attack_consequences_sprite(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Enemy& enemy = *check_enemy(l, 1);
+    Sprite& sprite = *check_sprite(l, 2);
+    enemy.set_no_attack_consequences_sprite(sprite);
     return 0;
   });
 }
@@ -9241,6 +9458,38 @@ int LuaContext::jumper_api_set_jump_length(lua_State* l) {
     Jumper& jumper = *check_jumper(l, 1);
     int length = LuaTools::check_int(l, 2);
     jumper.set_jump_length(length);
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of jumper:get_delay().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ * */
+
+int LuaContext::jumper_api_get_delay(lua_State* l) {
+  return state_boundary_handle(l, [&]{
+    const Jumper& jumper = *check_jumper(l, 1);
+    lua_pushinteger(l, jumper.get_delay());
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of jumper:set_delay().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ * */
+
+int LuaContext::jumper_api_set_delay(lua_State* l) {
+  return state_boundary_handle(l, [&]{
+    Jumper& jumper = *check_jumper(l, 1);
+    int delay = LuaTools::check_int(l, 2);
+    if (delay < 0) {
+      LuaTools::arg_error(l, 2, "Jumper delay should be positive or zero");
+    }
+    jumper.set_delay(delay);
     return 0;
   });
 }

@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-#include "solarus/audio/MusicSystem.h"
+#include "solarus/audio/AudioContext.h"
 #include "solarus/core/CommandsEffects.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
@@ -76,6 +76,9 @@ Game::Game(MainLoop& main_loop, const SavegamePtr& savegame):
   if (get_equipment().get_life() <= 0) {
     get_equipment().restore_all_life();
   }
+
+  // Remove all effects defined in the game context by a previous game
+  AudioContext::get_context(AudioContext::GAME)->remove_all_effects();
 }
 
 /**
@@ -161,7 +164,7 @@ void Game::stop() {
   get_savegame().set_game(nullptr);
 
   controls->remove(); // Stop our controls
-  MusicSystem::stop_playing();
+  AudioContext::notify_game_finished();
 
   started = false;
 }
@@ -972,6 +975,9 @@ void Game::leave_map(const EntityPtr &leaving, const MapPtr& map) {
 
   //check if map is empty
   if(!map->has_cameras()) {
+    // Clear the MAP audio context now, before the next map's on_started fires.
+    // Map::leave() runs later (deferred unload) and must not kill sounds the new map started.
+    AudioContext::notify_map_finished();
     // unload the map on next tick
     maps_to_unload.insert(map);
   }

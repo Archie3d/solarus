@@ -426,7 +426,7 @@ void Pickable::check_bad_ground() {
     case Ground::HOLE:
     {
       if (!falling_sound_id.empty()) {
-        Sound::play(falling_sound_id);
+        Sound::play_on_map(falling_sound_id);
       }
       remove_from_map();
     }
@@ -436,7 +436,7 @@ void Pickable::check_bad_ground() {
     case Ground::LAVA:
     {
       if (!sinking_sound_id.empty()) {
-        Sound::play(sinking_sound_id);
+        Sound::play_on_map(sinking_sound_id);
       }
       remove_from_map();
     }
@@ -468,7 +468,7 @@ void Pickable::try_give_item_to_player(Hero& hero) {
   // play the sound
   const std::string& sound_id = item.get_sound_when_picked();
   if (!sound_id.empty()) {
-    Sound::play(sound_id);
+    Sound::play_on_map(sound_id);
   }
 
   // give the item

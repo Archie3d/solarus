@@ -90,6 +90,10 @@ void SpriteAnimationSet::add_animation(
     const SpriteAnimationData& animation_data) {
 
   std::string src_image = animation_data.get_src_image();
+  if (src_image.empty()) {
+    Debug::error("Sprite animation '" + animation_name + "' has no image");
+    return;
+  }
   uint32_t frame_delay = animation_data.get_frame_delay();
   int frame_to_loop_on = animation_data.get_loop_on_frame();
   std::vector<SpriteAnimationDirection> directions;

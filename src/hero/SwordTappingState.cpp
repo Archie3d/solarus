@@ -110,7 +110,7 @@ void Hero::SwordTappingState::update() {
         else {
           sound_id = "sword_tapping";
         }
-        Sound::play(sound_id);
+        Sound::play_on_map(sound_id);
         next_sound_date = now + 100;
       }
     }

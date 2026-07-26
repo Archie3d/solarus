@@ -36,8 +36,7 @@ Hero::PlayerMovementState::PlayerMovementState(
   HeroState(hero, state_name),
   player_movement(),
   current_jumper(),
-  jumper_start_date(0),
-  jumper_delay(200) {
+  jumper_start_date(0) {
 }
 
 /**
@@ -239,6 +238,13 @@ void Hero::PlayerMovementState::notify_walking_speed_changed() {
  */
 void Hero::PlayerMovementState::notify_movement_changed() {
 
+  // When on ice, ice physics controls the animation directly.
+  // PlayerMovement has zero speed on ice, which would incorrectly
+  // reset the animation to stopped every frame.
+  if (get_entity().is_on_ice()) {
+    return;
+  }
+
   // the movement has changed: update the animation of the sprites
 
   bool movement_walking = get_wanted_movement_direction8() != -1;
@@ -313,7 +319,7 @@ void Hero::PlayerMovementState::notify_jumper_activated(Jumper& jumper) {
 
   // Add a small delay before jumping.
   current_jumper = std::static_pointer_cast<Jumper>(jumper.shared_from_this());
-  jumper_start_date = System::now_ms() + get_jumper_delay();
+  jumper_start_date = System::now_ms() + jumper.get_delay();
 }
 
 /**
@@ -325,22 +331,6 @@ void Hero::PlayerMovementState::cancel_jumper() {
     current_jumper = nullptr;
     jumper_start_date = 0;
   }
-}
-
-/**
- * \brief Returns the delay before jumpers activate.
- * \return The jumper delay in milliseconds.
- */
-uint32_t Hero::PlayerMovementState::get_jumper_delay() const {
-  return jumper_delay;
-}
-
-/**
- * \brief Sets the delay before jumpers activate.
- * \param jumper_delay The jumper delay in milliseconds.
- */
-void Hero::PlayerMovementState::set_jumper_delay(uint32_t jumper_delay) {
-  this->jumper_delay = jumper_delay;
 }
 
 }
