@@ -10,8 +10,14 @@ QString Common::languageName(const QString& langCode) {
   if (!result.isEmpty()) {
     result[0] = result[0].toUpper();
   }
-  if (result == "American English") {
+  if (langCode == "en_US") {
     result = "English";
+  }
+  if (langCode == "pt_BR") {
+    result = "Português Brasileiro";
+  }
+  if (langCode == "es_ES") {
+    result = "Español";
   }
   return result;
 }
@@ -23,6 +29,7 @@ QIcon Common::languageIcon(const QString& langCode) {
     { "fr_FR", "fr.svg" },
     { "de_DE", "de.svg" },
     { "pt_BR", "pt_BR.svg" },
+    { "es_ES", "es.svg" },
   };
   const auto svgFileName = mapping.value(langCode);
   return svgFileName.isEmpty() ? QIcon() : QIcon(flagsDirPath + svgFileName);

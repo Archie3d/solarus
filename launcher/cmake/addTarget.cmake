@@ -3,7 +3,7 @@ if (Qt6_VERSION VERSION_LESS 6.7)
   qt_standard_project_setup()
 else()
   qt_standard_project_setup(
-    I18N_TRANSLATED_LANGUAGES en_US fr_FR pt_BR de_DE
+    I18N_TRANSLATED_LANGUAGES en_US fr_FR pt_BR de_DE es_ES
     I18N_SOURCE_LANGUAGE en_US
   )
 endif()
@@ -32,7 +32,7 @@ qt_add_resources(${PROJECT_NAME} "resources"
   FILES
     resources/flags/de.svg
     resources/flags/en.svg
-    # resources/flags/es.svg
+    resources/flags/es.svg
     resources/flags/fr.svg
     # resources/flags/it.svg
     # resources/flags/pt.svg
@@ -70,6 +70,7 @@ if (Qt6_VERSION VERSION_LESS 6.7)
       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_fr_FR.ts
       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_pt_BR.ts
       ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_de_DE.ts
+      ${CMAKE_CURRENT_SOURCE_DIR}/i18n/${SOLARUSLAUNCHER_QM_PREFIX}_es_ES.ts
   )
 else()
   qt_add_translations(${PROJECT_NAME}
