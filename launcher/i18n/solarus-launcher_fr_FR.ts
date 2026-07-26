@@ -379,6 +379,16 @@
     </message>
     <message>
         <location filename="../sources/widgets/PreferencesWindow.cpp" line="42"/>
+        <source>You need to restart the launcher to apply the changes.</source>
+        <translation>Vous devez redémarrer le launcher pour appliquer les changements.</translation>
+    </message>
+    <message>
+        <location filename="../sources/widgets/PreferencesWindow.cpp" line="45"/>
+        <source>Restart now</source>
+        <translation>Redémarrer maintenant</translation>
+    </message>
+    <message>
+        <location filename="../sources/widgets/PreferencesWindow.cpp" line="42"/>
         <source>Show Quest Information Panel</source>
         <translation>Afficher le panneau des informations de la quête</translation>
     </message>

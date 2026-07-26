@@ -32,6 +32,14 @@ public:
   Application(int& argc, char** argv);
   ~Application() = default;
 
+  /**
+   * @brief Requests quitting the application so that it can be relaunched by the caller.
+   * The actual relaunch must happen after this application instance is fully destroyed,
+   * otherwise the new instance would detect this one as already running and quit itself.
+   */
+  void requestRestart();
+  bool restartRequested() const;
+
 protected:
   bool event(QEvent* event) override;
 
@@ -40,5 +48,6 @@ private:
   oclero::qlementine::QlementineStyle* _style{ nullptr };
   Controller* _controller{ nullptr };
   std::unique_ptr<MainWindow> _mainWindow{ nullptr };
+  bool _restartRequested{ false };
 };
 } // namespace solarus::launcher

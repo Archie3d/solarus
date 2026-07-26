@@ -379,6 +379,16 @@
     </message>
     <message>
         <location filename="../sources/widgets/PreferencesWindow.cpp" line="42"/>
+        <source>You need to restart the launcher to apply the changes.</source>
+        <translation>You need to restart the launcher to apply the changes.</translation>
+    </message>
+    <message>
+        <location filename="../sources/widgets/PreferencesWindow.cpp" line="45"/>
+        <source>Restart now</source>
+        <translation>Restart now</translation>
+    </message>
+    <message>
+        <location filename="../sources/widgets/PreferencesWindow.cpp" line="42"/>
         <source>Show Quest Information Panel</source>
         <translation>Show Quest Information Panel</translation>
     </message>

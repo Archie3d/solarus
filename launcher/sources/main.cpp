@@ -7,6 +7,8 @@
 
 #include <SolarusLauncherConfig.h>
 
+#include <QProcess>
+
 #include <string>
 #include <iostream>
 
@@ -19,9 +21,28 @@
 int runGUI(int argc, char* argv[]) {
   // Run the QApplication event loop.
   solarus::launcher::configureQApplication();
-  solarus::launcher::Application app(argc, argv);
 
-  return app.exec();
+  QString programPath;
+  QStringList arguments;
+  int exitCode = 0;
+  bool restart = false;
+  {
+    solarus::launcher::Application app(argc, argv);
+    programPath = QCoreApplication::applicationFilePath();
+    arguments = QCoreApplication::arguments();
+    arguments.removeFirst();
+
+    exitCode = app.exec();
+    restart = app.restartRequested();
+  }
+  // The application instance above must be fully destroyed before relaunching it,
+  // otherwise the new process would detect the (still shutting down) old one and quit itself.
+
+  if (restart) {
+    QProcess::startDetached(programPath, arguments);
+  }
+
+  return exitCode;
 }
 
 /**
