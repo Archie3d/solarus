@@ -90,6 +90,9 @@ GlShader::GlShader(const std::string& vertex_source,
  * \brief Destructor.
  */
 GlShader::~GlShader() {
+  if (GlRenderer::instance != nullptr) {
+    GlRenderer::instance->notify_shader_destroyed(this);
+  }
   glDeleteShader(vertex_shader);
   glDeleteShader(fragment_shader);
   glDeleteProgram(program);

@@ -703,6 +703,21 @@ void GlRenderer::shader_about_to_change(GlShader* shader) {
 }
 
 /**
+ * @brief notify the renderer that a shader is about to be destroyed
+ * @param shader the shader being destroyed
+ *
+ * Clears any dangling reference to this shader so subsequent draws don't
+ * dereference freed memory (e.g. after sol.main.reset() garbage-collects
+ * Lua-owned shaders while the renderer singleton stays alive).
+ */
+void GlRenderer::notify_shader_destroyed(const GlShader* shader) {
+  if (shader == current_shader) {
+    restart_batch(); // Draw the sprites before the shader becomes invalid
+    current_shader = nullptr;
+  }
+}
+
+/**
  * @brief add a sprite with given draw info to the batch
  * @param infos the draw infos
  */
