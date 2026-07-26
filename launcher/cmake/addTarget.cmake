@@ -36,6 +36,7 @@ qt_add_resources(${PROJECT_NAME} "resources"
     resources/flags/fr.svg
     # resources/flags/it.svg
     # resources/flags/pt.svg
+    resources/flags/pt_BR.svg
     # resources/flags/ru.svg
     # resources/flags/zh.svg
     resources/app_icon/solarus_launcher_icon_16.png

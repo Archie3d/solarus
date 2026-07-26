@@ -30,7 +30,7 @@ set(SOLARUSLAUNCHER_DEPLOY_ENABLED ON CACHE BOOL "Enable deployment using Qt dep
 if(SOLARUSLAUNCHER_DEPLOY_ENABLED)
   if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/macOS/macOSDeploy.cmake)
-  elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows" AND NOT MINGW)
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/windows/windowsDeploy.cmake)
   endif()
 endif()
