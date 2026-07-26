@@ -1,4 +1,4 @@
-# Contributing
+# Compilation
 
 ## Build Instructions
 
