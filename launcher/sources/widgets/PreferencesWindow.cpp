@@ -38,6 +38,12 @@ static QString appLanguageCaption() {
   return QApplication::translate(
     "SolarusLauncher", "You must restart the application for it to take this change into account.");
 }
+static QString appLanguageRestartNotice() {
+  return QApplication::translate("SolarusLauncher", "You need to restart the launcher to apply the changes.");
+}
+static QString appLanguageRestartLink() {
+  return QApplication::translate("SolarusLauncher", "Restart now");
+}
 static QString appPropertiesPanelVisible() {
   return QApplication::translate("SolarusLauncher", "Show Quest Information Panel");
 }
@@ -202,12 +208,45 @@ void PreferencesWindow::setupUi() {
     const auto currentIndex = languageComboBox->findData(currentLanguage);
     languageComboBox->setCurrentIndex(currentIndex);
 
-    QObject::connect(languageComboBox, &QComboBox::currentIndexChanged, this, [this, languageComboBox](int index) {
-      const auto lang = languageComboBox->itemData(index).toString();
-      _controller->preferences()->setAppLanguage(lang);
+    formLayout->addRow(makeRowLabel(i18n::appLanguage(), i18n::appLanguageCaption(), this), languageComboBox);
+
+    auto* restartNoticeLabel = new oclero::qlementine::Label(this);
+    restartNoticeLabel->setRole(oclero::qlementine::TextRole::Default);
+    restartNoticeLabel->setTextFormat(Qt::RichText);
+    restartNoticeLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    restartNoticeLabel->setOpenExternalLinks(false);
+    restartNoticeLabel->setWordWrap(true);
+    restartNoticeLabel->setVisible(false);
+    formLayout->addRow(restartNoticeLabel);
+
+    // The link color must be set explicitly in the rich text, as the info status color
+    // (chosen for good contrast against both light and dark theme backgrounds) is not
+    // one of the roles a QLabel's palette resolves anchor colors from.
+    // Note: ThemeManager::style() is unusable (it unconditionally returns nullptr), so the
+    // style is fetched from the application instead, as done elsewhere in this file.
+    auto updateRestartNoticeText = [this, restartNoticeLabel]() {
+      auto linkColor = QStringLiteral("#4275F6");
+      if (auto* qlementine = qobject_cast<oclero::qlementine::QlementineStyle*>(qApp->style())) {
+        linkColor = qlementine->theme().statusColorInfo.name();
+      }
+      restartNoticeLabel->setText(QString("%1 <a href=\"restart\" style=\"color: %2;\">%3</a>")
+                                     .arg(i18n::appLanguageRestartNotice(), linkColor, i18n::appLanguageRestartLink()));
+    };
+    updateRestartNoticeText();
+    QObject::connect(
+      _controller->themeManager(), &oclero::qlementine::ThemeManager::currentThemeChanged, restartNoticeLabel,
+      updateRestartNoticeText);
+
+    QObject::connect(restartNoticeLabel, &QLabel::linkActivated, this, [this](const QString&) {
+      _controller->restartApplication();
     });
 
-    formLayout->addRow(makeRowLabel(i18n::appLanguage(), i18n::appLanguageCaption(), this), languageComboBox);
+    QObject::connect(languageComboBox, &QComboBox::currentIndexChanged, this,
+      [this, languageComboBox, restartNoticeLabel, currentLanguage](int index) {
+        const auto lang = languageComboBox->itemData(index).toString();
+        _controller->preferences()->setAppLanguage(lang);
+        restartNoticeLabel->setVisible(lang != currentLanguage);
+      });
   }
   {
     auto* themeComboBox = new QComboBox(this);

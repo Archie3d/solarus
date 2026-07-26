@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <Controller.h>
 
+#include <Application.h>
 #include <Preferences.h>
 #include <quests/QuestRunner.h>
 #include <quests/QuestListModel.h>
@@ -394,6 +395,12 @@ void Controller::openSourceCodePage() {
 
 void Controller::checkForUpdates() {
   _updater->checkForUpdates(SOLARUSLAUNCHER_UPDATE_ENDPOINT);
+}
+
+void Controller::restartApplication() {
+  if (auto* app = qobject_cast<Application*>(qApp)) {
+    app->requestRestart();
+  }
 }
 
 const QStringList& Controller::languages() const {
