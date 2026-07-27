@@ -159,10 +159,13 @@ void TilesetModel::save() const {
   }
 
   // Now write the file.
-  file.open(QIODevice::WriteOnly);
-  qint64 bytes = file.write(new_data.data(), new_data.size());
-  if (bytes != static_cast<qint64>(new_data.size())) {
-    throw EditorException(tr("Cannot save tileset data file '%1'").arg(path));
+  if (file.open(QIODevice::WriteOnly)) {
+    qint64 bytes = file.write(new_data.data(), new_data.size());
+    if (bytes != static_cast<qint64>(new_data.size())) {
+      throw EditorException(tr("Cannot save tileset data file '%1'").arg(path));
+    }
+  } else {
+      throw EditorException(tr("Cannot open tileset data file '%1' for writing").arg(path));
   }
 }
 
