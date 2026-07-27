@@ -4,11 +4,16 @@ You can create, play, or pause musics through `sol.music`.
 
 An object of type `music` represents a music with its current playing state. Multiple musics effects can be played, paused, resumed or stopped independently.
 
+Musics are played into an [audio context](./index.md#audio-contexts). The `context` parameter accepted by [`sol.music.create()`](#solmusiccreatecontext-music_id) is available in quest format 2.1 and later. With an earlier quest format, musics always play in the global context of `sol.main` and this function does not accept this extra parameter.
+
 ## Functions of `sol.music`
 
-### `sol.music.create(music_id)`
+### `sol.music.create([context,] music_id)`
 
 Creates a new music but does not play it. Generates a Lua error if the music file does not exist.
+
+`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+: The [audio context](./index.md#audio-contexts) in which the music will be played. The music stays attached to this context for its whole lifetime: [`music:play()`](#musicplay) and [`music:stop()`](#musicstop) always use the context it was created with.
 
 `music_id` (string)
 : Name of the music file to read, relative to the `musics` directory and without extension.
