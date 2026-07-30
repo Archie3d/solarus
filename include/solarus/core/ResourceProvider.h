@@ -22,6 +22,7 @@
 #include "solarus/core/ResourceType.h"
 #include "solarus/entities/Tileset.h"
 #include "solarus/entities/TilePattern.h"
+#include <atomic>
 #include <map>
 #include <memory>
 #include <thread>
@@ -57,6 +58,11 @@ class SOLARUS_API ResourceProvider {
   private:
 
     std::thread preloader_thread;  /**< Thread that loads resources in background. */
+    std::atomic<bool> cancel_preloading{false};
+                                   /**< Set to stop the preloader thread early
+                                    * without it touching the caches below,
+                                    * which are only safe to access from the
+                                    * main thread while that thread may still be running. */
     std::map<std::string, std::shared_ptr<Tileset>>
         tileset_cache;             /**< Cache of loaded tilesets. */
     std::map<std::string, std::shared_ptr<SoundBuffer>>

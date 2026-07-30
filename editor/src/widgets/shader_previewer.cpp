@@ -796,10 +796,11 @@ void ShaderPreviewer::compile_program() {
 
   auto readFile = [](const QString& path) -> QString {
         QFile file(path);
-        file.open(QIODevice::ReadOnly);
-
-        QTextStream s1(&file);
-        return s1.readAll();
+        if (file.open(QIODevice::ReadOnly)) {
+          QTextStream s1(&file);
+          return s1.readAll();
+        }
+        return QString{};
   };
 
   QString vertex_source;
