@@ -280,6 +280,7 @@ class InputEvent {
     static void set_legacy_joypad_enabled(bool joypad_enabled);
     static JoypadPtr other_joypad(const JoypadPtr& joypad);
     static SDL_JoystickID joypad_id_from_index(int index);
+    static bool is_dpad_button(JoyPadButton button);
 
     bool is_joypad_button_pressed() const;
     bool is_joypad_button_released() const;

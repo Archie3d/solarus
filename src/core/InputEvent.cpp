@@ -983,6 +983,23 @@ SDL_JoystickID InputEvent::joypad_id_from_index(int index) {
 }
 
 /**
+ * \brief Returns whether a joypad button is one of the four D-pad directions.
+ *
+ * Modern SDL reports the D-pad as SDL_GameController buttons rather than as
+ * hat motion, unlike the joystick API Solarus originally targeted.
+ * This is used to keep treating the D-pad as a direction input.
+ *
+ * \param button A joypad button.
+ * \return true if this button is a D-pad direction.
+ */
+bool InputEvent::is_dpad_button(JoyPadButton button) {
+  return button == JoyPadButton::DPAD_UP
+      || button == JoyPadButton::DPAD_DOWN
+      || button == JoyPadButton::DPAD_LEFT
+      || button == JoyPadButton::DPAD_RIGHT;
+}
+
+/**
  * \brief Returns whether this event is a joypad event
  * corresponding to pressing a joypad button.
  * \return true if this is a joypad button pressed event.
@@ -1458,6 +1475,16 @@ int InputEvent::get_direction() const {
       result = (get_joypad_axis_state() > 0) ? 6 : 2;
     }
   }
+  else if (is_joypad_button_pressed() && is_dpad_button(get_joypad_button())) {
+
+    switch (get_joypad_button()) {
+      case JoyPadButton::DPAD_RIGHT: result = 0; break;
+      case JoyPadButton::DPAD_UP:    result = 2; break;
+      case JoyPadButton::DPAD_LEFT:  result = 4; break;
+      case JoyPadButton::DPAD_DOWN:  result = 6; break;
+      default: break;
+    }
+  }
   else if (is_joypad_hat_moved()) {
     result = get_joypad_hat_direction();
   }
@@ -1526,7 +1553,8 @@ bool InputEvent::is_direction_pressed() const {
 
   return is_keyboard_direction_key_pressed()
       || (is_joypad_axis_moved() && !is_joypad_axis_centered())
-      || (is_joypad_hat_moved() && !is_joypad_hat_centered());
+      || (is_joypad_hat_moved() && !is_joypad_hat_centered())
+      || (is_joypad_button_pressed() && is_dpad_button(get_joypad_button()));
 }
 
 /**
