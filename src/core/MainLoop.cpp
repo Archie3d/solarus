@@ -245,6 +245,18 @@ MainLoop::~MainLoop() {
     game.reset();  // While deleting the game, the Lua world must still exist.
   }
 
+  // Clear the surface while Lua still exists,
+  // because it may point to other surfaces that have Lua movements.
+  root_surface = nullptr;
+
+  // Let Lua finish (sol.main.on_finished(), menus being closed, etc.) while
+  // audio and resources are still alive: that Lua code can still legitimately
+  // call into them, for instance a menu started from on_finished() that plays
+  // a sound as soon as it is started.
+  if (lua_context != nullptr) {
+    lua_context->exit();
+  }
+
   // The resource provider holds sound buffers that may be still in-use.
   // Therefore, all sounds need to be stopped before clearing the resource provider.
   // AudioContext stops all currently played sounds and musics when calling quit.
@@ -252,13 +264,6 @@ MainLoop::~MainLoop() {
 
   resource_provider.clear();
 
-  // Clear the surface while Lua still exists,
-  // because it may point to other surfaces that have Lua movements.
-  root_surface = nullptr;
-
-  if (lua_context != nullptr) {
-    lua_context->exit();
-  }
   CurrentQuest::quit();
   QuestFiles::close_quest();
   System::quit();
