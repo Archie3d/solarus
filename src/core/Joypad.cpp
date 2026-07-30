@@ -99,7 +99,33 @@ std::map<JoyPadButton, int> Joypad::legacy_button_number_mapping = {
   {JoyPadButton::DPAD_DOWN, 11},
   {JoyPadButton::DPAD_LEFT, 12},
   {JoyPadButton::DPAD_RIGHT, 13},
+  {JoyPadButton::GUIDE, 14},
+  {JoyPadButton::MISC_1, 15},
+  {JoyPadButton::PADDLE_1, 16},
+  {JoyPadButton::PADDLE_2, 17},
+  {JoyPadButton::PADDLE_3, 18},
+  {JoyPadButton::PADDLE_4, 19},
+  {JoyPadButton::TOUCH_PAD, 20},
 };
+
+/**
+ * @brief Returns the pre-2.0 numeric id of a joypad button.
+ *
+ * Buttons that did not exist in the legacy mapping (e.g. because they were
+ * added to newer controllers) get a distinct number instead of silently
+ * colliding with button 0 ("a"), which is what std::map::operator[] would
+ * do on a missing key.
+ *
+ * @param button a joypad button
+ * @return the legacy numeric id of this button
+ */
+int Joypad::get_legacy_button_number(JoyPadButton button) {
+  auto it = legacy_button_number_mapping.find(button);
+  if (it != legacy_button_number_mapping.end()) {
+    return it->second;
+  }
+  return static_cast<int>(button);
+}
 
 Joypad::Joypad(SDL_GameController *sdl_gc, SDL_Joystick *sdl_js):
     controller(sdl_gc), joystick(sdl_js)
