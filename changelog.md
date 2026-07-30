@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus 2.1.1 (In progress)
+
+* Fixed legacy games (< 2.0) control bindings.
+
 ## Solarus 2.1.0 (2026-07-27)
 
 * Add audio effects such as reverb, echo, flanger, low pass, high pass...
