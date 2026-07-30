@@ -12,6 +12,7 @@ local solarus_formats = {
   "1.6",
   "2.0",
   "2.1",
+  "2.2",
 }
 
 local function write_info(message)
