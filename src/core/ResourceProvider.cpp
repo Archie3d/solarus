@@ -52,10 +52,11 @@ void ResourceProvider::start_preloading_resources() {
   }
 
   // Start loading them in a separate thread.
+  cancel_preloading = false;
   preloader_thread = std::thread([this, tilesets_to_preload, sounds_to_preload]() {
 
     for (const std::shared_ptr<SoundBuffer>& sound : sounds_to_preload) {
-      if (sound_cache.empty()) {
+      if (cancel_preloading) {
         // clear() was probably called in the meantime.
         // No reason to continue.
         return;
@@ -65,7 +66,7 @@ void ResourceProvider::start_preloading_resources() {
     }
 
     for (const std::shared_ptr<Tileset>& tileset : tilesets_to_preload) {
-      if (tileset_cache.empty()) {
+      if (cancel_preloading) {
         return;
       }
       tileset->load();
@@ -79,9 +80,16 @@ void ResourceProvider::start_preloading_resources() {
  */
 void ResourceProvider::clear() {
 
+  // Tell the preloader thread to stop touching the caches, and wait for it
+  // to actually be done with them, before clearing the caches ourselves.
+  // Otherwise the thread's reads and this clear() race on the same maps.
+  cancel_preloading = true;
+  if (preloader_thread.joinable()) {
+    preloader_thread.join();
+  }
+
   tileset_cache.clear();
   sound_cache.clear();
-  preloader_thread.join();
 }
 
 /**
