@@ -69,30 +69,48 @@ static std::optional<AudioContext::Identifier> get_context_id(lua_State* l) {
  * \param l The lua state
  * \param default_context_id the identifier of the default context if the one from lua context was not found
  * \param invoker_function_name the name of the function that calls this one to inform the quest maker in case of error
+ * \param real_first_arg_is_string \c true if, once the context is removed,
+ * this function's own first argument is always a string (or absent), like
+ * a sound or music id. In that case, any non-string, non-context value in
+ * the context slot is unambiguously a mistake and is worth a warning.
+ * Pass \c false for functions whose own first argument is not a string
+ * (e.g. a channel or tempo number): a plain number there is the normal,
+ * legitimate argument, not a botched context, so it must be left alone
+ * and no warning should be shown.
  * \return A shared pointer to the context object
  */
 static std::shared_ptr<AudioContext> get_context(
   lua_State* l,
   AudioContext::Identifier default_context_id,
-  const std::string& invoker_function_name
+  const std::string& invoker_function_name,
+  bool real_first_arg_is_string = true
 ) {
   AudioContext::Identifier context_id = default_context_id;
 
-  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
-    if (lua_type(l, 1) != LUA_TSTRING) {
-      // The first parameter is the context.
+  // A nil first argument is never a plausible context attempt (sol.main,
+  // a game and a map are never nil), so it always belongs to the
+  // function's own arguments (e.g. play_music(nil) to stop the music).
+  if (CurrentQuest::is_format_at_least({ 2, 1 }) && lua_gettop(l) >= 1 && !lua_isnil(l, 1)) {
+    if (!(real_first_arg_is_string && lua_type(l, 1) == LUA_TSTRING)) {
+      // The first parameter might be the context.
       auto id = get_context_id(l);
       if (id.has_value()) {
         context_id = id.value();
-      } else {
-        // The first parameter is an invalid context.
-        // Show an error message without raising a Lua error
+        // Remove the context from the argument stack so subsequent
+        // argument reads (e.g. sound/music id at index 1) are correct.
+        lua_remove(l, 1);
+      } else if (real_first_arg_is_string) {
+        // The first parameter is neither a string nor a recognized
+        // context: it can only be a mistake.
+        // Show an error message without raising a Lua error.
         // We can survive this by just using a default context as fallback.
         show_context_error(l, invoker_function_name);
+        lua_remove(l, 1);
       }
-      // Remove the context from the argument stack so subsequent
-      // argument reads (e.g. sound/music id at index 1) are correct.
-      lua_remove(l, 1);
+      // Otherwise the first parameter is not a recognized context, but
+      // this function's own first argument legitimately isn't a string
+      // either (e.g. a channel number): leave it on the stack, there is
+      // simply no context argument here.
     }
   }
 
@@ -133,8 +151,24 @@ static void play_sound(LuaContext& lua_context) {
  * \param l The lua state
  */
 static void play_music(lua_State* l) {
-  const std::string& music_id = LuaTools::check_string(l, 1);
+  // The context argument (if any) must be read and stripped before any
+  // other argument, since it always comes first.
   auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "play_music");
+
+  const std::string& music_id = LuaTools::opt_string(l, 1, Music::none);
+
+  bool loop = true;  // Loop by default, unless there is a callback.
+  ScopedLuaRef callback_ref;
+  if (lua_gettop(l) >= 2) {
+    if (lua_isboolean(l, 2)) {
+      // There is a loop parameter.
+      loop = lua_toboolean(l, 2);
+    } else {
+      // There is a callback parameter.
+      loop = false;  // No loop when there is a callback.
+      callback_ref = LuaTools::check_function(l, 2);
+    }
+  }
 
   if (music_id == Music::unchanged) {
     // Special value "same": keep the current music as it is.
@@ -152,7 +186,7 @@ static void play_music(lua_State* l) {
     return;
   }
 
-  MusicPtr music = Music::create(music_id);
+  MusicPtr music = Music::create(music_id, loop, callback_ref);
   music->set_audio_context_id(audio_context->get_identifier());
   audio_context->play_common_music(music);
 }
@@ -173,6 +207,11 @@ static void stop_music(lua_State* l) {
 static std::optional<std::string> get_music(lua_State* l) {
   auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music");
   MusicPtr music = audio_context->get_common_music();
+
+  if (music == nullptr) {
+    return std::nullopt;
+  }
+
   const std::string& music_id = music->get_id();
 
   if (music_id == Music::none) {
@@ -189,6 +228,11 @@ static std::optional<std::string> get_music(lua_State* l) {
 static std::optional<std::string> get_music_format(lua_State* l) {
   auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_format");
   MusicPtr music = audio_context->get_common_music();
+
+  if (music == nullptr) {
+    return std::nullopt;
+  }
+
   const Music::Format format = music->get_format();
 
   if (format == Music::FORMAT_NONE) {
@@ -208,6 +252,10 @@ static std::optional<int> get_music_num_channels(lua_State* l) {
   auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_num_channels");
   MusicPtr music = audio_context->get_common_music();
 
+  if (music == nullptr) {
+    return std::nullopt;
+  }
+
   if (music->get_format() != Music::FORMAT_IT) {
     return std::nullopt;
   } else {
@@ -218,14 +266,20 @@ static std::optional<int> get_music_num_channels(lua_State* l) {
 /**
  * \brief Implementation of sol.audio.get_music_channel_volume().
  * \param l The Lua context that is calling this function.
- * \param channel Index of a channel.
  * \return If the playing music has channels, volume of the channel,
  *   otherwise an empty optional.
  */
-static std::optional<int> get_music_channel_volume(lua_State* l, int channel) {
-  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_channel_volume");
+static std::optional<int> get_music_channel_volume(lua_State* l) {
+  // The context argument (if any) must be read and stripped before the
+  // channel argument, since it always comes first.
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_channel_volume", false);
+  int channel = LuaTools::check_int(l, 1);
   MusicPtr music = audio_context->get_common_music();
-  
+
+  if (music == nullptr) {
+    return std::nullopt;
+  }
+
   if (music->get_format() != Music::FORMAT_IT) {
     return std::nullopt;
   } else {
@@ -246,13 +300,19 @@ static std::optional<int> get_music_channel_volume(lua_State* l, int channel) {
 /**
  * \brief Implementation of sol.audio.set_music_channel_volume().
  * \param l The Lua context that is calling this function.
- * \param channel Index of a channel.
- * \param volume The new volume for the channel.
  * \return Whether or not the current music has channels.
  */
-static bool set_music_channel_volume(lua_State* l, int channel, int volume) {
-  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "set_music_channel_volume");
+static bool set_music_channel_volume(lua_State* l) {
+  // The context argument (if any) must be read and stripped before the
+  // channel and volume arguments, since it always comes first.
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "set_music_channel_volume", false);
+  int channel = LuaTools::check_int(l, 1);
+  int volume = LuaTools::check_int(l, 2);
   MusicPtr music = audio_context->get_common_music();
+
+  if (music == nullptr) {
+    return false;
+  }
 
   if (music->get_format() != Music::FORMAT_IT) {
     return false;
@@ -280,6 +340,10 @@ static std::optional<int> get_music_tempo(lua_State* l) {
   auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "get_music_tempo");
   MusicPtr music = audio_context->get_common_music();
 
+  if (music == nullptr) {
+    return std::nullopt;
+  }
+
   if (music->get_format() != Music::FORMAT_IT) {
     return std::nullopt;
   } else {
@@ -289,12 +353,19 @@ static std::optional<int> get_music_tempo(lua_State* l) {
 
 /**
  * \brief Implementation of sol.audio.set_music_tempo().
- * \param tempo The new tempo value for the current music.
+ * \param l The Lua context that is calling this function.
  * \return Whether or not the current music supports tempo.
  */
-static bool set_music_tempo(lua_State* l, int tempo) {
-  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "set_music_channel_volume");
+static bool set_music_tempo(lua_State* l) {
+  // The context argument (if any) must be read and stripped before the
+  // tempo argument, since it always comes first.
+  auto audio_context = get_context(l, AudioContext::Identifier::MAIN, "set_music_tempo", false);
+  int tempo = LuaTools::check_int(l, 1);
   MusicPtr music = audio_context->get_common_music();
+
+  if (music == nullptr) {
+    return false;
+  }
 
   if (music->get_format() != Music::FORMAT_IT) {
     return false;

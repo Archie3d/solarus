@@ -228,6 +228,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map"
   "bugs/1970_target_movement_teleport_opening_transition"
   "bugs/1979_destructible_explode_arrow"
+  "features/audio/audio_api_tests"
   "features/1457_destructible_cut"
   "features/1544_enemy_set_invincible"
 )
@@ -238,6 +239,7 @@ list(APPEND LUA_TEST_MAPS_NON_FATAL
   "bugs/1299_crash_invalid_tile_pattern"
   "bugs/1402_sol_sprite_create_invalid"
   "bugs/1966_crash_sprite_without_image"
+  "bugs/1987_audio_api_invalid_context"
 )
 
 # Tests that require showing the window
