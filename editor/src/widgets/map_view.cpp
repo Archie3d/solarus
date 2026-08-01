@@ -1596,6 +1596,8 @@ void MapView::reshape_selected_entities() {
 
   EntityIndexes indexes = get_selected_entities();
   if (indexes.isEmpty()) {
+    // Nothing to do: fallback to default state.
+    start_state_idle();
     return;
   }
 
@@ -3070,7 +3072,7 @@ void AddingEntitiesState::mouse_pressed(QMouseEvent& event) {
   int next_group_id = map.generate_group_id();
   for (EntityModelPtr& entity : entities) {
     Q_ASSERT(entity != nullptr);
-    int layer = entity->get_layer();
+    const int layer = entity->get_layer();
 
     int i = 0;
     if (entity->is_dynamic()) {
@@ -3107,8 +3109,9 @@ void AddingEntitiesState::mouse_pressed(QMouseEvent& event) {
     entity->notify_being_added();
     addable_entities.emplace_back(std::move(entity), index);
   }
+  entities.clear();  // The state is ending soon but let's be safe and don't keep obsolete pointers.
 
-  // Add them.
+  // Add the entities.
   const bool control_pressed = (event.modifiers() & Qt::ControlModifier);
   const bool replace_selection = !control_pressed;
   emit view.add_entities_requested(addable_entities, replace_selection, true);

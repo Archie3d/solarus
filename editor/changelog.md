@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus Editor 2.1.1 (in progress)
+
+* Fix crash when pasting entities on hidden layers (#1988).
+
 ## Solarus Editor 2.1.0 (2026-07-27)
 
 * Add a brush tool to repeat entities along the mouse (#1768).
