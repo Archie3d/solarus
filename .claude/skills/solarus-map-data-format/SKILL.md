@@ -1,6 +1,6 @@
 ---
 name: solarus-map-data-format
-description: Use whenever creating or hand-editing a Solarus map data file (tests/testing_quest/data/maps/**/*.dat, or any quest's maps/*.dat) — adding/renaming entities, inserting a new sensor/jumper/etc., or writing a brand new map by hand. Prevents "Map 'x' differs from the original one after export" failures in the map-data CI test.
+description: Use whenever creating or hand-editing a Solarus map data file (tests/testing_quest/data/maps/**/*.dat, or any quest's maps/*.dat) — adding/renaming entities, inserting a new sensor/jumper/etc., or writing a brand new map by hand. Also covers where new test maps belong (bugs/ with a real ticket id, features/ with a thematic subdirectory) and registering them. Prevents "Map 'x' differs from the original one after export" failures in the map-data CI test.
 ---
 
 # Solarus map data (`.dat`) file format
@@ -16,6 +16,38 @@ This test exists so that committed map files always match exactly what the
 Solarus Editor (or engine) would save, so nobody ever gets spurious diffs
 from opening/resaving a map. That means hand-edits must mimic the exporter
 exactly.
+
+## Where to put a new test map
+
+Before creating a brand new test map (not editing an existing one), place
+it under the right subdirectory of `tests/testing_quest/data/maps/` —
+don't drop it at the top level or guess a location:
+
+- **Bug regression tests** go in `maps/bugs/`, named
+  `<ticket_id>_<short_description>` (e.g.
+  `bugs/1544_enemy_set_invincible`, `bugs/1987_audio_api_invalid_context`).
+  The ticket id is mandatory and must be the *real* tracker id for that
+  bug. **If the user hasn't given you one, ask — never invent, guess, or
+  omit it.** A multi-map bug repro nests further, e.g.
+  `bugs/1015_crash_scrolling_to_invalid_layer/map_1`.
+
+- **Feature tests** go in `maps/features/`, named `<short_description>`
+  (e.g. `features/1544_enemy_set_invincible` — note some older feature
+  tests are named after the ticket that introduced them, but new ones
+  should favor a descriptive name). When a feature area already has, or
+  is likely to gain, more than one test map, group them under a thematic
+  subdirectory instead of flattening them at the `features/` root — e.g.
+  `features/audio/audio_api_tests` alongside a future
+  `features/audio/music_channels_test`, rather than
+  `features/audio_api_tests`.
+
+Placing the map is only half the job: it also needs a matching `map{...}`
+entry (and `file{...}` entries for the `.dat`/`.lua`) in `project_db.dat`
+in alphabetical order, and its id added to `LUA_TEST_MAPS` (or
+`LUA_TEST_MAPS_NON_FATAL`/`LUA_TEST_MAPS_REQUIRE_WINDOW`) in
+`tests/cmake/AddTestMaps.cmake`, or it will never actually run. Prefer
+doing the `project_db.dat` part via the Quest Editor (rename/move the
+resource there) so it re-exports in canonical form instead of by hand.
 
 ## The rules (source of truth: `EntityData::export_to_lua` in
 `src/entities/EntityData.cpp`)
