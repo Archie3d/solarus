@@ -92,7 +92,7 @@ class SOLARUS_API Music: public ExportableToLua {
 
     const std::string& get_lua_type_name() const override;    
 
-    static MusicPtr create(const std::string& music_id, bool is_looped = true);
+    static MusicPtr create(const std::string& music_id, bool is_looped = true, const ScopedLuaRef& callback_ref = ScopedLuaRef());
 
   private:
     void load(const std::string& music_id);

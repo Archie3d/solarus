@@ -2,8 +2,11 @@
 
 ## Solarus 2.1.1 (In progress)
 
-* Fixed legacy games (< 2.0) control bindings.
+* Fix legacy games (< 2.0) control bindings.
 * Fix possible crash when exiting a game seconds after launching it.
+* Fix `sol.audio.get_music` crashing the engine (#1987).
+* Fix `sol.audio.set_music(nil)` not working.
+* Fix `action` parameter on `sol.audio.play_music` was not called.
 
 ## Solarus 2.1.0 (2026-07-27)
 
