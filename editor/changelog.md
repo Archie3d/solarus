@@ -4,6 +4,7 @@
 
 * Fix crash when pasting entities on hidden layers (#1988).
 * Fix lua comment block ending (#1716).
+* Fix dialog saving not working when text field is focused (#1892).
 
 ## Solarus Editor 2.1.0 (2026-07-27)
 
