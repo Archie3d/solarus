@@ -36,6 +36,12 @@ PathFindingMovement::PathFindingMovement(int speed):
 }
 
 /**
+ * \brief Destructor.
+ */
+PathFindingMovement::~PathFindingMovement() {
+}
+
+/**
  * \brief Sets the entity to target with this movement.
  */
 void PathFindingMovement::set_target(const EntityPtr& target) {

@@ -35,6 +35,7 @@ class TargetMovement final: public StraightMovement {
 
   public:
 
+    // Creation and destruction.
     TargetMovement(
         const EntityPtr& target_entity,
         int x,
@@ -49,6 +50,8 @@ class TargetMovement final: public StraightMovement {
         int moving_speed,
         bool ignore_obstacles
     );
+
+    ~TargetMovement() override;
 
     // static information
     static constexpr const char module_name[] = "sol.target_movement";

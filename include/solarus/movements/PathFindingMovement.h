@@ -37,7 +37,9 @@ class SOLARUS_API PathFindingMovement final: public PathMovement {
 
   public:
 
+    // Creation and destruction.
     explicit PathFindingMovement(int speed);
+    ~PathFindingMovement() override;
 
     // static information
     static constexpr const char module_name[] = "sol.path_finding_movement";

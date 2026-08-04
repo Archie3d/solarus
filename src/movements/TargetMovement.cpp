@@ -76,6 +76,12 @@ TargetMovement::TargetMovement(
 }
 
 /**
+ * \brief Destructor.
+ */
+TargetMovement::~TargetMovement() {
+}
+
+/**
  * \copydoc Movement::notify_object_controlled
  */
 void TargetMovement::notify_object_controlled() {

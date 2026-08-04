@@ -32,7 +32,9 @@ class JumpMovement final: public PixelMovement {
 
   public:
 
+    // Creation and destruction.
     JumpMovement(int direction8, int distance, int speed, bool ignore_obstacles);
+    ~JumpMovement() override;
 
     // static information
     static constexpr const char module_name[] = "sol.jump_movement";
