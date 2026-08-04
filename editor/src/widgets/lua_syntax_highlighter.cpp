@@ -98,15 +98,15 @@ void LuaSyntaxHighlighter::create_rules() {
     QTextCharFormat single_line_comment_format;
     single_line_comment_format.setForeground(mode_info.comment_color);
     // Avoid to highlight comments in strings,
-    // and don't match --[[ or --]] markers.
+    // and don't match the --[[ marker.
     rule.pattern = QRegularExpression(
-        R"((?<![-\\])--(?!\[\[|\]\])(?![^\n]*?(?:\\["']))[^\n]*)"
+        R"((?<![-\\])--(?!\[\[)(?![^\n]*?(?:\\["']))[^\n]*)"
     );
     rule.format = single_line_comment_format;
     rules.append(rule);
 
     comment_start_pattern = QRegularExpression("--\\[\\[");
-    comment_end_pattern = QRegularExpression("--\\]\\]");
+    comment_end_pattern = QRegularExpression("\\]\\]");
     QTextCharFormat multi_line_comment_format;
     multi_line_comment_format.setForeground(mode_info.comment_color);
   }
@@ -145,12 +145,12 @@ void LuaSyntaxHighlighter::highlightBlock(const QString& text) {
 
   int start_index = 0;
   if (previousBlockState() != 1) {
-    start_index = static_cast<int>(comment_start_pattern.match(text).capturedStart(0));
+    start_index = static_cast<int>(comment_start_pattern.match(text).capturedStart());
   }
 
   while (start_index >= 0) {
-    QRegularExpressionMatch match = comment_end_pattern.match(text);
-    const int end_index = static_cast<int>(match.capturedStart(start_index));
+    QRegularExpressionMatch match = comment_end_pattern.match(text, start_index);
+    const int end_index = static_cast<int>(match.capturedStart());
     int comment_length;
     if (end_index == -1) {
       setCurrentBlockState(1);
@@ -162,8 +162,8 @@ void LuaSyntaxHighlighter::highlightBlock(const QString& text) {
     QTextCharFormat multi_line_comment_format;
     multi_line_comment_format.setForeground(EditorStyle::get_mode_info().comment_color);
     setFormat(start_index, comment_length, multi_line_comment_format);
-    match = comment_start_pattern.match(text);
-    start_index = static_cast<int>(match.capturedStart(start_index + comment_length));
+    match = comment_start_pattern.match(text, start_index + comment_length);
+    start_index = static_cast<int>(match.capturedStart());
   }
 }
 

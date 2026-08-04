@@ -3,6 +3,7 @@
 ## Solarus Editor 2.1.1 (in progress)
 
 * Fix crash when pasting entities on hidden layers (#1988).
+* Fix lua comment block ending (#1716).
 
 ## Solarus Editor 2.1.0 (2026-07-27)
 
