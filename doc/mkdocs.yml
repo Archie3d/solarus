@@ -122,6 +122,7 @@ nav:
           - Nintendo Switch: tutorials/distribution/nintendo-switch.md
       - Migration:
           - tutorials/migration/index.md
+          - From v2.0 to v2.1: tutorials/migration/from-v2-0-to-v2-1.md
           - From v1.6 to v2.0: tutorials/migration/from-v1-6-to-v2-0.md
           - From v1.5 to v1.6: tutorials/migration/from-v1-5-to-v1-6.md
           - From v1.4 to v1.5: tutorials/migration/from-v1-4-to-v1-5.md
