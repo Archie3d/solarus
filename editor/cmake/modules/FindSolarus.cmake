@@ -84,13 +84,13 @@ if(SOLARUS_FOUND AND NOT TARGET solarus)
 
   # TODO: Handle direct definition of libsolarus path in CMAKE
   # if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-  #   list(APPEND SOLARUS_INCLUDE_DIRS
-  #     "${SDL2_INCLUDE_DIR}"
-  #     "${SOLARUS_INCLUDE_DIR}/../../solarus/build/include"
-  #     "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/glad/include"
-  #     "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/hqx"
-  #     "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/snes_spc"
-  #   )
+    # list(APPEND SOLARUS_INCLUDE_DIRS
+    #   "${SDL2_INCLUDE_DIR}"
+    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/build/include"
+    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/glad/include"
+    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/hqx"
+    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/snes_spc"
+    # )
   # else()
   list(APPEND SOLARUS_INCLUDE_DIRS
     "${SDL2_INCLUDE_DIR}"
