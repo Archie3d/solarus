@@ -117,7 +117,7 @@ nav:
           #- External libraries: tutorials/advances/external-libraries.md
       - Distribution:
           - tutorials/distribution/index.md
-          - Gane stores: tutorials/distribution/game-stores.md
+          - Online game stores: tutorials/distribution/online-game-stores.md
           #- Android: tutorials/distribution/android.md
           - Nintendo Switch: tutorials/distribution/nintendo-switch.md
       - Migration:
