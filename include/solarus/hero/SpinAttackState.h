@@ -44,6 +44,7 @@ class Hero::SpinAttackState: public HeroState {
     bool is_prickle_obstacle() const override;
     bool is_teletransporter_obstacle(Teletransporter& teletransporter) override;
     bool is_separator_obstacle(Separator& separator) override;
+    bool can_avoid_ice() const override;
     void notify_obstacle_reached() override;
     void notify_attacked_enemy(
         EnemyAttack attack,

@@ -413,13 +413,10 @@ void Hero::update_ice() {
     input_x = std::cos(ang);
     input_y = -std::sin(ang);  // Y is inverted (screen coords: down is positive).
 
-    // Update sprite facing direction from player input.
-    // Convert the angle to a direction8 and then to a 4-direction for sprites.
-    int direction8 = static_cast<int>((Geometry::radians_to_degrees(ang) + 360.0) / 45.0) % 8;
-    int direction4 = sprites->get_animation_direction(direction8, direction8);
-    if (direction4 != -1 && direction4 != sprites->get_animation_direction()) {
-      sprites->set_animation_direction(direction4);
-    }
+    // Sprite facing direction is handled by Hero::update_direction(), which
+    // already runs once per frame and correctly honors is_direction_locked()
+    // (e.g. while loading the sword). Setting it again here would bypass
+    // that lock and restart the current animation on every direction change.
   }
 
   // X axis: accelerate or decelerate.

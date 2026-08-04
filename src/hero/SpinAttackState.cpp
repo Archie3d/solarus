@@ -228,6 +228,13 @@ bool Hero::SpinAttackState::is_separator_obstacle(
 }
 
 /**
+ * \copydoc Entity::State::can_avoid_ice
+ */
+bool Hero::SpinAttackState::can_avoid_ice() const {
+  return true;
+}
+
+/**
  * \brief Notifies this state that the hero has just failed to change its
  * position because of obstacles.
  */

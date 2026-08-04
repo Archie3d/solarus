@@ -7,6 +7,7 @@
 * Fix `sol.audio.get_music` crashing the engine (#1987).
 * Fix `sol.audio.set_music(nil)` not working.
 * Fix `action` parameter on `sol.audio.play_music` was not called.
+* Fix spin attack and ice grounds (#1990).
 
 ## Solarus 2.1.0 (2026-07-27)
 
