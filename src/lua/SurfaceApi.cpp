@@ -151,8 +151,9 @@ int LuaContext::surface_api_create(lua_State* l) {
     }
     else if (lua_type(l, 1) == LUA_TSTRING) {
       // load from a file
-      get().warning_deprecated(
+      get().warning_deprecated_removal(
           { 2, 0 },
+          { 2, 4 },
           "sol.surface.create(file_name, [language_specific])",
           "Use sol.surface.load() instead."
           );

@@ -551,8 +551,9 @@ static void circle_set_clockwise(
  */
 static int circle_get_initial_angle(LuaContext& context,
     CircleMovement& movement) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
       { 1, 6 },
+      { 2, 4 },
       "circle_movement:get_initial_angle()",
       "Use circle_movement:get_angle_from_center() in radians instead."
   );
@@ -567,8 +568,9 @@ static int circle_get_initial_angle(LuaContext& context,
  */
 static void circle_set_initial_angle(LuaContext& context,
     CircleMovement& movement, int initial_angle_degrees) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
       { 1, 6 },
+      { 2, 4 },
       "circle_movement:set_initial_angle()",
       "Use circle_movement:set_angle_from_center() in radians instead."
   );
@@ -583,8 +585,9 @@ static void circle_set_initial_angle(LuaContext& context,
  */
 static int circle_get_angle_speed(LuaContext& context,
     CircleMovement& movement) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
       { 1, 6 },
+      { 2, 4 },
       "circle_movement:get_angle_speed()",
       "Use circle_movement:get_angular_speed() in radians instead."
   );
@@ -599,8 +602,9 @@ static int circle_get_angle_speed(LuaContext& context,
  */
 static void circle_set_angle_speed(LuaContext& context,
     CircleMovement& movement, int angle_speed_degrees) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
       { 1, 6 },
+      { 2, 4 },
       "circle_movement:set_angle_speed()",
       "Use circle_movement:set_angular_speed() in radians instead."
   );

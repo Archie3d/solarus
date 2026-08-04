@@ -2875,8 +2875,9 @@ int LuaContext::hero_api_set_sword_sprite_id(lua_State* l) {
  * \return Number of values to return to Lua.
  */
 int LuaContext::hero_api_get_sword_sound_id(lua_State* l) {
-  get().warning_deprecated(
+  get().warning_deprecated_removal(
     { 2, 0 },
+    { 2, 4 },
     "hero:get_sword_sound_id()",
     "Use hero:get_sword_sound() instead.");
   return hero_api_get_sword_sound(l);
@@ -2910,8 +2911,9 @@ int LuaContext::hero_api_get_sword_sound(lua_State* l) {
  * \return Number of values to return to Lua.
  */
 int LuaContext::hero_api_set_sword_sound_id(lua_State* l) {
-  get().warning_deprecated(
+  get().warning_deprecated_removal(
     { 2, 0 },
+    { 2, 4 },
     "hero:set_sword_sound_id()",
     "Use hero:set_sword_sound() instead.");
   return hero_api_set_sword_sound(l);
@@ -5867,8 +5869,9 @@ int LuaContext::block_api_get_direction(lua_State* l) {
  */
 int LuaContext::block_api_get_maximum_moves(lua_State* l) {
 
-  get().warning_deprecated(
+  get().warning_deprecated_removal(
       { 1, 5 },
+      { 2, 4 },
       "block:get_maximum_moves()",
       "Use block:get_max_moves() instead.");
   return block_api_get_max_moves(l);
@@ -5881,8 +5884,9 @@ int LuaContext::block_api_get_maximum_moves(lua_State* l) {
  */
 int LuaContext::block_api_set_maximum_moves(lua_State* l) {
 
-  get().warning_deprecated(
+  get().warning_deprecated_removal(
       { 1, 5 },
+      { 2, 4 },
       "block:set_maximum_moves()",
       "Use block:set_max_moves() instead.");
   return block_api_set_max_moves(l);
@@ -8811,8 +8815,9 @@ int LuaContext::enemy_api_set_invincible_sprite(lua_State* l) {
     Enemy& enemy = *check_enemy(l, 1);
     Sprite& sprite = *check_sprite(l, 2);
 
-    get().warning_deprecated(
+    get().warning_deprecated_removal(
       { 2, 1 },
+      { 2, 4 },
       "enemy:set_invincible_sprite()",
       "Use enemy:set_no_attack_consequences_sprite() instead.");
     enemy.set_no_attack_consequences_sprite(sprite);

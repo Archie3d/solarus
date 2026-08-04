@@ -218,8 +218,9 @@ static Camera * get_camera(Map & map) {
  */
 static LuaBind::OnStack get_camera_position(
     LuaContext & context, Map & map) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
     { 1, 5 },
+    { 2, 4 },
     "map:get_camera_position()",
     "Use map:get_camera():get_bounding_box() instead.");
 
@@ -247,8 +248,9 @@ static LuaBind::OnStack get_camera_position(
  * \return Number of values to return to Lua.
  */
 static void move_camera(LuaContext & context, Map &) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
     { 1, 5 },
+    { 2, 4 },
     "map:move_camera()",
     "Make a target movement on map:get_camera() instead.");
 
@@ -309,8 +311,9 @@ static void draw_visual(Map & map, Drawable & drawable, int x, int y) {
  */
 static void draw_sprite(LuaContext & context,
     Map & map, Sprite & sprite, int x, int y) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
     { 1, 5 },
+    { 2, 4 },
     "map:draw_sprite()",
     "Use map:draw_visual() instead.");
   map.draw_visual(sprite, x, y);

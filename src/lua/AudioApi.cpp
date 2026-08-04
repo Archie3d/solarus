@@ -122,8 +122,9 @@ static std::shared_ptr<AudioContext> get_context(
  * \param context The LuaContext that is calling this function.
  */
 static void preload_sounds(LuaContext & context) {
-  context.warning_deprecated(
+  context.warning_deprecated_removal(
       { 2, 0 },
+      { 2, 4 },
       "sol.audio.preload_sounds()",
       "Sounds are always preloaded now."
   );
