@@ -10,6 +10,7 @@
 * Fix spin attack and ice grounds (#1990).
 * Fix camera surface `set_xy` and `set_scale` when using smooth scrolling (#1973).
 * Fix hero state was not reset to free after game over (#1682).
+* Fix custom state `set_can_traverse("crystal_block")` not working (#1421).
 
 ## Solarus 2.1.0 (2026-07-27)
 

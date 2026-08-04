@@ -106,7 +106,7 @@ void CrystalBlock::notify_collision(Entity& entity_overlapping, CollisionMode /*
     // see if we have to make him fall
 
     Hero& hero = static_cast<Hero&>(entity_overlapping);
-    if (hero.can_control_movement()) {
+    if (hero.can_control_movement() && hero.is_raised_block_obstacle(*this)) {
 
       Rectangle collision_box = hero.get_bounding_box();
       int x1 = get_top_left_x();
