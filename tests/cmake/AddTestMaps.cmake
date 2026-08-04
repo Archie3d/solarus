@@ -168,6 +168,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1416_state_set_affected_by_ground_speed"
   "bugs/1418_state_set_can_be_hurt"
   "bugs/1419_crash_teletransporting_to_invalid_layer/map_1"
+  "bugs/1421_custom_state_can_traverse_crystal_block"
   "bugs/1423_crash_carried_without_shadow"
   "bugs/1424_rawget_rawset"
   "bugs/1425_is_in_same_region_4_way_separators"
