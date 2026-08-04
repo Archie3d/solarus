@@ -1,4 +1,4 @@
-# Game stores (Steam, GOG, Epic...)
+# Online game stores (Steam, GOG, Epic...)
 
 As explained in the introductory chapter, you can export your game in the `.solarus` format, which players can launch using the *Solarus Launcher*. This is the method we recommend for distributing your game across the **widest range of platforms**.
 
