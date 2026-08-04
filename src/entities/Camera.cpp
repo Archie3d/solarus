@@ -1063,15 +1063,23 @@ void Camera::draw(const SurfacePtr& dst_surface, const SurfacePtr &screen_surfac
 
       //context.screen_surface->clear();
       //auto camera_size = camera_surface->get_size();
-      auto scale = Video::get_output_size_no_bars()/Video::get_quest_size();
+      // Combine the global output scale with the camera surface's own
+      // Drawable scale, so that camera:get_surface():set_scale() keeps
+      // working when smooth (subpixel) camera scrolling is enabled.
+      auto scale = Video::get_output_size_no_bars()/Video::get_quest_size() * surf->get_scale();
       auto pixel_scale = Video::get_output_size_no_bars()/surf->get_size();
+
+      // Also take the camera surface's own Drawable xy offset into account,
+      // so that camera:get_surface():set_xy() keeps working here too.
+      Point dst_position = get_position_on_screen(pixel_scale) + surf->get_xy() * pixel_scale
+          - Point(Camera::margin, Camera::margin)*pixel_scale;
 
       proxy.draw(
             *screen_surface,
             *surf,
             DrawInfos(
               Rectangle(Point(-Camera::margin,-Camera::margin), surf->get_size() + Size(Camera::margin*2, Camera::margin*2)),
-              get_position_on_screen(pixel_scale) - Point(Camera::margin, Camera::margin)*pixel_scale,
+              dst_position,
               Point(),
               BlendMode::BLEND,
               255,0,

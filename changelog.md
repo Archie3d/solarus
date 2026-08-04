@@ -8,6 +8,7 @@
 * Fix `sol.audio.set_music(nil)` not working.
 * Fix `action` parameter on `sol.audio.play_music` was not called.
 * Fix spin attack and ice grounds (#1990).
+* Fix camera surface `set_xy` and `set_scale` when using smooth scrolling (#1973).
 
 ## Solarus 2.1.0 (2026-07-27)
 
