@@ -197,6 +197,12 @@ class LuaContext {
         const std::string& function_name,
         const std::string& message
     );
+    void warning_deprecated_removal(
+        const std::pair<int, int>& version_deprecating,
+        const std::pair<int, int>& version_removed,
+        const std::string& function_name,
+        const std::string& message
+    );
     static void print_stack(lua_State* current_l);
 
     // Lua version.

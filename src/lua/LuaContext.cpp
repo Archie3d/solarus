@@ -522,6 +522,45 @@ void LuaContext::warning_deprecated(
 }
 
 /**
+ * \brief Shows a stronger deprecation warning message if the quest format is recent enough.
+ *
+ * Does nothing if the quest format is older than the given version.
+ * Does nothing if the message for this function was already shown once.
+ *
+ * \param version_deprecating Solarus version (major and minor numbers) where the function
+ *   becomes deprecated.
+ * \param version_removal Solarus version where the function will be removed
+ * \param function_name A deprecated Lua function.
+ * \param message A warning message explaining how to replace the call.
+ */
+void LuaContext::warning_deprecated_removal(
+  const std::pair<int, int>& version_deprecating,
+  const std::pair<int, int>& version_removal,
+  const std::string& function_name,
+  const std::string& message
+) {
+
+  if (warning_deprecated_functions.find(function_name) !=
+      warning_deprecated_functions.end()) {
+    return;
+  }
+
+  if (CurrentQuest::is_format_at_least(version_deprecating)) {
+    std::ostringstream oss;
+    oss << "The function "<< function_name <<
+           " is deprecated since Solarus " <<
+           version_deprecating.first << "." <<
+           version_deprecating.second <<
+           " and will be removed in Solarus " <<
+           version_removal.first << "." <<
+           version_removal.second << ". " <<
+           message;
+    Logger::warning(oss.str());
+    warning_deprecated_functions.insert(function_name);
+  }
+}
+
+/**
  * \brief Creates a reference to the Lua value on top of the stack and pops
  * this value.
  * \return The reference created, wrapped in an object that manages its
