@@ -152,6 +152,7 @@ map{ id = "bugs/1966_crash_sprite_without_image", description = "#1966: Crash wh
 map{ id = "bugs/1970_target_movement_teleport_opening_transition", description = "#1970: Enemy teleports if the hero is moving during opening transition" }
 map{ id = "bugs/1979_destructible_explode_arrow", description = "#1971: Destructible on_exploded called twice and regeneration ignored when hit by arrow" }
 map{ id = "bugs/1987_audio_api_invalid_context", description = "sol.audio: invalid context argument" }
+map{ id = "bugs/1990_spin_attack_ice_ground", description = "#1990: Sword spin attack loading and animation broken on ice ground" }
 map{ id = "bugs/2048_reset_from_no_game", description = "#2048: sol.main.reset() does not reinitialize Lua when called while no game is running" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
@@ -811,6 +812,8 @@ file{ path = "maps/bugs/1979_destructible_explode_arrow.dat", author = "Thomas N
 file{ path = "maps/bugs/1979_destructible_explode_arrow.lua", author = "Thomas Noury", license = "GPL v3" }
 file{ path = "maps/bugs/1987_audio_api_invalid_context.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1987_audio_api_invalid_context.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/1990_spin_attack_ice_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1990_spin_attack_ice_ground.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/2048_reset_from_no_game.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/bugs/2048_reset_from_no_game.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/2048_reset_from_no_game_step2.lua", author = "Metallizer", license = "GPL v3" }
