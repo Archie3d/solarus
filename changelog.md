@@ -11,6 +11,7 @@
 * Fix camera surface `set_xy` and `set_scale` when using smooth scrolling (#1973).
 * Fix hero state was not reset to free after game over (#1682).
 * Fix custom state `set_can_traverse("crystal_block")` not working (#1421).
+* Fix spawning on ladder was using the wrong hero walk speed (#1930).
 
 ## Solarus 2.1.0 (2026-07-27)
 

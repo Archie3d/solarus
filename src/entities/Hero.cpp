@@ -1734,8 +1734,7 @@ void Hero::notify_ground_below_changed() {
     break;
 
   case Ground::LADDER:
-    if (!suspended &&
-        get_state()->is_affected_by_ladder()) {
+    if (get_state()->is_affected_by_ladder()) {
       set_walking_speed(normal_walking_speed * 3 / 5);
     }
     break;
