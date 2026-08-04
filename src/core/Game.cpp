@@ -1297,6 +1297,10 @@ void Game::start_game_over(const HeroPtr& hero) {
     // The script does not define a game-over sequence:
     // then, the built-in behavior is to restart the game.
     if (hero && hero->is_on_map() && hero->get_map().is_loaded()) {
+      // Properly stop the hero's current state (it may be a custom state
+      // kept alive from Lua) before discarding the hero, since removing
+      // the entity from the map does not stop its state by itself.
+      hero->start_free();
       hero->get_map().get_entities().remove_entity(*hero); //Remove the dead hero from the map
 
       //Remove linked camera if any

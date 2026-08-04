@@ -9,6 +9,7 @@
 * Fix `action` parameter on `sol.audio.play_music` was not called.
 * Fix spin attack and ice grounds (#1990).
 * Fix camera surface `set_xy` and `set_scale` when using smooth scrolling (#1973).
+* Fix hero state was not reset to free after game over (#1682).
 
 ## Solarus 2.1.0 (2026-07-27)
 
