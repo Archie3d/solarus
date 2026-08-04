@@ -254,20 +254,27 @@ int LuaContext::text_surface_api_get_predicted_size(lua_State* l) {
       LuaTools::error(l, std::string("No such font: '") + font_id + "'");
     }
     int w=0,h=0;
-    if(FontResource::is_bitmap_font(font_id)) {
-      int utf8len = 0;
-      for(char c : text) {
-        utf8len += (c & 0xc0) != 0x80;
+    // A string with only whitespaces (or no text at all) never actually
+    // gets a surface built for it (see TextSurface::is_empty()), so its
+    // real size is always (0, 0). Match that here.
+    const std::string whitespaces = " \t\n\r";
+    bool text_is_empty = text.find_first_not_of(whitespaces) == std::string::npos;
+    if (!text_is_empty) {
+      if(FontResource::is_bitmap_font(font_id)) {
+        int utf8len = 0;
+        for(char c : text) {
+          utf8len += (c & 0xc0) != 0x80;
+        }
+        const SurfacePtr& bitmap = FontResource::get_bitmap_font(font_id);
+        const Size& bitmap_size = bitmap->get_size();
+        int char_width = bitmap_size.width / 128;
+        h = bitmap_size.height / 16;
+        w = (char_width-1)*utf8len+1;
+      } else {
+        // TODO API change needed for passing font hinting and kerning, using defaults for now
+        TTF_Font& font = FontResource::get_outline_font(font_id, font_size, HintingSetting::NORMAL, true);
+        TTF_SizeUTF8(&font,text.c_str(),&w,&h);
       }
-      const SurfacePtr& bitmap = FontResource::get_bitmap_font(font_id);
-      const Size& bitmap_size = bitmap->get_size();
-      int char_width = bitmap_size.width / 128;
-      h = bitmap_size.height / 16;
-      w = (char_width-1)*utf8len+1;
-    } else {
-      // TODO API change needed for passing font hinting and kerning, using defaults for now
-      TTF_Font& font = FontResource::get_outline_font(font_id, font_size, HintingSetting::NORMAL, true);
-      TTF_SizeUTF8(&font,text.c_str(),&w,&h);
     }
     lua_pushinteger(l,w);
     lua_pushinteger(l,h);

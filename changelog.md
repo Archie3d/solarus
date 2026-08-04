@@ -12,6 +12,7 @@
 * Fix hero state was not reset to free after game over (#1682).
 * Fix custom state `set_can_traverse("crystal_block")` not working (#1421).
 * Fix spawning on ladder was using the wrong hero walk speed (#1930).
+* Fix empty string special case using `sol.text_surface.get_predicted_size()` now returns 0.
 
 ## Solarus 2.1.0 (2026-07-27)
 
