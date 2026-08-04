@@ -106,6 +106,8 @@ class TextSurface final: public Drawable {
     void set_font_hinting(HintingSetting font_hinting);
     bool is_font_kerning() const;
     void set_font_kerning(bool font_kerning);
+    int get_letter_spacing() const;
+    void set_letter_spacing(int letter_spacing);
 
     void set_position(int x, int y);
     int get_x() const;
@@ -148,6 +150,7 @@ class TextSurface final: public Drawable {
     HintingSetting font_hinting =
         HintingSetting::NORMAL;                       /**< hinting setting of the font */
     bool font_kerning = false;                        /**< whether to use kerning when rendering the font */
+    int letter_spacing = 0;                           /**< extra pixels added between characters (bitmap fonts only) */
 
     int x = 0;                                        /**< x coordinate of where the text is aligned */
     int y = 0;                                        /**< y coordinate of where the text is aligned */

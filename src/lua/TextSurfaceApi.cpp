@@ -22,6 +22,7 @@
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include <SDL_ttf.h>
+#include <algorithm>
 
 namespace Solarus {
 
@@ -124,6 +125,13 @@ void LuaContext::register_text_surface_module() {
     });
   }
 
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    methods.insert(methods.end(), {
+      { "get_letter_spacing", text_surface_api_get_letter_spacing },
+      { "set_letter_spacing", text_surface_api_set_letter_spacing },
+    });
+  }
+
   const std::vector<luaL_Reg> metamethods = {
       { "__gc", drawable_meta_gc },
       { "__newindex", userdata_meta_newindex_as_table },
@@ -204,6 +212,7 @@ int LuaContext::text_surface_api_create(lua_State* l) {
           );
       const Color& color = LuaTools::opt_color_field(l, 1, "color", Color::white);
       int font_size = LuaTools::opt_int_field(l, 1, "font_size", TextSurface::default_font_size);
+      int letter_spacing = LuaTools::opt_int_field(l, 1, "letter_spacing", 0);
       const std::string& text = LuaTools::opt_string_field(l, 1, "text", "");
       const std::string& text_key = LuaTools::opt_string_field(l, 1, "text_key", "");
 
@@ -218,6 +227,7 @@ int LuaContext::text_surface_api_create(lua_State* l) {
       text_surface->set_font_size(font_size);
       text_surface->set_font_hinting(font_hinting);
       text_surface->set_font_kerning(font_kerning);
+      text_surface->set_letter_spacing(letter_spacing);
 
       if (!text.empty()) {
         text_surface->set_text(text);
@@ -249,6 +259,7 @@ int LuaContext::text_surface_api_get_predicted_size(lua_State* l) {
     std::string font_id = LuaTools::check_string(l,1);
     int font_size = LuaTools::check_int(l,2);
     std::string text = LuaTools::check_string(l,3);
+    int letter_spacing = LuaTools::opt_int(l, 4, 0);
 
     if (!FontResource::exists(font_id)) {
       LuaTools::error(l, std::string("No such font: '") + font_id + "'");
@@ -269,9 +280,12 @@ int LuaContext::text_surface_api_get_predicted_size(lua_State* l) {
         const Size& bitmap_size = bitmap->get_size();
         int char_width = bitmap_size.width / 128;
         h = bitmap_size.height / 16;
-        w = (char_width-1)*utf8len+1;
+        // Must stay in sync with TextSurface::rebuild_bitmap()'s formula.
+        int advance = std::max(1, char_width - 1 + letter_spacing);
+        w = advance*(utf8len-1)+char_width;
       } else {
         // TODO API change needed for passing font hinting and kerning, using defaults for now
+        // letter_spacing currently has no effect on outline fonts.
         TTF_Font& font = FontResource::get_outline_font(font_id, font_size, HintingSetting::NORMAL, true);
         TTF_SizeUTF8(&font,text.c_str(),&w,&h);
       }
@@ -487,6 +501,38 @@ int LuaContext::text_surface_api_set_font_size(lua_State* l) {
     int font_size = LuaTools::check_int(l, 2);
 
     text_surface.set_font_size(font_size);
+
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of text_surface:get_letter_spacing().
+ * \param l the Lua context that is calling this function
+ * \return number of values to return to Lua
+ */
+int LuaContext::text_surface_api_get_letter_spacing(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    const TextSurface& text_surface = *check_text_surface(l, 1);
+
+    lua_pushinteger(l, text_surface.get_letter_spacing());
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of text_surface:set_letter_spacing().
+ * \param l the Lua context that is calling this function
+ * \return number of values to return to Lua
+ */
+int LuaContext::text_surface_api_set_letter_spacing(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    TextSurface& text_surface = *check_text_surface(l, 1);
+    int letter_spacing = LuaTools::check_int(l, 2);
+
+    text_surface.set_letter_spacing(letter_spacing);
 
     return 0;
   });

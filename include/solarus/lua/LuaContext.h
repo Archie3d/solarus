@@ -702,6 +702,8 @@ class LuaContext {
       text_surface_api_set_text,
       text_surface_api_set_text_key,
       text_surface_api_get_size,
+      text_surface_api_get_letter_spacing,
+      text_surface_api_set_letter_spacing,
 
       // Sprite API.
       sprite_api_create,

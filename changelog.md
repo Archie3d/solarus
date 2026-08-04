@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus 2.2.0 (In progress)
+
+* Add `letter_spacing` property to text surfaces (bitmap fonts only).
+
 ## Solarus 2.1.1 (In progress)
 
 * Fix legacy games (< 2.0) control bindings.

@@ -38,17 +38,28 @@ function map:on_started()
     "utf8",
     "this should be enough"
   }
+
+  local letter_spacings = {
+    0,       -- must reproduce the default rendering exactly (regression guard)
+    3,       -- loosened spacing
+    -1,      -- tightened spacing, still valid
+    -1000,   -- exercises the 1px-minimum advance clamp
+  }
+
   for _,font_id in ipairs(font_ids) do
     for _, font_size in ipairs(font_sizes) do
       for _,text in ipairs(texts) do
-        local pw,ph = sol.text_surface.get_predicted_size(font_id,font_size,text)
-        local aw,ah = sol.text_surface.create({
-          font = font_id,
-          font_size = font_size,
-          text = text
-        }):get_size()
-        assert_equal(aw,pw,"predicted text width should match actual width")
-        assert_equal(ah,ph,"predicted text height should match actual height")
+        for _,letter_spacing in ipairs(letter_spacings) do
+          local pw,ph = sol.text_surface.get_predicted_size(font_id,font_size,text,letter_spacing)
+          local aw,ah = sol.text_surface.create({
+            font = font_id,
+            font_size = font_size,
+            text = text,
+            letter_spacing = letter_spacing,
+          }):get_size()
+          assert_equal(aw,pw,"predicted text width should match actual width")
+          assert_equal(ah,ph,"predicted text height should match actual height")
+        end
       end
     end
   end

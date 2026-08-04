@@ -53,6 +53,9 @@ Creates a text surface with the specified properties.
     `font_kerning` (boolean, optional, default: `true`)
     : Whether kerning is used for the surface, which controls spacing between characters. Font dependent. No effect on bitmap fonts.
 
+    `letter_spacing` (number, optional, default: `0`)
+    : Number of extra pixels added to the spacing between two consecutive characters. Only has an effect on bitmap fonts currently.
+
     `text` (string, optional, default: `""`)
     : The text to show (must be valid UTF-8).
 
@@ -62,7 +65,7 @@ Creates a text surface with the specified properties.
 Return value (text surface)
 : The text surface created.
 
-### `sol.text_surface.get_predicted_size(font_id, font_size, text)`
+### `sol.text_surface.get_predicted_size(font_id, font_size, text, [letter_spacing])`
 
 Predicts the size of a text surface while avoid its costly creation. This can be useful for example to split text into lines or to insert an image in your dialog box.
 
@@ -74,6 +77,9 @@ Predicts the size of a text surface while avoid its costly creation. This can be
 
 `text` (string)
 : Text to predict the surface size for. Must be valid UTF-8.
+
+`letter_spacing` (number, optional, default: `0`)
+: Number of extra pixels added to the spacing between two consecutive characters, matching `text_surface:set_letter_spacing()`. Only has an effect on bitmap fonts currently.
 
 Return value 1 (number)
 : Predicted width in pixels.
@@ -204,6 +210,20 @@ Sets the size used to draw the text. This only has an effect for outline fonts.
 
 `font_size` (number)
 : The font size.
+
+### `text_surface:get_letter_spacing()`
+
+Returns the extra spacing between characters of this text surface.
+
+Return value (number)
+: The letter spacing in pixels.
+
+### `text_surface:set_letter_spacing(letter_spacing)`
+
+Sets the extra spacing between characters of this text surface. Only has an effect on bitmap fonts currently.
+
+`letter_spacing` (number)
+: The letter spacing in pixels.
 
 ### `text_surface:get_text()`
 
