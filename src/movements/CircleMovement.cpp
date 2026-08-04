@@ -56,6 +56,12 @@ CircleMovement::CircleMovement():
 }
 
 /**
+ * \brief Destructor.
+ */
+CircleMovement::~CircleMovement() {
+}
+
+/**
  * \brief Returns the center of the circles.
  * \return The center point.
  */

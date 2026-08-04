@@ -36,6 +36,7 @@ class CircleMovement final: public Movement {
 
     // Creation and destruction.
     CircleMovement();
+    ~CircleMovement() override;
 
     // static information
     static constexpr const char module_name[] = "sol.circle_movement";

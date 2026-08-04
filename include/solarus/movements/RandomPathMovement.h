@@ -34,7 +34,9 @@ class SOLARUS_API RandomPathMovement final: public PathMovement {
 
   public:
 
+    // Creation and destruction.
     explicit RandomPathMovement(int speed);
+    ~RandomPathMovement() override;
 
     // static information
     static constexpr const char module_name[] = "sol.random_path_movement";

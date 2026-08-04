@@ -35,6 +35,7 @@ class SOLARUS_API PixelMovement: public Movement {
 
     // creation and destruction
     PixelMovement(const std::string& trajectory_string, uint32_t delay, bool loop, bool ignore_obstacles);
+    virtual ~PixelMovement();
 
     // static information
     static constexpr const char module_name[] = "sol.pixel_movement";

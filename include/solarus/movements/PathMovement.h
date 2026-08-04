@@ -46,7 +46,9 @@ class SOLARUS_API PathMovement: public PixelMovement {
 
   public:
 
+    // Creation and destruction.
     PathMovement(const std::string& path, int speed, bool loop, bool ignore_obstacles, bool snap_to_grid);
+    virtual ~PathMovement();
 
     // static information
     static constexpr const char module_name[] = "sol.path_movement";

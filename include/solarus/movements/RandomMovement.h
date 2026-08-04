@@ -33,8 +33,10 @@ class RandomMovement final: public StraightMovement {
 
   public:
 
+    // Creation and destruction.
     explicit RandomMovement(int speed);
     RandomMovement(int speed, int max_radius);
+    ~RandomMovement() override;
 
     // static information
     static constexpr const char module_name[] = "sol.random_movement";

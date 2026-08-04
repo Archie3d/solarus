@@ -33,7 +33,9 @@ class StraightMovement: public Movement {
 
   public:
 
+    // Creation and destruction.
     StraightMovement(bool ignore_obstacles, bool smooth);
+    virtual ~StraightMovement();
 
     // static information
     static constexpr const char module_name[] = "sol.straight_movement";
