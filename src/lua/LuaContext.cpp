@@ -1800,7 +1800,18 @@ bool LuaContext::on_input(const InputEvent& event) {
   }
   else if (event.is_joypad_event()) {
     // Joypad.
-    if (event.is_joypad_button_pressed()) {
+    const bool is_dpad_button_event =
+        (event.is_joypad_button_pressed() || event.is_joypad_button_released()) &&
+        InputEvent::is_dpad_button(event.get_joypad_button());
+
+    if (is_dpad_button_event && !CurrentQuest::is_format_at_least({2, 0})) {
+      // Quests older than format 2.0 were written against the old SDL
+      // joystick API, where the D-pad was reported as hat motion, not as
+      // button events. Keep emulating that instead of calling
+      // on_joypad_button_pressed/released() for the D-pad.
+      handled = on_joypad_hat_moved(event) || handled;
+    }
+    else if (event.is_joypad_button_pressed()) {
       handled = on_joypad_button_pressed(event) || handled;
     }
     else if (event.is_joypad_button_released()) {
@@ -1963,7 +1974,7 @@ bool LuaContext::on_joypad_button_pressed(const InputEvent& event) {
     if (CurrentQuest::is_format_at_least({2, 0})) {
       push_string(current_l, enum_to_name(button));
     } else { // Emulate old behaviour if quest is < 2.0
-      lua_pushinteger(current_l, Joypad::legacy_button_number_mapping[button]);
+      lua_pushinteger(current_l, Joypad::get_legacy_button_number(button));
     }
     push_joypad(current_l, *event.get_joypad());
     bool success = call_function(3, 1, "on_joypad_button_pressed");
@@ -1994,7 +2005,7 @@ bool LuaContext::on_joypad_button_released(const InputEvent& event) {
     if (CurrentQuest::is_format_at_least({2, 0})) {
       push_string(current_l, enum_to_name(button));
     } else { // Emulate old behaviour if quest is < 2.0
-      lua_pushinteger(current_l, static_cast<int>(button));
+      lua_pushinteger(current_l, Joypad::get_legacy_button_number(button));
     }
     push_joypad(current_l, *event.get_joypad());
     bool success = call_function(3, 1, "on_joypad_button_released");
@@ -2050,13 +2061,20 @@ bool LuaContext::on_joypad_axis_moved(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  *
  * \deprecated THIS SHOULD NOT BE CALLED ANYMORE IN 2.0
+ *
+ * Modern SDL reports the D-pad as controller button events rather than as
+ * hat motion. For quests older than format 2.0, on_input() routes D-pad
+ * button press/release events here instead of to on_joypad_button_pressed/
+ * released(), so that this callback keeps receiving the hat-style direction
+ * (0 to 7, or -1 when released) that those quests were written against.
+ * There is only ever a single virtual hat (hat 0).
  */
 bool LuaContext::on_joypad_hat_moved(const InputEvent& event) {
   check_callback_thread();
   bool handled = false;
   if (find_method("on_joypad_hat_moved")) {
-    int hat = event.get_joypad_hat();
-    int direction8 = event.get_joypad_hat_direction();
+    int hat = 0;
+    int direction8 = event.get_direction();
 
     lua_pushinteger(current_l, hat);
     lua_pushinteger(current_l, direction8);

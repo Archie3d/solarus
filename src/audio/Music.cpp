@@ -100,8 +100,8 @@ Music::Music(
 /**
  * \brief Creates a new music.
  */
-MusicPtr Music::create(const std::string& music_id, bool is_looped) {
-  Music* music = new Music(music_id, is_looped, ScopedLuaRef());
+MusicPtr Music::create(const std::string& music_id, bool is_looped, const ScopedLuaRef& callback_ref) {
+  Music* music = new Music(music_id, is_looped, callback_ref);
   return MusicPtr(music);
 }
 

@@ -168,6 +168,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1416_state_set_affected_by_ground_speed"
   "bugs/1418_state_set_can_be_hurt"
   "bugs/1419_crash_teletransporting_to_invalid_layer/map_1"
+  "bugs/1421_custom_state_can_traverse_crystal_block"
   "bugs/1423_crash_carried_without_shadow"
   "bugs/1424_rawget_rawset"
   "bugs/1425_is_in_same_region_4_way_separators"
@@ -228,6 +229,8 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map"
   "bugs/1970_target_movement_teleport_opening_transition"
   "bugs/1979_destructible_explode_arrow"
+  "bugs/1990_spin_attack_ice_ground"
+  "features/audio/audio_api_tests"
   "features/1457_destructible_cut"
   "features/1544_enemy_set_invincible"
 )
@@ -238,6 +241,7 @@ list(APPEND LUA_TEST_MAPS_NON_FATAL
   "bugs/1299_crash_invalid_tile_pattern"
   "bugs/1402_sol_sprite_create_invalid"
   "bugs/1966_crash_sprite_without_image"
+  "bugs/1987_audio_api_invalid_context"
 )
 
 # Tests that require showing the window

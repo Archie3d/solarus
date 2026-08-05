@@ -222,9 +222,10 @@ void ExternalScriptDialog::run_script() {
 
       // Redirect io.write() calls to a temporary file.
       QTemporaryFile log_file;
-      log_file.open();   // Necessary to generate a name for the temporary file.
-      log_file.close();  // But close it: is it actually Lua that will write it
-                         // (we just wanted its name).
+      if (log_file.open()) {  // Necessary to generate a name for the temporary file.
+        log_file.close();     // But close it: is it actually Lua that will write it
+                              // (we just wanted its name).
+      }
       QByteArray lua_instruction_utf8 = ("io.output(\"" + log_file.fileName() + "\")").toUtf8();
       luaL_dostring(l, lua_instruction_utf8.constData());
 
@@ -233,8 +234,9 @@ void ExternalScriptDialog::run_script() {
         successful = true;
       }
 
-      log_file.open();
-      output = QString::fromUtf8(log_file.readAll());
+      if (log_file.open()) {
+        output = QString::fromUtf8(log_file.readAll());
+      }
     }
   }
 

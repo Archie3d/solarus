@@ -16,6 +16,9 @@ LOCAL_EXPORT_C_INCLUDES := $(LOCAL_C_INCLUDES)
 LOCAL_SRC_FILES := \
 	$(subst $(LOCAL_PATH)/,, \
 	$(wildcard $(LOCAL_PATH)/src/audio/*.cpp) \
+	$(wildcard $(LOCAL_PATH)/src/audio/decoders/*.cpp) \
+	$(wildcard $(LOCAL_PATH)/src/audio/effects/*.cpp) \
+	$(wildcard $(LOCAL_PATH)/src/audio/filters/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/src/core/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/src/entities/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/src/graphics/*.cpp) \

@@ -1,5 +1,19 @@
 # Changelog
 
+## Solarus 2.1.1 (2026-08-05)
+
+* Fix legacy games (< 2.0) control bindings.
+* Fix possible crash when exiting a game seconds after launching it.
+* Fix `sol.audio.get_music` crashing the engine (#1987).
+* Fix `sol.audio.set_music(nil)` not working.
+* Fix `action` parameter on `sol.audio.play_music` was not called.
+* Fix spin attack and ice grounds (#1990).
+* Fix camera surface `set_xy` and `set_scale` when using smooth scrolling (#1973).
+* Fix hero state was not reset to free after game over (#1682).
+* Fix custom state `set_can_traverse("crystal_block")` not working (#1421).
+* Fix spawning on ladder was using the wrong hero walk speed (#1930).
+* Fix empty string special case using `sol.text_surface.get_predicted_size()` now returns 0.
+
 ## Solarus 2.1.0 (2026-07-27)
 
 * Add audio effects such as reverb, echo, flanger, low pass, high pass...

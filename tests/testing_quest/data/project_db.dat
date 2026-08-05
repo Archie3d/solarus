@@ -82,6 +82,7 @@ map{ id = "bugs/1416_state_set_affected_by_ground_speed", description = "#1416: 
 map{ id = "bugs/1418_state_set_can_be_hurt", description = "#1418: state:set_can_be_hurt() not working with touching attack mode" }
 map{ id = "bugs/1419_crash_teletransporting_to_invalid_layer/map_1" }
 map{ id = "bugs/1419_crash_teletransporting_to_invalid_layer/map_2" }
+map{ id = "bugs/1421_custom_state_can_traverse_crystal_block", description = "#1421: state:set_can_traverse() ignored by raised crystal blocks" }
 map{ id = "bugs/1423_crash_carried_without_shadow", description = "#1423: Crash when carrying an object without shadow sprite" }
 map{ id = "bugs/1424_rawget_rawset", description = "#1424: Add a rawget() function that works on Solarus userdata" }
 map{ id = "bugs/1425_is_in_same_region_4_way_separators", description = "#1425: entity:is_in_same_region(other) : bug with 4-way crossing separators" }
@@ -151,6 +152,8 @@ map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/second_map" }
 map{ id = "bugs/1966_crash_sprite_without_image", description = "#1966: Crash when creating a sprite without image" }
 map{ id = "bugs/1970_target_movement_teleport_opening_transition", description = "#1970: Enemy teleports if the hero is moving during opening transition" }
 map{ id = "bugs/1979_destructible_explode_arrow", description = "#1971: Destructible on_exploded called twice and regeneration ignored when hit by arrow" }
+map{ id = "bugs/1987_audio_api_invalid_context", description = "sol.audio: invalid context argument" }
+map{ id = "bugs/1990_spin_attack_ice_ground", description = "#1990: Sword spin attack loading and animation broken on ice ground" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
 map{ id = "bugs/514_allow_x_y_parameters_to_entity_is_in_same_region", description = "#514 Allow x,y parameters in entity:is_in_same_region()" }
@@ -226,8 +229,6 @@ map{ id = "bugs/967_blocks_max_moves", description = "#967: Allow to choose any 
 map{ id = "bugs/971_sol_file_list", description = "#971: sol.file.list()" }
 map{ id = "bugs/983_timer_delay", description = "#983: Allow to change the delay of timers" }
 map{ id = "bugs/988_crash_treasure_dialog", description = "#988: Crash when giving a treasure during a dialog" }
-map{ id = "features/1457_destructible_cut", description = "#1457: Should call cut on destructible entity"}
-map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()"}
 map{ id = "custom_state/can_traverse", description = "state:set_can_traverse()" }
 map{ id = "custom_state/can_traverse_ground", description = "state:get/set_can_traverse_ground" }
 map{ id = "custom_state/carried_object", description = "State with carried object" }
@@ -240,6 +241,9 @@ map{ id = "custom_state/pushing", description = "get/set_can_push(), get/set_pus
 map{ id = "custom_state/reuse_state", description = "Using the same state object a second time" }
 map{ id = "dynamic_tile_tests", description = "Dynamic tile tests" }
 map{ id = "event_order", description = "Checks event ordering" }
+map{ id = "features/1457_destructible_cut", description = "#1457: Should call cut on destructible entity" }
+map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()" }
+map{ id = "features/audio/audio_api_tests", description = "sol.audio: full API coverage" }
 map{ id = "jumper_tests", description = "Jumper tests" }
 map{ id = "lua_interface", description = "Lua Interface" }
 map{ id = "multiplayer/cameras", description = "Test multi cameras" }
@@ -329,6 +333,7 @@ sprite{ id = "things/platform", description = "32x32 platform" }
 sprite{ id = "todo", description = "TODO image" }
 
 music{ id = "missing_music", description = "Missing music" }
+music{ id = "missing_music_2", description = "Missing music 2" }
 
 sound{ id = "arrow_hit", description = "arrow_hit" }
 sound{ id = "bird_chirp", description = "bird_chirp" }
@@ -663,6 +668,8 @@ file{ path = "maps/bugs/1419_crash_teletransporting_to_invalid_layer/map_1.dat",
 file{ path = "maps/bugs/1419_crash_teletransporting_to_invalid_layer/map_1.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1419_crash_teletransporting_to_invalid_layer/map_2.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1419_crash_teletransporting_to_invalid_layer/map_2.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1421_custom_state_can_traverse_crystal_block.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1421_custom_state_can_traverse_crystal_block.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1423_crash_carried_without_shadow.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1423_crash_carried_without_shadow.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1424_rawget_rawset.dat", author = "Cluedrew", license = "CC BY-SA 4.0" }
@@ -805,6 +812,10 @@ file{ path = "maps/bugs/1970_target_movement_teleport_opening_transition.dat", a
 file{ path = "maps/bugs/1970_target_movement_teleport_opening_transition.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1979_destructible_explode_arrow.dat", author = "Thomas Noury", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1979_destructible_explode_arrow.lua", author = "Thomas Noury", license = "GPL v3" }
+file{ path = "maps/bugs/1987_audio_api_invalid_context.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1987_audio_api_invalid_context.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/1990_spin_attack_ice_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1990_spin_attack_ice_ground.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/496_stream_speed_0.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -956,10 +967,6 @@ file{ path = "maps/bugs/983_timer_delay.dat", author = "Christopho", license = "
 file{ path = "maps/bugs/983_timer_delay.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/988_crash_treasure_dialog.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/988_crash_treasure_dialog.lua", author = "Christopho", license = "GPL v3" }
-file{ path = "maps/features/1457_destructible_cut.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
-file{ path = "maps/features/1457_destructible_cut.lua", author = "Metallizer", license = "GPL v3" }
-file{ path = "maps/features/1544_enemy_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
-file{ path = "maps/features/1544_enemy_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/custom_state/can_traverse.dat", author = "std::gregwar", license = "CC BY-SA 4.0" }
 file{ path = "maps/custom_state/can_traverse.lua", author = "std::gregwar", license = "GPL v3" }
 file{ path = "maps/custom_state/can_traverse_ground.dat", author = "std::gregwar", license = "CC BY-SA 4.0" }
@@ -984,6 +991,12 @@ file{ path = "maps/dynamic_tile_tests.dat", author = "Christopho", license = "CC
 file{ path = "maps/dynamic_tile_tests.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/event_order.dat", author = "stdgregwar", license = "CC BY-SA" }
 file{ path = "maps/event_order.lua", author = "stdgregwar", license = "CC BY-SA" }
+file{ path = "maps/features/1457_destructible_cut.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1457_destructible_cut.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1544_enemy_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1544_enemy_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/audio/audio_api_tests.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/features/audio/audio_api_tests.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/jumper_tests.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/jumper_tests.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/lua_interface.dat", author = "Cluedrew Kenfar Ink", license = "CC BY-SA 4.0" }

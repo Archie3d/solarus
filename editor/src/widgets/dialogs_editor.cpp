@@ -288,6 +288,24 @@ public:
     get_model().set_selected_id(id);
   }
 
+  /**
+   * @brief Merges consecutive text changes of the same dialog.
+   *
+   * This avoids pushing one undo command per keystroke: successive edits
+   * of the same dialog text collapse into a single undoable change.
+   */
+  virtual bool mergeWith(const QUndoCommand* other) override {
+
+    const SetDialogTextCommand* other_command =
+        dynamic_cast<const SetDialogTextCommand*>(other);
+    if (other_command == nullptr || other_command->id != id) {
+      return false;
+    }
+
+    new_text = other_command->new_text;
+    return true;
+  }
+
 private:
 
   QString id;
@@ -518,7 +536,7 @@ DialogsEditor::DialogsEditor(
 
   connect(model.get(), &DialogsModel::dialog_text_changed,
           this, &DialogsEditor::update_dialog_text_field);
-  connect(ui.dialog_text_field, &PlainTextEdit::editing_finished,
+  connect(ui.dialog_text_field, &QPlainTextEdit::textChanged,
           this, &DialogsEditor::change_dialog_text_requested);
   connect(ui.dialog_text_field, &QPlainTextEdit::cursorPositionChanged,
           this, &DialogsEditor::update_dialog_cursor_position_label);
@@ -860,11 +878,12 @@ void DialogsEditor::update_dialog_id_field() {
 void DialogsEditor::update_dialog_text_field() {
 
   QString id = model->get_selected_id();
+  QString text = model->dialog_exists(id) ? model->get_dialog_text(id) : QString();
 
-  if (model->dialog_exists(id)) {
-    ui.dialog_text_field->setPlainText(model->get_dialog_text(id));
-  } else {
-    ui.dialog_text_field->setPlainText("");
+  // Avoid resetting the cursor position when the change comes from
+  // this field itself (the text is already up to date in that case).
+  if (ui.dialog_text_field->toPlainText() != text) {
+    ui.dialog_text_field->setPlainText(text);
   }
 }
 

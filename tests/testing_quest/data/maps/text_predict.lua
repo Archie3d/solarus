@@ -27,6 +27,8 @@ function map:on_started()
   }
   
   local texts = {
+    "",
+    " ",
     "Some text",
     "examples that",
     "expose",
