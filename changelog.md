@@ -1,6 +1,6 @@
 # Changelog
 
-## Solarus 2.1.1 (In progress)
+## Solarus 2.1.1 (2026-08-05)
 
 * Fix legacy games (< 2.0) control bindings.
 * Fix possible crash when exiting a game seconds after launching it.
