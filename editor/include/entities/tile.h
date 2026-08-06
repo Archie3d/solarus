@@ -36,6 +36,9 @@ public:
 
   const TilesetModel* get_tileset() const;
 
+  bool is_flipped_x() const;
+  bool is_flipped_y() const;
+
   void draw(QPainter& painter) const override;
   void notify_tileset_changed(const QString& tileset_id) override;
 

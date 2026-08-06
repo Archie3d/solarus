@@ -59,6 +59,8 @@ EntityModelPtr Tile::create_from_dynamic_tile(MapModel& map, const EntityIndex& 
   EntityModelPtr tile = EntityModel::create(map, EntityType::TILE);
   tile->set_field("pattern", map.get_entity_field(dynamic_tile_index, "pattern"));
   tile->set_field("tileset", map.get_entity_field(dynamic_tile_index, "tileset"));
+  tile->set_field("flip_x", map.get_entity_field(dynamic_tile_index, "flip_x"));
+  tile->set_field("flip_y", map.get_entity_field(dynamic_tile_index, "flip_y"));
   tile->set_xy(map.get_entity_xy(dynamic_tile_index));
   tile->set_size(map.get_entity_size(dynamic_tile_index));
   return tile;
@@ -96,13 +98,29 @@ const TilesetModel* Tile::get_tileset() const {
 }
 
 /**
+ * @brief Returns whether this tile is drawn flipped horizontally.
+ * @return @c true if this tile is flipped horizontally.
+ */
+bool Tile::is_flipped_x() const {
+  return get_field("flip_x").toBool();
+}
+
+/**
+ * @brief Returns whether this tile is drawn flipped vertically.
+ * @return @c true if this tile is flipped vertically.
+ */
+bool Tile::is_flipped_y() const {
+  return get_field("flip_y").toBool();
+}
+
+/**
  * @copydoc EntityModel::notify_field_changed
  */
 void Tile::notify_field_changed(const QString& key, const QVariant& value) {
 
   EntityModel::notify_field_changed(key, value);
 
-  if (key == "pattern" || key == "tileset") {
+  if (key == "pattern" || key == "tileset" || key == "flip_x" || key == "flip_y") {
     update_pattern();
   }
 }
@@ -187,6 +205,15 @@ void Tile::draw(QPainter& painter) const {
       }
       int pattern_width = tileset->get_pattern_frame(pattern_index).width();
       pattern_image = tileset->get_pattern_image(pattern_index).scaledToWidth(pattern_width);
+
+      // Flipping must be baked into the single-cell pattern image, before
+      // drawTiledPixmap() repeats it below: flipping the tiled painter
+      // output as a whole would mirror the repeat layout of a resized
+      // tile instead of mirroring each repeated cell in place.
+      if (is_flipped_x() || is_flipped_y()) {
+        pattern_image = QPixmap::fromImage(
+            pattern_image.toImage().mirrored(is_flipped_x(), is_flipped_y()));
+      }
     }
   }
 
