@@ -117,11 +117,12 @@ nav:
           #- External libraries: tutorials/advances/external-libraries.md
       - Distribution:
           - tutorials/distribution/index.md
-          #- Steam: tutorials/distribution/steam.md
+          - Online game stores: tutorials/distribution/online-game-stores.md
           #- Android: tutorials/distribution/android.md
           - Nintendo Switch: tutorials/distribution/nintendo-switch.md
       - Migration:
           - tutorials/migration/index.md
+          - From v2.0 to v2.1: tutorials/migration/from-v2-0-to-v2-1.md
           - From v1.6 to v2.0: tutorials/migration/from-v1-6-to-v2-0.md
           - From v1.5 to v1.6: tutorials/migration/from-v1-5-to-v1-6.md
           - From v1.4 to v1.5: tutorials/migration/from-v1-4-to-v1-5.md
@@ -147,7 +148,7 @@ nav:
       - Language Functions: lua-api/language-functions.md # [language] Handling translations.
       - Timers: lua-api/timers.md # [timer] Making an action later with a delay.
       - Drawable Objects:
-          - lua-api/drawable-objects/index.md # [drawable] 
+          - lua-api/drawable-objects/index.md # [drawable]
           - Surfaces: lua-api/drawable-objects/surface.md # [surface] Displaying fixed images.
           - Text Surfaces: lua-api/drawable-objects/text-surface.md # [text_surface] Displaying text.
           - Sprites: lua-api/drawable-objects/sprite.md # [sprite] Displaying animated images.
@@ -178,7 +179,7 @@ nav:
           - Chest: lua-api/map-entities/chest.md
           - Shop Treasure: lua-api/map-entities/shop-treasure.md
           - Enemy: lua-api/map-entities/enemy.md
-          - Non-Playing Character: lua-api/map-entities/npc.md # [npc] 
+          - Non-Playing Character: lua-api/map-entities/npc.md # [npc]
           - Block: lua-api/map-entities/block.md
           - Jumper: lua-api/map-entities/jumper.md
           - Switch: lua-api/map-entities/switch.md
