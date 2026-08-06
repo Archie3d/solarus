@@ -15,12 +15,14 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #pragma once
+#include <array>
 #include <memory>
 #include <solarus/graphics/SurfaceImpl.h>
 #include <solarus/graphics/DrawProxies.h>
 #include <solarus/graphics/SDLPtrs.h>
 #include <solarus/graphics/Color.h>
 #include <solarus/graphics/Drawable.h>
+#include <glm/vec2.hpp>
 
 namespace Solarus {
 
@@ -99,6 +101,17 @@ public:
   virtual void fill(SurfaceImpl& dst, const Color& color, const Rectangle& where, BlendMode mode = BlendMode::BLEND) = 0;
 
   /**
+   * @brief draw a straight line of a given thickness on a surface
+   * @param dst surface to draw on
+   * @param p1 first endpoint, in dst's pixel coordinates
+   * @param p2 second endpoint, in dst's pixel coordinates
+   * @param thickness line thickness in pixels (>= 1)
+   * @param color line color
+   * @param mode mode to use when blitting color
+   */
+  virtual void draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, float thickness, const Color& color, BlendMode mode = BlendMode::BLEND) = 0;
+
+  /**
    * @brief get this renderer name
    * @return the name
    */
@@ -155,6 +168,24 @@ public:
     return false;
   }
   virtual ~Renderer();
+
+protected:
+
+  /**
+   * @brief compute the 4 corners of the oriented quad covering a thick line
+   *
+   * Uses square (extended) caps: both endpoints are pushed outward by
+   * thickness / 2 along the line direction before being offset
+   * perpendicularly. This is what lets several draw_line() calls meeting
+   * at a right angle (e.g. a rectangle outline) close without corner gaps.
+   *
+   * @param p1 first endpoint
+   * @param p2 second endpoint
+   * @param thickness line thickness in pixels
+   * @return the 4 corners, in (p1-side left, p1-side right, p2-side right, p2-side left) order,
+   *         i.e. matching the {0,1,2,2,3,0} winding used for quad index buffers elsewhere.
+   */
+  static std::array<glm::vec2, 4> compute_line_quad(const Point& p1, const Point& p2, float thickness);
 };
 
 using RendererPtr = std::unique_ptr<Renderer>;

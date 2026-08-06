@@ -350,6 +350,36 @@ void GlRenderer::fill(SurfaceImpl& dst, const Color& color, const Rectangle& whe
                ));
 }
 
+void GlRenderer::draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, float thickness, const Color& color, BlendMode mode) {
+  GlShader& ms = main_shader->as<GlShader>();
+  set_state(nullptr,&ms,&dst.as<GlTexture>(),make_gl_blend_modes(mode));
+  glUniform1i(ms.get_uniform_location(VCOLOR_ONLY_NAME),true); //Set color only as uniform
+  add_quad(compute_line_quad(p1, p2, thickness), color);
+}
+
+/**
+ * @brief add an arbitrary quad (4 corner points, solid color) to the batch
+ * @param positions the 4 corners, in the same winding as the {0,1,2,2,3,0} index buffer
+ * @param color the solid color to fill the quad with
+ */
+void GlRenderer::add_quad(const std::array<glm::vec2, 4>& positions, const Color& color) {
+  if(buffered_sprites >= buffer_size) {
+    restart_batch();
+  }
+
+  if(!test_texture)
+    test_texture = current_target;
+
+  for(size_t i = 0; i < 4; ++i) {
+    current_vertex[i].position = positions[i];
+    current_vertex[i].texcoords = vec2(); // unused: vcolor_only uniform is set, no texture sampling
+    current_vertex[i].color = color;
+  }
+
+  current_vertex += 4; //Shift current quad index
+  buffered_sprites++;
+}
+
 void GlRenderer::notify_target_changed(const SurfaceImpl& surf) {
     const GlTexture* tex = &surf.as<GlTexture>();
     if(tex == current_target) {

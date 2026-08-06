@@ -403,6 +403,22 @@ void Surface::fill_with_color(const Color& color, const Rectangle& where) {
 }
 
 /**
+ * \brief Draws a straight line of a given thickness on this surface.
+ *
+ * If the color has a non-opaque alpha component, then the color is
+ * alpha-blended onto the surface.
+ *
+ * \param p1 First endpoint, in this surface's pixel coordinates.
+ * \param p2 Second endpoint.
+ * \param color The line color.
+ * \param thickness Line thickness in pixels (default 1).
+ */
+void Surface::draw_line(const Point& p1, const Point& p2, const Color& color, float thickness) {
+  SOL_PFUN(profiler::colors::Green);
+  Video::get_renderer().draw_line(*internal_surface,p1,p2,thickness,color);
+}
+
+/**
  * \brief Draws this surface on another surface.
  * \param dst_surface The destination surface.
  * \param infos draw infos bundle

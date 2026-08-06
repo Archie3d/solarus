@@ -88,6 +88,12 @@ void LuaContext::register_surface_module() {
     });
   }
 
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    methods.insert(methods.end(), {
+      { "draw_line", surface_api_draw_line }
+    });
+  }
+
   const std::vector<luaL_Reg> metamethods = {
       { "__gc", drawable_meta_gc },
       { "__newindex", userdata_meta_newindex_as_table },
@@ -273,6 +279,32 @@ int LuaContext::surface_api_fill_color(lua_State* l) {
     else {
       surface.fill_with_color(color);
     }
+
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of surface:draw_line().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::surface_api_draw_line(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Surface& surface = *check_surface(l, 1);
+    int x1 = LuaTools::check_int(l, 2);
+    int y1 = LuaTools::check_int(l, 3);
+    int x2 = LuaTools::check_int(l, 4);
+    int y2 = LuaTools::check_int(l, 5);
+    Color color = LuaTools::check_color(l, 6);
+    double thickness = LuaTools::opt_number(l, 7, 1.0);
+
+    if (thickness < 1.0) {
+      LuaTools::arg_error(l, 7, "thickness must be at least 1");
+    }
+
+    surface.draw_line(Point(x1, y1), Point(x2, y2), color, static_cast<float>(thickness));
 
     return 0;
   });
