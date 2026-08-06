@@ -22,6 +22,7 @@
 #include "solarus/entities/Destination.h"
 #include "solarus/entities/Entities.h"
 #include "solarus/entities/EntityTypeInfo.h"
+#include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/entities/NonAnimatedRegions.h"
 #include "solarus/entities/Separator.h"
@@ -869,7 +870,9 @@ void Entities::add_tile_info(const TileInfo& tile_info) {
   non_animated_regions[tile_info.layer]->add_tile(tile_info);
 
   // Update the ground list.
-  const Ground ground = pattern.get_ground();
+  // Diagonal grounds are mirrored to match the tile's flip flags.
+  const Ground ground = GroundInfo::get_flipped_ground(
+      pattern.get_ground(), tile_info.flip_x, tile_info.flip_y);
 
   const int tile_x8 = box.get_x() / 8;
   const int tile_y8 = box.get_y() / 8;

@@ -48,7 +48,9 @@ class DynamicTile: public Entity {
         const Size& size,
         const std::string& tile_pattern_id,
         const std::shared_ptr<TilePattern>& tile_pattern,
-        const Tileset* tileset
+        const Tileset* tileset,
+        bool flip_x = false,
+        bool flip_y = false
     );
 
     virtual EntityType get_type() const override;
@@ -61,6 +63,10 @@ class DynamicTile: public Entity {
     bool is_drawn_at_its_position() const override;
     void built_in_draw(Camera& camera) override;
     void notify_tileset_changed() override;
+    bool is_flipped_x() const;
+    void set_flipped_x(bool flip_x);
+    bool is_flipped_y() const;
+    void set_flipped_y(bool flip_y);
 
   private:
 
@@ -68,6 +74,8 @@ class DynamicTile: public Entity {
     std::shared_ptr<TilePattern>
         tile_pattern;                  /**< Pattern of the tile, or nullptr if it does not exist. */
     const Tileset* tileset;            /**< Tileset of the pattern (nullptr means the one of the map). */
+    bool flip_x;                       /**< Whether the pattern is drawn flipped horizontally. */
+    bool flip_y;                       /**< Whether the pattern is drawn flipped vertically. */
 
 };
 

@@ -82,4 +82,94 @@ bool GroundInfo::is_ground_diagonal(Ground ground) {
   return false;
 }
 
+namespace {
+
+/**
+ * \brief Swaps the left/right side of a diagonal ground.
+ * \param ground The ground to mirror horizontally.
+ * \return The mirrored ground.
+ */
+Ground mirror_ground_x(Ground ground) {
+
+  switch (ground) {
+
+  case Ground::WALL_TOP_RIGHT:
+    return Ground::WALL_TOP_LEFT;
+  case Ground::WALL_TOP_LEFT:
+    return Ground::WALL_TOP_RIGHT;
+  case Ground::WALL_BOTTOM_LEFT:
+    return Ground::WALL_BOTTOM_RIGHT;
+  case Ground::WALL_BOTTOM_RIGHT:
+    return Ground::WALL_BOTTOM_LEFT;
+  case Ground::WALL_TOP_RIGHT_WATER:
+    return Ground::WALL_TOP_LEFT_WATER;
+  case Ground::WALL_TOP_LEFT_WATER:
+    return Ground::WALL_TOP_RIGHT_WATER;
+  case Ground::WALL_BOTTOM_LEFT_WATER:
+    return Ground::WALL_BOTTOM_RIGHT_WATER;
+  case Ground::WALL_BOTTOM_RIGHT_WATER:
+    return Ground::WALL_BOTTOM_LEFT_WATER;
+
+  default:
+    return ground;
+  }
+}
+
+/**
+ * \brief Swaps the top/bottom side of a diagonal ground.
+ * \param ground The ground to mirror vertically.
+ * \return The mirrored ground.
+ */
+Ground mirror_ground_y(Ground ground) {
+
+  switch (ground) {
+
+  case Ground::WALL_TOP_RIGHT:
+    return Ground::WALL_BOTTOM_RIGHT;
+  case Ground::WALL_BOTTOM_RIGHT:
+    return Ground::WALL_TOP_RIGHT;
+  case Ground::WALL_TOP_LEFT:
+    return Ground::WALL_BOTTOM_LEFT;
+  case Ground::WALL_BOTTOM_LEFT:
+    return Ground::WALL_TOP_LEFT;
+  case Ground::WALL_TOP_RIGHT_WATER:
+    return Ground::WALL_BOTTOM_RIGHT_WATER;
+  case Ground::WALL_BOTTOM_RIGHT_WATER:
+    return Ground::WALL_TOP_RIGHT_WATER;
+  case Ground::WALL_TOP_LEFT_WATER:
+    return Ground::WALL_BOTTOM_LEFT_WATER;
+  case Ground::WALL_BOTTOM_LEFT_WATER:
+    return Ground::WALL_TOP_LEFT_WATER;
+
+  default:
+    return ground;
+  }
+}
+
+}  // namespace
+
+/**
+ * \brief Returns the ground obtained by flipping a tile pattern's ground.
+ *
+ * Only diagonal grounds (the four WALL_xxx_xxx corner values and their
+ * water variants) are affected: flipping mirrors which corner is the
+ * obstacle. Non-diagonal grounds (WALL, TRAVERSABLE, DEEP_WATER, etc.) are
+ * flip-invariant and returned unchanged.
+ *
+ * \param ground The ground of the pattern, as authored in the tileset.
+ * \param flip_x \c true if the tile is flipped horizontally.
+ * \param flip_y \c true if the tile is flipped vertically.
+ * \return The resulting ground to use for collisions.
+ */
+Ground GroundInfo::get_flipped_ground(Ground ground, bool flip_x, bool flip_y) {
+
+  if (flip_x) {
+    ground = mirror_ground_x(ground);
+  }
+  if (flip_y) {
+    ground = mirror_ground_y(ground);
+  }
+  return ground;
+}
+
 }

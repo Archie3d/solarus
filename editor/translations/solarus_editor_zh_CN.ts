@@ -1964,6 +1964,21 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>(None)</source>
         <translation>(无)</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <source>Flip</source>
+        <translation>翻转</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <source>Horizontally</source>
+        <translation>水平的</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="546"/>
+        <source>Vertically</source>
+        <translation>垂直的</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>
@@ -3308,6 +3323,16 @@ Please fix it in the tileset.</source>
         <source>Invalid description</source>
         <translation>描述无效</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="683"/>
+        <source>Flip horizontally</source>
+        <translation>水平翻转</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="683"/>
+        <source>Flip vertically</source>
+        <translation>垂直翻转</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapModel</name>
@@ -3574,6 +3599,26 @@ Please fix it in the tileset.</source>
         <location filename="../src/widgets/map_view.cpp" line="905"/>
         <source>Right-down</source>
         <translation>右下</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="632"/>
+        <source>Flip horizontally</source>
+        <translation>水平翻转</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="633"/>
+        <source>Shift+H</source>
+        <translation>Shift+H</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="641"/>
+        <source>Flip vertically</source>
+        <translation>垂直翻转</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="642"/>
+        <source>Shift+V</source>
+        <translation>Shift+V</translation>
     </message>
 </context>
 <context>

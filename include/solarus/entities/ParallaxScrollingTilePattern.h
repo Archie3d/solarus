@@ -46,7 +46,9 @@ class ParallaxScrollingTilePattern: public SimpleTilePattern {
         const SurfacePtr& dst_surface,
         const Point& dst_position,
         const Tileset& tileset,
-        const Point& viewport
+        const Point& viewport,
+        bool flip_x,
+        bool flip_y
     ) const override;
 
     virtual bool is_animated() const override;

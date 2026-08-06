@@ -138,13 +138,18 @@ void TilePattern::fill_surface(
     const SurfacePtr& dst_surface,
     const Rectangle& dst_position,
     const Tileset& tileset,
-    const Point& viewport
+    const Point& viewport,
+    bool flip_x,
+    bool flip_y
     ) const {
   Point dst;
 
   int limit_x = dst_position.get_x() + dst_position.get_width();
   int limit_y = dst_position.get_y() + dst_position.get_height();
 
+  // Each repeated cell is flipped independently: this is what makes a
+  // resized tile (whose pattern is tiled several times) look right, as
+  // opposed to mirroring the whole filled rectangle as a single block.
   for (int y = dst_position.get_y();
        y < limit_y;
        y += get_height()) {
@@ -153,9 +158,42 @@ void TilePattern::fill_surface(
          x < limit_x;
          x += get_width()) {
       dst.x = x;
-      draw(dst_surface, dst, tileset, viewport);
+      draw(dst_surface, dst, tileset, viewport, flip_x, flip_y);
     }
   }
+}
+
+/**
+ * \brief Draws a region of a surface onto another one, optionally flipped.
+ *
+ * When neither flip flag is set, this is equivalent to a plain
+ * Drawable::draw_region() call. Otherwise, the image is mirrored in place:
+ * the destination rectangle (top-left position and size) is unchanged,
+ * only its content is flipped.
+ *
+ * \param src_surface The surface to draw a region of (e.g. a tileset image).
+ * \param src_region The region of \c src_surface to draw.
+ * \param dst_surface The destination surface.
+ * \param dst_position Where to draw \c src_region on \c dst_surface.
+ * \param flip_x \c true to flip the image horizontally.
+ * \param flip_y \c true to flip the image vertically.
+ */
+void TilePattern::draw_region_flipped(
+    const SurfacePtr& src_surface,
+    const Rectangle& src_region,
+    const SurfacePtr& dst_surface,
+    const Point& dst_position,
+    bool flip_x,
+    bool flip_y
+) {
+  if (!flip_x && !flip_y) {
+    src_surface->draw_region(src_region, dst_surface, dst_position);
+    return;
+  }
+
+  const Scale scale(flip_x ? -1.0f : 1.0f, flip_y ? -1.0f : 1.0f);
+  const Point origin(src_region.get_width() / 2, src_region.get_height() / 2);
+  src_surface->draw_region(src_region, dst_surface, dst_position, scale, origin);
 }
 
 }

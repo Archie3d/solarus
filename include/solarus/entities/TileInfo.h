@@ -37,6 +37,8 @@ struct TileInfo {
   std::string pattern_id;
   std::shared_ptr<TilePattern> pattern;  /**< nullptr if it does not exist in the tileset. */
   const Tileset* tileset = nullptr;      /**< nullptr means the tileset of the map. */
+  bool flip_x = false;                   /**< Whether the pattern is flipped horizontally. */
+  bool flip_y = false;                   /**< Whether the pattern is flipped vertically. */
 };
 
 }

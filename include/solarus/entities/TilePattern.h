@@ -51,7 +51,9 @@ class TilePattern {
         const SurfacePtr& dst_surface,
         const Rectangle& dst_position,
         const Tileset& tileset,
-        const Point& viewport
+        const Point& viewport,
+        bool flip_x = false,
+        bool flip_y = false
     ) const;
 
     virtual void update();
@@ -63,12 +65,16 @@ class TilePattern {
      * \param tileset The tileset of this tile.
      * \param viewport Coordinates of the top-left corner of dst_surface
      * relative to the map (may be used for scrolling tiles).
+     * \param flip_x \c true to draw the pattern flipped horizontally.
+     * \param flip_y \c true to draw the pattern flipped vertically.
      */
     virtual void draw(
         const SurfacePtr& dst_surface,
         const Point& dst_position,
         const Tileset& tileset,
-        const Point& viewport
+        const Point& viewport,
+        bool flip_x = false,
+        bool flip_y = false
     ) const = 0;
     virtual bool is_animated() const;
     virtual bool is_drawn_at_its_position() const;
@@ -76,6 +82,15 @@ class TilePattern {
   protected:
 
     TilePattern(Ground ground, const Size& size);
+
+    static void draw_region_flipped(
+        const SurfacePtr& src_surface,
+        const Rectangle& src_region,
+        const SurfacePtr& dst_surface,
+        const Point& dst_position,
+        bool flip_x,
+        bool flip_y
+    );
 
     const Ground ground;     /**< Kind of tile. */
 

@@ -59,6 +59,8 @@ class Tile: public Entity {
     const TilePattern& get_tile_pattern() const;
     const std::string& get_tile_pattern_id() const;
     bool is_animated() const;
+    bool is_flipped_x() const;
+    bool is_flipped_y() const;
 
   private:
 
@@ -66,6 +68,8 @@ class Tile: public Entity {
     std::shared_ptr<TilePattern>
         tile_pattern;                        /**< Pattern of the tile, or nullptr if it does not exist. */
     const Tileset* tileset;                  /**< Tileset of the pattern (nullptr means the one of the map). */
+    const bool flip_x;                       /**< Whether the pattern is drawn flipped horizontally. */
+    const bool flip_y;                       /**< Whether the pattern is drawn flipped vertically. */
 
 };
 

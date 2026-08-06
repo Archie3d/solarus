@@ -44,12 +44,14 @@ void ParallaxScrollingTilePattern::draw(
     const SurfacePtr& dst_surface,
     const Point& dst_position,
     const Tileset& tileset,
-    const Point& viewport
+    const Point& viewport,
+    bool flip_x,
+    bool flip_y
 ) const {
   const SurfacePtr& tileset_image = tileset.get_tiles_image();
   Point dst = dst_position;
   dst += viewport / ratio;
-  tileset_image->draw_region(position_in_tileset, dst_surface, dst);
+  draw_region_flipped(tileset_image, position_in_tileset, dst_surface, dst, flip_x, flip_y);
 
   // one day, we can implement several scrolling layers just by changing the ratio
 }

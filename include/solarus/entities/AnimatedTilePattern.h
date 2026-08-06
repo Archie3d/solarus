@@ -49,7 +49,9 @@ class AnimatedTilePattern: public TilePattern {
         const SurfacePtr& dst_surface,
         const Point& dst_position,
         const Tileset& tileset,
-        const Point& viewport
+        const Point& viewport,
+        bool flip_x,
+        bool flip_y
     ) const override;
     bool is_drawn_at_its_position() const override;
 

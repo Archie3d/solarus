@@ -21,6 +21,7 @@
 #include "solarus/core/ResourceProvider.h"
 #include "solarus/entities/Camera.h"
 #include "solarus/entities/DynamicTile.h"
+#include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/entities/Tileset.h"
 #include "solarus/entities/TilePattern.h"
@@ -44,12 +45,16 @@ DynamicTile::DynamicTile(
     const Size& size,
     const std::string& tile_pattern_id,
     const std::shared_ptr<TilePattern>& tile_pattern,
-    const Tileset* tileset
+    const Tileset* tileset,
+    bool flip_x,
+    bool flip_y
 ) :
   Entity(name, 0, layer, xy, size),
   tile_pattern_id(tile_pattern_id),
   tile_pattern(tile_pattern),
-  tileset(tileset) {
+  tileset(tileset),
+  flip_x(flip_x),
+  flip_y(flip_y) {
 
   set_tiled(true);
 }
@@ -80,7 +85,7 @@ Ground DynamicTile::get_modified_ground() const {
   if (tile_pattern == nullptr) {
     return Ground::EMPTY;
   }
-  return tile_pattern->get_ground();
+  return GroundInfo::get_flipped_ground(tile_pattern->get_ground(), flip_x, flip_y);
 }
 
 /**
@@ -133,7 +138,9 @@ void DynamicTile::built_in_draw(Camera& camera) {
         camera.get_surface(),
         dst_position,
         *tileset,
-        camera.get_top_left_xy()
+        camera.get_top_left_xy(),
+        flip_x,
+        flip_y
     );
   }
 
@@ -150,6 +157,38 @@ void DynamicTile::notify_tileset_changed() {
   if (tileset == nullptr) {
     tile_pattern = get_map().get_tileset().get_tile_pattern(tile_pattern_id);
   }
+}
+
+/**
+ * \brief Returns whether the pattern of this tile is drawn flipped horizontally.
+ * \return \c true if this tile is flipped horizontally.
+ */
+bool DynamicTile::is_flipped_x() const {
+  return flip_x;
+}
+
+/**
+ * \brief Sets whether the pattern of this tile should be drawn flipped horizontally.
+ * \param flip_x \c true to flip this tile horizontally.
+ */
+void DynamicTile::set_flipped_x(bool flip_x) {
+  this->flip_x = flip_x;
+}
+
+/**
+ * \brief Returns whether the pattern of this tile is drawn flipped vertically.
+ * \return \c true if this tile is flipped vertically.
+ */
+bool DynamicTile::is_flipped_y() const {
+  return flip_y;
+}
+
+/**
+ * \brief Sets whether the pattern of this tile should be drawn flipped vertically.
+ * \param flip_y \c true to flip this tile vertically.
+ */
+void DynamicTile::set_flipped_y(bool flip_y) {
+  this->flip_y = flip_y;
 }
 
 }

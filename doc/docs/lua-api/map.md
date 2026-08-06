@@ -1123,6 +1123,12 @@ Creates an entity of type [dynamic tile](./map-entities/dynamic-tile.md) on the 
     `pattern` (string)
     : Id of the tile pattern to use from the tileset.
 
+    `flip_x` (boolean, optional, default: `false`)
+    : Whether the tile pattern should be drawn flipped horizontally.
+
+    `flip_y` (boolean, optional, default: `false`)
+    : Whether the tile pattern should be drawn flipped vertically.
+
     `enabled_at_start` (boolean, optional, default: `true`)
     : Whether the entity should be initially enabled.
 

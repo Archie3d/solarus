@@ -35,7 +35,9 @@ Tile::Tile(
   Entity("", 0, tile_info.layer, tile_info.box.get_xy(), tile_info.box.get_size()),
   tile_pattern_id(tile_info.pattern_id),
   tile_pattern(tile_info.pattern),
-  tileset(tile_info.tileset) {
+  tileset(tile_info.tileset),
+  flip_x(tile_info.flip_x),
+  flip_y(tile_info.flip_y) {
 
   set_tiled(true);
 }
@@ -98,7 +100,9 @@ void Tile::draw_on_surface(const SurfacePtr& dst_surface, const Point& viewport)
       dst_surface,
       dst_position,
       *tileset,
-      viewport
+      viewport,
+      flip_x,
+      flip_y
   );
 }
 
@@ -134,6 +138,22 @@ bool Tile::is_animated() const {
   }
 
   return tile_pattern->is_animated();
+}
+
+/**
+ * \brief Returns whether the pattern of this tile is drawn flipped horizontally.
+ * \return \c true if this tile is flipped horizontally.
+ */
+bool Tile::is_flipped_x() const {
+  return flip_x;
+}
+
+/**
+ * \brief Returns whether the pattern of this tile is drawn flipped vertically.
+ * \return \c true if this tile is flipped vertically.
+ */
+bool Tile::is_flipped_y() const {
+  return flip_y;
 }
 
 /**

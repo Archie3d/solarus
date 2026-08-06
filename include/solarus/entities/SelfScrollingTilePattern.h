@@ -44,10 +44,33 @@ class SelfScrollingTilePattern: public SimpleTilePattern {
         const SurfacePtr& dst_surface,
         const Point& dst_position,
         const Tileset& tileset,
-        const Point& viewport
+        const Point& viewport,
+        bool flip_x,
+        bool flip_y
     ) const override;
 
     virtual bool is_animated() const override;
+
+  private:
+
+    void draw_unflipped(
+        const SurfacePtr& dst_surface,
+        const Point& dst_position,
+        const Tileset& tileset,
+        const Point& viewport
+    ) const;
+
+    mutable SurfacePtr flip_scratch_surface;  /**< Lazily created, pattern-sized
+                                               * surface used to compose this
+                                               * pattern's current frame before
+                                               * flipping it. Its content only
+                                               * depends on the pattern and the
+                                               * viewport, never on the flip
+                                               * flags of a particular tile, so
+                                               * it can safely be shared and
+                                               * reused across tile instances
+                                               * that use this same pattern
+                                               * with different flip flags. */
 
 };
 

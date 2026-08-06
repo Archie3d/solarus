@@ -541,7 +541,9 @@ void EditEntityDialog::initialize_simple_booleans() {
     SimpleBooleanField("stops_projectiles", tr("Projectiles"), tr("Obstacle for projectiles")) <<
     SimpleBooleanField("allow_movement", tr("Movements"), tr("Allow to move")) <<
     SimpleBooleanField("allow_attack", tr("Sword"), tr("Allow to use the sword")) <<
-    SimpleBooleanField("allow_item", tr("Items"), tr("Allow to use equipment items"));
+    SimpleBooleanField("allow_item", tr("Items"), tr("Allow to use equipment items")) <<
+    SimpleBooleanField("flip_x", tr("Flip"), tr("Horizontally")) <<
+    SimpleBooleanField("flip_y", "", tr("Vertically"));
 
   for (SimpleBooleanField& field : simple_boolean_fields) {
     if (entity_before.has_field(field.field_name)) {
