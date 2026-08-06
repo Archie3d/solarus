@@ -701,6 +701,10 @@ void LuaContext::register_entity_module() {
       { "get_modified_ground", dynamic_tile_api_get_modified_ground },
       { "get_tileset", dynamic_tile_api_get_tileset },
       { "set_tileset", dynamic_tile_api_set_tileset },
+      { "get_flip_x", dynamic_tile_api_get_flip_x },
+      { "set_flip_x", dynamic_tile_api_set_flip_x },
+      { "get_flip_y", dynamic_tile_api_get_flip_y },
+      { "set_flip_y", dynamic_tile_api_set_flip_y },
   };
 
   dynamic_tile_methods.insert(dynamic_tile_methods.end(), common_methods.begin(), common_methods.end());
@@ -8194,6 +8198,70 @@ int LuaContext::dynamic_tile_api_set_tileset(lua_State* l) {
     else {
       LuaTools::type_error(l, 2, "string or nil");
     }
+
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of dynamic_tile:get_flip_x().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::dynamic_tile_api_get_flip_x(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    const DynamicTile& dynamic_tile = *check_dynamic_tile(l, 1);
+
+    lua_pushboolean(l, dynamic_tile.is_flipped_x());
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of dynamic_tile:set_flip_x().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::dynamic_tile_api_set_flip_x(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    DynamicTile& dynamic_tile = *check_dynamic_tile(l, 1);
+    bool flip_x = LuaTools::opt_boolean(l, 2, true);
+
+    dynamic_tile.set_flipped_x(flip_x);
+
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of dynamic_tile:get_flip_y().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::dynamic_tile_api_get_flip_y(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    const DynamicTile& dynamic_tile = *check_dynamic_tile(l, 1);
+
+    lua_pushboolean(l, dynamic_tile.is_flipped_y());
+    return 1;
+  });
+}
+
+/**
+ * \brief Implementation of dynamic_tile:set_flip_y().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::dynamic_tile_api_set_flip_y(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    DynamicTile& dynamic_tile = *check_dynamic_tile(l, 1);
+    bool flip_y = LuaTools::opt_boolean(l, 2, true);
+
+    dynamic_tile.set_flipped_y(flip_y);
 
     return 0;
   });

@@ -52,7 +52,35 @@ Returns the ground defined by this dynamic tile on the map.
 The presence of a dynamic tile can modify the ground of the map. This is determined by the ground property of the tile pattern.
 
 Return value (string)
-: The ground defined by this dynamic tile. `"empty"` means that this dynamic tile does not modify the ground of the map. See [`map:get_ground()`](../map.md#mapget_groundx-y-layer) for the list of possible grounds.
+: The ground defined by this dynamic tile. `"empty"` means that this dynamic tile does not modify the ground of the map. See [`map:get_ground()`](../map.md#mapget_groundx-y-layer) for the list of possible grounds. If the tile is flipped and its pattern has a diagonal ground (like `"wall_top_right"`), the returned ground is the one obtained after mirroring, to match what is actually drawn.
+
+### `dynamic_tile:get_flip_x()`
+
+Returns whether this dynamic tile is drawn flipped horizontally.
+
+Return value (boolean)
+: `true` if this dynamic tile is flipped horizontally.
+
+### `dynamic_tile:set_flip_x([flip_x])`
+
+Sets whether this dynamic tile should be drawn flipped horizontally.
+
+`flip_x` (boolean, optional, default: `true`)
+: `true` to flip this dynamic tile horizontally.
+
+### `dynamic_tile:get_flip_y()`
+
+Returns whether this dynamic tile is drawn flipped vertically.
+
+Return value (boolean)
+: `true` if this dynamic tile is flipped vertically.
+
+### `dynamic_tile:set_flip_y([flip_y])`
+
+Sets whether this dynamic tile should be drawn flipped vertically.
+
+`flip_y` (boolean, optional, default: `true`)
+: `true` to flip this dynamic tile vertically.
 
 ## Events Inherited from `entity`
 

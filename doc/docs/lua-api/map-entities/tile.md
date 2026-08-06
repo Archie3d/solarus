@@ -6,6 +6,8 @@ Tiles are the small fixed bricks that compose the [map](../map.md).
 
 Each tile has a pattern coming from the tileset of the map. A tile has an adjustable size: you can repeat that pattern several times instead of placing many times the same tile on the map. Tiles can also overlap each other.
 
+A tile can be drawn flipped horizontally and/or vertically, independently of its tileset pattern: this only changes how this particular tile is drawn (and, for tile patterns with a diagonal ground, how it collides), not the pattern itself or any other tile using it. In the quest editor, a selected tile can be flipped with `Shift` + `H` (horizontal) and `Shift` + `V` (vertical).
+
 For some reasons explained below, tiles are not accessible from Lua. When you need to access a tile from Lua (typically, to make it appear or disappear), use a [dynamic tile](./dynamic-tile.md) instead.
 
 ### Tiles are designed for performance
