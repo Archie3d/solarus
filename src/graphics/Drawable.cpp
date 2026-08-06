@@ -326,6 +326,42 @@ void Drawable::draw_region(const Rectangle& region,
 }
 
 /**
+ * @brief Draws a subrectangle of this object with an explicit scale and
+ * transformation origin, ignoring this object's own scale/rotation/origin.
+ *
+ * This is meant for callers that need a one-off transformed draw (typically
+ * a mirrored draw obtained with a negative scale component) without
+ * mutating this object's persistent state, which would not be safe when
+ * the same Drawable (e.g. a shared tileset image) is drawn many times per
+ * frame with different transforms.
+ *
+ * \param region The rectangle to draw in this object.
+ * \param dst_surface The destination surface.
+ * \param dst_position Position on this surface
+ * (will be added to the position obtained by previous movements).
+ * \param scale The scale to apply (a negative component flips the image).
+ * \param transformation_origin The origin of the scale, relative to the
+ * top-left corner of \c region.
+ */
+void Drawable::draw_region(const Rectangle& region,
+    const SurfacePtr& dst_surface,
+    const Point& dst_position,
+    const Scale& scale,
+    const Point& transformation_origin) const {
+  Point off_dst = dst_position + xy;
+  raw_draw_region(*dst_surface,
+                  DrawInfos(region,
+                            off_dst,
+                            transformation_origin,
+                            get_blend_mode(),
+                            get_opacity(),
+                            0.0,
+                            scale,
+                            color_mod,
+                            terminal()));
+}
+
+/**
  * @brief Drawable::draw_with_transition
  * \param region The rectangle to draw in this object.
  * \param dst_surface The destination surface
