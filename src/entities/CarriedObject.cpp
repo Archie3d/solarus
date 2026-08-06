@@ -336,6 +336,12 @@ void CarriedObject::throw_item(int direction) {
   this->next_down_date = System::now_ms() + 40;
   this->item_height = item_height + hero->get_carry_height();
 
+  // Apply the height offset to the sprite right away: otherwise, since
+  // the entity's own position was just reset to the hero's feet above,
+  // the item would be drawn there for one frame before the next update()
+  // tick restores the sprite offset that keeps it at carry height.
+  main_sprite->set_xy({ 0, -item_height });
+
   get_lua_context()->carried_object_on_thrown(*this);
 }
 
