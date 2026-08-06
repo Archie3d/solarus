@@ -43,6 +43,44 @@ void SelfScrollingTilePattern::draw(
     const SurfacePtr& dst_surface,
     const Point& dst_position,
     const Tileset& tileset,
+    const Point& viewport,
+    bool flip_x,
+    bool flip_y) const {
+
+  if (!flip_x && !flip_y) {
+    draw_unflipped(dst_surface, dst_position, tileset, viewport);
+    return;
+  }
+
+  // The pattern is drawn as four separate blits (see draw_unflipped()), so
+  // flipping cannot be done blit by blit: it would flip each quadrant in
+  // place instead of mirroring their arrangement. Instead, compose the
+  // unflipped pattern into a small pattern-sized scratch surface, then draw
+  // that single image flipped. The scratch surface's content only depends
+  // on the pattern and the viewport (not on the flip flags), so it is safe
+  // to reuse across tile instances sharing this pattern.
+  if (flip_scratch_surface == nullptr) {
+    flip_scratch_surface = Surface::create(get_size(), true);
+  }
+  flip_scratch_surface->clear();
+  draw_unflipped(flip_scratch_surface, Point(0, 0), tileset, viewport);
+
+  const Rectangle full_pattern(Point(0, 0), get_size());
+  draw_region_flipped(flip_scratch_surface, full_pattern, dst_surface, dst_position, flip_x, flip_y);
+}
+
+/**
+ * \brief Draws this pattern's current frame, without any flipping.
+ * \param dst_surface the surface to draw
+ * \param dst_position position where tile pattern should be drawn on dst_surface
+ * \param tileset the tileset of this tile
+ * \param viewport coordinates of the top-left corner of dst_surface relative
+ * to the map (may be used for scrolling tiles)
+ */
+void SelfScrollingTilePattern::draw_unflipped(
+    const SurfacePtr& dst_surface,
+    const Point& dst_position,
+    const Tileset& tileset,
     const Point& viewport) const {
 
   Rectangle src = position_in_tileset;
