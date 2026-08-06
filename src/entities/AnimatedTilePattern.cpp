@@ -73,7 +73,9 @@ void AnimatedTilePattern::draw(
     const SurfacePtr& dst_surface,
     const Point& dst_position,
     const Tileset& tileset,
-    const Point& viewport
+    const Point& viewport,
+    bool flip_x,
+    bool flip_y
 ) const {
   const SurfacePtr& tileset_image = tileset.get_tiles_image();
 
@@ -91,7 +93,7 @@ void AnimatedTilePattern::draw(
     dst += viewport / ParallaxScrollingTilePattern::ratio;
   }
 
-  tileset_image->draw_region(src, dst_surface, dst);
+  draw_region_flipped(tileset_image, src, dst_surface, dst, flip_x, flip_y);
 }
 
 /**

@@ -45,10 +45,12 @@ void SimpleTilePattern::draw(
     const SurfacePtr& dst_surface,
     const Point& dst_position,
     const Tileset& tileset,
-    const Point& /* viewport */
+    const Point& /* viewport */,
+    bool flip_x,
+    bool flip_y
 ) const {
   const SurfacePtr& tileset_image = tileset.get_tiles_image();
-  tileset_image->draw_region(position_in_tileset, dst_surface, dst_position);
+  draw_region_flipped(tileset_image, position_in_tileset, dst_surface, dst_position, flip_x, flip_y);
 }
 
 /**
