@@ -21,6 +21,7 @@
 #include "solarus/core/ResourceProvider.h"
 #include "solarus/entities/Camera.h"
 #include "solarus/entities/DynamicTile.h"
+#include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/entities/Tileset.h"
 #include "solarus/entities/TilePattern.h"
@@ -84,7 +85,7 @@ Ground DynamicTile::get_modified_ground() const {
   if (tile_pattern == nullptr) {
     return Ground::EMPTY;
   }
-  return tile_pattern->get_ground();
+  return GroundInfo::get_flipped_ground(tile_pattern->get_ground(), flip_x, flip_y);
 }
 
 /**
