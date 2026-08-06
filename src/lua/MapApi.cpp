@@ -1133,6 +1133,8 @@ int LuaContext::l_create_tile(lua_State* l) {
     tile_info.box = { Point(), pattern_size };
     tile_info.pattern_id = tile_pattern_id;
     tile_info.pattern = pattern;
+    tile_info.flip_x = data.get_boolean("flip_x");
+    tile_info.flip_y = data.get_boolean("flip_y");
 
     if (!use_map_tileset) {
       tile_info.tileset = &tileset;
@@ -1609,7 +1611,9 @@ int LuaContext::l_create_dynamic_tile(lua_State* l) {
         entity_creation_check_size(l, 1, data),
         pattern_id,
         pattern,
-        tileset
+        tileset,
+        data.get_boolean("flip_x"),
+        data.get_boolean("flip_y")
     );
     entity->set_user_properties(data.get_user_properties());
     entity->set_enabled(data.is_enabled_at_start());

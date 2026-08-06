@@ -38,7 +38,9 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "width", OptionalFlag::MANDATORY, FieldValue(16) },
             { "height", OptionalFlag::MANDATORY, FieldValue(16) },
             { "pattern", OptionalFlag::MANDATORY, FieldValue("") },
-            { "tileset", OptionalFlag::OPTIONAL, FieldValue("") }
+            { "tileset", OptionalFlag::OPTIONAL, FieldValue("") },
+            { "flip_x", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "flip_y", OptionalFlag::OPTIONAL, FieldValue(false) }
         }
     },
 
@@ -47,7 +49,9 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "width", OptionalFlag::MANDATORY, FieldValue(16) },
             { "height", OptionalFlag::MANDATORY, FieldValue(16) },
             { "pattern", OptionalFlag::MANDATORY, FieldValue("") },
-            { "tileset", OptionalFlag::OPTIONAL, FieldValue("") }
+            { "tileset", OptionalFlag::OPTIONAL, FieldValue("") },
+            { "flip_x", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "flip_y", OptionalFlag::OPTIONAL, FieldValue(false) }
         }
     },
 
