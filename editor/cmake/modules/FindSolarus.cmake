@@ -82,21 +82,33 @@ set(SOLARUS_LIBRARIES ${SOLARUS_LIBRARY})
 if(SOLARUS_FOUND AND NOT TARGET solarus)
   find_package(SDL2 REQUIRED CONFIG)
 
-  # TODO: Handle direct definition of libsolarus path in CMAKE
-  # if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    # list(APPEND SOLARUS_INCLUDE_DIRS
-    #   "${SDL2_INCLUDE_DIR}"
-    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/build/include"
-    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/glad/include"
-    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/hqx"
-    #   "${SOLARUS_INCLUDE_DIR}/../../solarus/third_party/snes_spc"
-    # )
-  # else()
   list(APPEND SOLARUS_INCLUDE_DIRS
     "${SDL2_INCLUDE_DIR}"
-    "${SOLARUS_INCLUDE_DIR}/solarus/third_party"
   )
-  # endif()
+
+  # Third-party headers (glad, hqx, snes_spc) and the generated config.h are
+  # laid out differently depending on whether SOLARUS_INCLUDE_DIR points to
+  # an installed Solarus tree (e.g. CI, using "cmake --install") or to an
+  # uninstalled Solarus source/build tree (e.g. local development, pointing
+  # SOLARUS_DIR directly at the engine repository). Detect which case we are
+  # in instead of hard-coding paths for a specific OS or machine.
+  if(EXISTS "${SOLARUS_INCLUDE_DIR}/solarus/third_party")
+    # Installed layout: third-party headers were copied next to the Solarus
+    # headers (see the install() rules in third_party/*/CMakeLists.txt).
+    list(APPEND SOLARUS_INCLUDE_DIRS
+      "${SOLARUS_INCLUDE_DIR}/solarus/third_party"
+    )
+  else()
+    # Uninstalled source/build tree: SOLARUS_INCLUDE_DIR is "<solarus>/include",
+    # so the generated config.h and the third-party headers still live in
+    # their original locations, one directory above it.
+    list(APPEND SOLARUS_INCLUDE_DIRS
+      "${SOLARUS_INCLUDE_DIR}/../build/include"
+      "${SOLARUS_INCLUDE_DIR}/../third_party/glad/include"
+      "${SOLARUS_INCLUDE_DIR}/../third_party/hqx"
+      "${SOLARUS_INCLUDE_DIR}/../third_party/snes_spc"
+    )
+  endif()
 
   add_library(solarus UNKNOWN IMPORTED)
   set_target_properties(solarus PROPERTIES
