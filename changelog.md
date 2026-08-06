@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus 2.1.2 (In progress)
+
+* Fix throwing objects appeared at hero's feet for one frame (#1925).
+
 ## Solarus 2.1.1 (2026-08-05)
 
 * Fix legacy games (< 2.0) control bindings.
