@@ -27,6 +27,7 @@
 #include "solarus/graphics/Video.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
+#include <algorithm>
 #include <lua.hpp>
 #include <memory>
 #include <SDL_ttf.h>
@@ -283,6 +284,34 @@ void TextSurface::set_font_kerning(bool font_kerning) {
 }
 
 /**
+ * \brief Returns the extra spacing added between characters.
+ *
+ * Currently, this only has an effect on bitmap fonts.
+ *
+ * \return The letter spacing in pixels.
+ */
+int TextSurface::get_letter_spacing() const {
+  return letter_spacing;
+}
+
+/**
+ * \brief Sets the extra spacing added between characters.
+ *
+ * Currently, this only has an effect on bitmap fonts.
+ *
+ * \param letter_spacing The letter spacing in pixels.
+ */
+void TextSurface::set_letter_spacing(int letter_spacing) {
+
+  if (letter_spacing == this->letter_spacing) {
+    return;
+  }
+
+  this->letter_spacing = letter_spacing;
+  rebuild();
+}
+
+/**
  * \brief Sets the position of the text on the destination surface.
  * \param x X position of the text on the destination surface.
  * \param y Y position of the text on the destination surface.
@@ -514,7 +543,16 @@ void TextSurface::rebuild_bitmap() {
   int char_width = bitmap_size.width / 128;
   int char_height = bitmap_size.height / 16;
 
-  surface = Surface::create((char_width - 1) * num_chars + 1, char_height);
+  // By default, each character is drawn overlapping the previous one by
+  // 1 pixel: glyph cells have a 1px blank left margin, and this overlap
+  // is exactly what makes consecutive glyphs land correctly spaced.
+  // letter_spacing adds (or removes) pixels on top of that default advance.
+  // The result is clamped to a minimum of 1 pixel so a very negative
+  // letter_spacing can never produce a zero/negative advance and thus an
+  // invalid or degenerate surface width.
+  int advance = std::max(1, char_width - 1 + letter_spacing);
+
+  surface = Surface::create(advance * (num_chars - 1) + char_width, char_height);
 
   // Traverse the string again to draw the characters.
   Point dst_position;
@@ -534,7 +572,7 @@ void TextSurface::rebuild_bitmap() {
           (code_point / 128) * char_height);
     }
     bitmap->draw_region(src_position, surface, dst_position);
-    dst_position.x += char_width - 1;
+    dst_position.x += advance;
   }
 }
 
