@@ -663,6 +663,74 @@ private:
 };
 
 /**
+ * @brief Flipping tiles horizontally and/or vertically on the map.
+ *
+ * Unlike most "set" commands, this one toggles the flip_x/flip_y fields of
+ * each selected tile independently, so tiles that were already flipped
+ * differently from one another keep that difference (pressing the shortcut
+ * again reliably flips everything back).
+ */
+class FlipTilesCommand : public MapEditorCommand {
+
+public:
+  FlipTilesCommand(
+      MapEditor& editor,
+      const EntityIndexes& indexes,
+      bool flip_x,
+      bool flip_y
+  ) :
+    MapEditorCommand(editor, flip_x ?
+                     MapEditor::tr("Flip horizontally") : MapEditor::tr("Flip vertically")),
+    indexes(indexes),
+    flip_x(flip_x),
+    flip_y(flip_y) {
+  }
+
+  void undo() override {
+    MapModel& map = get_map();
+    int i = 0;
+    for (const EntityIndex& index : std::as_const(indexes)) {
+      if (flip_x) {
+        map.set_entity_field(index, "flip_x", flip_x_before[i]);
+      }
+      if (flip_y) {
+        map.set_entity_field(index, "flip_y", flip_y_before[i]);
+      }
+      ++i;
+    }
+    get_map_view().set_selected_entities(indexes);
+    get_map_view().get_scene()->redraw_entities(indexes);
+  }
+
+  void redo() override {
+    MapModel& map = get_map();
+    flip_x_before.clear();
+    flip_y_before.clear();
+    for (const EntityIndex& index : std::as_const(indexes)) {
+      if (flip_x) {
+        bool before = map.get_entity_field(index, "flip_x").toBool();
+        flip_x_before << before;
+        map.set_entity_field(index, "flip_x", !before);
+      }
+      if (flip_y) {
+        bool before = map.get_entity_field(index, "flip_y").toBool();
+        flip_y_before << before;
+        map.set_entity_field(index, "flip_y", !before);
+      }
+    }
+    get_map_view().set_selected_entities(indexes);
+    get_map_view().get_scene()->redraw_entities(indexes);
+  }
+
+private:
+  EntityIndexes indexes;
+  bool flip_x = false;              // Whether to toggle flip_x on redo/undo.
+  bool flip_y = false;              // Whether to toggle flip_y on redo/undo.
+  QList<bool> flip_x_before;
+  QList<bool> flip_y_before;
+};
+
+/**
  * @brief Changing the direction of entities on the map.
  *
  * For some entities, the size is also changed if it becomes invalid.
@@ -1391,6 +1459,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::convert_tiles_requested);
   connect(ui.map_view, &MapView::change_tiles_pattern_requested,
           this, &MapEditor::change_tiles_pattern_requested);
+  connect(ui.map_view, &MapView::flip_tiles_requested,
+          this, &MapEditor::flip_tiles_requested);
   connect(ui.map_view, &MapView::set_entities_direction_requested,
           this, &MapEditor::set_entities_direction_requested);
   connect(ui.map_view, &MapView::set_entities_layer_requested,
@@ -2486,6 +2556,29 @@ void MapEditor::convert_tiles_requested(const EntityIndexes& indexes) {
   else {
     try_command(new ConvertTilesToDynamicCommand(*this, indexes));
   }
+}
+
+/**
+ * @brief Slot called when the user wants to flip some tiles.
+ * @param indexes Indexes of the entities to flip.
+ * @param flip_x @c true to toggle horizontal flip.
+ * @param flip_y @c true to toggle vertical flip.
+ */
+void MapEditor::flip_tiles_requested(const EntityIndexes& indexes, bool flip_x, bool flip_y) {
+
+  EntityIndexes tile_indexes;
+  for (const EntityIndex& index : indexes) {
+    EntityType type = map->get_entity_type(index);
+    if (type == EntityType::TILE || type == EntityType::DYNAMIC_TILE) {
+      tile_indexes << index;
+    }
+  }
+
+  if (tile_indexes.isEmpty()) {
+    return;
+  }
+
+  try_command(new FlipTilesCommand(*this, tile_indexes, flip_x, flip_y));
 }
 
 /**

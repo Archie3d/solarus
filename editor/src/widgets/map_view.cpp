@@ -627,6 +627,24 @@ void MapView::build_context_menu_actions() {
           this, &MapView::change_pattern_of_similar_tiles);
   addAction(change_pattern_action);
 
+  flip_horizontal_action = new QAction(
+        QIcon(":/images/icon_tile.svg"),
+        tr("Flip horizontally"), this);
+  flip_horizontal_action->setShortcut(tr("Shift+H"));
+  flip_horizontal_action->setShortcutContext(Qt::WindowShortcut);
+  connect(flip_horizontal_action, &QAction::triggered,
+          this, &MapView::flip_selected_tiles_horizontally);
+  addAction(flip_horizontal_action);
+
+  flip_vertical_action = new QAction(
+        QIcon(":/images/icon_tile.svg"),
+        tr("Flip vertically"), this);
+  flip_vertical_action->setShortcut(tr("Shift+V"));
+  flip_vertical_action->setShortcutContext(Qt::WindowShortcut);
+  connect(flip_vertical_action, &QAction::triggered,
+          this, &MapView::flip_selected_tiles_vertically);
+  addAction(flip_vertical_action);
+
   add_border_action = new QAction(
         QIcon(":/images/icon_border_set.svg"),
         tr("Generate contours around selection"), this);
@@ -829,6 +847,11 @@ QMenu* MapView::create_context_menu() {
           menu->addAction(change_pattern_all_action);
         }
       }
+
+      // Flip.
+      menu->addAction(flip_horizontal_action);
+      menu->addAction(flip_vertical_action);
+      tile_action_added = true;
     }
 
     if (tile_action_added) {
@@ -1699,6 +1722,22 @@ void MapView::edit_selected_entity() {
 void MapView::convert_selected_tiles() {
 
   emit convert_tiles_requested(get_selected_entities());
+}
+
+/**
+ * @brief Flips the selected tiles horizontally.
+ */
+void MapView::flip_selected_tiles_horizontally() {
+
+  emit flip_tiles_requested(get_selected_entities(), true, false);
+}
+
+/**
+ * @brief Flips the selected tiles vertically.
+ */
+void MapView::flip_selected_tiles_vertically() {
+
+  emit flip_tiles_requested(get_selected_entities(), false, true);
 }
 
 /**

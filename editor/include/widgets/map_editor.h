@@ -105,6 +105,7 @@ private slots:
                                  bool allow_merge_to_previous);
   void convert_tiles_requested(const EntityIndexes& indexes);
   void change_tiles_pattern_requested(const EntityIndexes& indexes);
+  void flip_tiles_requested(const EntityIndexes& indexes, bool flip_x, bool flip_y);
   void set_entities_direction_requested(const EntityIndexes& indexes,
                                         int direction);
   void set_entities_layer_requested(const EntityIndexes& indexes,

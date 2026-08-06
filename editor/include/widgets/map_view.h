@@ -140,6 +140,8 @@ public slots:
   void resize_entities(const QMap<EntityIndex, QRect>& boxes, bool allow_merge_to_previous);
   void convert_selected_tiles();
   void change_pattern_of_similar_tiles();
+  void flip_selected_tiles_horizontally();
+  void flip_selected_tiles_vertically();
   void remove_selected_entities();
   void mouse_coordinates_changed(const QPoint& xy);
   void map_selection_changed();
@@ -165,6 +167,8 @@ signals:
       const EntityIndexes& indexes);
   void change_tiles_pattern_requested(
       const EntityIndexes& indexes);
+  void flip_tiles_requested(
+      const EntityIndexes& indexes, bool flip_x, bool flip_y);
   void set_entities_direction_requested(
       const EntityIndexes& indexes,
       int direction);
@@ -229,6 +233,10 @@ private:
   QAction*
       change_pattern_all_action = nullptr;   /**< Action of changing the pattern of all tiles that
                                               * have the same pattern as the selected ones. */
+  QAction*
+      flip_horizontal_action = nullptr;      /**< Action of flipping selected tiles horizontally. */
+  QAction*
+      flip_vertical_action = nullptr;        /**< Action of flipping selected tiles vertically. */
   QAction* add_border_action = nullptr;      /**< Action of adding border tiles to the selection. */
   QList<QAction*>
       set_layer_actions;                     /**< Actions of changing the layer of the selected entities. */
