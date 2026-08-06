@@ -2163,6 +2163,21 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>(None)</source>
         <translation>(Aucun)</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <source>Flip</source>
+        <translation>Retourner</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <source>Horizontally</source>
+        <translation>Horizontalement</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="546"/>
+        <source>Vertically</source>
+        <translation>Verticalement</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>
@@ -3688,6 +3703,16 @@ Veuillez les corriger dans le tileset.</translation>
         <source>Invalid description</source>
         <translation>Description invalide</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="683"/>
+        <source>Flip horizontally</source>
+        <translation>Retourner horizontalement</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="683"/>
+        <source>Flip vertically</source>
+        <translation>Retourner verticalement</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapModel</name>
@@ -4037,6 +4062,26 @@ Veuillez les corriger dans le tileset.</translation>
         <location filename="../src/widgets/map_view.cpp" line="905"/>
         <source>Right-down</source>
         <translation>Bas-droite</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="632"/>
+        <source>Flip horizontally</source>
+        <translation>Retourner horizontalement</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="633"/>
+        <source>Shift+H</source>
+        <translation>Shift+H</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="641"/>
+        <source>Flip vertically</source>
+        <translation>Retourner verticalement</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="642"/>
+        <source>Shift+V</source>
+        <translation>Shift+V</translation>
     </message>
 </context>
 <context>
