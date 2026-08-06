@@ -68,6 +68,7 @@ public:
   void draw(SurfaceImpl& dst, const SurfaceImpl& src, const DrawInfos& infos) override;
   void clear(SurfaceImpl& dst) override;
   void fill(SurfaceImpl& dst, const Color& color, const Rectangle& where, BlendMode mode = BlendMode::BLEND) override;
+  void draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, float thickness, const Color& color, BlendMode mode = BlendMode::BLEND) override;
   void notify_target_changed(const SurfaceImpl& surf) override;
   void invalidate(const SurfaceImpl& surf) override;
   std::string get_name() const override;
@@ -105,6 +106,7 @@ private:
   GLBlendMode make_gl_blend_modes(BlendMode mode);
   void create_vbo(size_t num_sprites);
   void add_sprite(const DrawInfos& infos);
+  void add_quad(const std::array<glm::vec2, 4>& positions, const Color& color);
   size_t buffered_indices() const;
   size_t buffered_vertices() const;
 

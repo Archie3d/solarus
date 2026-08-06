@@ -27,4 +27,26 @@ Renderer::Renderer() {
 Renderer::~Renderer() {
 
 }
+
+std::array<glm::vec2, 4> Renderer::compute_line_quad(const Point& p1, const Point& p2, float thickness) {
+
+  glm::vec2 a = p1;
+  glm::vec2 b = p2;
+  glm::vec2 dir = b - a;
+  float len = glm::length(dir);
+  if (len < 1e-4f) {
+    // Degenerate line: p1 and p2 are (almost) the same point.
+    // Draw a small square dot instead of dividing by zero.
+    dir = glm::vec2(1.0f, 0.0f);
+  } else {
+    dir /= len;
+  }
+
+  const glm::vec2 normal(-dir.y, dir.x);
+  const glm::vec2 n = normal * (thickness / 2.0f);
+  const glm::vec2 ext = dir * (thickness / 2.0f);  // square-cap extension
+
+  return { a - ext + n, a - ext - n, b + ext - n, b + ext + n };
+}
+
 }

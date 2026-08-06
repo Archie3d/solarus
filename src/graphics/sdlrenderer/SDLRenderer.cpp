@@ -183,6 +183,30 @@ void SDLRenderer::fill(SurfaceImpl& dst, const Color& color, const Rectangle& wh
   sdst.surface_dirty = true;
 }
 
+void SDLRenderer::draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, float thickness, const Color& color, BlendMode mode) {
+  SDLSurfaceImpl& sdst = dst.as<SDLSurfaceImpl>().targetable();
+  set_render_target(sdst.get_texture());
+
+  const std::array<glm::vec2, 4> corners = compute_line_quad(p1, p2, thickness);
+
+  Uint8 r,g,b,a;
+  color.get_components(r,g,b,a);
+  const SDL_Color sdl_color{r,g,b,a};
+
+  SDL_Vertex verts[4];
+  for (int i = 0; i < 4; ++i) {
+    verts[i].position = SDL_FPoint{corners[i].x, corners[i].y};
+    verts[i].color = sdl_color;
+    verts[i].tex_coord = SDL_FPoint{0.0f, 0.0f};
+  }
+  static const int indices[6] = {0, 1, 2, 2, 3, 0};
+
+  SOLARUS_CHECK_SDL(SDL_SetRenderDrawBlendMode(renderer,make_sdl_blend_mode(mode)));
+  SOLARUS_CHECK_SDL(SDL_RenderGeometry(renderer, nullptr, verts, 4, indices, 6));
+
+  sdst.surface_dirty = true;
+}
+
 void SDLRenderer::notify_target_changed(const SurfaceImpl& /*surf*/) {
 
 }

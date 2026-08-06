@@ -686,22 +686,22 @@ void Quadtree<T, Comparator>::draw_rectangle(
     const SurfacePtr& dst_surface,
     const Point& dst_position
 ) const {
-  // TODO remove this function when the draw line API is available
-
   Rectangle where = rectangle;
   where.set_xy(where.get_xy() + dst_position);
-  dst_surface->fill_with_color(line_color, Rectangle(
-      where.get_top_left(), Size(where.get_width(), 1)
-  ));
-  dst_surface->fill_with_color(line_color, Rectangle(
-      where.get_bottom_left() + Point(0, -1), Size(where.get_width(), 1)
-  ));
-  dst_surface->fill_with_color(line_color, Rectangle(
-      where.get_top_left(), Size(1, where.get_height())
-  ));
-  dst_surface->fill_with_color(line_color, Rectangle(
-      where.get_top_right() + Point(-1, 0), Size(1, where.get_height())
-  ));
+
+  // Corners expressed as the last pixel row/column inside the rectangle
+  // (get_top_right()/get_bottom_right()/get_bottom_left() point one pixel
+  // past the edge), so the 4 lines below close on the same 1px border
+  // this function used to draw with 4 separate fill_with_color() strips.
+  const Point top_left = where.get_top_left();
+  const Point top_right = where.get_top_right() + Point(-1, 0);
+  const Point bottom_left = where.get_bottom_left() + Point(0, -1);
+  const Point bottom_right = where.get_bottom_right() + Point(-1, -1);
+
+  dst_surface->draw_line(top_left, top_right, line_color);
+  dst_surface->draw_line(bottom_left, bottom_right, line_color);
+  dst_surface->draw_line(top_left, bottom_left, line_color);
+  dst_surface->draw_line(top_right, bottom_right, line_color);
 }
 
 }  // namespace Solarus

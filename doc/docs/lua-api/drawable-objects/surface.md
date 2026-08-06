@@ -104,6 +104,30 @@ If no region is specified, the entire surface is filled. If the color has an alp
 `height` (number, requires: `x` and `y` and `width`, optional)
 : Height of the region to fill on this surface.
 
+### `surface:draw_line(x1, y1, x2, y2, color, [thickness])`
+
+Draws a straight line on this surface.
+
+If the color has an alpha component different from 255 (opaque), then the color is blended onto the existing pixels.
+
+`x1` (number)
+: X coordinate of the first point of the line.
+
+`y1` (number)
+: Y coordinate of the first point of the line.
+
+`x2` (number)
+: X coordinate of the second point of the line.
+
+`y2` (number)
+: Y coordinate of the second point of the line.
+
+`color` (table)
+: The color as an array of 3 RGB values or 4 RGBA values (`0` to `255`).
+
+`thickness` (number, optional, default: `1`)
+: Thickness of the line in pixels.
+
 ### `surface:get_pixels()`
 
 Returns all pixel values of this surface.
