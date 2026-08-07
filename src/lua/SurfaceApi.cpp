@@ -90,7 +90,8 @@ void LuaContext::register_surface_module() {
 
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
     methods.insert(methods.end(), {
-      { "draw_line", surface_api_draw_line }
+      { "draw_line", surface_api_draw_line },
+      { "draw_rectangle", surface_api_draw_rectangle }
     });
   }
 
@@ -305,6 +306,36 @@ int LuaContext::surface_api_draw_line(lua_State* l) {
     }
 
     surface.draw_line(Point(x1, y1), Point(x2, y2), color, static_cast<float>(thickness));
+
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of surface:draw_rectangle().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::surface_api_draw_rectangle(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Surface& surface = *check_surface(l, 1);
+    int x      = LuaTools::check_int(l, 2);
+    int y      = LuaTools::check_int(l, 3);
+    int width  = LuaTools::check_int(l, 4);
+    int height = LuaTools::check_int(l, 5);
+    Color color = LuaTools::check_color(l, 6);
+    double thickness = LuaTools::opt_number(l, 7, 1.0);
+    bool filled = LuaTools::opt_boolean(l, 8, false);
+
+    if (width <= 0 || height <= 0) {
+      LuaTools::arg_error(l, 4, "rectangle width and height must be positive");
+    }
+    if (thickness < 1.0) {
+      LuaTools::arg_error(l, 7, "thickness must be at least 1");
+    }
+
+    surface.draw_rectangle(Rectangle(x, y, width, height), color, static_cast<float>(thickness), filled);
 
     return 0;
   });

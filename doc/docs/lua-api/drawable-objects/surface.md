@@ -128,6 +128,33 @@ If the color has an alpha component different from 255 (opaque), then the color 
 `thickness` (number, optional, default: `1`)
 : Thickness of the line in pixels.
 
+### `surface:draw_rectangle(x, y, width, height, color, [thickness, [filled]])`
+
+Draws a rectangle on this surface.
+
+If the color has an alpha component different from 255 (opaque), then the color is blended onto the existing pixels.
+
+`x` (number)
+: X coordinate of the top-left corner of the rectangle.
+
+`y` (number)
+: Y coordinate of the top-left corner of the rectangle.
+
+`width` (number)
+: Width of the rectangle in pixels. Must be positive.
+
+`height` (number)
+: Height of the rectangle in pixels. Must be positive.
+
+`color` (table)
+: The color as an array of 3 RGB values or 4 RGBA values (`0` to `255`).
+
+`thickness` (number, optional, default: `1`)
+: Thickness of the outline in pixels. Ignored when `filled` is `true`.
+
+`filled` (boolean, optional, default: `false`)
+: `true` to fill the rectangle with a solid color, `false` to draw only the outline.
+
 ### `surface:get_pixels()`
 
 Returns all pixel values of this surface.
