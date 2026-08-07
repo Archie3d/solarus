@@ -38,6 +38,9 @@ namespace Solarus {
  */
 class SOLARUS_API Shader : public DrawProxy, public ExportableToLua {
   public:
+    // static information
+    static constexpr const char module_name[] = "sol.shader";
+
     constexpr static const char* POSITION_NAME = "sol_vertex";
     constexpr static const char* TEXCOORD_NAME = "sol_tex_coord";
     constexpr static const char* COLOR_NAME = "sol_color";

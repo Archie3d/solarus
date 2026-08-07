@@ -14,14 +14,13 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
-#include "solarus/graphics/BlendModeInfo.h"
 #include "solarus/graphics/Drawable.h"
 #include "solarus/graphics/Surface.h"
 #include "solarus/graphics/TransitionFade.h"
 #include "solarus/lua/ExportableToLuaPtr.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
-#include "solarus/movements/Movement.h"
 #include <lua.hpp>
 
 /* This file contains common code for all drawable types known by Lua,
@@ -124,464 +123,255 @@ void LuaContext::update_drawables() {
   drawables_to_remove.clear();
 }
 
+/*
+ * Simple pass-through methods (get_blend_mode, set_blend_mode, get_shader,
+ * set_shader, get_rotation, set_rotation, get_movement, stop_movement) are
+ * not defined here: they are bound directly to Drawable's own methods where
+ * they are registered, e.g. LUA_TO_C_BIND(&Drawable::get_blend_mode). Only
+ * the methods that need repackaging (optional arguments, Point/Scale/Color
+ * types LuaBind doesn't know natively, etc.) have a wrapper below.
+ */
+
 /**
  * \brief Implementation of drawable:draw().
- * \param l the Lua context that is calling this function
- * \return number of values to return to Lua
+ * \param drawable The drawable object to draw.
+ * \param dst_surface The destination surface.
+ * \param x X coordinate to draw at, or nullopt for 0.
+ * \param y Y coordinate to draw at, or nullopt for 0.
  */
-int LuaContext::drawable_api_draw(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    SurfacePtr dst_surface = check_surface(l, 2);
-    int x = LuaTools::opt_int(l, 3, 0);
-    int y = LuaTools::opt_int(l, 4, 0);
-    drawable.draw(dst_surface, x, y);
-
-    return 0;
-  });
+void LuaContext::drawable_draw(
+    Drawable& drawable,
+    Surface& dst_surface,
+    std::optional<int> x,
+    std::optional<int> y
+) {
+  drawable.draw(
+      dst_surface.shared_from_this_cast<Surface>(),
+      x.value_or(0),
+      y.value_or(0)
+  );
 }
 
 /**
  * \brief Implementation of drawable:draw_region().
- * \param l the Lua context that is calling this function
- * \return number of values to return to Lua
+ * \param drawable The drawable object to draw.
+ * \param region_x X coordinate of the region to draw.
+ * \param region_y Y coordinate of the region to draw.
+ * \param region_width Width of the region to draw.
+ * \param region_height Height of the region to draw.
+ * \param dst_surface The destination surface.
+ * \param x X coordinate to draw at, or nullopt for 0.
+ * \param y Y coordinate to draw at, or nullopt for 0.
  */
-int LuaContext::drawable_api_draw_region(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    Rectangle region = {
-        LuaTools::check_int(l, 2),
-        LuaTools::check_int(l, 3),
-        LuaTools::check_int(l, 4),
-        LuaTools::check_int(l, 5)
-    };
-    region = region.get_intersection(drawable.get_region());
-    SurfacePtr dst_surface = check_surface(l, 6);
-    Point dst_position = {
-        LuaTools::opt_int(l, 7, 0),
-        LuaTools::opt_int(l, 8, 0)
-    };
-    drawable.draw_region(region, dst_surface, dst_position);
-
-    return 0;
-  });
+void LuaContext::drawable_draw_region(
+    Drawable& drawable,
+    int region_x,
+    int region_y,
+    int region_width,
+    int region_height,
+    Surface& dst_surface,
+    std::optional<int> x,
+    std::optional<int> y
+) {
+  Rectangle region(region_x, region_y, region_width, region_height);
+  region = region.get_intersection(drawable.get_region());
+  Point dst_position(x.value_or(0), y.value_or(0));
+  drawable.draw_region(
+      region,
+      dst_surface.shared_from_this_cast<Surface>(),
+      dst_position
+  );
 }
-
-/**
- * \brief Implementation of drawable:get_blend_mode().
- * \param l the Lua context that is calling this function
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_get_blend_mode(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-
-    BlendMode blend_mode = drawable.get_blend_mode();
-
-    push_string(l, enum_to_name(blend_mode));
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of drawable:set_blend_mode().
- * \param l the Lua context that is calling this function
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_set_blend_mode(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    BlendMode blend_mode = LuaTools::check_enum<BlendMode>(l, 2);
-
-    drawable.set_blend_mode(blend_mode);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of drawable:set_shader().
- * \param l the Lua context that is calling this function
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_set_shader(lua_State* l) {
-  return state_boundary_handle(l,[&]{
-    Drawable& drawable = *check_drawable(l,1);
-    ShaderPtr shader = nullptr;
-    if (!lua_isnil(l, 2)) {
-      if (is_shader(l, 2)) {
-        shader = check_shader(l, 2);
-      }
-      else {
-        LuaTools::type_error(l, 2, "shader or nil");
-      }
-    }
-    drawable.set_shader(shader);
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of drawable:get_shader().
- * \param l the Lua context that is calling this function
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_get_shader(lua_State* l) {
-  return state_boundary_handle(l,[&]{
-    const Drawable& drawable = *check_drawable(l,1);
-    const ShaderPtr& shader = drawable.get_shader();
-    if(shader) {
-      push_shader(l,*shader);
-    } else {
-      lua_pushnil(l);
-    }
-    return 1;
-  });
-}
-
 
 /**
  * \brief Implementation of drawable:get_color_modulation().
- * \param l The Lua context that is calling this function.
+ *
+ * Colors are represented as a { r, g, b, a } table, a format LuaBind cannot
+ * check or push automatically, so this stays hand-written.
+ *
+ * \param l The Lua state.
+ * \param drawable The drawable to query.
  * \return Number of values to return to Lua.
  */
-int LuaContext::drawable_api_get_color_modulation(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    const Drawable& drawable = *check_drawable(l, 1);
+LuaBind::OnStack LuaContext::drawable_get_color_modulation(lua_State* l, Drawable& drawable) {
 
-    const Color& color = drawable.get_color_modulation();
-
-    push_color(l,color);
-    return 1;
-  });
+  const Color& color = drawable.get_color_modulation();
+  push_color(l, color);
+  return { 1 };
 }
 
 /**
  * \brief Implementation of drawable:set_color_modulation().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param drawable The drawable to update.
  */
-int LuaContext::drawable_api_set_color_modulation(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    Color color = LuaTools::check_color(l,2);
+void LuaContext::drawable_set_color_modulation(lua_State* l, Drawable& drawable) {
 
-    drawable.set_color_modulation(color);
-
-    return 0;
-  });
+  const Color& color = LuaTools::check_color(l, 2);
+  drawable.set_color_modulation(color);
 }
-
 
 /**
  * \brief Implementation of drawable:get_opacity().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param drawable The drawable to query.
+ * \return The opacity.
  */
-int LuaContext::drawable_api_get_opacity(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Drawable& drawable = *check_drawable(l, 1);
-
-    uint8_t opacity = drawable.get_opacity();
-
-    lua_pushinteger(l, opacity);
-    return 1;
-  });
+int LuaContext::drawable_get_opacity(Drawable& drawable) {
+  return drawable.get_opacity();
 }
 
 /**
  * \brief Implementation of drawable:set_opacity().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param drawable The drawable to update.
+ * \param opacity The opacity to set.
  */
-int LuaContext::drawable_api_set_opacity(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    uint8_t opacity = (uint8_t) LuaTools::check_int(l, 2);
-
-    drawable.set_opacity(opacity);
-
-    return 0;
-  });
+void LuaContext::drawable_set_opacity(Drawable& drawable, int opacity) {
+  drawable.set_opacity(static_cast<uint8_t>(opacity));
 }
 
 /**
  * \brief Implementation of drawable:fade_in().
- * \param l the Lua context that is calling this function
- * \return number of values to return to Lua
+ *
+ * The optional second argument may be the delay or the callback, so the
+ * argument count and types need to be inspected manually.
+ *
+ * \param l The Lua state.
+ * \param drawable The drawable to fade in.
  */
-int LuaContext::drawable_api_fade_in(lua_State* l) {
+void LuaContext::drawable_fade_in(lua_State* l, Drawable& drawable) {
 
-  return state_boundary_handle(l, [&] {
-    uint32_t delay = 20;
-    ScopedLuaRef callback_ref;
+  uint32_t delay = 20;
+  ScopedLuaRef callback_ref;
 
-    Drawable& drawable = *check_drawable(l, 1);
-
-    if (lua_gettop(l) >= 2) {
-      // the second argument can be the delay or the callback
-      int index = 2;
-      if (lua_isnumber(l, index)) {
-        delay = lua_tonumber(l, index);
-        index++;
-      }
-      // the next argument (if any) is the callback
-      callback_ref = LuaTools::opt_function(l, index);
+  if (lua_gettop(l) >= 2) {
+    // the second argument can be the delay or the callback
+    int index = 2;
+    if (lua_isnumber(l, index)) {
+      delay = lua_tonumber(l, index);
+      index++;
     }
+    // the next argument (if any) is the callback
+    callback_ref = LuaTools::opt_function(l, index);
+  }
 
-    TransitionFade* transition(new TransitionFade(
-        Transition::Direction::OPENING
-    ));
-    transition->clear_color();
-    transition->set_delay(delay);
-    drawable.start_transition(
-        std::unique_ptr<Transition>(transition),
-        callback_ref
-    );
-
-    return 0;
-  });
+  TransitionFade* transition(new TransitionFade(
+      Transition::Direction::OPENING
+  ));
+  transition->clear_color();
+  transition->set_delay(delay);
+  drawable.start_transition(
+      std::unique_ptr<Transition>(transition),
+      callback_ref
+  );
 }
 
 /**
  * \brief Implementation of drawable:fade_out().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param drawable The drawable to fade out.
  */
-int LuaContext::drawable_api_fade_out(lua_State* l) {
+void LuaContext::drawable_fade_out(lua_State* l, Drawable& drawable) {
 
-  return state_boundary_handle(l, [&] {
-    uint32_t delay = 20;
-    ScopedLuaRef callback_ref;
+  uint32_t delay = 20;
+  ScopedLuaRef callback_ref;
 
-    Drawable& drawable = *check_drawable(l, 1);
-
-    if (lua_gettop(l) >= 2) {
-      // the second argument can be the delay or the callback
-      int index = 2;
-      if (lua_isnumber(l, index)) {
-        delay = lua_tonumber(l, index);
-        index++;
-      }
-      // the next argument (if any) is the callback
-      callback_ref = LuaTools::opt_function(l, index);
+  if (lua_gettop(l) >= 2) {
+    // the second argument can be the delay or the callback
+    int index = 2;
+    if (lua_isnumber(l, index)) {
+      delay = lua_tonumber(l, index);
+      index++;
     }
+    // the next argument (if any) is the callback
+    callback_ref = LuaTools::opt_function(l, index);
+  }
 
-    TransitionFade* transition(new TransitionFade(
-        Transition::Direction::CLOSING
-    ));
-    transition->clear_color();
-    transition->set_delay(delay);
-    drawable.start_transition(
-        std::unique_ptr<Transition>(transition),
-        callback_ref
-    );
-
-    return 0;
-  });
+  TransitionFade* transition(new TransitionFade(
+      Transition::Direction::CLOSING
+  ));
+  transition->clear_color();
+  transition->set_delay(delay);
+  drawable.start_transition(
+      std::unique_ptr<Transition>(transition),
+      callback_ref
+  );
 }
 
 /**
  * \brief Implementation of drawable:get_xy().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param drawable The drawable to query.
+ * \return The x and y coordinates of the drawable.
  */
-int LuaContext::drawable_api_get_xy(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-
-    lua_pushinteger(l, drawable.get_xy().x);
-    lua_pushinteger(l, drawable.get_xy().y);
-    return 2;
-  });
+std::tuple<int, int> LuaContext::drawable_get_xy(Drawable& drawable) {
+  const Point& xy = drawable.get_xy();
+  return { xy.x, xy.y };
 }
 
 /**
  * \brief Implementation of drawable:set_xy().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param drawable The drawable to update.
+ * \param x X coordinate to set.
+ * \param y Y coordinate to set.
  */
-int LuaContext::drawable_api_set_xy(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    int x = LuaTools::check_int(l, 2);
-    int y = LuaTools::check_int(l, 3);
-
-    drawable.set_xy(Point(x, y));
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of drawable:set_rotation().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_set_rotation(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    double rot = LuaTools::check_number(l, 2);
-
-    drawable.set_rotation(rot);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of drawable:get_rotation().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_get_rotation(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Drawable& drawable = *check_drawable(l, 1);
-    double rot = drawable.get_rotation();
-
-    lua_pushnumber(l,rot);
-    return 1;
-  });
+void LuaContext::drawable_set_xy(Drawable& drawable, int x, int y) {
+  drawable.set_xy(Point(x, y));
 }
 
 /**
  * \brief Implementation of drawable:set_scale().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param drawable The drawable to update.
+ * \param x Horizontal scale factor.
+ * \param y Vertical scale factor.
  */
-int LuaContext::drawable_api_set_scale(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    double x = LuaTools::check_number(l, 2);
-    double y = LuaTools::check_number(l, 3);
-
-    drawable.set_scale(Scale(x, y));
-
-    return 0;
-  });
+void LuaContext::drawable_set_scale(Drawable& drawable, double x, double y) {
+  drawable.set_scale(Scale(x, y));
 }
 
 /**
  * \brief Implementation of drawable:get_scale().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param drawable The drawable to query.
+ * \return The horizontal and vertical scale factors.
  */
-int LuaContext::drawable_api_get_scale(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Drawable& drawable = *check_drawable(l, 1);
-    const Scale& s = drawable.get_scale();
-
-    lua_pushnumber(l,s.x);
-    lua_pushnumber(l,s.y);
-
-    return 2;
-  });
+std::tuple<double, double> LuaContext::drawable_get_scale(Drawable& drawable) {
+  const Scale& s = drawable.get_scale();
+  return { s.x, s.y };
 }
 
 /**
- * \brief Implementation of drawable:set_transform_origin().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \brief Implementation of drawable:set_transformation_origin().
+ * \param drawable The drawable to update.
+ * \param x X coordinate of the transformation origin.
+ * \param y Y coordinate of the transformation origin.
  */
-int LuaContext::drawable_api_set_transformation_origin(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    double x = LuaTools::check_number(l, 2);
-    double y = LuaTools::check_number(l, 3);
-
-    drawable.set_transformation_origin(Point(x,y));
-
-    return 0;
-  });
+void LuaContext::drawable_set_transformation_origin(Drawable& drawable, double x, double y) {
+  drawable.set_transformation_origin(Point(x, y));
 }
 
 /**
- * \brief Implementation of drawable:get_transform_origin().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \brief Implementation of drawable:get_transformation_origin().
+ * \param drawable The drawable to query.
+ * \return The x and y coordinates of the transformation origin.
  */
-int LuaContext::drawable_api_get_transformation_origin(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Drawable& drawable = *check_drawable(l, 1);
-    const Point& o = drawable.get_transformation_origin();
-
-    lua_pushnumber(l,o.x);
-    lua_pushnumber(l,o.y);
-    return 2;
-  });
-}
-
-/**
- * \brief Implementation of drawable:get_movement().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_get_movement(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-    std::shared_ptr<Movement> movement = drawable.get_movement();
-    if (movement == nullptr) {
-      lua_pushnil(l);
-    }
-    else {
-      push_movement(l, *movement);
-    }
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of drawable:stop_movement().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::drawable_api_stop_movement(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Drawable& drawable = *check_drawable(l, 1);
-
-    drawable.stop_movement();
-
-    return 0;
-  });
+std::tuple<double, double> LuaContext::drawable_get_transformation_origin(Drawable& drawable) {
+  const Point& o = drawable.get_transformation_origin();
+  return { static_cast<double>(o.x), static_cast<double>(o.y) };
 }
 
 /**
  * \brief Finalizer of types sprite, surface and text surface.
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param drawable The drawable being destroyed.
  */
-int LuaContext::drawable_meta_gc(lua_State* l) {
+void LuaContext::drawable_meta_gc(lua_State* l, Drawable& drawable) {
 
-  return state_boundary_handle(l, [&] {
-    LuaContext& lua_context = get();
-    DrawablePtr drawable = check_drawable(l, 1);
+  LuaContext& lua_context = get();
+  DrawablePtr drawable_ptr = drawable.shared_from_this_cast<Drawable>();
 
-    if (lua_context.has_drawable(drawable)) {
-      // This drawable was created from Lua.
-      lua_context.remove_drawable(drawable);
-    }
-    userdata_meta_gc(l);
-
-    return 0;
-  });
+  if (lua_context.has_drawable(drawable_ptr)) {
+    // This drawable was created from Lua.
+    lua_context.remove_drawable(drawable_ptr);
+  }
+  userdata_meta_gc(l);
 }
 
 }

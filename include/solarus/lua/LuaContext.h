@@ -42,8 +42,10 @@
 #include <list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 #include <queue>
 #include <functional>
@@ -98,6 +100,10 @@ class Timer;
 class Treasure;
 class Player;
 class Arguments;
+
+namespace LuaBind {
+struct OnStack;
+}
 
 using EntityVector = std::vector<EntityPtr>;
 
@@ -643,31 +649,6 @@ class LuaContext {
       language_api_get_languages,
       language_api_get_string,
       language_api_get_dialog,
-
-      // Drawable API (i.e. common to surfaces, text surfaces and sprites).
-      drawable_api_draw,
-      drawable_api_draw_region,
-      drawable_api_get_blend_mode,
-      drawable_api_set_blend_mode,
-      drawable_api_get_shader,
-      drawable_api_set_shader,
-      drawable_api_get_color_modulation,
-      drawable_api_set_color_modulation,
-      drawable_api_get_opacity,
-      drawable_api_set_opacity,
-      drawable_api_fade_in,
-      drawable_api_fade_out,
-      drawable_api_get_xy,
-      drawable_api_set_xy,
-      drawable_api_get_rotation,
-      drawable_api_set_rotation,
-      drawable_api_get_scale,
-      drawable_api_set_scale,
-      drawable_api_get_transformation_origin,
-      drawable_api_set_transformation_origin,
-      drawable_api_get_movement,
-      drawable_api_stop_movement,
-      drawable_meta_gc,
 
       // Surface API.
       surface_api_create,
@@ -1506,6 +1487,41 @@ public:
     static MusicPtr check_music(lua_State* current_l, int index);
     static bool is_drawable(lua_State* current_l, int index);
     static DrawablePtr check_drawable(lua_State* current_l, int index);
+
+    // Drawable API (i.e. common to surfaces, text surfaces and sprites).
+    // Simple pass-through methods are bound directly to Drawable's own
+    // methods (e.g. LUA_TO_C_BIND(&Drawable::get_blend_mode)) where they are
+    // registered. Only the ones that need repackaging live here.
+    static void drawable_draw(
+        Drawable& drawable,
+        Surface& dst_surface,
+        std::optional<int> x,
+        std::optional<int> y
+    );
+    static void drawable_draw_region(
+        Drawable& drawable,
+        int region_x,
+        int region_y,
+        int region_width,
+        int region_height,
+        Surface& dst_surface,
+        std::optional<int> x,
+        std::optional<int> y
+    );
+    static LuaBind::OnStack drawable_get_color_modulation(lua_State* current_l, Drawable& drawable);
+    static void drawable_set_color_modulation(lua_State* current_l, Drawable& drawable);
+    static int drawable_get_opacity(Drawable& drawable);
+    static void drawable_set_opacity(Drawable& drawable, int opacity);
+    static void drawable_fade_in(lua_State* current_l, Drawable& drawable);
+    static void drawable_fade_out(lua_State* current_l, Drawable& drawable);
+    static std::tuple<int, int> drawable_get_xy(Drawable& drawable);
+    static void drawable_set_xy(Drawable& drawable, int x, int y);
+    static void drawable_set_scale(Drawable& drawable, double x, double y);
+    static std::tuple<double, double> drawable_get_scale(Drawable& drawable);
+    static void drawable_set_transformation_origin(Drawable& drawable, double x, double y);
+    static std::tuple<double, double> drawable_get_transformation_origin(Drawable& drawable);
+    static void drawable_meta_gc(lua_State* current_l, Drawable& drawable);
+
     static bool is_surface(lua_State* current_l, int index);
     static SurfacePtr check_surface(lua_State* current_l, int index);
     static bool is_text_surface(lua_State* current_l, int index);

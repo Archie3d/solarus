@@ -17,10 +17,14 @@
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/FontResource.h"
 #include "solarus/core/QuestFiles.h"
+#include "solarus/graphics/BlendModeInfo.h"
+#include "solarus/graphics/Shader.h"
 #include "solarus/graphics/TextSurface.h"
 #include "solarus/graphics/Surface.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
+#include "solarus/movements/Movement.h"
 #include <SDL_ttf.h>
 #include <algorithm>
 
@@ -92,32 +96,32 @@ void LuaContext::register_text_surface_module() {
       { "set_text", text_surface_api_set_text },
       { "set_text_key", text_surface_api_set_text_key },
       { "get_size", text_surface_api_get_size },
-      { "draw", drawable_api_draw },
-      { "draw_region", drawable_api_draw_region },
-      { "get_blend_mode", drawable_api_get_blend_mode },
-      { "set_blend_mode", drawable_api_set_blend_mode },
-      { "fade_in", drawable_api_fade_in },
-      { "fade_out", drawable_api_fade_out },
-      { "get_xy", drawable_api_get_xy },
-      { "set_xy", drawable_api_set_xy },
-      { "get_movement", drawable_api_get_movement },
-      { "stop_movement", drawable_api_stop_movement }
+      { "draw", LUA_TO_C_BIND(drawable_draw) },
+      { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
+      { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
+      { "set_blend_mode", LUA_TO_C_BIND(&Drawable::set_blend_mode) },
+      { "fade_in", LUA_TO_C_BIND(drawable_fade_in) },
+      { "fade_out", LUA_TO_C_BIND(drawable_fade_out) },
+      { "get_xy", LUA_TO_C_BIND(drawable_get_xy) },
+      { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
+      { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
+      { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) }
   };
 
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     methods.insert(methods.end(), {
-      { "set_shader", drawable_api_set_shader },
-      { "get_shader", drawable_api_get_shader },
-      { "set_color_modulation", drawable_api_set_color_modulation },
-      { "get_color_modulation", drawable_api_get_color_modulation },
-      { "get_opacity", drawable_api_get_opacity },
-      { "set_opacity", drawable_api_set_opacity },
-      { "set_rotation", drawable_api_set_rotation },
-      { "get_rotation", drawable_api_get_rotation },
-      { "set_scale", drawable_api_set_scale },
-      { "get_scale", drawable_api_get_scale },
-      { "set_transformation_origin", drawable_api_set_transformation_origin },
-      { "get_transformation_origin", drawable_api_get_transformation_origin },
+      { "set_shader", LUA_TO_C_BIND(&Drawable::set_shader) },
+      { "get_shader", LUA_TO_C_BIND(&Drawable::get_shader) },
+      { "set_color_modulation", LUA_TO_C_BIND(drawable_set_color_modulation) },
+      { "get_color_modulation", LUA_TO_C_BIND(drawable_get_color_modulation) },
+      { "get_opacity", LUA_TO_C_BIND(drawable_get_opacity) },
+      { "set_opacity", LUA_TO_C_BIND(drawable_set_opacity) },
+      { "set_rotation", LUA_TO_C_BIND(&Drawable::set_rotation) },
+      { "get_rotation", LUA_TO_C_BIND(&Drawable::get_rotation) },
+      { "set_scale", LUA_TO_C_BIND(drawable_set_scale) },
+      { "get_scale", LUA_TO_C_BIND(drawable_get_scale) },
+      { "set_transformation_origin", LUA_TO_C_BIND(drawable_set_transformation_origin) },
+      { "get_transformation_origin", LUA_TO_C_BIND(drawable_get_transformation_origin) },
     });
 
     functions.insert(functions.end(),{
@@ -133,7 +137,7 @@ void LuaContext::register_text_surface_module() {
   }
 
   const std::vector<luaL_Reg> metamethods = {
-      { "__gc", drawable_meta_gc },
+      { "__gc", LUA_TO_C_BIND(drawable_meta_gc) },
       { "__newindex", userdata_meta_newindex_as_table },
       { "__index", userdata_meta_index_as_table }
   };
