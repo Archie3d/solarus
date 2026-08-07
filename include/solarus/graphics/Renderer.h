@@ -17,6 +17,7 @@
 #pragma once
 #include <array>
 #include <memory>
+#include <vector>
 #include <solarus/graphics/SurfaceImpl.h>
 #include <solarus/graphics/DrawProxies.h>
 #include <solarus/graphics/SDLPtrs.h>
@@ -112,6 +113,18 @@ public:
   virtual void draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, float thickness, const Color& color, BlendMode mode = BlendMode::BLEND) = 0;
 
   /**
+   * @brief draw a circle on a surface
+   * @param dst surface to draw on
+   * @param center center point in dst's pixel coordinates
+   * @param radius radius in pixels (>= 1)
+   * @param thickness outline thickness in pixels (>= 1, ignored when filled)
+   * @param color circle color
+   * @param filled true to fill the disk, false to draw the outline only
+   * @param mode blend mode
+   */
+  virtual void draw_circle(SurfaceImpl& dst, const Point& center, int radius, float thickness, const Color& color, bool filled, BlendMode mode = BlendMode::BLEND) = 0;
+
+  /**
    * @brief get this renderer name
    * @return the name
    */
@@ -186,6 +199,14 @@ protected:
    *         i.e. matching the {0,1,2,2,3,0} winding used for quad index buffers elsewhere.
    */
   static std::array<glm::vec2, 4> compute_line_quad(const Point& p1, const Point& p2, float thickness);
+
+  /**
+   * @brief compute evenly-spaced points on a circle circumference
+   * @param center center point in pixel coordinates
+   * @param radius radius in pixels
+   * @return list of points on the circumference, in counter-clockwise order
+   */
+  static std::vector<glm::vec2> compute_circle_points(const Point& center, int radius);
 };
 
 using RendererPtr = std::unique_ptr<Renderer>;

@@ -106,9 +106,61 @@ local function test_draw_rectangle()
   assert_equal(a, 255)
 end
 
+-- Test for sol.surface.draw_circle().
+local function test_draw_circle()
+  -- 1) Filled circle: center pixel must be colored.
+  local surface = sol.surface.create(32, 32)
+  surface:fill_color({0, 0, 0, 255})
+  surface:draw_circle(16, 16, 8, {0, 0, 255, 255}, 1, true)
+
+  local pixels = surface:get_pixels()
+
+  -- Pixel (16, 16): center of the filled circle.
+  local offset = (16 * 32 + 16) * 4 + 1
+  local r, g, b, a = pixels:byte(offset, offset + 3)
+  assert_equal(r, 0)
+  assert_equal(g, 0)
+  assert_equal(b, 255)
+  assert_equal(a, 255)
+
+  -- Pixel (0, 0): outside the circle, must stay black.
+  r, g, b, a = pixels:byte(1, 4)
+  assert_equal(r, 0)
+  assert_equal(g, 0)
+  assert_equal(b, 0)
+  assert_equal(a, 255)
+
+  -- 2) Outline circle with thickness=4: a pixel on the right stroke must be
+  --    colored, and the center must stay black.
+  local surface2 = sol.surface.create(64, 64)
+  surface2:fill_color({0, 0, 0, 255})
+  -- Circle centered at (32,32), radius 20, outline thickness 4.
+  surface2:draw_circle(32, 32, 20, {255, 0, 0, 255}, 4, false)
+
+  pixels = surface2:get_pixels()
+
+  -- Pixel (52, 32): rightmost point of the circumference (32 + 20 = 52),
+  --                 well inside the 4px stroke.
+  offset = (32 * 64 + 52) * 4 + 1
+  r, g, b, a = pixels:byte(offset, offset + 3)
+  assert_equal(r, 255)
+  assert_equal(g, 0)
+  assert_equal(b, 0)
+  assert_equal(a, 255)
+
+  -- Pixel (32, 32): center of the circle, must stay black.
+  offset = (32 * 64 + 32) * 4 + 1
+  r, g, b, a = pixels:byte(offset, offset + 3)
+  assert_equal(r, 0)
+  assert_equal(g, 0)
+  assert_equal(b, 0)
+  assert_equal(a, 255)
+end
+
 test_get_pixels()
 test_set_pixels()
 test_draw_line()
 test_draw_rectangle()
+test_draw_circle()
 
 sol.main.exit()

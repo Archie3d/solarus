@@ -69,6 +69,7 @@ public:
   void clear(SurfaceImpl& dst) override;
   void fill(SurfaceImpl& dst, const Color& color, const Rectangle& where, BlendMode mode = BlendMode::BLEND) override;
   void draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, float thickness, const Color& color, BlendMode mode = BlendMode::BLEND) override;
+  void draw_circle(SurfaceImpl& dst, const Point& center, int radius, float thickness, const Color& color, bool filled, BlendMode mode = BlendMode::BLEND) override;
   void notify_target_changed(const SurfaceImpl& surf) override;
   void invalidate(const SurfaceImpl& surf) override;
   std::string get_name() const override;

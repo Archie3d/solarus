@@ -429,6 +429,11 @@ void Surface::draw_line(const Point& p1, const Point& p2, const Color& color, fl
  * \param thickness Outline thickness in pixels (default 1, ignored when filled).
  * \param filled \c true to fill the rectangle, \c false to draw only the outline.
  */
+void Surface::draw_circle(const Point& center, int radius, const Color& color, float thickness, bool filled) {
+  SOL_PFUN(profiler::colors::Green);
+  Video::get_renderer().draw_circle(*internal_surface, center, radius, thickness, color, filled);
+}
+
 void Surface::draw_rectangle(const Rectangle& rect, const Color& color, float thickness, bool filled) {
   SOL_PFUN(profiler::colors::Green);
   if (filled) {

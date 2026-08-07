@@ -678,6 +678,7 @@ class LuaContext {
       surface_api_fill_color,
       surface_api_draw_line,
       surface_api_draw_rectangle,
+      surface_api_draw_circle,
       surface_api_get_opacity,
       surface_api_set_opacity,
       surface_api_get_pixels,

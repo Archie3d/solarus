@@ -29,7 +29,9 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include <array>
+#include <cmath>
 #include <sstream>
+#include <vector>
 
 
 #define SOLARUS_SPRITE_BUFFER_SIZE 64
@@ -355,6 +357,37 @@ void GlRenderer::draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, f
   set_state(nullptr,&ms,&dst.as<GlTexture>(),make_gl_blend_modes(mode));
   glUniform1i(ms.get_uniform_location(VCOLOR_ONLY_NAME),true); //Set color only as uniform
   add_quad(compute_line_quad(p1, p2, thickness), color);
+}
+
+void GlRenderer::draw_circle(SurfaceImpl& dst, const Point& center, int radius, float thickness, const Color& color, bool filled, BlendMode mode) {
+  GlShader& ms = main_shader->as<GlShader>();
+  set_state(nullptr, &ms, &dst.as<GlTexture>(), make_gl_blend_modes(mode));
+  glUniform1i(ms.get_uniform_location(VCOLOR_ONLY_NAME), true);
+
+  const std::vector<glm::vec2> pts = compute_circle_points(center, radius);
+  const int n = static_cast<int>(pts.size());
+
+  if (filled) {
+    // Triangle fan: submit one quad per pair of adjacent circumference points,
+    // each paired with the center. We reuse add_quad by packing two degenerate
+    // triangles as a quad (center repeated twice in the first two positions).
+    const glm::vec2 c(static_cast<float>(center.x), static_cast<float>(center.y));
+    for (int i = 0; i < n; ++i) {
+      const glm::vec2& pa = pts[i];
+      const glm::vec2& pb = pts[(i + 1) % n];
+      // Quad with two vertices collapsed to center → draws one triangle.
+      add_quad({c, pa, pb, c}, color);
+    }
+  } else {
+    // Outline: one thick-line quad per segment.
+    for (int i = 0; i < n; ++i) {
+      const glm::vec2& pa = pts[i];
+      const glm::vec2& pb = pts[(i + 1) % n];
+      const Point p1(static_cast<int>(std::round(pa.x)), static_cast<int>(std::round(pa.y)));
+      const Point p2(static_cast<int>(std::round(pb.x)), static_cast<int>(std::round(pb.y)));
+      add_quad(compute_line_quad(p1, p2, thickness), color);
+    }
+  }
 }
 
 /**

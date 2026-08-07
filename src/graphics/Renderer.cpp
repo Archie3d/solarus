@@ -19,6 +19,8 @@
 #include <solarus/graphics/Surface.h>
 #include <solarus/graphics/Video.h>
 
+#include <cmath>
+
 namespace Solarus {
 Renderer::Renderer() {
 
@@ -47,6 +49,20 @@ std::array<glm::vec2, 4> Renderer::compute_line_quad(const Point& p1, const Poin
   const glm::vec2 ext = dir * (thickness / 2.0f);  // square-cap extension
 
   return { a - ext + n, a - ext - n, b + ext - n, b + ext + n };
+}
+
+std::vector<glm::vec2> Renderer::compute_circle_points(const Point& center, int radius) {
+  const int segments = std::max(32, static_cast<int>(std::ceil(M_PI * radius)));
+  std::vector<glm::vec2> points;
+  points.reserve(segments);
+  const float cx = static_cast<float>(center.x);
+  const float cy = static_cast<float>(center.y);
+  const float r  = static_cast<float>(radius);
+  for (int i = 0; i < segments; ++i) {
+    const float angle = static_cast<float>(2.0 * M_PI * i / segments);
+    points.push_back(glm::vec2(cx + r * std::cos(angle), cy + r * std::sin(angle)));
+  }
+  return points;
 }
 
 }
