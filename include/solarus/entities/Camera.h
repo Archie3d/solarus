@@ -53,6 +53,9 @@ class Camera : public Entity {
 
     static constexpr EntityType ThisType = EntityType::CAMERA;
 
+    // static information
+    static constexpr const char module_name[] = "sol.camera";
+
     explicit Camera(const std::string& name);
 
     EntityType get_type() const override;
