@@ -1,5 +1,5 @@
 ---
-name: entity-lua-api-migration
+name: entity-lua-api-split-migration
 description: Use when splitting an entity type's Lua API out of EntityApi.cpp into its own file under src/lua/entity/. Covers file structure, method signatures, what to move, what stays in EntityApi.cpp, and how to wire up CMake and LuaContext.h. The Camera entity was done first as the pilot — follow the same pattern exactly.
 ---
 
