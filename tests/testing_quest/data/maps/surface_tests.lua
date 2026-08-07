@@ -56,8 +56,59 @@ local function test_draw_line()
   assert_equal(a, 255)
 end
 
+-- Test for sol.surface.draw_rectangle().
+local function test_draw_rectangle()
+  -- 1) Filled rectangle: every pixel inside should be colored.
+  local surface = sol.surface.create(16, 16)
+  surface:fill_color({0, 0, 0, 255})
+  surface:draw_rectangle(2, 2, 8, 8, {0, 255, 0, 255}, 1, true)
+
+  local pixels = surface:get_pixels()
+
+  -- Pixel (4, 4): inside the filled rect.
+  local offset = (4 * 16 + 4) * 4 + 1
+  local r, g, b, a = pixels:byte(offset, offset + 3)
+  assert_equal(r, 0)
+  assert_equal(g, 255)
+  assert_equal(b, 0)
+  assert_equal(a, 255)
+
+  -- Pixel (0, 0): outside the rect, must stay black.
+  r, g, b, a = pixels:byte(1, 4)
+  assert_equal(r, 0)
+  assert_equal(g, 0)
+  assert_equal(b, 0)
+  assert_equal(a, 255)
+
+  -- 2) Outline rectangle with thickness=4: a pixel well inside the stroke
+  --    should be colored, and the interior center should remain black.
+  local surface2 = sol.surface.create(32, 32)
+  surface2:fill_color({0, 0, 0, 255})
+  -- Rectangle at (4,4) size 24x24, outline thickness 4.
+  surface2:draw_rectangle(4, 4, 24, 24, {255, 0, 0, 255}, 4, false)
+
+  pixels = surface2:get_pixels()
+
+  -- Pixel (16, 4): center of the top stroke — well inside the 4px band.
+  offset = (4 * 32 + 16) * 4 + 1
+  r, g, b, a = pixels:byte(offset, offset + 3)
+  assert_equal(r, 255)
+  assert_equal(g, 0)
+  assert_equal(b, 0)
+  assert_equal(a, 255)
+
+  -- Pixel (16, 16): center of the rect interior, must stay black.
+  offset = (16 * 32 + 16) * 4 + 1
+  r, g, b, a = pixels:byte(offset, offset + 3)
+  assert_equal(r, 0)
+  assert_equal(g, 0)
+  assert_equal(b, 0)
+  assert_equal(a, 255)
+end
+
 test_get_pixels()
 test_set_pixels()
 test_draw_line()
+test_draw_rectangle()
 
 sol.main.exit()

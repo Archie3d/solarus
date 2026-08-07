@@ -419,6 +419,40 @@ void Surface::draw_line(const Point& p1, const Point& p2, const Color& color, fl
 }
 
 /**
+ * \brief Draws a rectangle on this surface.
+ *
+ * If the color has a non-opaque alpha component, then the color is
+ * alpha-blended onto the surface.
+ *
+ * \param rect The bounding rectangle, in this surface's pixel coordinates.
+ * \param color The color to use.
+ * \param thickness Outline thickness in pixels (default 1, ignored when filled).
+ * \param filled \c true to fill the rectangle, \c false to draw only the outline.
+ */
+void Surface::draw_rectangle(const Rectangle& rect, const Color& color, float thickness, bool filled) {
+  SOL_PFUN(profiler::colors::Green);
+  if (filled) {
+    fill_with_color(color, rect);
+    return;
+  }
+
+  const int x = rect.get_x();
+  const int y = rect.get_y();
+  const int w = rect.get_width();
+  const int h = rect.get_height();
+  const int t = static_cast<int>(thickness);
+
+  // Top and bottom sides span the full width.
+  draw_line(Point(x,     y),     Point(x + w - 1, y),         color, thickness);
+  draw_line(Point(x,     y + h - 1), Point(x + w - 1, y + h - 1), color, thickness);
+  // Left and right sides are inset by half-thickness to avoid overdraw at corners.
+  if (h > t) {
+    draw_line(Point(x,         y + t / 2), Point(x,         y + h - 1 - t / 2), color, thickness);
+    draw_line(Point(x + w - 1, y + t / 2), Point(x + w - 1, y + h - 1 - t / 2), color, thickness);
+  }
+}
+
+/**
  * \brief Draws this surface on another surface.
  * \param dst_surface The destination surface.
  * \param infos draw infos bundle
