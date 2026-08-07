@@ -1411,6 +1411,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
+    void register_destination_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
     void register_state_module();
 
 public:
