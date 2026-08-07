@@ -1407,6 +1407,10 @@ class LuaContext {
     void register_game_module();
     void register_map_module();
     void register_entity_module();
+    void register_camera_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
     void register_state_module();
 
 public:
