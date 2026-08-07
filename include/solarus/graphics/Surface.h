@@ -93,6 +93,7 @@ class Surface final: public Drawable {
     void fill_with_color(const Color& color, const Rectangle& where);
     void draw_line(const Point& p1, const Point& p2, const Color& color, float thickness = 1.0f);
     void draw_rectangle(const Rectangle& rect, const Color& color, float thickness = 1.0f, bool filled = false);
+    void draw_circle(const Point& center, int radius, const Color& color, float thickness = 1.0f, bool filled = false);
 
     SurfaceImpl& get_impl();
     const SurfaceImpl& get_impl() const;

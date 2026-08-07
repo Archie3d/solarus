@@ -85,6 +85,16 @@ if(SOLARUS_FOUND AND NOT TARGET solarus)
   find_package(SDL2 REQUIRED CONFIG)
   list(APPEND SOLARUS_INCLUDE_DIRS "${SDL2_INCLUDE_DIR}")
 
+  find_path(VORBIS_INCLUDE_DIR NAMES vorbis/vorbisfile.h)
+  if(VORBIS_INCLUDE_DIR)
+    list(APPEND SOLARUS_INCLUDE_DIRS "${VORBIS_INCLUDE_DIR}")
+  endif()
+
+  find_path(GLM_INCLUDE_DIR NAMES glm/glm.hpp)
+  if(GLM_INCLUDE_DIR)
+    list(APPEND SOLARUS_INCLUDE_DIRS "${GLM_INCLUDE_DIR}")
+  endif()
+
   add_library(solarus UNKNOWN IMPORTED)
   set_target_properties(solarus PROPERTIES
     IMPORTED_LOCATION "${SOLARUS_LIBRARY}"

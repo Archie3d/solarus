@@ -25,6 +25,9 @@
 #include <SDL_render.h>
 #include <SDL_hints.h>
 
+#include <cmath>
+#include <vector>
+
 namespace Solarus {
 
 SDLRenderer* SDLRenderer::instance = nullptr;
@@ -203,6 +206,73 @@ void SDLRenderer::draw_line(SurfaceImpl& dst, const Point& p1, const Point& p2, 
 
   SOLARUS_CHECK_SDL(SDL_SetRenderDrawBlendMode(renderer,make_sdl_blend_mode(mode)));
   SOLARUS_CHECK_SDL(SDL_RenderGeometry(renderer, nullptr, verts, 4, indices, 6));
+
+  sdst.surface_dirty = true;
+}
+
+void SDLRenderer::draw_circle(SurfaceImpl& dst, const Point& center, int radius, float thickness, const Color& color, bool filled, BlendMode mode) {
+  SDLSurfaceImpl& sdst = dst.as<SDLSurfaceImpl>().targetable();
+  set_render_target(sdst.get_texture());
+
+  SOLARUS_CHECK_SDL(SDL_SetRenderDrawBlendMode(renderer, make_sdl_blend_mode(mode)));
+
+  const std::vector<glm::vec2> pts = compute_circle_points(center, radius);
+  const int n = static_cast<int>(pts.size());
+
+  Uint8 r, g, b, a;
+  color.get_components(r, g, b, a);
+  const SDL_Color sdl_color{r, g, b, a};
+
+  if (filled) {
+    // Triangle fan from center to each pair of adjacent circumference points.
+    std::vector<SDL_Vertex> verts;
+    std::vector<int> indices;
+    verts.reserve(1 + n);
+    indices.reserve(n * 3);
+
+    SDL_Vertex cv;
+    cv.position = SDL_FPoint{static_cast<float>(center.x), static_cast<float>(center.y)};
+    cv.color = sdl_color;
+    cv.tex_coord = SDL_FPoint{0.0f, 0.0f};
+    verts.push_back(cv);
+
+    for (int i = 0; i < n; ++i) {
+      SDL_Vertex v;
+      v.position = SDL_FPoint{pts[i].x, pts[i].y};
+      v.color = sdl_color;
+      v.tex_coord = SDL_FPoint{0.0f, 0.0f};
+      verts.push_back(v);
+    }
+
+    for (int i = 0; i < n; ++i) {
+      indices.push_back(0);
+      indices.push_back(1 + i);
+      indices.push_back(1 + (i + 1) % n);
+    }
+
+    SOLARUS_CHECK_SDL(SDL_RenderGeometry(renderer, nullptr,
+        verts.data(), static_cast<int>(verts.size()),
+        indices.data(), static_cast<int>(indices.size())));
+  } else {
+    // Outline: draw thick line segments between adjacent circumference points.
+    for (int i = 0; i < n; ++i) {
+      const glm::vec2& pa = pts[i];
+      const glm::vec2& pb = pts[(i + 1) % n];
+
+      const Point p1(static_cast<int>(std::round(pa.x)), static_cast<int>(std::round(pa.y)));
+      const Point p2(static_cast<int>(std::round(pb.x)), static_cast<int>(std::round(pb.y)));
+
+      const std::array<glm::vec2, 4> corners = compute_line_quad(p1, p2, thickness);
+      SDL_Vertex verts[4];
+      for (int j = 0; j < 4; ++j) {
+        verts[j].position = SDL_FPoint{corners[j].x, corners[j].y};
+        verts[j].color = sdl_color;
+        verts[j].tex_coord = SDL_FPoint{0.0f, 0.0f};
+      }
+      static const int quad_indices[6] = {0, 1, 2, 2, 3, 0};
+      SOLARUS_CHECK_SDL(SDL_RenderGeometry(renderer, nullptr, verts, 4, quad_indices, 6));
+    }
+  }
 
   sdst.surface_dirty = true;
 }

@@ -38,6 +38,15 @@ if(SOLARUS_USE_LUAJIT AND SOLARUS_ARCH MATCHES "x86_64")
   endif()
 endif()
 
+# macOS 26 Tahoe ships AGL.framework as a stub with no binary — remove it.
+if(TARGET WrapOpenGL::WrapOpenGL)
+  get_target_property(_wrapgl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+  if(_wrapgl_libs)
+    list(REMOVE_ITEM _wrapgl_libs "/System/Library/Frameworks/AGL.framework" "-framework AGL")
+    set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_wrapgl_libs}")
+  endif()
+endif()
+
 # Bundle icon.
 set(SOLARUSEDITOR_ICON_FILENAME "solarus-editor.icns")
 set(SOLARUSEDITOR_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/app_icon/${SOLARUSEDITOR_ICON_FILENAME}")

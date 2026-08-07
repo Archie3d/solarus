@@ -5,6 +5,7 @@
 * Add `letter_spacing` property to text surfaces (bitmap fonts only).
 * Add `surface:draw_line()` method.
 * Add `surface:draw_rectangle()` method.
+* Add `surface:draw_circle()` method.
 
 ## Solarus 2.1.1 (2026-08-05)
 

@@ -1,6 +1,15 @@
 set(CMAKE_MACOSX_RPATH ON)
 set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
 
+# macOS 26 Tahoe ships AGL.framework as a stub with no binary — remove it.
+if(TARGET WrapOpenGL::WrapOpenGL)
+  get_target_property(_wrapgl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+  if(_wrapgl_libs)
+    list(REMOVE_ITEM _wrapgl_libs "/System/Library/Frameworks/AGL.framework" "-framework AGL")
+    set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${_wrapgl_libs}")
+  endif()
+endif()
+
 # Add the bundle icon to the macOS bundle.
 set(SOLARUSLAUNCHER_MACOS_BUNDLE_ICON_FILE "solarus_launcher_icon.icns")
 set(SOLARUSLAUNCHER_MACOS_APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/app_icon/${SOLARUSLAUNCHER_MACOS_BUNDLE_ICON_FILE}")

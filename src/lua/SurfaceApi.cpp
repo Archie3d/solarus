@@ -91,7 +91,8 @@ void LuaContext::register_surface_module() {
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
     methods.insert(methods.end(), {
       { "draw_line", surface_api_draw_line },
-      { "draw_rectangle", surface_api_draw_rectangle }
+      { "draw_rectangle", surface_api_draw_rectangle },
+      { "draw_circle", surface_api_draw_circle }
     });
   }
 
@@ -394,6 +395,35 @@ int LuaContext::surface_api_gl_bind_as_target(lua_State* l) {
       Surface& surface = *check_surface(l,1);
       surface.bind_as_target();
       return 0;
+  });
+}
+
+/**
+ * \brief Implementation of surface:draw_circle().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::surface_api_draw_circle(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Surface& surface = *check_surface(l, 1);
+    int x      = LuaTools::check_int(l, 2);
+    int y      = LuaTools::check_int(l, 3);
+    int radius = LuaTools::check_int(l, 4);
+    Color color = LuaTools::check_color(l, 5);
+    double thickness = LuaTools::opt_number(l, 6, 1.0);
+    bool filled = LuaTools::opt_boolean(l, 7, false);
+
+    if (radius < 1) {
+      LuaTools::arg_error(l, 4, "radius must be at least 1");
+    }
+    if (thickness < 1.0) {
+      LuaTools::arg_error(l, 6, "thickness must be at least 1");
+    }
+
+    surface.draw_circle(Point(x, y), radius, color, static_cast<float>(thickness), filled);
+
+    return 0;
   });
 }
 

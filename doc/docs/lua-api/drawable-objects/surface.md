@@ -155,6 +155,39 @@ If the color has an alpha component different from 255 (opaque), then the color 
 `filled` (boolean, optional, default: `false`)
 : `true` to fill the rectangle with a solid color, `false` to draw only the outline.
 
+### `surface:draw_circle(x, y, radius, color, [thickness, [filled]])`
+
+Draws a circle on this surface.
+
+If the color has an alpha component different from 255 (opaque), then the color is blended onto the existing pixels.
+
+`x` (number)
+: X coordinate of the center of the circle.
+
+`y` (number)
+: Y coordinate of the center of the circle.
+
+`radius` (number)
+: Radius of the circle in pixels. Must be at least 1.
+
+`color` (table)
+: The color as an array of 3 RGB values or 4 RGBA values (`0` to `255`).
+
+`thickness` (number, optional, default: `1`)
+: Thickness of the outline in pixels. Must be at least 1. Ignored when `filled` is `true`.
+
+`filled` (boolean, optional, default: `false`)
+: `true` to fill the disk with a solid color, `false` to draw only the outline.
+
+Example:
+```lua
+-- Semi-transparent yellow filled circle.
+surface:draw_circle(64, 48, 32, { 255, 255, 0, 128 }, 1, true)
+
+-- Red outline circle with a 4-pixel border.
+surface:draw_circle(64, 48, 32, { 255, 0, 0, 255 }, 4, false)
+```
+
 ### `surface:get_pixels()`
 
 Returns all pixel values of this surface.
