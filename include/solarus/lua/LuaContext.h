@@ -1012,14 +1012,6 @@ class LuaContext {
       destination_api_set_starting_location_mode,
       destination_api_is_default,
       destination_api_get_direction,
-      teletransporter_api_get_sound,
-      teletransporter_api_set_sound,
-      teletransporter_api_get_transition,
-      teletransporter_api_set_transition,
-      teletransporter_api_get_destination_map,
-      teletransporter_api_set_destination_map,
-      teletransporter_api_get_destination_name,
-      teletransporter_api_set_destination_name,
       npc_api_is_traversable,
       npc_api_set_traversable,
       npc_api_get_subtype,
@@ -1373,6 +1365,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_destination_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_teletransporter_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );

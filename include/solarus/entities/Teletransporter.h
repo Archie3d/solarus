@@ -37,6 +37,9 @@ class Teletransporter: public Entity {
 
     static constexpr EntityType ThisType = EntityType::TELETRANSPORTER;
 
+    // static information
+    static constexpr const char module_name[] = "sol.teletransporter";
+
     Teletransporter(
         const std::string& name,
         int layer,
