@@ -1012,10 +1012,6 @@ class LuaContext {
       destination_api_set_starting_location_mode,
       destination_api_is_default,
       destination_api_get_direction,
-      npc_api_is_traversable,
-      npc_api_set_traversable,
-      npc_api_get_subtype,
-      npc_api_set_subtype,
       chest_api_is_open,
       chest_api_set_open,
       chest_api_get_treasure,
@@ -1381,6 +1377,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_separator_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_npc_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );

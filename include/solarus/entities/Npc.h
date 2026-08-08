@@ -51,6 +51,9 @@ class SOLARUS_API Npc: public Entity {
 
     static constexpr EntityType ThisType = EntityType::NPC;
 
+    // static information
+    static constexpr const char module_name[] = "sol.npc";
+
     /**
      * \brief The different kinds of interactions.
      */

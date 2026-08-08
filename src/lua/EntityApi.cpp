@@ -322,25 +322,7 @@ void LuaContext::register_entity_module() {
   register_teletransporter_entity(common_methods, metamethods);
 
   // NPC.
-  std::vector<luaL_Reg> npc_methods = {
-      { "is_traversable", npc_api_is_traversable },
-      { "set_traversable", npc_api_set_traversable },
-  };
-
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    npc_methods.insert(npc_methods.end(), {
-      { "get_subtype", npc_api_get_subtype },
-      { "set_subtype", npc_api_set_subtype },
-    });
-  }
-
-  npc_methods.insert(npc_methods.end(), common_methods.begin(), common_methods.end());
-  register_type(
-      get_entity_internal_type_name(EntityType::NPC),
-      {},
-      npc_methods,
-      metamethods
-  );
+  register_npc_entity(common_methods, metamethods);
 
   // Chest.
   std::vector<luaL_Reg> chest_methods = {
@@ -4564,112 +4546,6 @@ int LuaContext::l_treasure_brandish_finished(lua_State* l) {
       // The script may have changed the hero's state.
       // If not, stop the treasure state.
       hero.start_free();
-    }
-
-    return 0;
-  });
-}
-
-/**
- * \brief Returns whether a value is a userdata of type NPC.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return \c true if the value at this index is an NPC.
- */
-bool LuaContext::is_npc(lua_State* l, int index) {
-  return is_userdata(l, index, get_entity_internal_type_name(EntityType::NPC));
-}
-
-/**
- * \brief Checks that the userdata at the specified index of the stack is an
- * NPC and returns it.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return The NPC.
- */
-std::shared_ptr<Npc> LuaContext::check_npc(lua_State* l, int index) {
-  return std::static_pointer_cast<Npc>(check_userdata(
-      l, index, get_entity_internal_type_name(EntityType::NPC))
-  );
-}
-
-/**
- * \brief Pushes an NPC userdata onto the stack.
- * \param l A Lua context.
- * \param npc An NPC.
- */
-void LuaContext::push_npc(lua_State* l, Npc& npc) {
-  push_userdata(l, npc);
-}
-
-/**
- * \brief Implementation of npc:is_traversable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::npc_api_is_traversable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Npc& npc = *check_npc(l, 1);
-
-    lua_pushboolean(l, npc.is_traversable());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of npc:set_traversable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::npc_api_set_traversable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Npc& npc = *check_npc(l, 1);
-
-    bool traversable = LuaTools::opt_boolean(l, 2, true);
-
-    npc.set_traversable(traversable);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of npc:get_subtype().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::npc_api_get_subtype(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Npc& npc = *check_npc(l, 1);
-    
-    lua_pushinteger(l, npc.get_subtype());
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of npc:set_traversable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::npc_api_set_subtype(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Npc& npc = *check_npc(l, 1);
-
-    int subtype = LuaTools::opt_int(l, 2, 1);
-    switch (subtype) {
-      case Npc::Subtype::GENERALIZED_NPC:
-        npc.set_subtype(Npc::Subtype::GENERALIZED_NPC);
-        break;
-      case Npc::Subtype::USUAL_NPC:
-      default:
-        npc.set_subtype(Npc::Subtype::USUAL_NPC);
-        break;
     }
 
     return 0;
