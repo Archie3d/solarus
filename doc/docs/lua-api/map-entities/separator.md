@@ -24,7 +24,19 @@ See [entity](./index.md#methods-of-all-entity-types) to know these methods.
 
 ## Methods of the type separator
 
-None.
+### `separator:get_scrolling_speed()`
+
+Returns the camera scrolling speed used when traversing this separator.
+
+- Return value (number): The scrolling speed in pixels per second. `1000` by default.
+
+### `separator:set_scrolling_speed(speed)`
+
+Sets the camera scrolling speed used when traversing this separator.
+
+- `speed` (number): The new scrolling speed in pixels per second. Must be a positive, finite number.
+
+This only changes the speed of future crossings: it has no effect on a crossing that is already in progress. In particular, setting it from [`separator:on_activated()`](#separatoron_activateddirection4) is too late for the crossing that just happened — call it earlier (e.g. right after creating the separator, in `map:on_started()`, or from [`separator:on_activating()`](#separatoron_activatingdirection4) to still affect the crossing that is starting).
 
 ## Events Inherited from `entity`
 

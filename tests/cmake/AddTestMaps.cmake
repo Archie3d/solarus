@@ -233,6 +233,7 @@ list(APPEND LUA_TEST_MAPS
   "features/audio/audio_api_tests"
   "features/1457_destructible_cut"
   "features/1544_enemy_set_invincible"
+  "features/separator/scrolling_speed"
   "features/tile_flip"
 )
 

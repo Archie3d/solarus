@@ -35,7 +35,8 @@ Separator::Separator(
     const Point& xy,
     const Size& size
 ):
-  Entity(name, 0, layer, xy, size) {
+  Entity(name, 0, layer, xy, size),
+  scrolling_speed(DEFAULT_SCROLLING_SPEED) {
 
   SOLARUS_REQUIRE((size.width == 16 && size.height > 16)
       || (size.width > 16 && size.height == 16), "Invalid separator size");
@@ -167,6 +168,23 @@ void Separator::notify_activating(int direction4) {
 void Separator::notify_activated(int direction4) {
 
   get_lua_context()->separator_on_activated(*this, direction4);
+}
+
+/**
+ * \brief Returns the camera scrolling speed when traversing this separator.
+ * \return The scrolling speed in pixels per second.
+ */
+double Separator::get_scrolling_speed() const {
+  return scrolling_speed;
+}
+
+/**
+ * \brief Sets the camera scrolling speed when traversing this separator.
+ * \param scrolling_speed The new scrolling speed in pixels per second.
+ * Must be a positive, finite value.
+ */
+void Separator::set_scrolling_speed(double scrolling_speed) {
+  this->scrolling_speed = scrolling_speed;
 }
 
 }

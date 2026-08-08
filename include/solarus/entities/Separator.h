@@ -37,6 +37,15 @@ class Separator: public Entity {
 
     static constexpr EntityType ThisType = EntityType::SEPARATOR;
 
+    // static information
+    static constexpr const char module_name[] = "sol.separator";
+
+    /**
+     * \brief Default camera scrolling speed when traversing a separator,
+     * in pixels per second.
+     */
+    static constexpr double DEFAULT_SCROLLING_SPEED = 500.0;
+
     Separator(
         const std::string& name,
         int layer,
@@ -58,6 +67,14 @@ class Separator: public Entity {
     ) override;
     void notify_activating(int direction4);
     void notify_activated(int direction4);
+
+    double get_scrolling_speed() const;
+    void set_scrolling_speed(double scrolling_speed);
+
+  private:
+
+    double scrolling_speed;  /**< Camera scrolling speed when traversing
+                               * this separator, in pixels per second. */
 
 };
 

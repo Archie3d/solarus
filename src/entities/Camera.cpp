@@ -29,6 +29,7 @@
 #include "solarus/core/QuestProperties.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace Solarus {
 
@@ -59,7 +60,11 @@ private:
   Rectangle separator_scrolling_position; /**< Current camera position while crossing a separator. */
   Rectangle separator_target_position;    /**< Target camera position when crossing a separator. */
   Point separator_scrolling_delta;        /**< increment to the camera position when crossing a separator. */
-  uint32_t separator_next_scrolling_date; /**< Next camera position change when crossing a separator. */
+  uint64_t separator_next_scrolling_date_ns; /**< Next camera position change when crossing a separator. */
+  uint64_t separator_scrolling_pixel_delay_ns; /**< Delay between two pixel
+                                                 * steps when crossing a
+                                                 * separator, derived from
+                                                 * its scrolling speed. */
   int separator_scrolling_direction4;     /**< Direction when scrolling. */
   std::shared_ptr<Separator>
       separator_traversed;                /**< Separator currently being traversed or nullptr. */
@@ -73,7 +78,8 @@ private:
 TrackingState::TrackingState(Camera& camera, const EntityPtr& tracked_entity) :
   Entity::State("tracking"),
   tracked_entity(tracked_entity),
-  separator_next_scrolling_date(0),
+  separator_next_scrolling_date_ns(0),
+  separator_scrolling_pixel_delay_ns(0),
   separator_scrolling_direction4(0) {
 
   SOLARUS_REQUIRE(tracked_entity != nullptr, "Missing tracked entity");
@@ -95,19 +101,19 @@ const EntityPtr& TrackingState::get_tracked_entity() const {
 void TrackingState::update() {
 
   Camera& camera = get_entity<Camera>();
-  if (separator_next_scrolling_date == 0) {
+  if (separator_next_scrolling_date_ns == 0) {
     camera.track_position(tracked_entity->get_center_point() + camera.get_origin(), tracked_entity);
   }
   else {
     // The tracked entity is currently traversing a separator.
     // Update camera coordinates.
-    uint32_t now = System::now_ms();
+    uint64_t now = System::now_ns();
     bool finished = false;
-    while (separator_next_scrolling_date != 0
-        && now >= separator_next_scrolling_date) {
+    while (separator_next_scrolling_date_ns != 0
+        && now >= separator_next_scrolling_date_ns) {
       separator_scrolling_position.add_xy(separator_scrolling_delta);
 
-      separator_next_scrolling_date += 1;
+      separator_next_scrolling_date_ns += separator_scrolling_pixel_delay_ns;
 
       if (separator_scrolling_position == separator_target_position) {
         // Finished.
@@ -121,7 +127,7 @@ void TrackingState::update() {
       auto to_track = camera.get_position_to_track(camera.get_center_point());
       separator_scrolling_position.set_xy(to_track);
 
-      separator_next_scrolling_date = 0;
+      separator_next_scrolling_date_ns = 0;
       separator_traversed->notify_activated(separator_scrolling_direction4);
       separator_traversed = nullptr;
       separator_scrolling_direction4 = 0;
@@ -191,7 +197,24 @@ void TrackingState::traverse_separator(Separator& separator) {
   }
 
   separator.notify_activating(separator_scrolling_direction4);
-  separator_next_scrolling_date = System::now_ms();
+
+  // Compute the delay between two pixel steps from the separator's
+  // scrolling speed. This is read after notify_activating() so that an
+  // on_activating() callback can still adjust the speed for this
+  // particular crossing.
+  // The delay is clamped to a minimum of 1 nanosecond so that an
+  // extremely large (or invalid) speed can never make the scrolling loop
+  // stall on a zero delay.
+  double speed = separator.get_scrolling_speed();
+  if (!std::isfinite(speed) || speed <= 0.0) {
+    // Defensive fallback: the Lua setter already rejects such values, but
+    // never let a bad speed turn into an undefined double-to-integer
+    // conversion or a zero delay below.
+    speed = Separator::DEFAULT_SCROLLING_SPEED;
+  }
+  separator_scrolling_pixel_delay_ns = std::max<uint64_t>(
+      1, static_cast<uint64_t>(std::round(1'000'000'000.0 / speed)));
+  separator_next_scrolling_date_ns = System::now_ns();
 
   // Move the tracked entity two pixels ahead to avoid to traverse the separator again.
   tracked_entity->set_xy(tracked_entity->get_xy() + 2 * separator_scrolling_delta);
