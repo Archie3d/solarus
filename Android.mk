@@ -26,6 +26,7 @@ LOCAL_SRC_FILES := \
 	$(wildcard $(LOCAL_PATH)/src/graphics/glrenderer/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/src/hero/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/src/lua/*.cpp) \
+	$(wildcard $(LOCAL_PATH)/src/lua/entity/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/src/movements/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/third_party/snes_spc/src/*.cpp) \
 	$(wildcard $(LOCAL_PATH)/third_party/hqx/src/init.c) \
