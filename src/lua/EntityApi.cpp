@@ -754,29 +754,7 @@ void LuaContext::register_entity_module() {
       metamethods
   );
 
-  //Jumper.
-  std::vector<luaL_Reg> jumper_methods = {};
-
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    jumper_methods.insert(jumper_methods.end(), {
-      { "get_jump_length", jumper_api_get_jump_length},
-      { "set_jump_length", jumper_api_set_jump_length},
-    });
-  }
-  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
-    jumper_methods.insert(jumper_methods.end(), {
-      { "get_delay", jumper_api_get_delay},
-      { "set_delay", jumper_api_set_delay},
-    });
-  }
-
-  jumper_methods.insert(jumper_methods.end(), common_methods.begin(), common_methods.end());
-  register_type(
-      get_entity_internal_type_name(EntityType::JUMPER),
-      {},
-      jumper_methods,
-      metamethods
-  );
+  register_jumper_entity(common_methods, metamethods);
 
   // Shop treasure.
   std::vector<luaL_Reg> shop_treasure_methods = {};
@@ -9017,90 +8995,6 @@ int LuaContext::enemy_api_create_enemy(lua_State* l) {
 
     push_entity(l, *entity);
     return 1;
-  });
-}
-
-/**
- * \brief Returns whether a value is a userdata of type jumper.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return \c true if the value at this index is an enemy.
- */
-bool LuaContext::is_jumper(lua_State* l, int index) {
-  return is_userdata(l, index, get_entity_internal_type_name(EntityType::JUMPER));
-}
-
-/**
- * \brief Checks that the userdata at the specified index of the stack is a
- * jumper and returns it.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return The enemy.
- */
-std::shared_ptr<Jumper> LuaContext::check_jumper(lua_State* l, int index) {
-  return std::static_pointer_cast<Jumper>(check_userdata(
-      l, index, get_entity_internal_type_name(EntityType::JUMPER)
-  ));
-}
-
-/** 
- * \brief Implementation of jumper:get_jump_length().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- * */
-
-int LuaContext::jumper_api_get_jump_length(lua_State* l) {
-  return state_boundary_handle(l, [&]{
-    const Jumper& jumper = *check_jumper(l, 1);
-    lua_pushinteger(l, jumper.get_jump_length());
-    return 1;
-  });
-}
-
-/** 
- * \brief Implementation of jumper:set_jump_length().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- * */
-
-int LuaContext::jumper_api_set_jump_length(lua_State* l) {
-  return state_boundary_handle(l, [&]{
-    Jumper& jumper = *check_jumper(l, 1);
-    int length = LuaTools::check_int(l, 2);
-    jumper.set_jump_length(length);
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of jumper:get_delay().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- * */
-
-int LuaContext::jumper_api_get_delay(lua_State* l) {
-  return state_boundary_handle(l, [&]{
-    const Jumper& jumper = *check_jumper(l, 1);
-    lua_pushinteger(l, jumper.get_delay());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of jumper:set_delay().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- * */
-
-int LuaContext::jumper_api_set_delay(lua_State* l) {
-  return state_boundary_handle(l, [&]{
-    Jumper& jumper = *check_jumper(l, 1);
-    int delay = LuaTools::check_int(l, 2);
-    if (delay < 0) {
-      LuaTools::arg_error(l, 2, "Jumper delay should be positive or zero");
-    }
-    jumper.set_delay(delay);
-    return 0;
   });
 }
 

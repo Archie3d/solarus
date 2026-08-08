@@ -1213,10 +1213,6 @@ class LuaContext {
       enemy_api_is_immobilized,
       enemy_api_immobilize,
       enemy_api_create_enemy,
-      jumper_api_get_jump_length,
-      jumper_api_set_jump_length,
-      jumper_api_get_delay,
-      jumper_api_set_delay,
       custom_entity_api_get_model,
       custom_entity_api_get_direction,
       custom_entity_api_set_direction,
@@ -1377,6 +1373,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_destination_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_jumper_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );

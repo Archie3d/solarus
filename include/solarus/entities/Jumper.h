@@ -35,6 +35,9 @@ class Jumper: public Entity {
 
     static constexpr EntityType ThisType = EntityType::JUMPER;
 
+    // static information
+    static constexpr const char module_name[] = "sol.jumper";
+
     Jumper(
         const std::string& name,
         int layer,
