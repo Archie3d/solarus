@@ -118,6 +118,7 @@ class SOLARUS_API Equipment {
     void set_integer(const std::string& key, int value);
     std::string get_string(const std::string& key) const;
     void set_string(const std::string& key, const std::string& value);
+    bool is_set(const std::string& key) const;
 
     SavegamePtr savegame;                        /**< The savegame encapsulated by this equipment object. */ //TODO rename me
     bool suspended;                              /**< Indicates that the game is suspended. */
