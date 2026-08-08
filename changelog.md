@@ -7,6 +7,7 @@
 * Add `surface:draw_rectangle()` method.
 * Add `surface:draw_circle()` method.
 * Add `separator:get/set_scrolling_speed` methods (#2014).
+* Add `teletransporter:get/set_scrolling_speed` methods (#2015).
 
 ## Solarus 2.1.1 (2026-08-05)
 

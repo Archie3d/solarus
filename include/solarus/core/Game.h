@@ -29,6 +29,7 @@
 #include "solarus/entities/NonAnimatedRegions.h"
 #include "solarus/graphics/SurfacePtr.h"
 #include "solarus/graphics/Transition.h"
+#include "solarus/graphics/TransitionScrolling.h"
 #include "solarus/core/SavegamePtr.h"
 #include <memory>
 #include <functional>
@@ -100,13 +101,15 @@ class SOLARUS_API Game {
     bool has_current_map() const;
     Map& get_current_map(const HeroPtr& hero);
     void teleport_hero(const HeroPtr& hero, const std::string& map_id, const std::string& destination_name,
-        Transition::Style transition_style);
+        Transition::Style transition_style,
+        double scrolling_speed = TransitionScrolling::DEFAULT_SCROLLING_SPEED);
 
     void teleport_camera(const CameraPtr& camera,
                          const std::string map_id,
                          const std::string& destination_name,
                          Transition::Style transition_style,
-                         const HeroPtr& opt_hero);
+                         const HeroPtr& opt_hero,
+                         double scrolling_speed = TransitionScrolling::DEFAULT_SCROLLING_SPEED);
 
     CameraPtr create_camera(const std::string& id);
     void remove_camera(const CameraPtr& camera, Transition::Style transition_style);
@@ -164,6 +167,9 @@ private:
       std::string destination_name;         /**< Destination to which this teleportation is going **/
       CameraPtr camera;                     /**< Camera undergoing the teleportation */
       Transition::Style transition_style;   /**< Style of the teleportation transition */
+      double scrolling_speed = TransitionScrolling::DEFAULT_SCROLLING_SPEED;
+                                             /**< Camera scrolling speed used if the transition
+                                              * style is scrolling. */
       HeroPtr opt_hero;                     /**< Optional hero concerned by this teleportation */
 
       bool removed = false;                 /**< is this teleportation canceled ? */

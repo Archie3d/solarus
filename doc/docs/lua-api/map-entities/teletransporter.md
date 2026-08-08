@@ -64,6 +64,22 @@ Sets the style of transition to play when the hero uses this teletransporter.
     - `"fade"`: Fade-out and fade-in effect.
     - `"scrolling"`: Scrolling between maps.
 
+### `teletransporter:get_scrolling_speed()`
+
+Returns the camera scrolling speed used when this teletransporter's transition style is `"scrolling"`.
+
+Return value (number)
+: The scrolling speed in pixels per second. `500` by default.
+
+### `teletransporter:set_scrolling_speed(speed)`
+
+Sets the camera scrolling speed used when this teletransporter's transition style is `"scrolling"`.
+
+`speed` (number)
+: The new scrolling speed in pixels per second. Must be a positive, finite number.
+
+This only changes the speed of future crossings using this teletransporter: it has no effect on a crossing that is already in progress, and no effect if the transition style is not `"scrolling"`.
+
 ### `teletransporter:get_destination_map()`
 
 Returns the id of the destination [map](../map.md) of this teletransporter.

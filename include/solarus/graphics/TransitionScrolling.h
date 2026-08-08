@@ -38,6 +38,16 @@ class TransitionScrolling: public Transition {
 
   public:
 
+    /**
+     * \brief Default camera scrolling speed for this transition,
+     * in pixels per second.
+     *
+     * This reproduces the speed that was hardcoded before scrolling
+     * transitions had a configurable scrolling speed (a step of 5 pixels
+     * every 10 ms).
+     */
+    static constexpr double DEFAULT_SCROLLING_SPEED = 500.0;
+
     explicit TransitionScrolling(Direction direction);
 
     virtual bool needs_previous_surface() const override;
@@ -56,6 +66,8 @@ class TransitionScrolling: public Transition {
 
     int scrolling_direction;              /**< direction of the scrolling (0 to 3) */
     uint32_t next_scroll_date;            /**< date of the next scrolling step */
+    uint32_t scroll_period_ms;            /**< delay between two scrolling steps,
+                                            * derived from the scrolling speed. */
 
     int dx;                               /**< x change for each scrolling step */
     int dy;                               /**< y change for each scrolling step */

@@ -21,6 +21,8 @@
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 
+#include <cmath>
+
 namespace Solarus {
 
 /**
@@ -98,6 +100,31 @@ static void set_transition(Teletransporter& teletransporter, Transition::Style t
 }
 
 /**
+ * \brief Implementation of teletransporter:get_scrolling_speed().
+ * \param teletransporter The teletransporter to query.
+ * \return The camera scrolling speed used when the transition style is
+ * scrolling, in pixels per second.
+ */
+static double get_scrolling_speed(Teletransporter& teletransporter) {
+  return teletransporter.get_scrolling_speed();
+}
+
+/**
+ * \brief Implementation of teletransporter:set_scrolling_speed().
+ * \param context The calling Lua context.
+ * \param teletransporter The teletransporter to update.
+ * \param scrolling_speed The new camera scrolling speed used when the
+ * transition style is scrolling, in pixels per second. Must be a positive,
+ * finite value.
+ */
+static void set_scrolling_speed(LuaContext& context, Teletransporter& teletransporter, double scrolling_speed) {
+  if (!std::isfinite(scrolling_speed) || scrolling_speed <= 0.0) {
+    LuaTools::arg_error(context.get_internal_state(), 2, "Invalid scrolling speed: must be a positive finite number");
+  }
+  teletransporter.set_scrolling_speed(scrolling_speed);
+}
+
+/**
  * \brief Implementation of teletransporter:get_destination_map().
  * \param teletransporter The teletransporter to query.
  * \return Id of the destination map.
@@ -156,6 +183,13 @@ void LuaContext::register_teletransporter_entity(
       { "get_destination_name", LUA_TO_C_BIND(get_destination_name) },
       { "set_destination_name", LUA_TO_C_BIND(set_destination_name) },
   };
+
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    teletransporter_methods.insert(teletransporter_methods.end(), {
+      { "get_scrolling_speed", LUA_TO_C_BIND(get_scrolling_speed) },
+      { "set_scrolling_speed", LUA_TO_C_BIND(set_scrolling_speed) },
+    });
+  }
 
   teletransporter_methods.insert(teletransporter_methods.end(), common_methods.begin(), common_methods.end());
   register_type(

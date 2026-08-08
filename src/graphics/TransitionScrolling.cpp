@@ -20,6 +20,8 @@
 #include "solarus/graphics/TransitionScrolling.h"
 #include "solarus/graphics/Video.h"
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 
 namespace Solarus {
@@ -32,6 +34,7 @@ TransitionScrolling::TransitionScrolling(Transition::Direction direction):
   Transition(direction),
   scrolling_direction(0),
   next_scroll_date(0),
+  scroll_period_ms(10),
   dx(0),
   dy(0) {
 
@@ -80,6 +83,20 @@ void TransitionScrolling::start() {
   scrolling_direction = (get_destination_side() + 2) % 4;
 
   const int scrolling_step = 5;
+
+  // Compute the delay between two scrolling steps from the configured
+  // scrolling speed, keeping the same pixel granularity as before.
+  // The delay is clamped to a minimum of 1 ms so that an extremely large
+  // (or invalid) speed can never stall the scrolling loop on a zero delay.
+  double speed = get_scrolling_speed();
+  if (!std::isfinite(speed) || speed <= 0.0) {
+    // Defensive fallback: the Lua setter already rejects such values, but
+    // never let a bad speed turn into an undefined double-to-integer
+    // conversion or a zero delay below.
+    speed = DEFAULT_SCROLLING_SPEED;
+  }
+  scroll_period_ms = std::max<uint32_t>(
+      1, static_cast<uint32_t>(std::round(scrolling_step / speed * 1000.0)));
 
   const Size& camera_size = previous_map_surface->get_size();
   if (scrolling_direction % 2 == 0) {
@@ -190,7 +207,7 @@ void TransitionScrolling::update() {
   uint32_t now = System::now_ms();
   while (now >= next_scroll_date && !is_finished()) {
     scroll();
-    next_scroll_date += 10;
+    next_scroll_date += scroll_period_ms;
   }
 }
 

@@ -59,6 +59,8 @@ class Teletransporter: public Entity {
     void set_sound_id(const std::string& sound_id);
     Transition::Style get_transition_style() const;
     void set_transition_style(Transition::Style transition_style);
+    double get_scrolling_speed() const;
+    void set_scrolling_speed(double scrolling_speed);
     const std::string& get_destination_map_id() const;
     void set_destination_map_id(const std::string& map_id);
     const std::string& get_destination_name() const;
@@ -78,6 +80,9 @@ class Teletransporter: public Entity {
     std::string sound_id;                 /**< Sound played when this teletransporter is used
                                            * (an empty string means no sound). */
     Transition::Style transition_style;   /**< Style of transition between the two maps. */
+    double scrolling_speed;               /**< Camera scrolling speed used when the transition
+                                           * style is scrolling, in pixels per second. Unused
+                                           * for other transition styles. */
     std::string destination_map_id;       /**< Id of the destination map. */
     std::string destination_name;         /**< Destination on that map, or "_same" to keep the hero's coordinates,
                                            * or "_side" to place the hero on the appropriate side of the map.

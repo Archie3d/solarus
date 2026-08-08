@@ -64,6 +64,7 @@ class SOLARUS_API Transition : public DrawProxy {
     Direction get_direction() const;
     void set_previous_surface(const SurfacePtr &previous_surface);
     void set_destination_side(int side);
+    void set_scrolling_speed(double scrolling_speed);
     virtual bool needs_previous_surface() const;
 
     bool is_suspended() const;
@@ -108,6 +109,7 @@ class SOLARUS_API Transition : public DrawProxy {
 
     const SurfacePtr& get_previous_surface() const;
     int get_destination_side() const;
+    double get_scrolling_speed() const;
 
     uint32_t get_when_suspended() const;
 
@@ -122,6 +124,8 @@ class SOLARUS_API Transition : public DrawProxy {
     SurfacePtr previous_surface;  /**< During an in transition, this is the surface that was displayed
                                     * when the out transition was played. */
     int destination_side;         /** The side of the map to which this transition scrolls */
+    double scrolling_speed;       /**< Camera scrolling speed used by scrolling transitions,
+                                    * in pixels per second. Unused by other transition styles. */
     bool suspended;               /**< Indicates that the transition is currently paused. */
     uint32_t when_suspended;      /**< Date when the transition was suspended. */
 

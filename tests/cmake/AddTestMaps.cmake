@@ -234,6 +234,7 @@ list(APPEND LUA_TEST_MAPS
   "features/1457_destructible_cut"
   "features/1544_enemy_set_invincible"
   "features/separator/scrolling_speed"
+  "features/teletransporter/scrolling_speed"
   "features/tile_flip"
 )
 

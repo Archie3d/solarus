@@ -532,6 +532,7 @@ void Game::teleportation_change_map(CameraTeleportation &tp) {
   }
 
   transition->set_destination_side(next_map->get_destination_side(tp.destination_name));
+  transition->set_scrolling_speed(tp.scrolling_speed);
   transition->start(); // Start opening transition
 
   if (next_map != current_map) {
@@ -754,14 +755,16 @@ void Game::teleport_hero(
     const HeroPtr& hero,
     const std::string& map_id,
     const std::string& a_destination_name,
-    Transition::Style transition_style) {
+    Transition::Style transition_style,
+    double scrolling_speed) {
 
   if (hero->get_linked_camera()) {
     teleport_camera(hero->get_linked_camera(),
                     map_id,
                     a_destination_name,
                     transition_style,
-                    hero);
+                    hero,
+                    scrolling_speed);
   } else if (is_map_loaded(map_id)) {
     MapPtr current_map = hero->get_map().shared_from_this_cast<Map>();
     MapPtr next_map = prepare_map(map_id);
@@ -791,7 +794,8 @@ void Game::teleport_hero(
                     map_id,
                     a_destination_name,
                     transition_style,
-                    hero);
+                    hero,
+                    scrolling_speed);
   }
 }
 
@@ -818,7 +822,8 @@ void Game::teleport_camera(const CameraPtr& camera,
                      const std::string map_id,
                      const std::string& destination_name,
                      Transition::Style transition_style,
-                     const HeroPtr &opt_hero) {
+                     const HeroPtr &opt_hero,
+                     double scrolling_speed) {
 
   //Verify if there is already a teleportation for this camera
   auto it = std::find_if(cameras_teleportations.begin(),
@@ -854,6 +859,7 @@ void Game::teleport_camera(const CameraPtr& camera,
 
   ct.destination_name = destination_name;
   ct.transition_style = transition_style;
+  ct.scrolling_speed = scrolling_speed;
 
   // Setup the transition.
   auto transition = std::unique_ptr<Transition>(Transition::create(
@@ -861,6 +867,7 @@ void Game::teleport_camera(const CameraPtr& camera,
       Transition::Direction::CLOSING
   ));
 
+  transition->set_scrolling_speed(scrolling_speed);
   transition->start();
   ct.camera->set_transition(std::move(transition));
 

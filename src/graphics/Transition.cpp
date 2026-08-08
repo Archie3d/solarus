@@ -39,6 +39,7 @@ Transition::Transition(Transition::Direction direction):
   direction(direction),
   previous_surface(nullptr),
   destination_side(-1),
+  scrolling_speed(TransitionScrolling::DEFAULT_SCROLLING_SPEED),
   suspended(false),
   when_suspended(0) {
 
@@ -130,6 +131,23 @@ int Transition::get_destination_side() const {
   SOLARUS_REQUIRE(destination_side != -1,
                          "Transition : Destination side was not set");
   return destination_side;
+}
+
+/**
+ * @brief Sets the camera scrolling speed used by scrolling transitions.
+ * @param scrolling_speed The new scrolling speed, in pixels per second.
+ * Ignored by transition styles other than scrolling.
+ */
+void Transition::set_scrolling_speed(double scrolling_speed) {
+  this->scrolling_speed = scrolling_speed;
+}
+
+/**
+ * @brief Returns the camera scrolling speed used by scrolling transitions.
+ * @return The scrolling speed, in pixels per second.
+ */
+double Transition::get_scrolling_speed() const {
+  return scrolling_speed;
 }
 
 /**

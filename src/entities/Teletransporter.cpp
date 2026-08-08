@@ -21,6 +21,7 @@
 #include "solarus/core/Game.h"
 #include "solarus/core/Map.h"
 #include "solarus/graphics/Sprite.h"
+#include "solarus/graphics/TransitionScrolling.h"
 #include "solarus/lua/LuaContext.h"
 
 namespace Solarus {
@@ -55,6 +56,7 @@ Teletransporter::Teletransporter(
   Entity(name, 0, layer, xy, size),
   sound_id(sound_id),
   transition_style(transition_style),
+  scrolling_speed(TransitionScrolling::DEFAULT_SCROLLING_SPEED),
   destination_map_id(destination_map_id),
   destination_name(destination_name),
   destination_side(-1),
@@ -146,6 +148,25 @@ Transition::Style Teletransporter::get_transition_style() const {
  */
 void Teletransporter::set_transition_style(Transition::Style transition_style) {
   this->transition_style = transition_style;
+}
+
+/**
+ * \brief Returns the camera scrolling speed used when the transition style
+ * is scrolling.
+ * \return The scrolling speed in pixels per second.
+ */
+double Teletransporter::get_scrolling_speed() const {
+  return scrolling_speed;
+}
+
+/**
+ * \brief Sets the camera scrolling speed used when the transition style is
+ * scrolling.
+ * \param scrolling_speed The new scrolling speed in pixels per second.
+ * Must be a positive, finite value.
+ */
+void Teletransporter::set_scrolling_speed(double scrolling_speed) {
+  this->scrolling_speed = scrolling_speed;
 }
 
 /**
@@ -352,7 +373,7 @@ void Teletransporter::transport_hero(Hero& hero) {
   if (has_linked_camera) {
     hero.set_suspended(true);  // Suspend the travelling hero so that it does not trigger more tp.
   }
-  get_game().teleport_hero(hero_ptr, destination_map_id, name, transition_style);
+  get_game().teleport_hero(hero_ptr, destination_map_id, name, transition_style, scrolling_speed);
 
   /*if (!has_linked_camera) {
     // Handle edge case of StairsState Stairs::NORMAL_WAY
