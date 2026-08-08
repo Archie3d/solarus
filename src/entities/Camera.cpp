@@ -1086,16 +1086,32 @@ void Camera::draw(const SurfacePtr& dst_surface, const SurfacePtr &screen_surfac
 
       //context.screen_surface->clear();
       //auto camera_size = camera_surface->get_size();
-      // Combine the global output scale with the camera surface's own
-      // Drawable scale, so that camera:get_surface():set_scale() keeps
-      // working when smooth (subpixel) camera scrolling is enabled.
-      auto scale = Video::get_output_size_no_bars()/Video::get_quest_size() * surf->get_scale();
+      // The camera surface's local-pixel-to-output-pixel ratio. This must
+      // be based on surf->get_size(), NOT Video::get_quest_size(): outside
+      // of LETTER_BOXING mode (e.g. DYNAMIC_QUEST_SIZE/DYNAMIC_ABSOLUTE)
+      // the camera surface is rendered at native window resolution and is
+      // not quest-sized, so the two differ. Using get_quest_size() here
+      // used to introduce a spurious extra scaling factor on top of the
+      // camera surface's own Drawable scale (camera:get_surface():set_scale()
+      // ended up applied twice).
       auto pixel_scale = Video::get_output_size_no_bars()/surf->get_size();
+
+      // Combine it with the camera surface's own Drawable scale, so that
+      // camera:get_surface():set_scale() keeps working when smooth
+      // (subpixel) camera scrolling is enabled.
+      auto scale = pixel_scale * surf->get_scale();
 
       // Also take the camera surface's own Drawable xy offset into account,
       // so that camera:get_surface():set_xy() keeps working here too.
       Point dst_position = get_position_on_screen(pixel_scale) + surf->get_xy() * pixel_scale
           - Point(Camera::margin, Camera::margin)*pixel_scale;
+
+      // And its transformation origin, expressed in the same output-pixel
+      // space as dst_position above, so that
+      // camera:get_surface():set_transformation_origin() keeps working
+      // (it used to be ignored and always treated as (0, 0), so scaling
+      // and rotation always pivoted around the top-left corner).
+      Point transformation_origin = surf->get_full_origin() * pixel_scale;
 
       proxy.draw(
             *screen_surface,
@@ -1103,9 +1119,10 @@ void Camera::draw(const SurfacePtr& dst_surface, const SurfacePtr &screen_surfac
             DrawInfos(
               Rectangle(Point(-Camera::margin,-Camera::margin), surf->get_size() + Size(Camera::margin*2, Camera::margin*2)),
               dst_position,
-              Point(),
+              transformation_origin,
               BlendMode::BLEND,
-              255,0,
+              surf->get_opacity(),
+              surf->get_rotation(),
               scale,
               null_proxy));
     } else {
