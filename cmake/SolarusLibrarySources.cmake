@@ -433,6 +433,8 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/CameraApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/DestinationApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/JumperApi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/SensorApi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/SeparatorApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/ExportableToLua.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/FileApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/GameApi.cpp"
