@@ -4,6 +4,8 @@
 
 * Fix throwing objects appeared at hero's feet for one frame (#1925).
 * Fix `sword_knowledge` ability not enabling the super spin attack on legacy (< 2.0 format) quests.
+* Fix camera surface `set_transformation_origin()` ignored  (#2016).
+* Fix `set_scale()` applied twice when using smooth scrolling outside of letterboxing geometry mode (#2016).
 
 ## Solarus 2.1.1 (2026-08-05)
 
