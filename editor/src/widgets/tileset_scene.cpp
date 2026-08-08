@@ -463,7 +463,16 @@ void PatternItem::paint(QPainter* painter,
   // Start with an opaque background, to erase anything below
   // if the pattern has transparency.
   if (scene() != nullptr) {
+    // The checkered brush must stay aligned on the same global grid
+    // for every pattern, otherwise each pattern restarts its own
+    // checkerboard phase at its local origin, causing visible seams
+    // between adjacent patterns. Since this painter is currently in
+    // the item's local coordinates (whose origin is at top_left in
+    // the scene), shift the brush origin back to the scene's origin.
+    const QPointF previous_brush_origin = painter->brushOrigin();
+    painter->setBrushOrigin(-top_left);
     painter->fillRect(box, scene()->backgroundBrush());
+    painter->setBrushOrigin(previous_brush_origin);
   } else {
     painter->fillRect(box, widget->palette().base());
   }
