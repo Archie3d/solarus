@@ -8,16 +8,16 @@ local horizontal_activating_date, horizontal_activated_date
 
 function map:on_opening_transition_finished()
 
-  -- Default speed (backward-compatible with the previously hardcoded one).
-  assert_equal(vertical_separator:get_scrolling_speed(), 1000)
-  assert_equal(horizontal_separator:get_scrolling_speed(), 1000)
+  -- Default speed
+  assert_equal(vertical_separator:get_scrolling_speed(), 500)
+  assert_equal(horizontal_separator:get_scrolling_speed(), 500)
 
   -- Invalid speeds are rejected.
   assert_equal(pcall(function() vertical_separator:set_scrolling_speed(0) end), false)
   assert_equal(pcall(function() vertical_separator:set_scrolling_speed(-100) end), false)
   assert_equal(pcall(function() vertical_separator:set_scrolling_speed(0 / 0) end), false)  -- NaN.
   assert_equal(pcall(function() vertical_separator:set_scrolling_speed(1 / 0) end), false)  -- Infinity.
-  assert_equal(vertical_separator:get_scrolling_speed(), 1000)  -- Unchanged.
+  assert_equal(vertical_separator:get_scrolling_speed(), 500)  -- Unchanged.
 
   -- A valid speed is applied and readable back.
   vertical_separator:set_scrolling_speed(1000000)
