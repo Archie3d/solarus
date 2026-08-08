@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus Editor 2.1.2 (In progress)
+
+* Fix checkerboard background in tileset editor (#1951).
+
 ## Solarus Editor 2.1.1 (2026-08-05)
 
 * Fix crash when pasting entities on hidden layers (#1988).
