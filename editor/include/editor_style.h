@@ -51,6 +51,11 @@ struct ModeInfo {
 
   QColor console_background_invalid_color;  /**< Bakcground of the Lua console when invalid */
   QColor console_background_error_color;    /**< Bakcground of the Lua console when error */
+
+  QColor lua_function_color;    /**< Syntax color for function/method names. */
+  QColor lua_operator_color;    /**< Syntax color for arithmetic/logic operators. */
+  QColor lua_number_color;      /**< Syntax color for numeric literals. */
+  QColor lua_self_color;        /**< Syntax color for the "self" keyword. */
 };
 
 /**

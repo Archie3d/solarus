@@ -80,6 +80,58 @@ void LuaSyntaxHighlighter::create_rules() {
     rules.append(rule);
   }
 
+  // "self".
+  {
+    QTextCharFormat self_format;
+    self_format.setForeground(mode_info.lua_self_color);
+    rule.pattern = QRegularExpression("\\bself\\b");
+    rule.format = self_format;
+    rules.append(rule);
+  }
+
+  // Function/method names: an identifier followed by "(", allowing spaces
+  // around it (e.g. "table.insert(", "map : on_started (", "print (").
+  // The identifier may optionally be preceded by "." or ":" (table/object
+  // member) but this is not required, so plain calls like "foo()" and
+  // function definitions like "function foo()" are matched too.
+  // Lua keywords immediately followed by "(" (e.g. "if (", "while (") are
+  // excluded since they are not function names.
+  {
+    QTextCharFormat function_format;
+    function_format.setForeground(mode_info.lua_function_color);
+    rule.pattern = QRegularExpression(
+        "(?:[.:]\\s*)?\\b"
+        "(?!(?:and|break|do|else|elseif|end|false|for|function|if|in|local|"
+        "nil|not|or|repeat|return|then|true|until|while)\\b)"
+        "([A-Za-z_]\\w*)\\s*(?=\\()"
+    );
+    rule.format = function_format;
+    rules.append(rule);
+  }
+
+  // Operators (Lua 5.1 set: multi-character ones first so they are not
+  // split into their individual characters).
+  {
+    QTextCharFormat operator_format;
+    operator_format.setForeground(mode_info.lua_operator_color);
+    rule.pattern = QRegularExpression("==|~=|<=|>=|\\.\\.|[+\\-*/%^#<>=]");
+    rule.format = operator_format;
+    rules.append(rule);
+  }
+
+  // Number literals (integers, decimals, exponents and hexadecimal).
+  {
+    QTextCharFormat number_format;
+    number_format.setForeground(mode_info.lua_number_color);
+    rule.pattern = QRegularExpression(
+        "\\b0[xX][0-9a-fA-F]+\\b"
+        "|\\b\\d+\\.?\\d*(?:[eE][+-]?\\d+)?\\b"
+        "|\\.\\d+(?:[eE][+-]?\\d+)?\\b"
+    );
+    rule.format = number_format;
+    rules.append(rule);
+  }
+
   // Strings.
   {
     QTextCharFormat string_format;
@@ -97,6 +149,7 @@ void LuaSyntaxHighlighter::create_rules() {
   {
     QTextCharFormat single_line_comment_format;
     single_line_comment_format.setForeground(mode_info.comment_color);
+    single_line_comment_format.setFontItalic(true);
     // Avoid to highlight comments in strings,
     // and don't match the --[[ marker.
     rule.pattern = QRegularExpression(
@@ -161,6 +214,7 @@ void LuaSyntaxHighlighter::highlightBlock(const QString& text) {
     }
     QTextCharFormat multi_line_comment_format;
     multi_line_comment_format.setForeground(EditorStyle::get_mode_info().comment_color);
+    multi_line_comment_format.setFontItalic(true);
     setFormat(start_index, comment_length, multi_line_comment_format);
     match = comment_start_pattern.match(text, start_index + comment_length);
     start_index = static_cast<int>(match.capturedStart());

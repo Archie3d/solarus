@@ -31,6 +31,10 @@ const std::map<Mode, ModeInfo> mode_info = {
             QColor(0xEE4D6E),     // Error log text.
             QColor(0xFFE1B6),     // Lua console background when invalid.
             QColor(0xFFBFC2),     // Lua console background when error.
+            QColor(0x3290A8),     // Function/method name.
+            QColor(0x8984AE),     // Operator.
+            QColor(0xDA86F2),     // Number literal.
+            QColor(0x86C5F2),     // "self" keyword.
         },
     },
     {
@@ -48,6 +52,10 @@ const std::map<Mode, ModeInfo> mode_info = {
             QColor(0xe96b72),     // Error log text.
             QColor(0x332C2A),     // Lua console background when invalid.
             QColor(0x3E2731),     // Lua console background when error.
+            QColor(0x86F2C0),     // Function/method name.
+            QColor(0xB0B3CD),     // Operator.
+            QColor(0xDA86F2),     // Number literal.
+            QColor(0x86C5F2),     // "self" keyword.
         },
     },
 };
