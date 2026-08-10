@@ -35,11 +35,16 @@ namespace Solarus {
 /**
  * \brief Lua name of each value of the OpeningMethod enum.
  */
-const std::map<Chest::OpeningMethod, std::string> Chest::opening_method_names = {
-    { OpeningMethod::BY_INTERACTION, "interaction" },
-    { OpeningMethod::BY_INTERACTION_IF_SAVEGAME_VARIABLE, "interaction_if_savegame_variable" },
-    { OpeningMethod::BY_INTERACTION_IF_ITEM, "interaction_if_item" }
+const std::string EnumInfoTraits<Chest::OpeningMethod>::pretty_name = "opening method";
+
+const EnumInfo<Chest::OpeningMethod>::names_type EnumInfoTraits<Chest::OpeningMethod>::names = {
+    { Chest::OpeningMethod::BY_INTERACTION, "interaction" },
+    { Chest::OpeningMethod::BY_INTERACTION_IF_SAVEGAME_VARIABLE, "interaction_if_savegame_variable" },
+    { Chest::OpeningMethod::BY_INTERACTION_IF_ITEM, "interaction_if_item" }
 };
+
+const EnumInfo<Chest::OpeningMethod>::names_type& Chest::opening_method_names =
+    EnumInfoTraits<Chest::OpeningMethod>::names;
 
 /**
  * \brief Creates a new chest with the specified treasure.

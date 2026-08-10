@@ -18,6 +18,7 @@
 #define SOLARUS_CHEST_H
 
 #include "solarus/core/Common.h"
+#include "solarus/core/EnumInfo.h"
 #include "solarus/core/Treasure.h"
 #include "solarus/entities/Entity.h"
 #include <map>
@@ -35,6 +36,7 @@ class Chest: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::CHEST;
+    static constexpr const char module_name[] = "sol.chest";
 
     /**
      * \brief The different possible ways of opening a chest.
@@ -81,7 +83,7 @@ class Chest: public Entity {
     virtual bool notify_action_command_pressed(Hero& hero) override;
     virtual void set_suspended(bool suspended) override;
 
-    static const std::map<OpeningMethod, std::string> opening_method_names;
+    static const EnumInfo<OpeningMethod>::names_type& opening_method_names;
 
   private:
 
@@ -108,6 +110,12 @@ class Chest: public Entity {
     std::string opening_sound_id;       /**< Sound to play when the chest is opening. */
 
     HeroPtr opening_hero;               /**< Hero opening the chest*/
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<Chest::OpeningMethod> {
+  static const std::string pretty_name;
+  static const EnumInfo<Chest::OpeningMethod>::names_type names;
 };
 
 }

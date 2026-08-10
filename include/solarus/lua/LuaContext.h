@@ -1012,20 +1012,6 @@ class LuaContext {
       destination_api_set_starting_location_mode,
       destination_api_is_default,
       destination_api_get_direction,
-      chest_api_is_open,
-      chest_api_set_open,
-      chest_api_get_treasure,
-      chest_api_set_treasure,
-      chest_api_get_opening_method,
-      chest_api_get_opening_condition,
-      chest_api_is_opening_condition_consumed,
-      chest_api_set_opening_method,
-      chest_api_set_opening_condition,
-      chest_api_set_opening_condition_consumed,
-      chest_api_get_cannot_open_sound,
-      chest_api_set_cannot_open_sound,
-      chest_api_get_opening_sound,
-      chest_api_set_opening_sound,
       switch_api_is_activated,
       switch_api_set_activated,
       switch_api_is_locked,
@@ -1349,6 +1335,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_block_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_chest_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
