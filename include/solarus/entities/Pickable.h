@@ -37,6 +37,7 @@ class Pickable: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::PICKABLE;
+    static constexpr const char module_name[] = "sol.pickable";
 
     // creation and destruction
     Pickable(

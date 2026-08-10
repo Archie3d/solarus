@@ -40,7 +40,6 @@
 #include "solarus/entities/Hero.h"
 #include "solarus/entities/Jumper.h"
 #include "solarus/entities/Npc.h"
-#include "solarus/entities/Pickable.h"
 #include "solarus/entities/Sensor.h"
 #include "solarus/entities/Separator.h"
 #include "solarus/entities/ShopTreasure.h"
@@ -343,29 +342,7 @@ void LuaContext::register_entity_module() {
   register_stairs_entity(common_methods, metamethods);
 
   // Pickable.
-  std::vector<luaL_Reg> pickable_methods = {
-      { "has_layer_independent_collisions", entity_api_has_layer_independent_collisions },
-      { "set_layer_independent_collisions", entity_api_set_layer_independent_collisions },
-      { "get_followed_entity", pickable_api_get_followed_entity },
-      { "get_falling_height", pickable_api_get_falling_height },
-      { "get_treasure", pickable_api_get_treasure },
-  };
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    pickable_methods.insert(pickable_methods.end(), {
-      { "get_falling_sound", pickable_api_get_falling_sound },
-      { "set_falling_sound", pickable_api_set_falling_sound },
-      { "get_sinking_sound", pickable_api_get_sinking_sound },
-      { "set_sinking_sound", pickable_api_set_sinking_sound },
-    });
-  }
-
-  pickable_methods.insert(pickable_methods.end(), common_methods.begin(), common_methods.end());
-  register_type(
-      get_entity_internal_type_name(EntityType::PICKABLE),
-      {},
-      pickable_methods,
-      metamethods
-  );
+  register_pickable_entity(common_methods, metamethods);
 
   // Destructible.
   std::vector<luaL_Reg> destructible_methods = {
@@ -4652,174 +4629,6 @@ int LuaContext::shop_treasure_api_get_dialog_id(lua_State* l) {
     ShopTreasure& shop_treasure = *check_shop_treasure(l, 1);
     push_string(l, shop_treasure.get_dialog_id());
     return 1;
-  });
-}
-
-/**
- * \brief Returns whether a value is a userdata of type pickable.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return \c true if the value at this index is a pickable.
- */
-bool LuaContext::is_pickable(lua_State* l, int index) {
-  return is_userdata(l, index, get_entity_internal_type_name(EntityType::PICKABLE));
-}
-
-/**
- * \brief Checks that the userdata at the specified index of the stack is an
- * pickable and returns it.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return The pickable.
- */
-std::shared_ptr<Pickable> LuaContext::check_pickable(lua_State* l, int index) {
-  return std::static_pointer_cast<Pickable>(check_userdata(
-      l, index, get_entity_internal_type_name(EntityType::PICKABLE)
-  ));
-}
-
-/**
- * \brief Pushes an pickable userdata onto the stack.
- * \param l A Lua context.
- * \param pickable A pickable treasure.
- */
-void LuaContext::push_pickable(lua_State* l, Pickable& pickable) {
-  push_userdata(l, pickable);
-}
-
-/**
- * \brief Implementation of pickable:get_followed_entity().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::pickable_api_get_followed_entity(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Pickable& pickable = *check_pickable(l, 1);
-
-    EntityPtr followed_entity = pickable.get_entity_followed();
-
-    if (followed_entity != nullptr) {
-      push_entity(l, *followed_entity);
-    }
-    else {
-      lua_pushnil(l);
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of pickable:get_falling_height().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::pickable_api_get_falling_height(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Pickable& pickable = *check_pickable(l, 1);
-
-    lua_pushinteger(l, pickable.get_falling_height());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of pickable:get_treasure().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::pickable_api_get_treasure(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Pickable& pickable = *check_pickable(l, 1);
-    const Treasure& treasure = pickable.get_treasure();
-
-    push_item(l, treasure.get_item(pickable.get_game().get_equipment()));
-    lua_pushinteger(l, treasure.get_variant());
-    if (!treasure.is_saved()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, treasure.get_savegame_variable());
-    }
-    return 3;
-  });
-}
-
-/**
- * \brief Implementation of pickable:get_falling_sound().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::pickable_api_get_falling_sound(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    const Pickable& pickable = *check_pickable(l, 1);
-    const std::string& sound_id = pickable.get_falling_sound_id();
-
-    if (sound_id.empty()) {
-      lua_pushnil(l);
-    } else {
-      push_string(l, sound_id);
-    }
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of pickable:set_falling_sound().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::pickable_api_set_falling_sound(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    Pickable& pickable = *check_pickable(l, 1);
-    std::string sound_id;
-    if (!lua_isnil(l, 2)) {
-      sound_id = LuaTools::check_string(l, 2);
-    }
-
-    pickable.set_falling_sound_id(sound_id);
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of pickable:get_sinking_sound().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::pickable_api_get_sinking_sound(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    const Pickable& pickable = *check_pickable(l, 1);
-    const std::string& sound_id = pickable.get_sinking_sound_id();
-
-    if (sound_id.empty()) {
-      lua_pushnil(l);
-    } else {
-      push_string(l, sound_id);
-    }
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of pickable:set_sinking_sound().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::pickable_api_set_sinking_sound(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    Pickable& pickable = *check_pickable(l, 1);
-    std::string sound_id;
-    if (!lua_isnil(l, 2)) {
-      sound_id = LuaTools::check_string(l, 2);
-    }
-
-    pickable.set_sinking_sound_id(sound_id);
-    return 0;
   });
 }
 
