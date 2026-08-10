@@ -1051,16 +1051,6 @@ class LuaContext {
       switch_api_is_walkable,
       switch_api_get_subtype,
       switch_api_set_subtype,
-      stream_api_get_direction,
-      stream_api_set_direction,
-      stream_api_get_speed,
-      stream_api_set_speed,
-      stream_api_get_allow_movement,
-      stream_api_set_allow_movement,
-      stream_api_get_allow_attack,
-      stream_api_set_allow_attack,
-      stream_api_get_allow_item,
-      stream_api_set_allow_item,
       door_api_get_savegame_variable,
       door_api_is_open,
       door_api_is_opening,
@@ -1385,6 +1375,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_switch_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_stream_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );

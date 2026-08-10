@@ -35,6 +35,7 @@ class Stream: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::STREAM;
+    static constexpr const char module_name[] = "sol.stream";
 
     Stream(
         const std::string& name,
