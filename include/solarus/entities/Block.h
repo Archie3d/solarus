@@ -33,6 +33,7 @@ class Block: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::BLOCK;
+    static constexpr const char module_name[] = "sol.block";
 
     Block(const std::string& name,
         int layer,

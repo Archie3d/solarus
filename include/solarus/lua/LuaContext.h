@@ -1026,22 +1026,6 @@ class LuaContext {
       chest_api_set_cannot_open_sound,
       chest_api_get_opening_sound,
       chest_api_set_opening_sound,
-      block_api_reset,
-      block_api_is_pushable,
-      block_api_set_pushable,
-      block_api_is_pullable,
-      block_api_set_pullable,
-      block_api_get_max_moves,
-      block_api_set_max_moves,
-      block_api_get_direction,
-      block_api_get_maximum_moves,
-      block_api_set_maximum_moves,
-      block_api_get_moving_sound,
-      block_api_set_moving_sound,
-      block_api_get_falling_sound,
-      block_api_set_falling_sound,
-      block_api_get_sinking_sound,
-      block_api_set_sinking_sound,
       switch_api_is_activated,
       switch_api_set_activated,
       switch_api_is_locked,
@@ -1361,6 +1345,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_stairs_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_block_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
