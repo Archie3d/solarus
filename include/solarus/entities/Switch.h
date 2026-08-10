@@ -40,6 +40,7 @@ class Switch: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::SWITCH;
+    static constexpr const char module_name[] = "sol.switch";
 
     /**
      * Subtypes of switches.
