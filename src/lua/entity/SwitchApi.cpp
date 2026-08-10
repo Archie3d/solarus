@@ -1,0 +1,187 @@
+/*
+ * Copyright (C) 2006-2019 Christopho, Solarus - http://www.solarus-games.org
+ *
+ * Solarus is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Solarus is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+#include "solarus/core/CurrentQuest.h"
+#include "solarus/entities/EntityTypeInfo.h"
+#include "solarus/entities/Switch.h"
+#include "solarus/lua/LuaBind.h"
+#include "solarus/lua/LuaContext.h"
+#include "solarus/lua/LuaTools.h"
+
+namespace Solarus {
+
+/**
+ * \brief Returns whether a value is a userdata of type switch.
+ * \param l A Lua context.
+ * \param index An index in the stack.
+ * \return \c true if the value at this index is a switch.
+ */
+bool LuaContext::is_switch(lua_State* l, int index) {
+  return is_userdata(l, index, get_entity_internal_type_name(EntityType::SWITCH));
+}
+
+/**
+ * \brief Checks that the userdata at the specified index of the stack is a
+ * switch and returns it.
+ * \param l A Lua context.
+ * \param index An index in the stack.
+ * \return The switch.
+ */
+std::shared_ptr<Switch> LuaContext::check_switch(lua_State* l, int index) {
+  return std::static_pointer_cast<Switch>(check_userdata(
+      l, index, get_entity_internal_type_name(EntityType::SWITCH)
+  ));
+}
+
+/**
+ * \brief Pushes a switch userdata onto the stack.
+ * \param l A Lua context.
+ * \param sw A switch.
+ */
+void LuaContext::push_switch(lua_State* l, Switch& sw) {
+  push_userdata(l, sw);
+}
+
+/**
+ * \brief Implementation of switch:is_activated().
+ * \param sw The switch to query.
+ * \return \c true if the switch is activated.
+ */
+static bool is_activated(Switch& sw) {
+  return sw.is_activated();
+}
+
+/**
+ * \brief Implementation of switch:set_activated().
+ * \param sw The switch to update.
+ * \param activated_arg Whether to activate the switch, or nullopt which becomes true.
+ */
+static void set_activated(Switch& sw, std::optional<bool> activated_arg) {
+  sw.set_activated(activated_arg.value_or(true));
+}
+
+/**
+ * \brief Implementation of switch:is_locked().
+ * \param sw The switch to query.
+ * \return \c true if the switch is locked.
+ */
+static bool is_locked(Switch& sw) {
+  return sw.is_locked();
+}
+
+/**
+ * \brief Implementation of switch:set_locked().
+ * \param sw The switch to update.
+ * \param locked_arg Whether to lock the switch, or nullopt which becomes true.
+ */
+static void set_locked(Switch& sw, std::optional<bool> locked_arg) {
+  sw.set_locked(locked_arg.value_or(true));
+}
+
+/**
+ * \brief Implementation of switch:is_walkable().
+ * \param sw The switch to query.
+ * \return \c true if the switch is walkable.
+ */
+static bool is_walkable(Switch& sw) {
+  return sw.is_walkable();
+}
+
+/**
+ * \brief Implementation of switch:get_inactivate_when_leaving().
+ * \param sw The switch to query.
+ * \return \c true if the switch deactivates when the entity leaves it.
+ */
+static bool get_inactivate_when_leaving(Switch& sw) {
+  return sw.is_inactivate_when_leaving();
+}
+
+/**
+ * \brief Implementation of switch:set_inactivate_when_leaving().
+ * \param sw The switch to update.
+ * \param iwl_arg Whether the switch deactivates when left, or nullopt which becomes true.
+ */
+static void set_inactivate_when_leaving(Switch& sw, std::optional<bool> iwl_arg) {
+  sw.set_inactivate_when_leaving(iwl_arg.value_or(true));
+}
+
+/**
+ * \brief Implementation of switch:get_subtype().
+ * \param l The Lua state.
+ * \param sw The switch to query.
+ * \return Number of values to return to Lua.
+ */
+static LuaBind::OnStack get_subtype(lua_State* l, Switch& sw) {
+  for (const auto& pair : Switch::subtype_names) {
+    if (pair.first == sw.get_subtype()) {
+      LuaContext::push_string(l, pair.second);
+      return { 1 };
+    }
+  }
+  lua_pushnil(l);
+  return { 1 };
+}
+
+/**
+ * \brief Implementation of switch:set_subtype().
+ * \param l The Lua state.
+ * \param sw The switch to update.
+ * \return Number of values to return to Lua.
+ */
+static LuaBind::OnStack set_subtype(lua_State* l, Switch& sw) {
+  std::string subtype_name = LuaTools::check_string(l, 2);
+  for (const auto& pair : Switch::subtype_names) {
+    if (pair.second == subtype_name) {
+      sw.set_subtype(pair.first);
+      return { 0 };
+    }
+  }
+  return { 0 };
+}
+
+/**
+ * \brief Registers the switch entity type to Lua.
+ */
+void LuaContext::register_switch_entity(
+    const std::vector<luaL_Reg>& common_methods,
+    const std::vector<luaL_Reg>& metamethods
+) {
+  std::vector<luaL_Reg> switch_methods = {
+      { "is_activated", LUA_TO_C_BIND(is_activated) },
+      { "set_activated", LUA_TO_C_BIND(set_activated) },
+      { "is_locked", LUA_TO_C_BIND(is_locked) },
+      { "set_locked", LUA_TO_C_BIND(set_locked) },
+      { "is_walkable", LUA_TO_C_BIND(is_walkable) },
+  };
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+    switch_methods.insert(switch_methods.end(), {
+        { "get_inactivate_when_leaving", LUA_TO_C_BIND(get_inactivate_when_leaving) },
+        { "set_inactivate_when_leaving", LUA_TO_C_BIND(set_inactivate_when_leaving) },
+        { "get_subtype", LUA_TO_C_BIND(get_subtype) },
+        { "set_subtype", LUA_TO_C_BIND(set_subtype) },
+    });
+  }
+
+  switch_methods.insert(switch_methods.end(), common_methods.begin(), common_methods.end());
+  register_type(
+      get_entity_internal_type_name(EntityType::SWITCH),
+      {},
+      switch_methods,
+      metamethods
+  );
+}
+
+}  // namespace Solarus
