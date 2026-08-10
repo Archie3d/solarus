@@ -1051,10 +1051,6 @@ class LuaContext {
       switch_api_is_walkable,
       switch_api_get_subtype,
       switch_api_set_subtype,
-      stairs_api_get_direction,
-      stairs_api_is_inner,
-      stairs_api_get_subtype,
-      stairs_api_set_subtype,
       shop_treasure_api_get_treasure,
       shop_treasure_api_get_price,
       shop_treasure_api_get_price_font,
@@ -1361,6 +1357,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_door_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_stairs_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );

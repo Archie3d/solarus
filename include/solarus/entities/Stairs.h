@@ -18,6 +18,7 @@
 #define SOLARUS_STAIRS_H
 
 #include "solarus/core/Common.h"
+#include "solarus/core/EnumInfo.h"
 #include "solarus/entities/Entity.h"
 #include <string>
 
@@ -46,6 +47,7 @@ class Stairs: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::STAIRS;
+    static constexpr const char module_name[] = "sol.stairs";
 
     /**
      * \brief Subtypes of stairs.
@@ -101,7 +103,7 @@ class Stairs: public Entity {
     std::string get_path(Way way) const;
     Rectangle get_clipping_rectangle(Way way) const;
 
-    static const std::map<Subtype, std::string> subtype_names;
+    static const EnumInfo<Subtype>::names_type& subtype_names;
 
   private:
 
@@ -109,6 +111,12 @@ class Stairs: public Entity {
 
     Subtype subtype;            /**< subtype of stairs */
 
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<Stairs::Subtype> {
+  static const std::string pretty_name;
+  static const EnumInfo<Stairs::Subtype>::names_type names;
 };
 
 }

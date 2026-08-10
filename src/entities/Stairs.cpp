@@ -30,13 +30,18 @@ namespace Solarus {
 /**
  * \brief Lua name of each value of the Subtype enum.
  */
-const std::map<Stairs::Subtype, std::string> Stairs::subtype_names = {
-  { Subtype::INSIDE_FLOOR, "inside_floor" },
-  { Subtype::SPIRAL_DOWNSTAIRS, "spiral_downstairs" },
-  { Subtype::SPIRAL_UPSTAIRS, "spiral_upstairs" },
-  { Subtype::STRAIGHT_DOWNSTAIRS, "straight_downstairs" },
-  { Subtype::STRAIGHT_UPSTAIRS, "straight_upstairs" },
+const std::string EnumInfoTraits<Stairs::Subtype>::pretty_name = "stair subtype";
+
+const EnumInfo<Stairs::Subtype>::names_type EnumInfoTraits<Stairs::Subtype>::names = {
+  { Stairs::Subtype::INSIDE_FLOOR, "inside_floor" },
+  { Stairs::Subtype::SPIRAL_DOWNSTAIRS, "spiral_downstairs" },
+  { Stairs::Subtype::SPIRAL_UPSTAIRS, "spiral_upstairs" },
+  { Stairs::Subtype::STRAIGHT_DOWNSTAIRS, "straight_downstairs" },
+  { Stairs::Subtype::STRAIGHT_UPSTAIRS, "straight_upstairs" },
 };
+
+const EnumInfo<Stairs::Subtype>::names_type& Stairs::subtype_names =
+    EnumInfoTraits<Stairs::Subtype>::names;
 
 /**
  * \brief Creates a new stairs entity.
