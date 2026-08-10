@@ -1034,24 +1034,6 @@ class LuaContext {
       pickable_api_set_falling_sound,
       pickable_api_get_sinking_sound,
       pickable_api_set_sinking_sound,
-      destructible_api_get_treasure,
-      destructible_api_set_treasure,
-      destructible_api_get_destruction_sound,
-      destructible_api_set_destruction_sound,
-      destructible_api_get_exploding_sound,
-      destructible_api_set_exploding_sound,
-      destructible_api_get_can_be_cut,
-      destructible_api_set_can_be_cut,
-      destructible_api_get_cut_method,
-      destructible_api_set_cut_method,
-      destructible_api_get_can_explode,
-      destructible_api_set_can_explode,
-      destructible_api_get_can_regenerate,
-      destructible_api_set_can_regenerate,
-      destructible_api_get_damage_on_enemies,
-      destructible_api_set_damage_on_enemies,
-      destructible_api_get_modified_ground,
-      destructible_api_cut,
       dynamic_tile_api_get_pattern_id,
       dynamic_tile_api_get_modified_ground,
       dynamic_tile_api_get_tileset,
@@ -1343,6 +1325,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_pickable_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_destructible_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );

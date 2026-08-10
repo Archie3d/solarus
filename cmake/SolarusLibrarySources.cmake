@@ -443,6 +443,7 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/BlockApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/ChestApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/PickableApi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/DestructibleApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/TeletransporterApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/ExportableToLua.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/FileApi.cpp"

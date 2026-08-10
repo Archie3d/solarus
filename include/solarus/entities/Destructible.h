@@ -41,6 +41,7 @@ class Destructible: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::DESTRUCTIBLE;
+    static constexpr const char module_name[] = "sol.destructible";
 
     /**
      * \brief The different possible ways of cutting a destructible with the built-in sword.
