@@ -18,6 +18,7 @@
 #define SOLARUS_DOOR_H
 
 #include "solarus/core/Common.h"
+#include "solarus/core/EnumInfo.h"
 #include "solarus/entities/Entity.h"
 #include <map>
 #include <string>
@@ -46,6 +47,7 @@ class Door: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::DOOR;
+    static constexpr const char module_name[] = "sol.door";
 
     /**
      * \brief The different possible ways of opening a door.
@@ -113,7 +115,7 @@ class Door: public Entity {
     void close();
     void set_open(bool open);
 
-    static const std::map<OpeningMethod, std::string> opening_method_names;
+    static const EnumInfo<OpeningMethod>::names_type& opening_method_names;
 
   private:
 
@@ -157,6 +159,12 @@ class Door: public Entity {
     uint32_t next_hint_sound_date;                /**< If the player has the ability to detect weak walls,
                                                    * indicates when a hint sound is played next time. */
 
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<Door::OpeningMethod> {
+  static const std::string pretty_name;
+  static const EnumInfo<Door::OpeningMethod>::names_type names;
 };
 
 }

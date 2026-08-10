@@ -40,13 +40,18 @@ namespace Solarus {
 /**
  * \brief Lua name of each value of the OpeningMethod enum.
  */
-const std::map<Door::OpeningMethod, std::string> Door::opening_method_names = {
-    { OpeningMethod::NONE, "none" },
-    { OpeningMethod::BY_INTERACTION, "interaction" },
-    { OpeningMethod::BY_INTERACTION_IF_SAVEGAME_VARIABLE, "interaction_if_savegame_variable" },
-    { OpeningMethod::BY_INTERACTION_IF_ITEM, "interaction_if_item" },
-    { OpeningMethod::BY_EXPLOSION, "explosion" }
+const std::string EnumInfoTraits<Door::OpeningMethod>::pretty_name = "opening method";
+
+const EnumInfo<Door::OpeningMethod>::names_type EnumInfoTraits<Door::OpeningMethod>::names = {
+    { Door::OpeningMethod::NONE, "none" },
+    { Door::OpeningMethod::BY_INTERACTION, "interaction" },
+    { Door::OpeningMethod::BY_INTERACTION_IF_SAVEGAME_VARIABLE, "interaction_if_savegame_variable" },
+    { Door::OpeningMethod::BY_INTERACTION_IF_ITEM, "interaction_if_item" },
+    { Door::OpeningMethod::BY_EXPLOSION, "explosion" }
 };
+
+const EnumInfo<Door::OpeningMethod>::names_type& Door::opening_method_names =
+    EnumInfoTraits<Door::OpeningMethod>::names;
 
 /**
  * \brief Creates a door.

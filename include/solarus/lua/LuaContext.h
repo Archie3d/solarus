@@ -1051,28 +1051,6 @@ class LuaContext {
       switch_api_is_walkable,
       switch_api_get_subtype,
       switch_api_set_subtype,
-      door_api_get_savegame_variable,
-      door_api_is_open,
-      door_api_is_opening,
-      door_api_is_closed,
-      door_api_is_closing,
-      door_api_open,
-      door_api_close,
-      door_api_set_open,
-      door_api_get_opening_method,
-      door_api_get_opening_condition,
-      door_api_is_opening_condition_consumed,
-      door_api_set_opening_method,
-      door_api_set_opening_condition,
-      door_api_set_opening_condition_consumed,
-      door_api_get_opening_sound,
-      door_api_set_opening_sound,
-      door_api_get_closing_sound,
-      door_api_set_closing_sound,
-      door_api_get_unlocking_sound,
-      door_api_set_unlocking_sound,
-      door_api_get_cannot_open_sound,
-      door_api_set_cannot_open_sound,
       stairs_api_get_direction,
       stairs_api_is_inner,
       stairs_api_get_subtype,
@@ -1379,6 +1357,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_stream_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_door_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
