@@ -37,6 +37,8 @@ class CustomState: public HeroState {
 
   public:
 
+    static constexpr const char module_name[] = "sol.state";
+
     CustomState(LuaContext& lua_context, const std::string& description);
     const std::string& get_lua_type_name() const override;
 

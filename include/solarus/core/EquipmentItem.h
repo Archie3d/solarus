@@ -42,6 +42,8 @@ class EquipmentItem: public ExportableToLua {
 
   public:
 
+    static constexpr const char module_name[] = "sol.item";
+
     explicit EquipmentItem(Equipment& equipment);
 
     Equipment& get_equipment();

@@ -50,6 +50,7 @@ class Hero: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::HERO;
+    static constexpr const char module_name[] = "sol.hero";
 
     /**
      * \name Creation and destruction.
