@@ -613,34 +613,6 @@ class LuaContext {
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
 
-      // Video API.
-      video_api_get_window_title,
-      video_api_set_window_title,
-      video_api_get_mode,
-      video_api_set_mode,
-      video_api_switch_mode,
-      video_api_is_mode_supported,
-      video_api_get_modes,
-      video_api_is_fullscreen,
-      video_api_set_fullscreen,
-      video_api_is_cursor_visible,
-      video_api_set_cursor_visible,
-      video_api_get_quest_size,
-      video_api_get_window_size,
-      video_api_set_window_size,
-      video_api_reset_window_size,
-      video_api_get_shader,
-      video_api_set_shader,
-      video_api_set_geometry_mode,
-
-      // Joypad API.
-      joypad_api_get_axis,
-      joypad_api_is_button_pressed,
-      joypad_api_get_name,
-      joypad_api_rumble,
-      joypad_api_has_rumble,
-      joypad_api_is_attached,
-
       // Input API.
       input_api_is_joypad_enabled,
       input_api_set_joypad_enabled,
