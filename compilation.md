@@ -55,7 +55,7 @@ The following libraries are required to compile and execute Solarus:
 - Vorbisfile
 - Ogg
 - Modplug (0.8.8.4 or greater)
-- Lua 5.1 or LuaJIT 2.0 (LuaJIT is recommended)
+- Lua 5.1 or LuaJIT 2.1 (LuaJIT is recommended)
 - Physfs
 
 Note that another library is directly embedded in the source code: `snes_spc`,
@@ -71,12 +71,10 @@ performance.
 However, if you want to use vanilla Lua rather than LuaJIT, set the CMake
 variable `SOLARUS_USE_LUAJIT` to `OFF` at the configuration step.
 
-#### About ModPlug
-
-We maintain a fork of libmodplug 0.8.8.4 here:
-https://gitlab.com/solarus-games/libmodplug
-Previous versions of libmodplug cause compilation problems as well as issues
-like `.it` files that do not correctly loop.
+If you are building LuaJIT by yourself, you may need to set `LJ_MAX_HBITS` to
+a value of `26` (this is the default value for 64-bit platforms) to have
+enough slots in Lua registry table and avoid table overflows while running
+Solarus Games.
 
 #### About OpenGL ES
 
