@@ -39,6 +39,7 @@ class CarriedObject: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::CARRIED_OBJECT;
+    static constexpr const char module_name[] = "sol.carried_object";
 
     /**
      * Indicates what to do with a carried object.

@@ -1042,21 +1042,6 @@ class LuaContext {
       dynamic_tile_api_set_flip_x,
       dynamic_tile_api_get_flip_y,
       dynamic_tile_api_set_flip_y,
-      carried_object_api_get_carrier,
-      carried_object_api_get_destruction_sound,
-      carried_object_api_set_destruction_sound,
-      carried_object_api_get_throwing_sound,
-      carried_object_api_set_throwing_sound,
-      carried_object_api_get_falling_sound,
-      carried_object_api_set_falling_sound,
-      carried_object_api_get_sinking_sound,
-      carried_object_api_set_sinking_sound,
-      carried_object_api_get_exploding_sound,
-      carried_object_api_set_exploding_sound,
-      carried_object_api_get_damage_on_enemies,
-      carried_object_api_set_damage_on_enemies,
-      carried_object_api_get_object_height,
-      carried_object_api_set_object_height,
       enemy_api_get_breed,
       enemy_api_get_life,
       enemy_api_set_life,
@@ -1329,6 +1314,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_destructible_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_carried_object_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
