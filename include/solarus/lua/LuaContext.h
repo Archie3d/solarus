@@ -897,22 +897,6 @@ class LuaContext {
       entity_api_get_properties,
       entity_api_set_properties,
 
-      custom_entity_api_get_model,
-      custom_entity_api_get_direction,
-      custom_entity_api_set_direction,
-      custom_entity_api_is_tiled,
-      custom_entity_api_set_tiled,
-      custom_entity_api_set_traversable_by,
-      custom_entity_api_set_can_traverse,
-      custom_entity_api_can_traverse_ground,
-      custom_entity_api_set_can_traverse_ground,
-      custom_entity_api_add_collision_test,
-      custom_entity_api_clear_collision_tests,
-      custom_entity_api_get_modified_ground,
-      custom_entity_api_set_modified_ground,
-      custom_entity_api_get_follow_streams,
-      custom_entity_api_set_follow_streams,
-
       // State API.
       state_api_create,
       state_api_get_description,
@@ -1129,6 +1113,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_enemy_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_custom_entity_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );

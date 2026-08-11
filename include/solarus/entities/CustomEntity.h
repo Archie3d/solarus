@@ -40,6 +40,9 @@ class SOLARUS_API CustomEntity: public Entity {
 
     static constexpr EntityType ThisType = EntityType::CUSTOM;
 
+    // static information
+    static constexpr const char module_name[] = "sol.custom_entity";
+
     CustomEntity(
         Game& game,
         const std::string& name,
