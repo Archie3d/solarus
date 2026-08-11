@@ -16,8 +16,10 @@
  */
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/QuestFiles.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
+#include <optional>
 #include <vector>
 
 namespace Solarus {
@@ -54,162 +56,133 @@ void LuaContext::push_dialog(lua_State* l, const Dialog& dialog) {
 }
 
 /**
- * \brief Initializes the language features provided to Lua.
- */
-void LuaContext::register_language_module() {
-
-  const std::vector<luaL_Reg> functions = {
-      { "get_language", language_api_get_language },
-      { "set_language", language_api_set_language },
-      { "get_language_name", language_api_get_language_name },
-      { "get_languages", language_api_get_languages },
-      { "get_string", language_api_get_string },
-      { "get_dialog", language_api_get_dialog }
-  };
-
-  register_functions(language_module_name, functions);
-}
-
-/**
  * \brief Implementation of sol.language.get_language().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The current language code, or an empty optional if no language
+ * is set.
  */
-int LuaContext::language_api_get_language(lua_State* l) {
+static std::optional<std::string> get_language() {
 
-  return state_boundary_handle(l, [&] {
-    const std::string& language = CurrentQuest::get_language();
-
-    if (language.empty()) {  // Return nil if no language is set.
-      lua_pushnil(l);
-    }
-    else  {  // Return the language code.
-      push_string(l, language);
-    }
-    return 1;
-  });
+  const std::string& language = CurrentQuest::get_language();
+  if (language.empty()) {
+    return std::nullopt;
+  }
+  return language;
 }
 
 /**
  * \brief Implementation of sol.language.set_language().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param language_code Code of the language to set.
  */
-int LuaContext::language_api_set_language(lua_State* l) {
+static void set_language(lua_State* l, const std::string& language_code) {
 
-  return state_boundary_handle(l, [&] {
-    const std::string& language_code = LuaTools::check_string(l, 1);
-
-    if (!CurrentQuest::has_language(language_code)) {
-      LuaTools::arg_error(l, 1, std::string("No such language: '") + language_code + "'");
-    }
-    CurrentQuest::set_language(language_code);
-
-    return 0;
-  });
+  if (!CurrentQuest::has_language(language_code)) {
+    LuaTools::arg_error(l, 1, std::string("No such language: '") + language_code + "'");
+  }
+  CurrentQuest::set_language(language_code);
 }
 
 /**
  * \brief Implementation of sol.language.get_language_name().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param language_code_arg Code of the language to get the name of, or
+ * an empty optional to use the current language.
+ * \return The human-readable name of the language.
  */
-int LuaContext::language_api_get_language_name(lua_State* l) {
+static std::string get_language_name(lua_State* l, const std::optional<std::string>& language_code_arg) {
 
-  return state_boundary_handle(l, [&] {
-    std::string language_code;
-    if (lua_gettop(l) >= 1) {
-      language_code = LuaTools::check_string(l, 1);
-      if (!CurrentQuest::has_language(language_code)) {
-        LuaTools::arg_error(l, 1, std::string("No such language: '") + language_code + "'");
-      }
+  std::string language_code;
+  if (language_code_arg.has_value()) {
+    language_code = language_code_arg.value();
+    if (!CurrentQuest::has_language(language_code)) {
+      LuaTools::arg_error(l, 1, std::string("No such language: '") + language_code + "'");
     }
-    else {
-      language_code = CurrentQuest::get_language();
-      if (language_code.empty()) {
-        LuaTools::error(l, "No language is set");
-      }
+  }
+  else {
+    language_code = CurrentQuest::get_language();
+    if (language_code.empty()) {
+      LuaTools::error(l, "No language is set");
     }
+  }
 
-    const std::string& name = CurrentQuest::get_language_name(language_code);
-    push_string(l, name);
-
-    return 1;
-  });
+  return CurrentQuest::get_language_name(language_code);
 }
 
 /**
  * \brief Implementation of sol.language.get_languages().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \return The list of all language codes of the quest.
  */
-int LuaContext::language_api_get_languages(lua_State* l) {
+static std::vector<std::string> get_languages() {
 
-  return state_boundary_handle(l, [&] {
-    const std::map<std::string, std::string>& languages =
-        CurrentQuest::get_resources(ResourceType::LANGUAGE);
+  const std::map<std::string, std::string>& languages =
+      CurrentQuest::get_resources(ResourceType::LANGUAGE);
 
-    lua_newtable(l);
-    int i = 1;
-    for (const auto& kvp: languages) {
-      const std::string& language_code = kvp.first;
-      push_string(l, language_code);
-      lua_rawseti(l, -2, i);
-      ++i;
-    }
-
-    return 1;
-  });
+  std::vector<std::string> language_codes;
+  language_codes.reserve(languages.size());
+  for (const auto& kvp: languages) {
+    language_codes.push_back(kvp.first);
+  }
+  return language_codes;
 }
 
 /**
  * \brief Implementation of sol.language.get_string().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param key Key of the string to get.
+ * \return The value of this string in the current language, or an empty
+ * optional if there is no such string.
  */
-int LuaContext::language_api_get_string(lua_State* l) {
+static std::optional<std::string> get_string(lua_State* l, const std::string& key) {
 
-  return state_boundary_handle(l, [&] {
-    const std::string& key = LuaTools::check_string(l, 1);
+  const std::string& language = CurrentQuest::get_language();
+  if (language.empty()) {
+    LuaTools::error(l, "No language was set");
+  }
 
-    const std::string& language = CurrentQuest::get_language();
-    if (language.empty()) {
-      LuaTools::error(l, "No language was set");
-    }
-
-    if (!CurrentQuest::string_exists(key)) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, CurrentQuest::get_string(key));
-    }
-    return 1;
-  });
+  if (!CurrentQuest::string_exists(key)) {
+    return std::nullopt;
+  }
+  return CurrentQuest::get_string(key);
 }
 
 /**
  * \brief Implementation of sol.language.get_dialog().
  * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param dialog_id Id of the dialog to get.
+ * \return 1 OnStack value: the dialog table, or nil if there is no such
+ * dialog.
  */
-int LuaContext::language_api_get_dialog(lua_State* l) {
+static LuaBind::OnStack get_dialog(lua_State* l, const std::string& dialog_id) {
 
-  return state_boundary_handle(l, [&] {
-    const std::string& dialog_id = LuaTools::check_string(l, 1);
+  const std::string& language = CurrentQuest::get_language();
+  if (language.empty()) {
+    LuaTools::error(l, "No language was set");
+  }
 
-    const std::string& language = CurrentQuest::get_language();
-    if (language.empty()) {
-      LuaTools::error(l, "No language was set");
-    }
+  if (!CurrentQuest::dialog_exists(dialog_id)) {
+    lua_pushnil(l);
+  }
+  else {
+    LuaContext::push_dialog(l, CurrentQuest::get_dialog(dialog_id));
+  }
+  return { 1 };
+}
 
-    if (!CurrentQuest::dialog_exists(dialog_id)) {
-      lua_pushnil(l);
-    }
-    else {
-      push_dialog(l, CurrentQuest::get_dialog(dialog_id));
-    }
-    return 1;
-  });
+/**
+ * \brief Initializes the language features provided to Lua.
+ */
+void LuaContext::register_language_module() {
+
+  const std::vector<luaL_Reg> functions = {
+      { "get_language", LUA_TO_C_BIND(get_language) },
+      { "set_language", LUA_TO_C_BIND(set_language) },
+      { "get_language_name", LUA_TO_C_BIND(get_language_name) },
+      { "get_languages", LUA_TO_C_BIND(get_languages) },
+      { "get_string", LUA_TO_C_BIND(get_string) },
+      { "get_dialog", LUA_TO_C_BIND(get_dialog) }
+  };
+
+  register_functions(language_module_name, functions);
 }
 
 }

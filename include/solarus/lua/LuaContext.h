@@ -633,14 +633,6 @@ class LuaContext {
       input_api_get_joypad_deadzone,
       input_api_set_joypad_deadzone,
 
-      // Language API.
-      language_api_get_language,
-      language_api_set_language,
-      language_api_get_language_name,
-      language_api_get_languages,
-      language_api_get_string,
-      language_api_get_dialog,
-
       // Surface API.
       surface_api_create,
       surface_api_load,
