@@ -17,6 +17,7 @@
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/entities/Destination.h"
 #include "solarus/entities/EntityTypeInfo.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 
@@ -56,77 +57,54 @@ void LuaContext::push_destination(lua_State* l, Destination& destination) {
 
 /**
  * \brief Implementation of destination:get_starting_location_mode().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param destination The destination to query.
+ * \return The starting location mode of this destination.
  */
-int LuaContext::destination_api_get_starting_location_mode(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Destination& destination = *check_destination(l, 1);
-
-    StartingLocationMode mode = destination.get_starting_location_mode();
-
-    push_string(l, enum_to_name(mode));
-    return 1;
-  });
+static StartingLocationMode get_starting_location_mode(Destination& destination) {
+  return destination.get_starting_location_mode();
 }
 
 /**
  * \brief Implementation of destination:set_starting_location_mode().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param destination The destination to update.
  */
-int LuaContext::destination_api_set_starting_location_mode(lua_State* l) {
+static void set_starting_location_mode(lua_State* l, Destination& destination) {
 
-  return state_boundary_handle(l, [&] {
-    Destination& destination = *check_destination(l, 1);
-    StartingLocationMode mode = StartingLocationMode::WHEN_WORLD_CHANGES;
+  StartingLocationMode mode = StartingLocationMode::WHEN_WORLD_CHANGES;
 
-    if (lua_gettop(l) == 1) {
-      LuaTools::type_error(l, 2, "string or nil");
-    }
-    if (!lua_isnil(l, 2)) {
-      mode = LuaTools::check_enum<StartingLocationMode>(l, 2);
-    }
+  if (lua_gettop(l) == 1) {
+    LuaTools::type_error(l, 2, "string or nil");
+  }
+  if (!lua_isnil(l, 2)) {
+    mode = LuaTools::check_enum<StartingLocationMode>(l, 2);
+  }
 
-    destination.set_starting_location_mode(mode);
-    return 0;
-  });
+  destination.set_starting_location_mode(mode);
 }
 
 /**
  * \brief Implementation of destination:is_default().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param destination The destination to query.
+ * \return \c true if this is the default destination of the map.
  */
-int LuaContext::destination_api_is_default(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Destination& destination = *check_destination(l, 1);
-
-    lua_pushboolean(l, destination.is_default());
-    return 1;
-  });
+static bool is_default(Destination& destination) {
+  return destination.is_default();
 }
 
 /**
  * \brief Implementation of destination:get_direction().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param destination The destination to query.
+ * \return The initial direction of the hero on this destination, or
+ * nullopt if none is set.
  */
-int LuaContext::destination_api_get_direction(lua_State* l) {
+static std::optional<int> get_direction(Destination& destination) {
 
-  return state_boundary_handle(l, [&] {
-    const Destination& destination = *check_destination(l, 1);
-
-    const int direction = destination.get_direction();
-    if (direction == -1) {
-      lua_pushnil(l);
-    } else {
-      lua_pushinteger(l, direction);
-    }
-    return 1;
-  });
+  const int direction = destination.get_direction();
+  if (direction == -1) {
+    return std::nullopt;
+  }
+  return direction;
 }
 
 /**
@@ -137,13 +115,13 @@ void LuaContext::register_destination_entity(
     const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> destination_methods = {
-      { "get_starting_location_mode", destination_api_get_starting_location_mode },
-      { "set_starting_location_mode", destination_api_set_starting_location_mode },
+      { "get_starting_location_mode", LUA_TO_C_BIND(get_starting_location_mode) },
+      { "set_starting_location_mode", LUA_TO_C_BIND(set_starting_location_mode) },
   };
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     destination_methods.insert(destination_methods.end(), {
-      { "is_default", destination_api_is_default },
-      { "get_direction", destination_api_get_direction},
+      { "is_default", LUA_TO_C_BIND(is_default) },
+      { "get_direction", LUA_TO_C_BIND(get_direction)},
     });
   }
 

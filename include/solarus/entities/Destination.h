@@ -33,6 +33,9 @@ class Destination: public Entity {
 
     static constexpr EntityType ThisType = EntityType::DESTINATION;
 
+    // static information
+    static constexpr const char module_name[] = "sol.destination";
+
     Destination(
         const std::string& name,
         int layer,

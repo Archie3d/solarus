@@ -897,10 +897,6 @@ class LuaContext {
       entity_api_get_properties,
       entity_api_set_properties,
 
-      destination_api_get_starting_location_mode,
-      destination_api_set_starting_location_mode,
-      destination_api_is_default,
-      destination_api_get_direction,
       switch_api_is_activated,
       switch_api_set_activated,
       switch_api_is_locked,
