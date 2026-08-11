@@ -166,7 +166,7 @@ teletransporter{
   y = 128,
   width = 80,
   height = 16,
-  destination_map = "bugs/1565_hole_axis_missing/map_2",
+  destination_map = "bugs/1566_hole_axis_missing/map_2",
   destination = "_same",
 }
 
@@ -176,7 +176,7 @@ teletransporter{
   y = 144,
   width = 16,
   height = 16,
-  destination_map = "bugs/1565_hole_axis_missing/map_2",
+  destination_map = "bugs/1566_hole_axis_missing/map_2",
   destination = "_same",
 }
 
@@ -186,7 +186,7 @@ teletransporter{
   y = 144,
   width = 16,
   height = 80,
-  destination_map = "bugs/1565_hole_axis_missing/map_2",
+  destination_map = "bugs/1566_hole_axis_missing/map_2",
   destination = "_same",
 }
 
@@ -196,7 +196,7 @@ teletransporter{
   y = 144,
   width = 16,
   height = 80,
-  destination_map = "bugs/1565_hole_axis_missing/map_2",
+  destination_map = "bugs/1566_hole_axis_missing/map_2",
   destination = "_same",
 }
 
@@ -206,7 +206,7 @@ teletransporter{
   y = 176,
   width = 16,
   height = 16,
-  destination_map = "bugs/1565_hole_axis_missing/map_2",
+  destination_map = "bugs/1566_hole_axis_missing/map_2",
   destination = "_same",
 }
 
@@ -216,7 +216,7 @@ teletransporter{
   y = 176,
   width = 16,
   height = 16,
-  destination_map = "bugs/1565_hole_axis_missing/map_2",
+  destination_map = "bugs/1566_hole_axis_missing/map_2",
   destination = "_same",
 }
 
