@@ -42,6 +42,7 @@ class ShopTreasure: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::SHOP_TREASURE;
+    static constexpr const char module_name[] = "sol.shop_treasure";
 
     ShopTreasure(
         const std::string& name,

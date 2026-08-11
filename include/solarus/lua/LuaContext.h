@@ -1021,12 +1021,6 @@ class LuaContext {
       switch_api_is_walkable,
       switch_api_get_subtype,
       switch_api_set_subtype,
-      shop_treasure_api_get_treasure,
-      shop_treasure_api_get_price,
-      shop_treasure_api_get_price_font,
-      shop_treasure_api_get_dialog_id,
-      shop_treasure_api_get_cannot_buy_sound,
-      shop_treasure_api_set_cannot_buy_sound,
       pickable_api_get_followed_entity,
       pickable_api_get_falling_height,
       pickable_api_get_treasure,
@@ -1314,6 +1308,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_dynamic_tile_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_shop_treasure_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
