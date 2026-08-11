@@ -448,6 +448,7 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/DynamicTileApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/ShopTreasureApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/TeletransporterApi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/EnemyApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/ExportableToLua.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/FileApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/GameApi.cpp"

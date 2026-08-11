@@ -17,6 +17,8 @@
 #ifndef SOLARUS_ENEMY_ATTACK_H
 #define SOLARUS_ENEMY_ATTACK_H
 
+#include "solarus/core/EnumInfo.h"
+
 namespace Solarus {
 
 /**
@@ -31,6 +33,13 @@ enum class EnemyAttack {
   BOOMERANG,   /**< hit by the boomerang */
   FIRE,        /**< burned by fire */
   SCRIPT       /**< a script decided to hurt the enemy */
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<EnemyAttack> {
+  static const std::string pretty_name;
+
+  static const EnumInfo<EnemyAttack>::names_type names;
 };
 
 }

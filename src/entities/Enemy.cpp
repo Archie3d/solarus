@@ -66,6 +66,18 @@ const std::map<Enemy::ObstacleBehavior, std::string> Enemy::obstacle_behavior_na
     { ObstacleBehavior::SWIMMING, "swimming" }
 };
 
+const std::string EnumInfoTraits<EnemyAttack>::pretty_name = "attack";
+
+const EnumInfo<EnemyAttack>::names_type EnumInfoTraits<EnemyAttack>::names = Enemy::attack_names;
+
+const std::string EnumInfoTraits<Enemy::HurtStyle>::pretty_name = "hurt style";
+
+const EnumInfo<Enemy::HurtStyle>::names_type EnumInfoTraits<Enemy::HurtStyle>::names = Enemy::hurt_style_names;
+
+const std::string EnumInfoTraits<Enemy::ObstacleBehavior>::pretty_name = "obstacle behavior";
+
+const EnumInfo<Enemy::ObstacleBehavior>::names_type EnumInfoTraits<Enemy::ObstacleBehavior>::names = Enemy::obstacle_behavior_names;
+
 /**
  * \brief Creates an enemy.
  * \param game The game.

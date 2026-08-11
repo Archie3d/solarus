@@ -18,6 +18,7 @@
 #define SOLARUS_ENEMY_H
 
 #include "solarus/core/Common.h"
+#include "solarus/core/EnumInfo.h"
 #include "solarus/core/Treasure.h"
 #include "solarus/entities/EnemyAttack.h"
 #include "solarus/entities/EnemyReaction.h"
@@ -50,6 +51,9 @@ class Enemy: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::ENEMY;
+
+    // static information
+    static constexpr const char module_name[] = "sol.enemy";
 
     /**
      * \brief Defines the style of sounds and animations played when an enemy
@@ -283,6 +287,20 @@ class Enemy: public Entity {
     int nb_explosions;                 /**< number of explosions already played */
     uint32_t next_explosion_date;      /**< date of the next explosion */
 
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<Enemy::HurtStyle> {
+  static const std::string pretty_name;
+
+  static const EnumInfo<Enemy::HurtStyle>::names_type names;
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<Enemy::ObstacleBehavior> {
+  static const std::string pretty_name;
+
+  static const EnumInfo<Enemy::ObstacleBehavior>::names_type names;
 };
 
 }
