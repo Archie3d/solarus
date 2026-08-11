@@ -135,8 +135,8 @@ void LuaContext::register_pickable_entity(
     const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> pickable_methods = {
-      { "has_layer_independent_collisions", entity_api_has_layer_independent_collisions },
-      { "set_layer_independent_collisions", entity_api_set_layer_independent_collisions },
+      { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
+      { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
       { "get_followed_entity", LUA_TO_C_BIND(get_followed_entity) },
       { "get_falling_height", LUA_TO_C_BIND(get_falling_height) },
       { "get_treasure", LUA_TO_C_BIND(get_treasure) },

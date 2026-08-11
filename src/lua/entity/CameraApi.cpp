@@ -230,7 +230,7 @@ void LuaContext::register_camera_entity(
   std::vector<luaL_Reg> camera_methods = {
       { "get_position_on_screen", LUA_TO_C_BIND(get_position_on_screen) },
       { "set_position_on_screen", LUA_TO_C_BIND(set_position_on_screen) },
-      { "get_state", entity_api_get_state },
+      { "get_state", LUA_TO_C_BIND(entity_api_get_state) },
       { "start_tracking", LUA_TO_C_BIND(start_tracking) },
       { "start_manual", LUA_TO_C_BIND(start_manual) },
       { "get_position_to_track", LUA_TO_C_BIND(get_position_to_track) },
@@ -246,7 +246,7 @@ void LuaContext::register_camera_entity(
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     camera_methods.insert(camera_methods.end(), {
         // Available to all entities since 1.6.
-        { "set_size", entity_api_set_size },
+        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
     });
   }
 

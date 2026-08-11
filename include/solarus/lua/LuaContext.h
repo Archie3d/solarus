@@ -329,6 +329,25 @@ class LuaContext {
     bool create_map_entity_from_data(Map& map, const EntityData& entity_data);
     void create_map_entity_from_data_to_lua(Map& map, const EntityData& entity_data);
 
+    // Entity API methods shared by several entity types
+    // (used from more than one src/lua/entity/*Api.cpp file).
+    static void entity_api_set_size(lua_State* current_l, Entity& entity, int width, int height);
+    static void entity_api_set_origin(Entity& entity, int x, int y);
+    static SpritePtr entity_api_create_sprite(
+        lua_State* current_l,
+        Entity& entity,
+        const std::string& animation_set_id,
+        std::optional<std::string> sprite_name_arg
+    );
+    static void entity_api_remove_sprite(lua_State* current_l, Entity& entity);
+    static bool entity_api_is_drawn_in_y_order(Entity& entity);
+    static void entity_api_set_drawn_in_y_order(Entity& entity, std::optional<bool> y_order_arg);
+    static bool entity_api_has_layer_independent_collisions(Entity& entity);
+    static void entity_api_set_layer_independent_collisions(Entity& entity, std::optional<bool> independent_arg);
+    static int entity_api_get_weight(Entity& entity);
+    static void entity_api_set_weight(Entity& entity, int weight);
+    static LuaBind::OnStack entity_api_get_state(lua_State* current_l, Entity& entity);
+
     void do_entity_draw_override_function(
         const ScopedLuaRef& draw_override,
         Entity& entity,
@@ -834,68 +853,6 @@ class LuaContext {
       item_api_get_max_amount,
       item_api_set_max_amount,
       item_api_set_finished,
-
-      // Map entity API.
-      entity_api_get_type,
-      entity_api_get_map,
-      entity_api_get_game,
-      entity_api_get_name,
-      entity_api_set_name,
-      entity_api_exists,
-      entity_api_remove,
-      entity_api_is_enabled,
-      entity_api_set_enabled,
-      entity_api_get_size,
-      entity_api_set_size,
-      entity_api_get_origin,
-      entity_api_set_origin,
-      entity_api_get_position,
-      entity_api_set_position,
-      entity_api_get_center_position,
-      entity_api_get_facing_position,
-      entity_api_get_facing_entity,
-      entity_api_get_ground_position,
-      entity_api_get_ground_below,
-      entity_api_get_bounding_box,
-      entity_api_get_max_bounding_box,
-      entity_api_get_layer,
-      entity_api_set_layer,
-      entity_api_overlaps,
-      entity_api_get_distance,
-      entity_api_get_angle,
-      entity_api_get_direction4_to,
-      entity_api_get_direction8_to,
-      entity_api_bring_to_front,
-      entity_api_bring_to_back,
-      entity_api_is_drawn_in_y_order,
-      entity_api_set_drawn_in_y_order,
-      entity_api_snap_to_grid,
-      entity_api_get_sprite,
-      entity_api_get_sprites,
-      entity_api_create_sprite,
-      entity_api_remove_sprite,
-      entity_api_bring_sprite_to_front,
-      entity_api_bring_sprite_to_back,
-      entity_api_is_visible,
-      entity_api_set_visible,
-      entity_api_get_draw_override,
-      entity_api_set_draw_override,
-      entity_api_get_weight,
-      entity_api_set_weight,
-      entity_api_get_controlling_stream,
-      entity_api_get_movement,
-      entity_api_stop_movement,
-      entity_api_has_layer_independent_collisions,
-      entity_api_set_layer_independent_collisions,
-      entity_api_test_obstacles,
-      entity_api_get_optimization_distance,
-      entity_api_set_optimization_distance,
-      entity_api_is_in_same_region,
-      entity_api_get_state,
-      entity_api_get_property,
-      entity_api_set_property,
-      entity_api_get_properties,
-      entity_api_set_properties,
 
       // State API.
       state_api_create,

@@ -1318,7 +1318,7 @@ void LuaContext::register_hero_entity(
       { "start_hookshot", LUA_TO_C_BIND(start_hookshot) },
       { "start_running", LUA_TO_C_BIND(start_running) },
       { "start_hurt", LUA_TO_C_BIND(start_hurt) },
-      { "get_state", entity_api_get_state },
+      { "get_state", LUA_TO_C_BIND(entity_api_get_state) },
       { "get_state_object", LUA_TO_C_BIND(get_state_object) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {

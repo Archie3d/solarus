@@ -18,6 +18,7 @@
 #include "solarus/entities/CustomEntity.h"
 #include "solarus/entities/EntityTypeInfo.h"
 #include "solarus/entities/GroundInfo.h"
+#include "solarus/graphics/Sprite.h"
 #include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
@@ -305,8 +306,8 @@ void LuaContext::register_custom_entity_entity(
 ) {
   std::vector<luaL_Reg> custom_entity_methods = {
       { "get_model", LUA_TO_C_BIND(get_model) },
-      { "set_size", entity_api_set_size },
-      { "set_origin", entity_api_set_origin },
+      { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+      { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
       { "get_direction", LUA_TO_C_BIND(get_direction) },
       { "set_direction", LUA_TO_C_BIND(set_direction) },
       { "set_traversable_by", LUA_TO_C_BIND(set_traversable_by) },
@@ -315,20 +316,20 @@ void LuaContext::register_custom_entity_entity(
       { "set_can_traverse_ground", LUA_TO_C_BIND(set_can_traverse_ground) },
       { "add_collision_test", LUA_TO_C_BIND(add_collision_test) },
       { "clear_collision_tests", LUA_TO_C_BIND(clear_collision_tests) },
-      { "has_layer_independent_collisions", entity_api_has_layer_independent_collisions },
-      { "set_layer_independent_collisions", entity_api_set_layer_independent_collisions },
+      { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
+      { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
       { "get_modified_ground", LUA_TO_C_BIND(get_modified_ground) },
       { "set_modified_ground", LUA_TO_C_BIND(set_modified_ground) },
   };
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     // Available to all entities since 1.6.
     custom_entity_methods.insert(custom_entity_methods.end(), {
-        { "set_size", entity_api_set_size },
-        { "set_origin", entity_api_set_origin },
-        { "is_drawn_in_y_order", entity_api_is_drawn_in_y_order },
-        { "set_drawn_in_y_order", entity_api_set_drawn_in_y_order },
-        { "create_sprite", entity_api_create_sprite },
-        { "remove_sprite", entity_api_remove_sprite },
+        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+        { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
+        { "is_drawn_in_y_order", LUA_TO_C_BIND(entity_api_is_drawn_in_y_order) },
+        { "set_drawn_in_y_order", LUA_TO_C_BIND(entity_api_set_drawn_in_y_order) },
+        { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
+        { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {

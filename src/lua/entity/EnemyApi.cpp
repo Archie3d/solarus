@@ -740,8 +740,8 @@ void LuaContext::register_enemy_entity(
       { "set_invincible_sprite", LUA_TO_C_BIND(set_invincible_sprite) },
       { "set_no_attack_consequences", LUA_TO_C_BIND(set_no_attack_consequences) },
       { "set_no_attack_consequences_sprite", LUA_TO_C_BIND(set_no_attack_consequences_sprite) },
-      { "has_layer_independent_collisions", entity_api_has_layer_independent_collisions },
-      { "set_layer_independent_collisions", entity_api_set_layer_independent_collisions },
+      { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
+      { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
       { "get_treasure", LUA_TO_C_BIND(get_treasure) },
       { "set_treasure", LUA_TO_C_BIND(set_treasure) },
       { "is_traversable", LUA_TO_C_BIND(is_traversable) },
@@ -758,10 +758,10 @@ void LuaContext::register_enemy_entity(
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     enemy_methods.insert(enemy_methods.end(), {
         // Available to all entities since 1.6.
-        { "set_size", entity_api_set_size },
-        { "set_origin", entity_api_set_origin },
-        { "create_sprite", entity_api_create_sprite },
-        { "remove_sprite", entity_api_remove_sprite },
+        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+        { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
+        { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
+        { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {

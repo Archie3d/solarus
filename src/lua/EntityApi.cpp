@@ -52,6 +52,7 @@
 #include "solarus/hero/CustomState.h"
 #include "solarus/hero/HeroSprites.h"
 #include "solarus/lua/ExportableToLuaPtr.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include "solarus/movements/Movement.h"
@@ -93,158 +94,6 @@ const std::set<std::string>& get_entity_internal_type_names_set() {
   return result;
 }
 
-}
-
-/**
- * \brief Initializes the map entity features provided to Lua.
- */
-void LuaContext::register_entity_module() {
-
-  // Methods common to all entity types.
-  std::vector<luaL_Reg> common_methods = {
-      { "get_type", entity_api_get_type },
-      { "get_map", entity_api_get_map },
-      { "get_game", entity_api_get_game },
-      { "get_name", entity_api_get_name },
-      { "exists", entity_api_exists },
-      { "remove", entity_api_remove },
-      { "is_enabled", entity_api_is_enabled },
-      { "set_enabled", entity_api_set_enabled },
-      { "get_size", entity_api_get_size },
-      { "get_origin", entity_api_get_origin },
-      { "get_position", entity_api_get_position },
-      { "set_position", entity_api_set_position },
-      { "get_center_position", entity_api_get_center_position },
-      { "get_facing_position", entity_api_get_facing_position },
-      { "get_facing_entity", entity_api_get_facing_entity },
-      { "get_ground_position", entity_api_get_ground_position },
-      { "get_ground_below", entity_api_get_ground_below },
-      { "get_bounding_box", entity_api_get_bounding_box },
-      { "get_max_bounding_box", entity_api_get_max_bounding_box },
-      { "overlaps", entity_api_overlaps },
-      { "get_distance", entity_api_get_distance },
-      { "get_angle", entity_api_get_angle },
-      { "get_direction4_to", entity_api_get_direction4_to },
-      { "get_direction8_to", entity_api_get_direction8_to },
-      { "snap_to_grid", entity_api_snap_to_grid },
-      { "bring_to_front", entity_api_bring_to_front },
-      { "bring_to_back", entity_api_bring_to_back },
-      { "is_drawn_in_y_order", entity_api_is_drawn_in_y_order },
-      { "set_drawn_in_y_order", entity_api_set_drawn_in_y_order },
-      { "get_optimization_distance", entity_api_get_optimization_distance },
-      { "set_optimization_distance", entity_api_set_optimization_distance },
-      { "is_in_same_region", entity_api_is_in_same_region },
-      { "test_obstacles", entity_api_test_obstacles },
-      { "get_sprite", entity_api_get_sprite },
-      { "get_sprites", entity_api_get_sprites },
-      { "create_sprite", entity_api_create_sprite },
-      { "remove_sprite", entity_api_remove_sprite },
-      { "bring_sprite_to_front", entity_api_bring_sprite_to_front },
-      { "bring_sprite_to_back", entity_api_bring_sprite_to_back },
-      { "is_visible", entity_api_is_visible },
-      { "set_visible", entity_api_set_visible },
-      { "get_movement", entity_api_get_movement },
-      { "stop_movement", entity_api_stop_movement },
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    common_methods.insert(common_methods.end(), {
-        { "get_layer", entity_api_get_layer },
-        { "set_layer", entity_api_set_layer },
-        { "set_size", entity_api_set_size },
-        { "set_origin", entity_api_set_origin },
-        { "get_draw_override", entity_api_get_draw_override },
-        { "set_draw_override", entity_api_set_draw_override },
-        { "get_weight", entity_api_get_weight },
-        { "set_weight", entity_api_set_weight },
-        { "get_controlling_stream", entity_api_get_controlling_stream },
-        { "get_property", entity_api_get_property },
-        { "set_property", entity_api_set_property },
-        { "get_properties", entity_api_get_properties },
-        { "set_properties", entity_api_set_properties },
-    });
-  }
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-      common_methods.insert(common_methods.end(), {
-        { "set_name", entity_api_set_name },
-    });
-  }
-
-  // Metamethods of all entity types.
-  std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  // Hero.
-  register_hero_entity(common_methods, metamethods);
-
-  // Camera.
-  register_camera_entity(common_methods, metamethods);
-
-  // Destination.
-  register_destination_entity(common_methods, metamethods);
-
-  // Teletransporter.
-  register_teletransporter_entity(common_methods, metamethods);
-
-  // NPC.
-  register_npc_entity(common_methods, metamethods);
-
-  // Chest.
-  register_chest_entity(common_methods, metamethods);
-
-  // Block.
-  register_block_entity(common_methods, metamethods);
-
-  // Switch.
-  register_switch_entity(common_methods, metamethods);
-
-  // Stream.
-  register_stream_entity(common_methods, metamethods);
-
-  // Door.
-  register_door_entity(common_methods, metamethods);
-
-  // Stairs.
-  register_stairs_entity(common_methods, metamethods);
-
-  // Pickable.
-  register_pickable_entity(common_methods, metamethods);
-
-  // Destructible.
-  register_destructible_entity(common_methods, metamethods);
-
-  // Carried object.
-  register_carried_object_entity(common_methods, metamethods);
-
-  // Dynamic tile.
-  register_dynamic_tile_entity(common_methods, metamethods);
-
-  // Enemy.
-  register_enemy_entity(common_methods, metamethods);
-
-  register_jumper_entity(common_methods, metamethods);
-
-  register_shop_treasure_entity(common_methods, metamethods);
-
-  // Custom entity.
-  register_custom_entity_entity(common_methods, metamethods);
-
-  register_sensor_entity(common_methods, metamethods);
-  register_separator_entity(common_methods, metamethods);
-
-  // Also register all other types of entities that have no specific methods.
-  register_type(get_entity_internal_type_name(EntityType::TILE), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::WALL), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::CRYSTAL), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::CRYSTAL_BLOCK), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::BOMB), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::EXPLOSION), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::FIRE), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::ARROW), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::HOOKSHOT), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::BOOMERANG), {}, common_methods, metamethods);
 }
 
 /**
@@ -438,1290 +287,1039 @@ void LuaContext::do_entity_draw_override_function(
 
 /**
  * \brief Implementation of entity:get_type().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The Lua name of the entity type.
  */
-int LuaContext::entity_api_get_type(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const std::string& type_name = enum_to_name(entity.get_type());
-    push_string(l, type_name);
-    return 1;
-  });
+static std::string get_type(Entity& entity) {
+  return enum_to_name(entity.get_type());
 }
 
 /**
  * \brief Implementation of entity:get_map().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The map the entity belongs to, or nullptr if it is not on a map.
  */
-int LuaContext::entity_api_get_map(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    if (!entity.is_on_map()) {
-      lua_pushnil(l);
-    } else {
-      push_map(l, entity.get_map());
-    }
-    return 1;
-  });
+static Map* get_map(Entity& entity) {
+  if (!entity.is_on_map()) {
+    return nullptr;
+  }
+  return &entity.get_map();
 }
 
 /**
  * \brief Implementation of entity:get_game().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The current game, or nullptr if the entity is not on a map.
  */
-int LuaContext::entity_api_get_game(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    if (!entity.is_on_map()) {
-      lua_pushnil(l);
-    } else {
-      push_game(l, entity.get_game().get_savegame());
-    }
-    return 1;
-  });
+static Savegame* get_game(Entity& entity) {
+  if (!entity.is_on_map()) {
+    return nullptr;
+  }
+  return &entity.get_game().get_savegame();
 }
 
 /**
  * \brief Implementation of entity:get_name().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The name of the entity, or nullopt if it has no name.
  */
-int LuaContext::entity_api_get_name(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const std::string& name = entity.get_name();
-    if (name.empty()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, name);
-    }
-    return 1;
-  });
+static std::optional<std::string> get_name(Entity& entity) {
+  const std::string& name = entity.get_name();
+  if (name.empty()) {
+    return std::nullopt;
+  }
+  return name;
 }
 
 /**
  * \brief Implementation of entity:set_name().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to rename.
  */
-int LuaContext::entity_api_set_name(lua_State* l) {
+static void set_name(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const EntityPtr& entity = check_entity(l, 1);
-    std::string name;
-    if (lua_gettop(l) == 1) {
-      LuaTools::type_error(l, 2, "string or nil");
-    }
-    name = LuaTools::opt_string(l, 2, "");
+  if (lua_gettop(l) == 1) {
+    LuaTools::type_error(l, 2, "string or nil");
+  }
+  const std::string& name = LuaTools::opt_string(l, 2, "");
 
-    if (!entity->is_on_map()) {
-      entity->set_name(name);
-    } else {
-      // Let the map rename the entity to ensure uniqueness.
-      entity->get_map().get_entities().set_entity_name(entity, name);
-    }
-
-    return 0;
-  });
+  if (!entity.is_on_map()) {
+    entity.set_name(name);
+  } else {
+    // Let the map rename the entity to ensure uniqueness.
+    entity.get_map().get_entities().set_entity_name(
+        entity.shared_from_this_cast<Entity>(), name);
+  }
 }
 
 /**
  * \brief Implementation of entity:exists().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return \c true if the entity still exists.
  */
-int LuaContext::entity_api_exists(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushboolean(l, !entity.is_being_removed());
-    return 1;
-  });
+static bool exists(Entity& entity) {
+  return !entity.is_being_removed();
 }
 
 /**
  * \brief Implementation of entity:remove().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to remove.
  */
-int LuaContext::entity_api_remove(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    entity.remove_from_map();
-
-    return 0;
-  });
+static void remove(Entity& entity) {
+  entity.remove_from_map();
 }
 
 /**
  * \brief Implementation of entity:is_enabled().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return \c true if the entity is enabled.
  */
-int LuaContext::entity_api_is_enabled(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushboolean(l, entity.is_enabled());
-    return 1;
-  });
+static bool is_enabled(Entity& entity) {
+  return entity.is_enabled();
 }
 
 /**
  * \brief Implementation of entity:set_enabled().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
+ * \param enabled_arg \c true to enable it (default \c true).
  */
-int LuaContext::entity_api_set_enabled(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    bool enabled = LuaTools::opt_boolean(l, 2, true);
-
-    entity.set_enabled(enabled);
-
-    return 0;
-  });
+static void set_enabled(Entity& entity, std::optional<bool> enabled_arg) {
+  entity.set_enabled(enabled_arg.value_or(true));
 }
 
 /**
  * \brief Implementation of entity:get_size().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The width and height of the entity.
  */
-int LuaContext::entity_api_get_size(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushinteger(l, entity.get_width());
-    lua_pushinteger(l, entity.get_height());
-    return 2;
-  });
+static std::tuple<int, int> get_size(Entity& entity) {
+  return { entity.get_width(), entity.get_height() };
 }
 
 /**
  * \brief Implementation of entity:set_size().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
+ * \param width The new width.
+ * \param height The new height.
  */
-int LuaContext::entity_api_set_size(lua_State* l) {
+void LuaContext::entity_api_set_size(lua_State* l, Entity& entity, int width, int height) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    int width = LuaTools::check_int(l, 2);
-    int height = LuaTools::check_int(l, 3);
+  if (width <= 0) {
+    std::ostringstream oss;
+    oss << "Invalid width: " << width << ": should be positive";
+    LuaTools::arg_error(l, 2, oss.str());
+  }
+  if (height <= 0) {
+    std::ostringstream oss;
+    oss << "Invalid height: " << height << ": should be positive";
+    LuaTools::arg_error(l, 3, oss.str());
+  }
 
-    if (width <= 0) {
-      std::ostringstream oss;
-      oss << "Invalid width: " << width << ": should be positive";
-      LuaTools::arg_error(l, 2, oss.str());
-    }
-    if (height <= 0) {
-      std::ostringstream oss;
-      oss << "Invalid height: " << height << ": should be positive";
-      LuaTools::arg_error(l, 3, oss.str());
-    }
-
-    entity.set_size(width, height);
-    entity.notify_position_changed();
-
-    return 0;
-  });
+  entity.set_size(width, height);
+  entity.notify_position_changed();
 }
 
 /**
  * \brief Implementation of entity:get_origin().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The origin point of the entity.
  */
-int LuaContext::entity_api_get_origin(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const Point& origin = entity.get_origin();
-
-    lua_pushinteger(l, origin.x);
-    lua_pushinteger(l, origin.y);
-    return 2;
-  });
+static std::tuple<int, int> get_origin(Entity& entity) {
+  const Point& origin = entity.get_origin();
+  return { origin.x, origin.y };
 }
 
 /**
- * \brief Implementation of enemy:set_origin().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \brief Implementation of entity:set_origin().
+ * \param entity The entity to update.
+ * \param x X coordinate of the origin point.
+ * \param y Y coordinate of the origin point.
  */
-int LuaContext::entity_api_set_origin(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    int x = LuaTools::check_int(l, 2);
-    int y = LuaTools::check_int(l, 3);
-
-    entity.set_origin(x, y);
-    entity.notify_position_changed();
-
-    return 0;
-  });
+void LuaContext::entity_api_set_origin(Entity& entity, int x, int y) {
+  entity.set_origin(x, y);
+  entity.notify_position_changed();
 }
 
 /**
  * \brief Implementation of entity:get_position().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The x, y and layer of the entity.
  */
-int LuaContext::entity_api_get_position(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushinteger(l, entity.get_x());
-    lua_pushinteger(l, entity.get_y());
-    lua_pushinteger(l, entity.get_layer());
-    return 3;
-  });
+static std::tuple<int, int, int> get_position(Entity& entity) {
+  return { entity.get_x(), entity.get_y(), entity.get_layer() };
 }
 
 /**
  * \brief Implementation of entity:set_position().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
+ * \param x X coordinate to set.
+ * \param y Y coordinate to set.
  */
-int LuaContext::entity_api_set_position(lua_State* l) {
+static void set_position(lua_State* l, Entity& entity, int x, int y) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    int x = LuaTools::check_int(l, 2);
-    int y = LuaTools::check_int(l, 3);
-    int layer = LuaTools::opt_layer(l, 4, entity.get_map(), entity.get_layer());
+  int layer = LuaTools::opt_layer(l, 4, entity.get_map(), entity.get_layer());
 
-    entity.set_xy(x, y);
-    if (entity.is_on_map()) {
-      Entities& entities = entity.get_map().get_entities();
-      entities.set_entity_layer(entity, layer);
-    } else {
-      entity.set_layer(layer);
-    }
-    entity.notify_position_changed();
-
-    return 0;
-  });
+  entity.set_xy(x, y);
+  if (entity.is_on_map()) {
+    Entities& entities = entity.get_map().get_entities();
+    entities.set_entity_layer(entity, layer);
+  } else {
+    entity.set_layer(layer);
+  }
+  entity.notify_position_changed();
 }
 
 /**
  * \brief Implementation of entity:get_center_position().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The x, y and layer of the center of the entity.
  */
-int LuaContext::entity_api_get_center_position(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const Point& center_point = entity.get_center_point();
-    lua_pushinteger(l, center_point.x);
-    lua_pushinteger(l, center_point.y);
-    lua_pushinteger(l, entity.get_layer());
-    return 3;
-  });
+static std::tuple<int, int, int> get_center_position(Entity& entity) {
+  const Point& center_point = entity.get_center_point();
+  return { center_point.x, center_point.y, entity.get_layer() };
 }
 
 /**
  * \brief Implementation of entity:get_facing_position().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The x, y and layer of the facing point of the entity.
  */
-int LuaContext::entity_api_get_facing_position(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const Point& facing_point = entity.get_facing_point();
-    lua_pushinteger(l, facing_point.x);
-    lua_pushinteger(l, facing_point.y);
-    lua_pushinteger(l, entity.get_layer());
-    return 3;
-  });
+static std::tuple<int, int, int> get_facing_position(Entity& entity) {
+  const Point& facing_point = entity.get_facing_point();
+  return { facing_point.x, facing_point.y, entity.get_layer() };
 }
 
 /**
  * \brief Implementation of entity:get_facing_entity().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The entity it is facing, or nullptr if there is none.
  */
-int LuaContext::entity_api_get_facing_entity(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    Entity* facing_entity = entity.get_facing_entity();
-    if (facing_entity == nullptr) {
-      lua_pushnil(l);
-    }
-    else {
-      push_entity(l, *facing_entity);
-    }
-    return 1;
-  });
+static Entity* get_facing_entity(Entity& entity) {
+  return entity.get_facing_entity();
 }
 
 /**
  * \brief Implementation of entity:get_ground_position().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The x, y and layer of the ground point of the entity.
  */
-int LuaContext::entity_api_get_ground_position(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const Point& ground_point = entity.get_ground_point();
-    lua_pushinteger(l, ground_point.x);
-    lua_pushinteger(l, ground_point.y);
-    lua_pushinteger(l, entity.get_layer());
-    return 3;
-  });
+static std::tuple<int, int, int> get_ground_position(Entity& entity) {
+  const Point& ground_point = entity.get_ground_point();
+  return { ground_point.x, ground_point.y, entity.get_layer() };
 }
 
 /**
  * \brief Implementation of entity:get_ground_below().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The name of the ground below the entity.
  */
-int LuaContext::entity_api_get_ground_below(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    Ground ground = entity.get_ground_below();
-
-    push_string(l, enum_to_name(ground));
-    return 1;
-  });
+static Ground get_ground_below(Entity& entity) {
+  return entity.get_ground_below();
 }
 
 /**
  * \brief Implementation of entity:get_bounding_box().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The x, y, width and height of the bounding box of the entity.
  */
-int LuaContext::entity_api_get_bounding_box(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const Rectangle& bounding_box = entity.get_bounding_box();
-    lua_pushinteger(l, bounding_box.get_x());
-    lua_pushinteger(l, bounding_box.get_y());
-    lua_pushinteger(l, bounding_box.get_width());
-    lua_pushinteger(l, bounding_box.get_height());
-    return 4;
-  });
+static std::tuple<int, int, int, int> get_bounding_box(Entity& entity) {
+  const Rectangle& bounding_box = entity.get_bounding_box();
+  return { bounding_box.get_x(), bounding_box.get_y(), bounding_box.get_width(), bounding_box.get_height() };
 }
 
 /**
  * \brief Implementation of entity:get_max_bounding_box().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The x, y, width and height of the maximum bounding box of the entity.
  */
-int LuaContext::entity_api_get_max_bounding_box(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    const Rectangle& max_bounding_box = entity.get_max_bounding_box();
-    lua_pushinteger(l, max_bounding_box.get_x());
-    lua_pushinteger(l, max_bounding_box.get_y());
-    lua_pushinteger(l, max_bounding_box.get_width());
-    lua_pushinteger(l, max_bounding_box.get_height());
-    return 4;
-  });
+static std::tuple<int, int, int, int> get_max_bounding_box(Entity& entity) {
+  const Rectangle& max_bounding_box = entity.get_max_bounding_box();
+  return { max_bounding_box.get_x(), max_bounding_box.get_y(), max_bounding_box.get_width(), max_bounding_box.get_height() };
 }
 
 /**
  * \brief Implementation of entity:get_layer().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return The layer of the entity.
  */
-int LuaContext::entity_api_get_layer(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushinteger(l, entity.get_layer());
-    return 1;
-  });
+static int get_layer(Entity& entity) {
+  return entity.get_layer();
 }
 
 /**
  * \brief Implementation of entity:set_layer().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
  */
-int LuaContext::entity_api_set_layer(lua_State* l) {
+static void set_layer(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    int layer = LuaTools::check_layer(l, 2, entity.get_map());
+  int layer = LuaTools::check_layer(l, 2, entity.get_map());
 
-    if (entity.is_on_map()) {
-      Entities& entities = entity.get_map().get_entities();
-      entities.set_entity_layer(entity, layer);
-    } else {
-      entity.set_layer(layer);
-    }
-    entity.notify_position_changed();
-
-    return 0;
-  });
+  if (entity.is_on_map()) {
+    Entities& entities = entity.get_map().get_entities();
+    entities.set_entity_layer(entity, layer);
+  } else {
+    entity.set_layer(layer);
+  }
+  entity.notify_position_changed();
 }
 
 /**
  * \brief Implementation of entity:overlaps().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return \c true if it overlaps the given entity or rectangle.
  */
-int LuaContext::entity_api_overlaps(lua_State* l) {
+static bool overlaps(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
+  bool result = false;
+  if (LuaContext::is_entity(l, 2)) {
+    Entity& other_entity = *LuaContext::check_entity(l, 2);
+    std::string collision_mode_name = LuaTools::opt_string(l, 3, "overlapping");
+    SpritePtr entity_sprite;
+    SpritePtr other_entity_sprite;
 
-    bool overlaps = false;
-    if (is_entity(l, 2)) {
-      Entity& other_entity = *check_entity(l, 2);
-      std::string collision_mode_name = LuaTools::opt_string(l, 3, "overlapping");
-      SpritePtr entity_sprite;
-      SpritePtr other_entity_sprite;
-
-      CollisionMode collision_mode = CollisionMode::COLLISION_NONE;
-      if (collision_mode_name == "overlapping") {
-        collision_mode = CollisionMode::COLLISION_OVERLAPPING;
-      }
-      else if (collision_mode_name == "containing") {
-        collision_mode = CollisionMode::COLLISION_CONTAINING;
-      }
-      else if (collision_mode_name == "origin") {
-        collision_mode = CollisionMode::COLLISION_ORIGIN;
-      }
-      else if (collision_mode_name == "facing") {
-        collision_mode = CollisionMode::COLLISION_FACING;
-      }
-      else if (collision_mode_name == "touching") {
-        collision_mode = CollisionMode::COLLISION_TOUCHING;
-      }
-      else if (collision_mode_name == "center") {
-        collision_mode = CollisionMode::COLLISION_CENTER;
-      }
-      else if (collision_mode_name == "sprite") {
-        collision_mode = CollisionMode::COLLISION_SPRITE;
-        if (!lua_isnoneornil(l, 4)) {
-          entity_sprite = check_sprite(l, 4);
-        }
-        if (!lua_isnoneornil(l, 5)) {
-          other_entity_sprite = check_sprite(l, 5);
-        }
-      }
-      else {
-        LuaTools::arg_error(l, 3,
-            std::string("Invalid name '") + collision_mode_name + "'"
-        );
-      }
-
-      overlaps = entity.test_collision(other_entity, collision_mode, entity_sprite, other_entity_sprite);
+    CollisionMode collision_mode = CollisionMode::COLLISION_NONE;
+    if (collision_mode_name == "overlapping") {
+      collision_mode = CollisionMode::COLLISION_OVERLAPPING;
     }
-    else if (lua_isnumber(l, 2)) {
-      int x = LuaTools::check_int(l, 2);
-      int y = LuaTools::check_int(l, 3);
-      int width = LuaTools::opt_int(l, 4, 1);
-      int height = LuaTools::opt_int(l, 5, 1);
-      overlaps = entity.overlaps(Rectangle(x, y, width, height));
+    else if (collision_mode_name == "containing") {
+      collision_mode = CollisionMode::COLLISION_CONTAINING;
+    }
+    else if (collision_mode_name == "origin") {
+      collision_mode = CollisionMode::COLLISION_ORIGIN;
+    }
+    else if (collision_mode_name == "facing") {
+      collision_mode = CollisionMode::COLLISION_FACING;
+    }
+    else if (collision_mode_name == "touching") {
+      collision_mode = CollisionMode::COLLISION_TOUCHING;
+    }
+    else if (collision_mode_name == "center") {
+      collision_mode = CollisionMode::COLLISION_CENTER;
+    }
+    else if (collision_mode_name == "sprite") {
+      collision_mode = CollisionMode::COLLISION_SPRITE;
+      if (!lua_isnoneornil(l, 4)) {
+        entity_sprite = LuaContext::check_sprite(l, 4);
+      }
+      if (!lua_isnoneornil(l, 5)) {
+        other_entity_sprite = LuaContext::check_sprite(l, 5);
+      }
     }
     else {
-      LuaTools::type_error(l, 2, "entity or integer");
+      LuaTools::arg_error(l, 3,
+          std::string("Invalid name '") + collision_mode_name + "'"
+      );
     }
 
-    lua_pushboolean(l, overlaps);
-    return 1;
-  });
+    result = entity.test_collision(other_entity, collision_mode, entity_sprite, other_entity_sprite);
+  }
+  else if (lua_isnumber(l, 2)) {
+    int x = LuaTools::check_int(l, 2);
+    int y = LuaTools::check_int(l, 3);
+    int width = LuaTools::opt_int(l, 4, 1);
+    int height = LuaTools::opt_int(l, 5, 1);
+    result = entity.overlaps(Rectangle(x, y, width, height));
+  }
+  else {
+    LuaTools::type_error(l, 2, "entity or integer");
+  }
+
+  return result;
 }
 
 /**
  * \brief Implementation of entity:snap_to_grid().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
  */
-int LuaContext::entity_api_snap_to_grid(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    entity.set_aligned_to_grid();
-
-    return 0;
-  });
+static void snap_to_grid(Entity& entity) {
+  entity.set_aligned_to_grid();
 }
 
 /**
  * \brief Implementation of entity:get_distance().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return The distance in pixels.
  */
-int LuaContext::entity_api_get_distance(lua_State* l) {
+static int get_distance(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-    int distance;
-    if (lua_gettop(l) >= 3) {
-      int x = LuaTools::check_number(l, 2);
-      int y = LuaTools::check_number(l, 3);
-      distance = entity.get_distance(x, y);
-    }
-    else {
-      const Entity& other_entity = *check_entity(l, 2);
-      distance = entity.get_distance(other_entity);
-    }
+  if (lua_gettop(l) >= 3) {
+    int x = LuaTools::check_number(l, 2);
+    int y = LuaTools::check_number(l, 3);
+    return entity.get_distance(x, y);
+  }
 
-    lua_pushinteger(l, distance);
-    return 1;
-  });
+  const Entity& other_entity = *LuaContext::check_entity(l, 2);
+  return entity.get_distance(other_entity);
 }
 
 /**
  * \brief Implementation of entity:get_angle().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return The angle in radians.
  */
-int LuaContext::entity_api_get_angle(lua_State* l) {
+static double get_angle(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-    double angle;
-    if (lua_gettop(l) >= 3) {
-      int x = LuaTools::check_number(l, 2);
-      int y = LuaTools::check_number(l, 3);
-      angle = entity.get_angle(x, y);
-    }
-    else {
-      const Entity& other_entity = *check_entity(l, 2);
-      angle = entity.get_angle(other_entity);
-    }
+  if (lua_gettop(l) >= 3) {
+    int x = LuaTools::check_number(l, 2);
+    int y = LuaTools::check_number(l, 3);
+    return entity.get_angle(x, y);
+  }
 
-    lua_pushnumber(l, angle);
-    return 1;
-  });
+  const Entity& other_entity = *LuaContext::check_entity(l, 2);
+  return entity.get_angle(other_entity);
 }
 
 /**
  * \brief Implementation of entity:get_direction4_to().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return The direction between 0 and 3.
  */
-int LuaContext::entity_api_get_direction4_to(lua_State* l) {
+static int get_direction4_to(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-    double angle;
-    if (lua_gettop(l) >= 3) {
-      int x = LuaTools::check_number(l, 2);
-      int y = LuaTools::check_number(l, 3);
-      angle = entity.get_angle(x, y);
-    }
-    else {
-      const Entity& other_entity = *check_entity(l, 2);
-      angle = entity.get_angle(other_entity);
-    }
+  double angle;
+  if (lua_gettop(l) >= 3) {
+    int x = LuaTools::check_number(l, 2);
+    int y = LuaTools::check_number(l, 3);
+    angle = entity.get_angle(x, y);
+  }
+  else {
+    const Entity& other_entity = *LuaContext::check_entity(l, 2);
+    angle = entity.get_angle(other_entity);
+  }
 
-    // Convert from radians.
-    int direction4 = (angle + Geometry::PI_OVER_4) / Geometry::PI_OVER_2;
+  // Convert from radians.
+  int direction4 = (angle + Geometry::PI_OVER_4) / Geometry::PI_OVER_2;
 
-    // Normalize.
-    direction4 = (direction4 + 4) % 4;
+  // Normalize.
+  direction4 = (direction4 + 4) % 4;
 
-    lua_pushnumber(l, direction4);
-    return 1;
-  });
+  return direction4;
 }
 
 /**
  * \brief Implementation of entity:get_direction8_to().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return The direction between 0 and 7.
  */
-int LuaContext::entity_api_get_direction8_to(lua_State* l) {
+static int get_direction8_to(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-    double angle;
-    if (lua_gettop(l) >= 3) {
-      int x = LuaTools::check_number(l, 2);
-      int y = LuaTools::check_number(l, 3);
-      angle = entity.get_angle(x, y);
-    }
-    else {
-      const Entity& other_entity = *check_entity(l, 2);
-      angle = entity.get_angle(other_entity);
-    }
+  double angle;
+  if (lua_gettop(l) >= 3) {
+    int x = LuaTools::check_number(l, 2);
+    int y = LuaTools::check_number(l, 3);
+    angle = entity.get_angle(x, y);
+  }
+  else {
+    const Entity& other_entity = *LuaContext::check_entity(l, 2);
+    angle = entity.get_angle(other_entity);
+  }
 
-    // Convert from radians.
-    int direction8 = (angle + Geometry::PI_OVER_4 / 2) / Geometry::PI_OVER_4;
+  // Convert from radians.
+  int direction8 = (angle + Geometry::PI_OVER_4 / 2) / Geometry::PI_OVER_4;
 
-    // Normalize.
-    direction8 = (direction8 + 8) % 8;
+  // Normalize.
+  direction8 = (direction8 + 8) % 8;
 
-    lua_pushnumber(l, direction8);
-    return 1;
-  });
+  return direction8;
 }
 
 /**
  * \brief Implementation of entity:bring_to_front().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
  */
-int LuaContext::entity_api_bring_to_front(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    if (entity.is_on_map()) {
-      entity.get_map().get_entities().bring_to_front(entity);
-    }
-
-    return 0;
-  });
+static void bring_to_front(Entity& entity) {
+  if (entity.is_on_map()) {
+    entity.get_map().get_entities().bring_to_front(entity);
+  }
 }
 
 /**
  * \brief Implementation of entity:bring_to_back().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
  */
-int LuaContext::entity_api_bring_to_back(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    if (entity.is_on_map()) {
-      entity.get_map().get_entities().bring_to_back(entity);
-    }
-
-    return 0;
-  });
+static void bring_to_back(Entity& entity) {
+  if (entity.is_on_map()) {
+    entity.get_map().get_entities().bring_to_back(entity);
+  }
 }
 
 /**
  * \brief Implementation of entity:is_drawn_in_y_order().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return \c true if it is drawn in y order.
  */
-int LuaContext::entity_api_is_drawn_in_y_order(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushboolean(l, entity.is_drawn_in_y_order());
-    return 1;
-  });
+bool LuaContext::entity_api_is_drawn_in_y_order(Entity& entity) {
+  return entity.is_drawn_in_y_order();
 }
 
 /**
  * \brief Implementation of entity:set_drawn_in_y_order().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
+ * \param y_order_arg \c true to draw it in y order (default \c true).
  */
-int LuaContext::entity_api_set_drawn_in_y_order(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    bool y_order = LuaTools::opt_boolean(l, 2, true);
-
-    entity.set_drawn_in_y_order(y_order);
-
-    return 0;
-  });
+void LuaContext::entity_api_set_drawn_in_y_order(Entity& entity, std::optional<bool> y_order_arg) {
+  entity.set_drawn_in_y_order(y_order_arg.value_or(true));
 }
 
 /**
  * \brief Implementation of entity:get_sprite().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \param sprite_name_arg Name of the sprite to get, or nil for the default one.
+ * \return The corresponding sprite, or nil if there is none.
  */
-int LuaContext::entity_api_get_sprite(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    std::string sprite_name = LuaTools::opt_string(l, 2 ,"");
-
-    const SpritePtr& sprite = entity.get_sprite(sprite_name);
-    if (sprite != nullptr) {
-      push_sprite(l, *sprite);
-    }
-    else {
-      lua_pushnil(l);
-    }
-    return 1;
-  });
+static SpritePtr get_sprite(Entity& entity, std::optional<std::string> sprite_name_arg) {
+  return entity.get_sprite(sprite_name_arg.value_or(""));
 }
 
 /**
  * \brief Implementation of entity:get_sprites().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return An iterator over the sprites of the entity.
  */
-int LuaContext::entity_api_get_sprites(lua_State* l) {
+static LuaBind::OnStack get_sprites(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    const std::vector<Entity::NamedSprite> named_sprites = entity.get_named_sprites();
-    push_named_sprite_iterator(l, named_sprites);
-    return 1;
-  });
+  const std::vector<Entity::NamedSprite> named_sprites = entity.get_named_sprites();
+  LuaContext::push_named_sprite_iterator(l, named_sprites);
+  return { 1 };
 }
 
 /**
  * \brief Implementation of entity:create_sprite().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
+ * \param animation_set_id Animation set of the sprite to create.
+ * \param sprite_name_arg Name to identify the sprite, or nil.
+ * \return The sprite created.
  */
-int LuaContext::entity_api_create_sprite(lua_State* l) {
+SpritePtr LuaContext::entity_api_create_sprite(
+    lua_State* l,
+    Entity& entity,
+    const std::string& animation_set_id,
+    std::optional<std::string> sprite_name_arg
+) {
+  const std::string& sprite_name = sprite_name_arg.value_or("");
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    const std::string& animation_set_id = LuaTools::check_string(l, 2);
-    const std::string& sprite_name = LuaTools::opt_string(l, 3, "");
+  if (!sprite_name.empty() &&
+      entity.get_sprite(sprite_name) != nullptr) {
+    LuaTools::arg_error(l, 3, "This entity already has a sprite named '" + sprite_name + "'");
+  }
 
-    if (!sprite_name.empty() &&
-        entity.get_sprite(sprite_name) != nullptr) {
-      LuaTools::arg_error(l, 3, "This entity already has a sprite named '" + sprite_name + "'");
-    }
+  const SpritePtr& sprite = entity.create_sprite(animation_set_id, sprite_name);
+  sprite->enable_pixel_collisions();
 
-    const SpritePtr& sprite = entity.create_sprite(animation_set_id, sprite_name);
-    sprite->enable_pixel_collisions();
+  // If the entity is already on a map, notify the sprite that the tileset is there.
+  if (entity.is_on_map()){
+    const Map& map = entity.get_map();
+    sprite->set_tileset(map.get_tileset());
+  }
 
-    // If the entity is already on a map, notify the sprite that the tileset is there.
-    if (entity.is_on_map()){
-      const Map& map = entity.get_map();
-      sprite->set_tileset(map.get_tileset());
-    }
+  if (entity.is_suspended()) {
+    sprite->set_suspended(true);
+  }
 
-    if (entity.is_suspended()) {
-      sprite->set_suspended(true);
-    }
-
-    push_sprite(l, *sprite);
-    return 1;
-  });
+  return sprite;
 }
 
 /**
  * \brief Implementation of entity:remove_sprite().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
  */
-int LuaContext::entity_api_remove_sprite(lua_State* l) {
+void LuaContext::entity_api_remove_sprite(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    if (lua_gettop(l) >= 2) {
-      Sprite& sprite = *check_sprite(l, 2);
-      bool success = entity.remove_sprite(sprite);
-      if (!success) {
-        LuaTools::arg_error(l, 2, "This sprite does not belong to this entity");
-      }
+  if (lua_gettop(l) >= 2) {
+    Sprite& sprite = *check_sprite(l, 2);
+    bool success = entity.remove_sprite(sprite);
+    if (!success) {
+      LuaTools::arg_error(l, 2, "This sprite does not belong to this entity");
     }
-    else {
-      const SpritePtr& sprite = entity.get_sprite();
-      if (sprite == nullptr) {
-        LuaTools::error(l, "This entity has no sprite");
-      }
-      entity.remove_sprite(*sprite);
+  }
+  else {
+    const SpritePtr& sprite = entity.get_sprite();
+    if (sprite == nullptr) {
+      LuaTools::error(l, "This entity has no sprite");
     }
-
-    return 0;
-  });
+    entity.remove_sprite(*sprite);
+  }
 }
 
 /**
  * \brief Implementation of entity:bring_sprite_to_front().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
+ * \param sprite The sprite to bring to front.
  */
-int LuaContext::entity_api_bring_sprite_to_front(lua_State* l) {
+static void bring_sprite_to_front(lua_State* l, Entity& entity, Sprite& sprite) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    Sprite& sprite = *check_sprite(l, 2);
-    bool success = entity.bring_sprite_to_front(sprite);
-    if (!success) {
-      LuaTools::arg_error(l, 2, "This sprite does not belong to this entity");
-    }
-
-    return 0;
-  });
+  bool success = entity.bring_sprite_to_front(sprite);
+  if (!success) {
+    LuaTools::arg_error(l, 2, "This sprite does not belong to this entity");
+  }
 }
 
 /**
  * \brief Implementation of entity:bring_sprite_to_back().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
+ * \param sprite The sprite to bring to back.
  */
-int LuaContext::entity_api_bring_sprite_to_back(lua_State* l) {
+static void bring_sprite_to_back(lua_State* l, Entity& entity, Sprite& sprite) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    Sprite& sprite = *check_sprite(l, 2);
-    bool success = entity.bring_sprite_to_back(sprite);
-    if (!success) {
-      LuaTools::arg_error(l, 2, "This sprite does not belong to this entity");
-    }
-
-    return 0;
-  });
+  bool success = entity.bring_sprite_to_back(sprite);
+  if (!success) {
+    LuaTools::arg_error(l, 2, "This sprite does not belong to this entity");
+  }
 }
 
 /**
  * \brief Implementation of entity:is_visible().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return \c true if it is visible.
  */
-int LuaContext::entity_api_is_visible(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushboolean(l, entity.is_visible());
-    return 1;
-  });
+static bool is_visible(Entity& entity) {
+  return entity.is_visible();
 }
 
 /**
  * \brief Implementation of entity:set_visible().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
+ * \param visible_arg \c true to make it visible (default \c true).
  */
-int LuaContext::entity_api_set_visible(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    const bool visible = LuaTools::opt_boolean(l, 2, true);
-
-    entity.set_visible(visible);
-
-    return 0;
-  });
+static void set_visible(Entity& entity, std::optional<bool> visible_arg) {
+  entity.set_visible(visible_arg.value_or(true));
 }
 
 /**
  * \brief Implementation of entity:get_draw_override().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return Its draw override function, or nil if it has none.
  */
-int LuaContext::entity_api_get_draw_override(lua_State* l) {
+static LuaBind::OnStack get_draw_override(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    ScopedLuaRef draw_override = entity.get_draw_override();
-    if (draw_override.is_empty()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_ref(l, draw_override);
-    }
-    return 1;
-  });
+  ScopedLuaRef draw_override = entity.get_draw_override();
+  if (draw_override.is_empty()) {
+    lua_pushnil(l);
+  }
+  else {
+    LuaContext::push_ref(l, draw_override);
+  }
+  return { 1 };
 }
 
 /**
  * \brief Implementation of entity:set_draw_override().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
+ * \param draw_override_arg The new draw override function, or nil to unset it.
  */
-int LuaContext::entity_api_set_draw_override(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    ScopedLuaRef draw_override;
-    if (lua_gettop(l) >= 2) {
-      if (lua_isfunction(l, 2)) {
-        draw_override = LuaTools::check_function(l, 2);
-      }
-      else if (!lua_isnil(l, 2)) {
-        LuaTools::type_error(l, 2, "function or nil");
-      }
-    }
-
-    entity.set_draw_override(draw_override);
-
-    return 0;
-  });
+static void set_draw_override(Entity& entity, std::optional<LuaBind::Callback> draw_override_arg) {
+  entity.set_draw_override(draw_override_arg.value_or(LuaBind::Callback()));
 }
 
 /**
  * \brief Implementation of entity:get_weight().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return Its weight.
  */
-int LuaContext::entity_api_get_weight(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    int weight = entity.get_weight();
-
-    lua_pushinteger(l, weight);
-    return 1;
-  });
+int LuaContext::entity_api_get_weight(Entity& entity) {
+  return entity.get_weight();
 }
 
 /**
  * \brief Implementation of entity:set_weight().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
+ * \param weight The new weight.
  */
-int LuaContext::entity_api_set_weight(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    int weight = LuaTools::check_int(l, 2);
-
-    entity.set_weight(weight);
-
-    return 0;
-  });
+void LuaContext::entity_api_set_weight(Entity& entity, int weight) {
+  entity.set_weight(weight);
 }
 
 /**
- * \brief Implementation of entity:entity_api_get_controlling_stream().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \brief Implementation of entity:get_controlling_stream().
+ * \param entity The entity to query.
+ * \return The stream currently controlling it, or nullptr if there is none.
  */
-int LuaContext::entity_api_get_controlling_stream(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    StreamAction* stream_action = entity.get_stream_action();
-    if (stream_action == nullptr) {
-      lua_pushnil(l);
-    }
-    else {
-      push_stream(l, stream_action->get_stream());
-    }
-    return 1;
-  });
+static Stream* get_controlling_stream(Entity& entity) {
+  StreamAction* stream_action = entity.get_stream_action();
+  if (stream_action == nullptr) {
+    return nullptr;
+  }
+  return &stream_action->get_stream();
 }
 
 /**
  * \brief Implementation of entity:get_movement().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return Its movement, or nullptr if it has none.
  */
-int LuaContext::entity_api_get_movement(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-
-    const std::shared_ptr<Movement>& movement = entity.get_movement();
-    if (movement == nullptr) {
-      lua_pushnil(l);
-    }
-    else {
-      push_userdata(l, *movement);
-    }
-
-    return 1;
-  });
+static std::shared_ptr<Movement> get_movement(Entity& entity) {
+  return entity.get_movement();
 }
 
 /**
  * \brief Implementation of entity:stop_movement().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
  */
-int LuaContext::entity_api_stop_movement(lua_State* l) {
-
-  Entity& entity = *check_entity(l, 1);
-
+static void stop_movement(Entity& entity) {
   entity.clear_movement();
-
-  return 0;
 }
 
 /**
  * \brief Implementation of
  * pickable:has_layer_independent_collisions() and
  * enemy:has_layer_independent_collisions().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return \c true if it has layer-independent collisions.
  */
-int LuaContext::entity_api_has_layer_independent_collisions(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    bool independent = entity.has_layer_independent_collisions();
-
-    lua_pushboolean(l, independent);
-    return 1;
-  });
+bool LuaContext::entity_api_has_layer_independent_collisions(Entity& entity) {
+  return entity.has_layer_independent_collisions();
 }
 
 /**
  * \brief Implementation of
  * pickable:set_layer_independent_collisions() and
  * enemy:set_layer_independent_collisions().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
+ * \param independent_arg \c true to enable layer-independent collisions
+ * (default \c true).
  */
-int LuaContext::entity_api_set_layer_independent_collisions(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    bool independent = LuaTools::opt_boolean(l, 2, true);
-
-    entity.set_layer_independent_collisions(independent);
-
-    return 0;
-  });
+void LuaContext::entity_api_set_layer_independent_collisions(Entity& entity, std::optional<bool> independent_arg) {
+  entity.set_layer_independent_collisions(independent_arg.value_or(true));
 }
 
 /**
  * \brief Implementation of entity:test_obstacles().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \param dx_arg X translation to apply to the bounding box, if any.
+ * \param dy_arg Y translation to apply to the bounding box, if any.
+ * \return \c true if this translated bounding box overlaps an obstacle.
  */
-int LuaContext::entity_api_test_obstacles(lua_State* l) {
+static bool test_obstacles(lua_State* l, Entity& entity, std::optional<int> dx_arg, std::optional<int> dy_arg) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    int dx = LuaTools::opt_int(l, 2, 0);
-    int dy = LuaTools::opt_int(l, 3, 0);
-    int layer = entity.get_layer();
-    if (lua_gettop(l) >= 4) {
-      layer = LuaTools::check_layer(l, 4, entity.get_map());
-    }
+  int dx = dx_arg.value_or(0);
+  int dy = dy_arg.value_or(0);
+  int layer = entity.get_layer();
+  if (lua_gettop(l) >= 4) {
+    layer = LuaTools::check_layer(l, 4, entity.get_map());
+  }
 
-    Rectangle bounding_box = entity.get_bounding_box();
-    bounding_box.add_xy(dx, dy);
+  Rectangle bounding_box = entity.get_bounding_box();
+  bounding_box.add_xy(dx, dy);
 
-    lua_pushboolean(l, entity.get_map().test_collision_with_obstacles(
-        layer, bounding_box, entity));
-    return 1;
-  });
+  return entity.get_map().test_collision_with_obstacles(layer, bounding_box, entity);
 }
 
 /**
  * \brief Implementation of entity:get_optimization_distance().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \return Its optimization distance.
  */
-int LuaContext::entity_api_get_optimization_distance(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-
-    lua_pushinteger(l, entity.get_optimization_distance());
-    return 1;
-  });
+static int get_optimization_distance(Entity& entity) {
+  return entity.get_optimization_distance();
 }
 
 /**
  * \brief Implementation of entity:set_optimization_distance().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to update.
+ * \param distance The new optimization distance.
  */
-int LuaContext::entity_api_set_optimization_distance(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    int distance = LuaTools::check_int(l, 2);
-
-    entity.set_optimization_distance(distance);
-
-    return 0;
-  });
+static void set_optimization_distance(Entity& entity, int distance) {
+  entity.set_optimization_distance(distance);
 }
 
 /**
  * \brief Implementation of entity:is_in_same_region().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return \c true if the given point or entity is in the same region.
  */
-int LuaContext::entity_api_is_in_same_region(lua_State* l) {
+static bool is_in_same_region(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-    switch (lua_type(l, 2)) {
-    case LUA_TNUMBER: {
-      int x = LuaTools::check_int(l, 2);
-      int y = LuaTools::check_int(l, 3);
-
-      lua_pushboolean(l, entity.is_in_same_region(Point(x, y)));
-      return 1;
-    }
-    case LUA_TUSERDATA: {
-      const Entity& other_entity = *check_entity(l, 2);
-
-      lua_pushboolean(l, entity.is_in_same_region(other_entity));
-      return 1;
-    }
-    default:
-      LuaTools::type_error(l, 2, "integer or userdata");
-    }
-  });
+  switch (lua_type(l, 2)) {
+  case LUA_TNUMBER: {
+    int x = LuaTools::check_int(l, 2);
+    int y = LuaTools::check_int(l, 3);
+    return entity.is_in_same_region(Point(x, y));
+  }
+  case LUA_TUSERDATA: {
+    const Entity& other_entity = *LuaContext::check_entity(l, 2);
+    return entity.is_in_same_region(other_entity);
+  }
+  default:
+    LuaTools::type_error(l, 2, "integer or userdata");
+  }
 }
 
 /**
  * \brief Implementation of hero:get_state() and camera:get_state().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return The name of its state, and the custom state object if the state
+ * is a custom one.
  */
-int LuaContext::entity_api_get_state(lua_State* l) {
+LuaBind::OnStack LuaContext::entity_api_get_state(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
+  const std::string& state_name = entity.get_state_name();
+  if (state_name.empty()) {
+    lua_pushnil(l);
+    return { 1 };
+  }
 
-    std::string state_name = entity.get_state_name();
-    if (state_name.empty()) {
-      lua_pushnil(l);
-      return 1;
-    }
-
-    push_string(l, state_name);
-    if (state_name == "custom") {
-      CustomState& state = *std::static_pointer_cast<CustomState>(entity.get_state());
-      push_state(l, state);
-      return 2;
-    }
-    return 1;
-  });
+  push_string(l, state_name);
+  if (state_name == "custom") {
+    CustomState& state = *std::static_pointer_cast<CustomState>(entity.get_state());
+    push_state(l, state);
+    return { 2 };
+  }
+  return { 1 };
 }
 
 /**
  * \brief Implementation of entity:get_property().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param entity The entity to query.
+ * \param key Key of the property to get.
+ * \return The value of this property, or nil if it is not set.
  */
-int LuaContext::entity_api_get_property(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
-    const std::string& key = LuaTools::check_string(l, 2);
-
-    if (!entity.has_user_property(key)) {
-      lua_pushnil(l);
-    }
-    else {
-      const std::string& value = entity.get_user_property_value(key);
-      push_string(l, value);
-    }
-    return 1;
-  });
+static std::optional<std::string> get_property(Entity& entity, const std::string& key) {
+  if (!entity.has_user_property(key)) {
+    return std::nullopt;
+  }
+  return entity.get_user_property_value(key);
 }
 
 /**
  * \brief Implementation of entity:set_property().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
+ * \param key Key of the property to set.
  */
-int LuaContext::entity_api_set_property(lua_State* l) {
+static void set_property(lua_State* l, Entity& entity, const std::string& key) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    const std::string& key = LuaTools::check_string(l, 2);
+  if (lua_isnil(l, 3)) {
+    entity.remove_user_property(key);
+  }
+  else {
+    const std::string& value = LuaTools::check_string(l, 3);
 
-    if (lua_isnil(l, 3)) {
-      entity.remove_user_property(key);
+    if (!EntityData::is_user_property_key_valid(key)) {
+      LuaTools::arg_error(l, 2, "Invalid property key: '" + key + "'");
     }
-    else {
-      const std::string& value = LuaTools::check_string(l, 3);
-
-      if (!EntityData::is_user_property_key_valid(key)) {
-        LuaTools::arg_error(l, 2, "Invalid property key: '" + key + "'");
-      }
-      entity.set_user_property_value(key, value);
-    }
-
-    return 0;
-  });
+    entity.set_user_property_value(key, value);
+  }
 }
 
 /**
  * \brief Implementation of entity:get_properties().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to query.
+ * \return An array of { key, value } tables.
  */
-int LuaContext::entity_api_get_properties(lua_State* l) {
+static LuaBind::OnStack get_properties(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    const Entity& entity = *check_entity(l, 1);
+  const std::vector<Entity::UserProperty>& properties = entity.get_user_properties();
+  lua_createtable(l, static_cast<int>(properties.size()), 0);
+  int i = 1;
+  for (const Entity::UserProperty& property : properties) {
+    lua_createtable(l, 0, 2);
+    LuaContext::push_string(l, property.first);
+    lua_setfield(l, -2, "key");
+    LuaContext::push_string(l, property.second);
+    lua_setfield(l, -2, "value");
+    lua_rawseti(l, -2, i);
+    ++i;
+  }
 
-    const std::vector<Entity::UserProperty>& properties = entity.get_user_properties();
-    lua_createtable(l, static_cast<int>(properties.size()), 0);
-    int i = 1;
-    for (const Entity::UserProperty& property : properties) {
-      lua_createtable(l, 0, 2);
-      push_string(l, property.first);
-      lua_setfield(l, -2, "key");
-      push_string(l, property.second);
-      lua_setfield(l, -2, "value");
-      lua_rawseti(l, -2, i);
-      ++i;
-    }
-
-    return 1;
-  });
+  return { 1 };
 }
 
 /**
  * \brief Implementation of entity:set_properties().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \param l The Lua state.
+ * \param entity The entity to update.
  */
-int LuaContext::entity_api_set_properties(lua_State* l) {
+static LuaBind::OnStack set_properties(lua_State* l, Entity& entity) {
 
-  return state_boundary_handle(l, [&] {
-    Entity& entity = *check_entity(l, 1);
-    LuaTools::check_type(l, 2, LUA_TTABLE);
+  LuaTools::check_type(l, 2, LUA_TTABLE);
 
-    entity.set_user_properties({});
-    lua_pushnil(l);
-    while (lua_next(l, 2) != 0) {
-      LuaTools::check_type(l, -1, LUA_TTABLE);
-      const std::string& key = LuaTools::check_string_field(l, -1, "key");
-      const std::string& value = LuaTools::check_string_field(l, -1, "value");
-      if (entity.has_user_property(key)) {
-        LuaTools::error(l, "Duplicate property '" + key + "'");
-      }
-      if (!EntityData::is_user_property_key_valid(key)) {
-        LuaTools::error(l, "Invalid property key: '" + key + "'");
-      }
-      entity.set_user_property_value(key, value);
-      lua_pop(l, 1);
+  entity.set_user_properties({});
+  lua_pushnil(l);
+  while (lua_next(l, 2) != 0) {
+    LuaTools::check_type(l, -1, LUA_TTABLE);
+    const std::string& key = LuaTools::check_string_field(l, -1, "key");
+    const std::string& value = LuaTools::check_string_field(l, -1, "value");
+    if (entity.has_user_property(key)) {
+      LuaTools::error(l, "Duplicate property '" + key + "'");
     }
+    if (!EntityData::is_user_property_key_valid(key)) {
+      LuaTools::error(l, "Invalid property key: '" + key + "'");
+    }
+    entity.set_user_property_value(key, value);
+    lua_pop(l, 1);
+  }
 
-    return 1;
-  });
+  return { 1 };
+}
+
+/**
+ * \brief Initializes the map entity features provided to Lua.
+ */
+void LuaContext::register_entity_module() {
+
+  // Methods common to all entity types.
+  std::vector<luaL_Reg> common_methods = {
+      { "get_type", LUA_TO_C_BIND(get_type) },
+      { "get_map", LUA_TO_C_BIND(get_map) },
+      { "get_game", LUA_TO_C_BIND(get_game) },
+      { "get_name", LUA_TO_C_BIND(get_name) },
+      { "exists", LUA_TO_C_BIND(exists) },
+      { "remove", LUA_TO_C_BIND(remove) },
+      { "is_enabled", LUA_TO_C_BIND(is_enabled) },
+      { "set_enabled", LUA_TO_C_BIND(set_enabled) },
+      { "get_size", LUA_TO_C_BIND(get_size) },
+      { "get_origin", LUA_TO_C_BIND(get_origin) },
+      { "get_position", LUA_TO_C_BIND(get_position) },
+      { "set_position", LUA_TO_C_BIND(set_position) },
+      { "get_center_position", LUA_TO_C_BIND(get_center_position) },
+      { "get_facing_position", LUA_TO_C_BIND(get_facing_position) },
+      { "get_facing_entity", LUA_TO_C_BIND(get_facing_entity) },
+      { "get_ground_position", LUA_TO_C_BIND(get_ground_position) },
+      { "get_ground_below", LUA_TO_C_BIND(get_ground_below) },
+      { "get_bounding_box", LUA_TO_C_BIND(get_bounding_box) },
+      { "get_max_bounding_box", LUA_TO_C_BIND(get_max_bounding_box) },
+      { "overlaps", LUA_TO_C_BIND(overlaps) },
+      { "get_distance", LUA_TO_C_BIND(get_distance) },
+      { "get_angle", LUA_TO_C_BIND(get_angle) },
+      { "get_direction4_to", LUA_TO_C_BIND(get_direction4_to) },
+      { "get_direction8_to", LUA_TO_C_BIND(get_direction8_to) },
+      { "snap_to_grid", LUA_TO_C_BIND(snap_to_grid) },
+      { "bring_to_front", LUA_TO_C_BIND(bring_to_front) },
+      { "bring_to_back", LUA_TO_C_BIND(bring_to_back) },
+      { "is_drawn_in_y_order", LUA_TO_C_BIND(entity_api_is_drawn_in_y_order) },
+      { "set_drawn_in_y_order", LUA_TO_C_BIND(entity_api_set_drawn_in_y_order) },
+      { "get_optimization_distance", LUA_TO_C_BIND(get_optimization_distance) },
+      { "set_optimization_distance", LUA_TO_C_BIND(set_optimization_distance) },
+      { "is_in_same_region", LUA_TO_C_BIND(is_in_same_region) },
+      { "test_obstacles", LUA_TO_C_BIND(test_obstacles) },
+      { "get_sprite", LUA_TO_C_BIND(get_sprite) },
+      { "get_sprites", LUA_TO_C_BIND(get_sprites) },
+      { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
+      { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
+      { "bring_sprite_to_front", LUA_TO_C_BIND(bring_sprite_to_front) },
+      { "bring_sprite_to_back", LUA_TO_C_BIND(bring_sprite_to_back) },
+      { "is_visible", LUA_TO_C_BIND(is_visible) },
+      { "set_visible", LUA_TO_C_BIND(set_visible) },
+      { "get_movement", LUA_TO_C_BIND(get_movement) },
+      { "stop_movement", LUA_TO_C_BIND(stop_movement) },
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    common_methods.insert(common_methods.end(), {
+        { "get_layer", LUA_TO_C_BIND(get_layer) },
+        { "set_layer", LUA_TO_C_BIND(set_layer) },
+        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+        { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
+        { "get_draw_override", LUA_TO_C_BIND(get_draw_override) },
+        { "set_draw_override", LUA_TO_C_BIND(set_draw_override) },
+        { "get_weight", LUA_TO_C_BIND(entity_api_get_weight) },
+        { "set_weight", LUA_TO_C_BIND(entity_api_set_weight) },
+        { "get_controlling_stream", LUA_TO_C_BIND(get_controlling_stream) },
+        { "get_property", LUA_TO_C_BIND(get_property) },
+        { "set_property", LUA_TO_C_BIND(set_property) },
+        { "get_properties", LUA_TO_C_BIND(get_properties) },
+        { "set_properties", LUA_TO_C_BIND(set_properties) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+      common_methods.insert(common_methods.end(), {
+        { "set_name", LUA_TO_C_BIND(set_name) },
+    });
+  }
+
+  // Metamethods of all entity types.
+  std::vector<luaL_Reg> metamethods = {
+      { "__gc", userdata_meta_gc },
+      { "__newindex", userdata_meta_newindex_as_table },
+      { "__index", userdata_meta_index_as_table },
+  };
+
+  // Hero.
+  register_hero_entity(common_methods, metamethods);
+
+  // Camera.
+  register_camera_entity(common_methods, metamethods);
+
+  // Destination.
+  register_destination_entity(common_methods, metamethods);
+
+  // Teletransporter.
+  register_teletransporter_entity(common_methods, metamethods);
+
+  // NPC.
+  register_npc_entity(common_methods, metamethods);
+
+  // Chest.
+  register_chest_entity(common_methods, metamethods);
+
+  // Block.
+  register_block_entity(common_methods, metamethods);
+
+  // Switch.
+  register_switch_entity(common_methods, metamethods);
+
+  // Stream.
+  register_stream_entity(common_methods, metamethods);
+
+  // Door.
+  register_door_entity(common_methods, metamethods);
+
+  // Stairs.
+  register_stairs_entity(common_methods, metamethods);
+
+  // Pickable.
+  register_pickable_entity(common_methods, metamethods);
+
+  // Destructible.
+  register_destructible_entity(common_methods, metamethods);
+
+  // Carried object.
+  register_carried_object_entity(common_methods, metamethods);
+
+  // Dynamic tile.
+  register_dynamic_tile_entity(common_methods, metamethods);
+
+  // Enemy.
+  register_enemy_entity(common_methods, metamethods);
+
+  register_jumper_entity(common_methods, metamethods);
+
+  register_shop_treasure_entity(common_methods, metamethods);
+
+  // Custom entity.
+  register_custom_entity_entity(common_methods, metamethods);
+
+  register_sensor_entity(common_methods, metamethods);
+  register_separator_entity(common_methods, metamethods);
+
+  // Also register all other types of entities that have no specific methods.
+  register_type(get_entity_internal_type_name(EntityType::TILE), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::WALL), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::CRYSTAL), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::CRYSTAL_BLOCK), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::BOMB), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::EXPLOSION), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::FIRE), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::ARROW), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::HOOKSHOT), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::BOOMERANG), {}, common_methods, metamethods);
 }
 
 /**

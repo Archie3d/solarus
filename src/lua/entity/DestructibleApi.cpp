@@ -316,8 +316,8 @@ void LuaContext::register_destructible_entity(
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     destructible_methods.insert(destructible_methods.end(), {
         // Available to all entities since 1.6.
-        { "get_weight", entity_api_get_weight },
-        { "set_weight", entity_api_set_weight },
+        { "get_weight", LUA_TO_C_BIND(entity_api_get_weight) },
+        { "set_weight", LUA_TO_C_BIND(entity_api_set_weight) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
