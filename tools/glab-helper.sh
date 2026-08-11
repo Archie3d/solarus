@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Helper script for managing packages and releases in GitLab.
+# Helper script for managing resources in GitLab.
 # script by gitlab.com/hhromic
 
 set -Eeuo pipefail
@@ -12,7 +12,9 @@ declare -r GITLAB_API_PROJECTS=$GITLAB_API_V4/projects
 declare -r GITLAB_API_JOB_ARTIFACTS=$GITLAB_API_PROJECTS/%s/jobs/artifacts
 declare -r GITLAB_API_PACKAGES=$GITLAB_API_PROJECTS/%s/packages
 declare -r GITLAB_API_GENERIC_PACKAGES=$GITLAB_API_PACKAGES/generic
+declare -r GITLAB_API_PIPELINES=$GITLAB_API_PROJECTS/%s/pipelines
 declare -r GITLAB_API_RELEASES=$GITLAB_API_PROJECTS/%s/releases
+declare -r GITLAB_API_REPOSITORY=$GITLAB_API_PROJECTS/%s/repository
 declare -r GITLAB_API_TAGS=$GITLAB_API_PROJECTS/%s/repository/tags
 
 log() { echo "$@" >&2; }
@@ -46,12 +48,35 @@ is_semver() {
   [[ "$1" =~ ^($_d)\.($_d)\.($_d)(-(($_d|$_pw)(\.($_d|$_pw))*))?(\+($_mw(\.$_mw)*))?$ ]]
 }
 
+in_array() {
+  local -r _search=$1
+  local _element
+  for _element in "${@:2}"; do
+    [[ $_element == "$_search" ]] && return 0
+  done
+  return 1
+}
+
 curl_gitlab() {
   if [[ -z ${GITLAB_TOKEN:-} ]]; then
     die "error: missing required environment variable: GITLAB_TOKEN"
   fi
   curl --silent --fail-with-body --location \
     --header "PRIVATE-TOKEN: $GITLAB_TOKEN" "$@"
+}
+
+curl_gitlab_paginate() {
+  local _response _retval _page="1"
+  while true; do
+    _response=$(curl_gitlab "$@" \
+                  --data-urlencode page="$_page" \
+                  --write-out "\t%header{x-next-page}")
+    _retval=$?
+    echo "${_response%$'\t'*}"  # body part of the response
+    (( _retval != 0 )) && return $_retval
+    _page=${_response##*$'\t'}  # x-next-page header value in the response (if any)
+    [[ -z $_page ]] && return 0
+  done
 }
 
 # https://docs.gitlab.com/api/job_artifacts/#download-the-artifacts-archive
@@ -69,7 +94,7 @@ api::packages::list() {
   local -r _pid=$1
   local -r _name=$2
   local -r _version=$3
-  curl_gitlab --request GET \
+  curl_gitlab_paginate --request GET \
     --data-urlencode package_name="$_name" \
     --data-urlencode package_version="$_version" \
     --data-urlencode include_versionless=false \
@@ -80,7 +105,7 @@ api::packages::list() {
 api::packages::list_package_files() {
   local -r _pid=$1
   local -r _id=$2
-  curl_gitlab --request GET \
+  curl_gitlab_paginate --request GET \
     "$(urlfmt "$GITLAB_API_PACKAGES/%s/package_files" "$_pid" "$_id")"
 }
 
@@ -96,6 +121,34 @@ api::generic_packages::upload_file() {
     "$(urlfmt "$GITLAB_API_GENERIC_PACKAGES/%s/%s/%s" "$_pid" "$_name" "$_version" "$_file_name")"
 }
 
+# https://docs.gitlab.com/api/pipelines/#list-project-pipelines
+api::pipelines::list() {
+  local -r _pid=$1
+  local -r _ref=$2
+  local -r _scope=$3
+  curl_gitlab_paginate --request GET \
+    --data-urlencode ref="$_ref" \
+    --data-urlencode scope="$_scope" \
+    "$(urlfmt "$GITLAB_API_PIPELINES" "$_pid")"
+}
+
+# https://docs.gitlab.com/api/pipelines/#retrieve-the-latest-pipeline
+api::pipelines::get_latest() {
+  local -r _pid=$1
+  local -r _ref=$2
+  curl_gitlab --request GET \
+    --data-urlencode ref="$_ref" \
+    "$(urlfmt "$GITLAB_API_PIPELINES/latest" "$_pid")"
+}
+
+# https://docs.gitlab.com/api/pipelines/#delete-a-pipeline
+api::pipelines::delete() {
+  local -r _pid=$1
+  local -r _id=$2
+  curl_gitlab --request DELETE \
+    "$(urlfmt "$GITLAB_API_PIPELINES/%s" "$_pid" "$_id")"
+}
+
 # https://docs.gitlab.com/api/releases/#create-a-release
 api::releases::create() {
   local -r _pid=$1
@@ -103,6 +156,15 @@ api::releases::create() {
     --header "Content-Type: application/json" \
     --data-binary @- \
     "$(urlfmt "$GITLAB_API_RELEASES" "$_pid")"
+}
+
+# https://docs.gitlab.com/api/repositories/#list-all-repository-trees-in-a-project
+api::repository::tree() {
+  local -r _pid=$1
+  local -r _ref=$2
+  curl_gitlab_paginate --request GET \
+    --data-urlencode ref="$_ref" \
+    "$(urlfmt "$GITLAB_API_REPOSITORY/tree" "$_pid")"
 }
 
 # https://docs.gitlab.com/api/tags/#get-a-single-repository-tag
@@ -113,14 +175,15 @@ api::tags::get() {
     "$(urlfmt "$GITLAB_API_TAGS/%s" "$_pid" "$_tag_name")"
 }
 
-releaser() {
-  [[ $# -lt 1 ]] && show_usage << __EOF__
+glab_helper() {
+  (( $# < 1 )) && show_usage << __EOF__
 Usage: $0 COMMAND [ARGUMENT]...
 
 Available commands:
 
     job        manage CI/CD pipeline job resources in GitLab
     package    manage package resources in GitLab
+    pipeline   manage CI/CD pipeline resources in GitLab
     release    manage release resources in GitLab
 
 __EOF__
@@ -128,13 +191,14 @@ __EOF__
   case "$1" in
     job) job "${@:2}" ;;
     package) package "${@:2}" ;;
+    pipeline) pipeline "${@:2}" ;;
     release) release "${@:2}" ;;
     *) die "error: unknown command: $1" ;;
   esac
 }
 
 job() {
-  [[ $# -lt 1 ]] && show_usage << __EOF__
+  (( $# < 1 )) && show_usage << __EOF__
 Usage: $0 job COMMAND [ARGUMENT]...
 
 Available commands:
@@ -150,7 +214,7 @@ __EOF__
 }
 
 job::download_artifact() {
-  [[ $# -lt 3 ]] && show_usage << __EOF__
+  (( $# < 3 )) && show_usage << __EOF__
 Usage: $0 job download-artifact REF_NAME JOB OUTPUT_DIR
 
 Environment variables:
@@ -177,7 +241,7 @@ __EOF__
 }
 
 package() {
-  [[ $# -lt 1 ]] && show_usage << __EOF__
+  (( $# < 1 )) && show_usage << __EOF__
 Usage: $0 package COMMAND [ARGUMENT]...
 
 Available commands:
@@ -197,7 +261,7 @@ __EOF__
 }
 
 package::upload() {
-  [[ $# -lt 2 ]] && show_usage << __EOF__
+  (( $# < 2 )) && show_usage << __EOF__
 Usage: $0 package upload VERSION FILE [FILE]...
 
 Environment variables:
@@ -222,7 +286,7 @@ __EOF__
 }
 
 package::gen_links() {
-  [[ $# -lt 1 ]] && show_usage << __EOF__
+  (( $# < 1 )) && show_usage << __EOF__
 Usage: $0 package gen-links VERSION
 
 Environment variables:
@@ -242,7 +306,7 @@ __EOF__
   if ! _response=$(api::packages::list "$PROJECT_ID" "$PACKAGE_NAME" "$_version"); then
     jq -c <<< "$_response" && return 1
   fi
-  _id=$(jq '.[].id' <<< "$_response")
+  _id=$(jq -r '.[].id' <<< "$_response")
   if [[ -z $_id ]]; then
     die "error: package $PACKAGE_NAME/$_version not found"
   fi
@@ -255,7 +319,7 @@ __EOF__
 }
 
 package::gen_checksums() {
-  [[ $# -lt 1 ]] && show_usage << __EOF__
+  (( $# < 1 )) && show_usage << __EOF__
 Usage: $0 package gen-checksums VERSION
 
 Environment variables:
@@ -275,7 +339,7 @@ __EOF__
   if ! _response=$(api::packages::list "$PROJECT_ID" "$PACKAGE_NAME" "$_version"); then
     jq -c <<< "$_response" && return 1
   fi
-  _id=$(jq '.[].id' <<< "$_response")
+  _id=$(jq -r '.[].id' <<< "$_response")
   if [[ -z $_id ]]; then
     die "error: package $PACKAGE_NAME/$_version not found"
   fi
@@ -284,9 +348,113 @@ __EOF__
     | jq -r '.[] | "\(.file_sha256)  \(.file_name)"'
 }
 
+pipeline() {
+  (( $# < 1 )) && show_usage << __EOF__
+Usage: $0 pipeline COMMAND [ARGUMENT]...
+
+Available commands:
+
+    clean    delete non-latest CI/CD pipelines for a ref in GitLab
+    prune    delete CI/CD pipelines for non-existing refs in GitLab
+    purge    delete all CI/CD pipelines for a ref in GitLab
+
+__EOF__
+
+  case "$1" in
+    clean) pipeline::clean "${@:2}" ;;
+    prune) pipeline::prune "${@:2}" ;;
+    purge) pipeline::purge "${@:2}" ;;
+    *) die "error: unknown pipeline command: $1" ;;
+  esac
+}
+
+pipeline::clean() {
+  (( $# < 1 )) && show_usage << __EOF__
+Usage: $0 pipeline clean REF_NAME
+
+Environment variables:
+
+    PROJECT_ID    the project ID or project path to manage (default: $PROJECT_ID)
+
+Important: REF_NAME must be exactly as it appears in GitLab, e.g. "v2.0.0" or "dev".
+__EOF__
+
+  local -r _ref_name=$1
+
+  local _response _latest_id
+  if ! _response=$(api::pipelines::get_latest "$PROJECT_ID" "$_ref_name"); then
+    jq -c <<< "$_response" && return 1
+  fi
+  _latest_id=$(jq -r '.id' <<< "$_response")
+
+  log "latest CI/CD pipeline ID for ref '$_ref_name': $_latest_id"
+  pipeline::purge "$_ref_name" "$_latest_id"
+}
+
+pipeline::prune() {
+  local _response
+  if ! _response=$(api::pipelines::list "$PROJECT_ID" "" finished); then
+    jq -c <<< "$_response" && return 1
+  fi
+
+  local -a _existing=()
+  local _id _ref _found _total=0
+  while IFS=$'\t' read -r _id _ref; do
+    _found=0
+    if ! in_array "$_ref" "${_existing[@]}"; then
+      if api::repository::tree "$PROJECT_ID" "$_ref" >/dev/null; then
+        _existing+=("$_ref")
+        _found=1
+      fi
+    else
+      _found=1
+    fi
+    if (( _found )); then
+      log "skipping CI/CD pipeline ID '$_id' for existing ref '$_ref'"
+      continue
+    fi
+    if ! _response=$(api::pipelines::delete "$PROJECT_ID" "$_id"); then
+      jq -c <<< "$_response" && return 1
+    fi
+    log "deleted CI/CD pipeline ID '$_id' for non-existing ref '$_ref'"
+    (( _total++ ))
+  done < <(jq -r '.[] | [.id, .ref] | @tsv' <<< "$_response")
+  log "deleted $_total CI/CD pipeline(s) for non-existing refs"
+}
+
+pipeline::purge() {
+  (( $# < 1 )) && show_usage << __EOF__
+Usage: $0 pipeline purge REF_NAME [EXCLUDE_ID]...
+
+Environment variables:
+
+    PROJECT_ID    the project ID or project path to manage (default: $PROJECT_ID)
+
+Important: REF_NAME must be exactly as it appears in GitLab, e.g. "v2.0.0" or "dev".
+__EOF__
+
+  local -r _ref_name=$1
+
+  local _id _total=0
+  if ! _response=$(api::pipelines::list "$PROJECT_ID" "$_ref_name" finished); then
+    jq -c <<< "$_response" && return 1
+  fi
+  for _id in $(jq -r '.[].id' <<< "$_response"); do
+    (( $# > 1 )) && in_array "$_id" "${@:2}" && continue
+    if ! _response=$(api::pipelines::delete "$PROJECT_ID" "$_id"); then
+      jq -c <<< "$_response" && return 1
+    fi
+    log "deleted CI/CD pipeline ID '$_id' for ref '$_ref_name'"
+    (( _total++ ))
+  done
+  log "deleted $_total CI/CD pipeline(s) for ref '$_ref_name'"
+}
+
 release() {
-  [[ $# -lt 1 ]] && show_usage << __EOF__
-Usage: $0 release [ARGUMENT]...
+  (( $# < 1 )) && show_usage << __EOF__
+Usage: $0 release COMMAND [ARGUMENT]...
+
+Available commands:
 
     create    create a new release in GitLab
 
@@ -299,7 +467,7 @@ __EOF__
 }
 
 release::create() {
-  [[ $# -lt 2 ]] && show_usage << __EOF__
+  (( $# < 2 )) && show_usage << __EOF__
 Usage: $0 release create VERSION NOTES_FILE [RELEASED_AT]
 
 Environment variables:
@@ -336,4 +504,4 @@ __EOF__
 }
 
 check_req_tools
-releaser "$@" || exit
+glab_helper "$@" || exit
