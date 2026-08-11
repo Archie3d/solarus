@@ -181,10 +181,10 @@ Usage: $0 COMMAND [ARGUMENT]...
 
 Available commands:
 
-    job        manage CI/CD pipeline job resources in GitLab
-    package    manage package resources in GitLab
-    pipeline   manage CI/CD pipeline resources in GitLab
-    release    manage release resources in GitLab
+    job         manage CI/CD pipeline job resources in GitLab
+    package     manage package resources in GitLab
+    pipeline    manage CI/CD pipeline resources in GitLab
+    release     manage release resources in GitLab
 
 __EOF__
 
