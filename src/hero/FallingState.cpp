@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include <algorithm>
 #include "solarus/audio/Sound.h"
 #include "solarus/core/Equipment.h"
 #include "solarus/core/Game.h"
@@ -74,7 +75,35 @@ void Hero::FallingState::update() {
     if (teletransporter != nullptr &&
         teletransporter->is_enabled() &&
         !teletransporter->is_being_removed()) {
-      // special hole with a teletransporter
+      // Special hole with a teletransporter.
+      // While falling, the hero was pulled pixel by pixel towards its last
+      // solid ground position, so it can end up anywhere inside the hole's
+      // footprint, not necessarily where a "_same" destination would be
+      // safe to land on the other map. Quest makers size a hole's
+      // teletransporter to match the walkable area below it, so clamp the
+      // hero into that teletransporter's own rectangle on both axes before
+      // transporting: this keeps it away from obstacles that occupy the
+      // rest of the hole's footprint on the destination map (and, when the
+      // teletransporter is no bigger than the hero, this clamping has only
+      // one possible position, effectively centering the hero on it).
+      const Rectangle& hero_box = hero.get_bounding_box();
+      const Rectangle& teletransporter_box = teletransporter->get_bounding_box();
+
+      int x = hero_box.get_x();
+      const int min_x = teletransporter_box.get_x();
+      const int max_x = min_x + teletransporter_box.get_width() - hero_box.get_width();
+      x = (max_x >= min_x) ?
+          std::min(std::max(x, min_x), max_x) :
+          min_x + (teletransporter_box.get_width() - hero_box.get_width()) / 2;
+
+      int y = hero_box.get_y();
+      const int min_y = teletransporter_box.get_y();
+      const int max_y = min_y + teletransporter_box.get_height() - hero_box.get_height();
+      y = (max_y >= min_y) ?
+          std::min(std::max(y, min_y), max_y) :
+          min_y + (teletransporter_box.get_height() - hero_box.get_height()) / 2;
+
+      hero.set_top_left_xy(x, y);
       teletransporter->transport_hero(hero);
     }
     else {
