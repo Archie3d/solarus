@@ -40,6 +40,7 @@ class DynamicTile: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::DYNAMIC_TILE;
+    static constexpr const char module_name[] = "sol.dynamic_tile";
 
     DynamicTile(
         const std::string& name,

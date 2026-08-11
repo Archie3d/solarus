@@ -1034,14 +1034,6 @@ class LuaContext {
       pickable_api_set_falling_sound,
       pickable_api_get_sinking_sound,
       pickable_api_set_sinking_sound,
-      dynamic_tile_api_get_pattern_id,
-      dynamic_tile_api_get_modified_ground,
-      dynamic_tile_api_get_tileset,
-      dynamic_tile_api_set_tileset,
-      dynamic_tile_api_get_flip_x,
-      dynamic_tile_api_set_flip_x,
-      dynamic_tile_api_get_flip_y,
-      dynamic_tile_api_set_flip_y,
       enemy_api_get_breed,
       enemy_api_get_life,
       enemy_api_set_life,
@@ -1318,6 +1310,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& metamethods
     );
     void register_carried_object_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
+    void register_dynamic_tile_entity(
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
