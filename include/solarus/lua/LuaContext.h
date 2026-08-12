@@ -613,19 +613,6 @@ class LuaContext {
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
 
-      // Shader API.
-      shader_api_create,
-      shader_api_get_opengl_version,
-      shader_api_get_shading_language_version,
-      shader_api_get_id,
-      shader_api_get_vertex_file,
-      shader_api_get_vertex_source,
-      shader_api_get_fragment_file,
-      shader_api_get_fragment_source,
-      shader_api_get_scaling_factor,
-      shader_api_set_scaling_factor,
-      shader_api_set_uniform,
-
       // Game API.
       game_api_exists,
       game_api_delete,
