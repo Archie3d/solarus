@@ -24,6 +24,11 @@
 
 namespace Solarus {
 
+/**
+ * Name of the Lua table representing the shader module.
+ */
+const std::string LuaContext::shader_module_name = "sol.shader";
+
 // Implementation of sol.shader.create().
 static LuaBind::OnStack create(lua_State* l) {
 
@@ -174,48 +179,6 @@ static void set_uniform(lua_State* l, Shader& shader) {
 }
 
 /**
- * Name of the Lua table representing the shader module.
- */
-const std::string LuaContext::shader_module_name = "sol.shader";
-
-/**
- * \brief Initializes the shader features provided to Lua.
- */
-void LuaContext::register_shader_module() {
-
-  if (!CurrentQuest::is_format_at_least({ 1, 6 })) {
-    return;
-  }
-
-  // Functions of sol.shader.
-  const std::vector<luaL_Reg> functions = {
-      { "create", LUA_TO_C_BIND(create) },
-      { "get_opengl_version", LUA_TO_C_BIND(get_opengl_version) },
-      { "get_shading_language_version", LUA_TO_C_BIND(get_shading_language_version) },
-  };
-
-  // Methods of the shader type.
-  const std::vector<luaL_Reg> methods = {
-      { "get_id", LUA_TO_C_BIND(&Shader::get_id) },
-      { "get_vertex_file", LUA_TO_C_BIND(get_vertex_file) },
-      { "get_vertex_source", LUA_TO_C_BIND(&Shader::get_vertex_source) },
-      { "get_fragment_file", LUA_TO_C_BIND(get_fragment_file) },
-      { "get_fragment_source", LUA_TO_C_BIND(&Shader::get_fragment_source) },
-      { "get_scaling_factor", LUA_TO_C_BIND(get_scaling_factor) },
-      { "set_scaling_factor", LUA_TO_C_BIND(set_scaling_factor) },
-      { "set_uniform", LUA_TO_C_BIND(set_uniform) },
-  };
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(shader_module_name, functions, methods, metamethods);
-}
-
-/**
  * \brief Returns whether a value is a userdata of type shader.
  * \param l A Lua context.
  * \param index An index in the stack.
@@ -245,6 +208,43 @@ ShaderPtr LuaContext::check_shader(lua_State* l, int index) {
  */
 void LuaContext::push_shader(lua_State* l, Shader& shader) {
   push_userdata(l, shader);
+}
+
+/**
+ * \brief Initializes the shader features provided to Lua.
+ */
+void LuaContext::register_shader_module() {
+
+  if (!CurrentQuest::is_format_at_least({ 1, 6 })) {
+    return;
+  }
+
+  // Functions of sol.shader.
+  const std::vector<luaL_Reg> functions = {
+    { "create", LUA_TO_C_BIND(create) },
+    { "get_opengl_version", LUA_TO_C_BIND(get_opengl_version) },
+    { "get_shading_language_version", LUA_TO_C_BIND(get_shading_language_version) },
+  };
+
+  // Methods of the shader type.
+  const std::vector<luaL_Reg> methods = {
+    { "get_id", LUA_TO_C_BIND(&Shader::get_id) },
+    { "get_vertex_file", LUA_TO_C_BIND(get_vertex_file) },
+    { "get_vertex_source", LUA_TO_C_BIND(&Shader::get_vertex_source) },
+    { "get_fragment_file", LUA_TO_C_BIND(get_fragment_file) },
+    { "get_fragment_source", LUA_TO_C_BIND(&Shader::get_fragment_source) },
+    { "get_scaling_factor", LUA_TO_C_BIND(get_scaling_factor) },
+    { "set_scaling_factor", LUA_TO_C_BIND(set_scaling_factor) },
+    { "set_uniform", LUA_TO_C_BIND(set_uniform) },
+  };
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(shader_module_name, functions, methods, metamethods);
 }
 
 }

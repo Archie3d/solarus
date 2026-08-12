@@ -223,41 +223,41 @@ void LuaContext::carried_object_on_breaking(CarriedObject& carried_object) {
 }
 
 void LuaContext::register_carried_object_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> carried_object_methods = {
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     carried_object_methods.insert(carried_object_methods.end(), {
-        { "get_carrier", LUA_TO_C_BIND(get_carrier) },
-        { "get_destruction_sound", LUA_TO_C_BIND(get_destruction_sound) },
-        { "set_destruction_sound", LUA_TO_C_BIND(set_destruction_sound) },
-        { "get_damage_on_enemies", LUA_TO_C_BIND(get_damage_on_enemies) },
-        { "set_damage_on_enemies", LUA_TO_C_BIND(set_damage_on_enemies) },
+      { "get_carrier", LUA_TO_C_BIND(get_carrier) },
+      { "get_destruction_sound", LUA_TO_C_BIND(get_destruction_sound) },
+      { "set_destruction_sound", LUA_TO_C_BIND(set_destruction_sound) },
+      { "get_damage_on_enemies", LUA_TO_C_BIND(get_damage_on_enemies) },
+      { "set_damage_on_enemies", LUA_TO_C_BIND(set_damage_on_enemies) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     carried_object_methods.insert(carried_object_methods.end(), {
-        { "get_object_height", LUA_TO_C_BIND(get_object_height) },
-        { "set_object_height", LUA_TO_C_BIND(set_object_height) },
-        { "get_throwing_sound", LUA_TO_C_BIND(get_throwing_sound) },
-        { "set_throwing_sound", LUA_TO_C_BIND(set_throwing_sound) },
-        { "get_falling_sound", LUA_TO_C_BIND(get_falling_sound) },
-        { "set_falling_sound", LUA_TO_C_BIND(set_falling_sound) },
-        { "get_sinking_sound", LUA_TO_C_BIND(get_sinking_sound) },
-        { "set_sinking_sound", LUA_TO_C_BIND(set_sinking_sound) },
-        { "get_exploding_sound", LUA_TO_C_BIND(get_exploding_sound) },
-        { "set_exploding_sound", LUA_TO_C_BIND(set_exploding_sound) },
+      { "get_object_height", LUA_TO_C_BIND(get_object_height) },
+      { "set_object_height", LUA_TO_C_BIND(set_object_height) },
+      { "get_throwing_sound", LUA_TO_C_BIND(get_throwing_sound) },
+      { "set_throwing_sound", LUA_TO_C_BIND(set_throwing_sound) },
+      { "get_falling_sound", LUA_TO_C_BIND(get_falling_sound) },
+      { "set_falling_sound", LUA_TO_C_BIND(set_falling_sound) },
+      { "get_sinking_sound", LUA_TO_C_BIND(get_sinking_sound) },
+      { "set_sinking_sound", LUA_TO_C_BIND(set_sinking_sound) },
+      { "get_exploding_sound", LUA_TO_C_BIND(get_exploding_sound) },
+      { "set_exploding_sound", LUA_TO_C_BIND(set_exploding_sound) },
     });
   }
 
   carried_object_methods.insert(carried_object_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::CARRIED_OBJECT),
-      {},
-      carried_object_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::CARRIED_OBJECT),
+    {},
+    carried_object_methods,
+    metamethods
   );
 }
 

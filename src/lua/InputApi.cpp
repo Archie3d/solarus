@@ -27,6 +27,21 @@ namespace Solarus {
  */
 const std::string LuaContext::input_module_name = "sol.input";
 
+void LuaContext::push_input(lua_State *current_l) {
+  lua_getfield(current_l, LUA_REGISTRYINDEX, input_module_name.c_str());
+}
+
+// Events
+void LuaContext::input_on_joypad_connected(Joypad& joy) {
+  check_callback_thread();
+  push_input(current_l);
+  if (find_method("on_joypad_connected")) {
+    push_joypad(current_l, joy);
+    call_function(2, 0, "on_joypad_connected");
+  }
+  lua_pop(current_l,1);
+}
+
 /**
  * \brief Implementation of sol.input.is_joypad_enabled().
  */
@@ -213,35 +228,35 @@ static void set_joypad_deadzone(lua_State* l, double deadzone) {
 void LuaContext::register_input_module() {
 
   std::vector<luaL_Reg> functions = {
-      { "is_joypad_enabled", LUA_TO_C_BIND(is_joypad_enabled) },
-      { "set_joypad_enabled", LUA_TO_C_BIND(set_joypad_enabled) },
-      { "is_key_pressed", LUA_TO_C_BIND(is_key_pressed) },
-      { "get_key_modifiers", LUA_TO_C_BIND(get_key_modifiers) },
-      { "is_joypad_button_pressed", LUA_TO_C_BIND(is_joypad_button_pressed) },
-      { "get_joypad_axis_state", LUA_TO_C_BIND(get_joypad_axis_state) },
-      { "get_joypad_hat_direction", LUA_TO_C_BIND(get_joypad_hat_direction) },
-      { "is_mouse_button_pressed", LUA_TO_C_BIND(is_mouse_button_pressed) },
-      { "get_mouse_position", LUA_TO_C_BIND(get_mouse_position) },
+    { "is_joypad_enabled", LUA_TO_C_BIND(is_joypad_enabled) },
+    { "set_joypad_enabled", LUA_TO_C_BIND(set_joypad_enabled) },
+    { "is_key_pressed", LUA_TO_C_BIND(is_key_pressed) },
+    { "get_key_modifiers", LUA_TO_C_BIND(get_key_modifiers) },
+    { "is_joypad_button_pressed", LUA_TO_C_BIND(is_joypad_button_pressed) },
+    { "get_joypad_axis_state", LUA_TO_C_BIND(get_joypad_axis_state) },
+    { "get_joypad_hat_direction", LUA_TO_C_BIND(get_joypad_hat_direction) },
+    { "is_mouse_button_pressed", LUA_TO_C_BIND(is_mouse_button_pressed) },
+    { "get_mouse_position", LUA_TO_C_BIND(get_mouse_position) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     functions.insert(functions.end(), {
-        { "is_finger_pressed", LUA_TO_C_BIND(is_finger_pressed) },
-        { "get_finger_position", LUA_TO_C_BIND(get_finger_position) },
-        { "get_finger_pressure", LUA_TO_C_BIND(get_finger_pressure) },
-        { "simulate_key_pressed", LUA_TO_C_BIND(simulate_key_pressed) },
-        { "simulate_key_released", LUA_TO_C_BIND(simulate_key_released) }
+      { "is_finger_pressed", LUA_TO_C_BIND(is_finger_pressed) },
+      { "get_finger_position", LUA_TO_C_BIND(get_finger_position) },
+      { "get_finger_pressure", LUA_TO_C_BIND(get_finger_pressure) },
+      { "simulate_key_pressed", LUA_TO_C_BIND(simulate_key_pressed) },
+      { "simulate_key_released", LUA_TO_C_BIND(simulate_key_released) }
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     functions.insert(functions.end(), {
-        { "get_joypad_count", LUA_TO_C_BIND(get_joypad_count)},
-        { "get_joypads", LUA_TO_C_BIND(get_joypads)},
+      { "get_joypad_count", LUA_TO_C_BIND(get_joypad_count)},
+      { "get_joypads", LUA_TO_C_BIND(get_joypads)},
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 1 })) {
     functions.insert(functions.end(), {
-        { "get_joypad_deadzone", LUA_TO_C_BIND(get_joypad_deadzone)},
-        { "set_joypad_deadzone", LUA_TO_C_BIND(set_joypad_deadzone)},
+      { "get_joypad_deadzone", LUA_TO_C_BIND(get_joypad_deadzone)},
+      { "set_joypad_deadzone", LUA_TO_C_BIND(set_joypad_deadzone)},
     });
   }
 
@@ -256,21 +271,6 @@ void LuaContext::register_input_module() {
   // ... sol
   lua_pop(current_l, 1);
   // ...
-}
-
-void LuaContext::push_input(lua_State *current_l) {
-  lua_getfield(current_l, LUA_REGISTRYINDEX, input_module_name.c_str());
-}
-
-// Events
-void LuaContext::input_on_joypad_connected(Joypad& joy) {
-  check_callback_thread();
-  push_input(current_l);
-  if (find_method("on_joypad_connected")) {
-    push_joypad(current_l, joy);
-    call_function(2, 0, "on_joypad_connected");
-  }
-  lua_pop(current_l,1);
 }
 
 }

@@ -111,12 +111,12 @@ static std::optional<int> get_direction(Destination& destination) {
  * \brief Registers the destination entity type to Lua.
  */
 void LuaContext::register_destination_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> destination_methods = {
-      { "get_starting_location_mode", LUA_TO_C_BIND(get_starting_location_mode) },
-      { "set_starting_location_mode", LUA_TO_C_BIND(set_starting_location_mode) },
+    { "get_starting_location_mode", LUA_TO_C_BIND(get_starting_location_mode) },
+    { "set_starting_location_mode", LUA_TO_C_BIND(set_starting_location_mode) },
   };
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     destination_methods.insert(destination_methods.end(), {
@@ -127,10 +127,10 @@ void LuaContext::register_destination_entity(
 
   destination_methods.insert(destination_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::DESTINATION),
-      {},
-      destination_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::DESTINATION),
+    {},
+    destination_methods,
+    metamethods
   );
 }
 

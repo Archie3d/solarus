@@ -790,90 +790,6 @@ static void set_carried_object_action(CustomState& state, CarriedObject::Behavio
 }
 
 /**
- * \brief Initializes the state features provided to Lua.
- */
-void LuaContext::register_state_module() {
-
-  if (!CurrentQuest::is_format_at_least({ 1, 6 })) {
-    return;
-  }
-
-  // Functions of sol.state.
-  const std::vector<luaL_Reg> functions = {
-      { "create", LUA_TO_C_BIND(create) },
-  };
-
-  // Methods of the state type.
-  const std::vector<luaL_Reg> methods = {
-    { "get_description", LUA_TO_C_BIND(get_description) },
-    { "set_description", LUA_TO_C_BIND(set_description) },
-    { "get_entity", LUA_TO_C_BIND(get_entity) },
-    { "get_map", LUA_TO_C_BIND(get_map) },
-    { "get_game", LUA_TO_C_BIND(get_game) },
-    { "is_started", LUA_TO_C_BIND(is_started) },
-    { "is_visible", LUA_TO_C_BIND(is_visible) },
-    { "set_visible", LUA_TO_C_BIND(set_visible) },
-    { "get_draw_override", LUA_TO_C_BIND(get_draw_override) },
-    { "set_draw_override", LUA_TO_C_BIND(set_draw_override) },
-    { "get_can_control_direction", LUA_TO_C_BIND(get_can_control_direction) },
-    { "set_can_control_direction", LUA_TO_C_BIND(set_can_control_direction) },
-    { "get_can_control_movement", LUA_TO_C_BIND(get_can_control_movement) },
-    { "set_can_control_movement", LUA_TO_C_BIND(set_can_control_movement) },
-    { "set_can_traverse", LUA_TO_C_BIND(set_can_traverse) },
-    { "get_can_traverse_ground", LUA_TO_C_BIND(get_can_traverse_ground) },
-    { "set_can_traverse_ground", LUA_TO_C_BIND(set_can_traverse_ground) },
-    { "is_gravity_enabled", LUA_TO_C_BIND(is_gravity_enabled) },
-    { "set_gravity_enabled", LUA_TO_C_BIND(set_gravity_enabled) },
-    { "is_affected_by_ground", LUA_TO_C_BIND(is_affected_by_ground) },
-    { "set_affected_by_ground", LUA_TO_C_BIND(set_affected_by_ground) },
-    { "get_can_come_from_bad_ground", LUA_TO_C_BIND(get_can_come_from_bad_ground) },
-    { "set_can_come_from_bad_ground", LUA_TO_C_BIND(set_can_come_from_bad_ground) },
-    { "get_can_be_hurt", LUA_TO_C_BIND(get_can_be_hurt) },
-    { "set_can_be_hurt", LUA_TO_C_BIND(set_can_be_hurt) },
-    { "get_can_use_sword", LUA_TO_C_BIND(get_can_use_sword) },
-    { "set_can_use_sword", LUA_TO_C_BIND(set_can_use_sword) },
-    { "get_can_cut", LUA_TO_C_BIND(get_can_cut) },
-    { "set_can_cut", LUA_TO_C_BIND(set_can_cut) },
-    { "get_can_use_shield", LUA_TO_C_BIND(get_can_use_shield) },
-    { "set_can_use_shield", LUA_TO_C_BIND(set_can_use_shield) },
-    { "get_can_use_item", LUA_TO_C_BIND(get_can_use_item) },
-    { "set_can_use_item", LUA_TO_C_BIND(set_can_use_item) },
-    { "get_can_interact", LUA_TO_C_BIND(get_can_interact) },
-    { "set_can_interact", LUA_TO_C_BIND(set_can_interact) },
-    { "get_can_grab", LUA_TO_C_BIND(get_can_grab) },
-    { "set_can_grab", LUA_TO_C_BIND(set_can_grab) },
-    { "get_can_push", LUA_TO_C_BIND(get_can_push) },
-    { "set_can_push", LUA_TO_C_BIND(set_can_push) },
-    { "get_pushing_delay", LUA_TO_C_BIND(get_pushing_delay) },
-    { "set_pushing_delay", LUA_TO_C_BIND(set_pushing_delay) },
-    { "get_can_pick_treasure", LUA_TO_C_BIND(get_can_pick_treasure) },
-    { "set_can_pick_treasure", LUA_TO_C_BIND(set_can_pick_treasure) },
-    { "get_can_use_teletransporter", LUA_TO_C_BIND(get_can_use_teletransporter) },
-    { "set_can_use_teletransporter", LUA_TO_C_BIND(set_can_use_teletransporter) },
-    { "get_can_use_switch", LUA_TO_C_BIND(get_can_use_switch) },
-    { "set_can_use_switch", LUA_TO_C_BIND(set_can_use_switch) },
-    { "get_can_use_stream", LUA_TO_C_BIND(get_can_use_stream) },
-    { "set_can_use_stream", LUA_TO_C_BIND(set_can_use_stream) },
-    { "get_can_use_stairs", LUA_TO_C_BIND(get_can_use_stairs) },
-    { "set_can_use_stairs", LUA_TO_C_BIND(set_can_use_stairs) },
-    { "get_can_use_jumper", LUA_TO_C_BIND(get_can_use_jumper) },
-    { "set_can_use_jumper", LUA_TO_C_BIND(set_can_use_jumper) },
-    { "get_jumper_delay", LUA_TO_C_BIND(get_jumper_delay) },
-    { "set_jumper_delay", LUA_TO_C_BIND(set_jumper_delay) },
-    { "get_carried_object_action", LUA_TO_C_BIND(get_carried_object_action) },
-    { "set_carried_object_action", LUA_TO_C_BIND(set_carried_object_action) },
-  };
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table }
-  };
-
-  register_type(state_module_name, functions, methods, metamethods);
-}
-
-/**
  * \brief Calls the on_started() method of a Lua custom state.
  *
  * Does nothing if the method is not defined.
@@ -1260,6 +1176,90 @@ bool LuaContext::state_on_command(CustomState& state, const ControlEvent& event)
   }
   lua_pop(current_l, 1);
   return handled;
+}
+
+/**
+ * \brief Initializes the state features provided to Lua.
+ */
+void LuaContext::register_state_module() {
+
+  if (!CurrentQuest::is_format_at_least({ 1, 6 })) {
+    return;
+  }
+
+  // Functions of sol.state.
+  const std::vector<luaL_Reg> functions = {
+    { "create", LUA_TO_C_BIND(create) },
+  };
+
+  // Methods of the state type.
+  const std::vector<luaL_Reg> methods = {
+    { "get_description", LUA_TO_C_BIND(get_description) },
+    { "set_description", LUA_TO_C_BIND(set_description) },
+    { "get_entity", LUA_TO_C_BIND(get_entity) },
+    { "get_map", LUA_TO_C_BIND(get_map) },
+    { "get_game", LUA_TO_C_BIND(get_game) },
+    { "is_started", LUA_TO_C_BIND(is_started) },
+    { "is_visible", LUA_TO_C_BIND(is_visible) },
+    { "set_visible", LUA_TO_C_BIND(set_visible) },
+    { "get_draw_override", LUA_TO_C_BIND(get_draw_override) },
+    { "set_draw_override", LUA_TO_C_BIND(set_draw_override) },
+    { "get_can_control_direction", LUA_TO_C_BIND(get_can_control_direction) },
+    { "set_can_control_direction", LUA_TO_C_BIND(set_can_control_direction) },
+    { "get_can_control_movement", LUA_TO_C_BIND(get_can_control_movement) },
+    { "set_can_control_movement", LUA_TO_C_BIND(set_can_control_movement) },
+    { "set_can_traverse", LUA_TO_C_BIND(set_can_traverse) },
+    { "get_can_traverse_ground", LUA_TO_C_BIND(get_can_traverse_ground) },
+    { "set_can_traverse_ground", LUA_TO_C_BIND(set_can_traverse_ground) },
+    { "is_gravity_enabled", LUA_TO_C_BIND(is_gravity_enabled) },
+    { "set_gravity_enabled", LUA_TO_C_BIND(set_gravity_enabled) },
+    { "is_affected_by_ground", LUA_TO_C_BIND(is_affected_by_ground) },
+    { "set_affected_by_ground", LUA_TO_C_BIND(set_affected_by_ground) },
+    { "get_can_come_from_bad_ground", LUA_TO_C_BIND(get_can_come_from_bad_ground) },
+    { "set_can_come_from_bad_ground", LUA_TO_C_BIND(set_can_come_from_bad_ground) },
+    { "get_can_be_hurt", LUA_TO_C_BIND(get_can_be_hurt) },
+    { "set_can_be_hurt", LUA_TO_C_BIND(set_can_be_hurt) },
+    { "get_can_use_sword", LUA_TO_C_BIND(get_can_use_sword) },
+    { "set_can_use_sword", LUA_TO_C_BIND(set_can_use_sword) },
+    { "get_can_cut", LUA_TO_C_BIND(get_can_cut) },
+    { "set_can_cut", LUA_TO_C_BIND(set_can_cut) },
+    { "get_can_use_shield", LUA_TO_C_BIND(get_can_use_shield) },
+    { "set_can_use_shield", LUA_TO_C_BIND(set_can_use_shield) },
+    { "get_can_use_item", LUA_TO_C_BIND(get_can_use_item) },
+    { "set_can_use_item", LUA_TO_C_BIND(set_can_use_item) },
+    { "get_can_interact", LUA_TO_C_BIND(get_can_interact) },
+    { "set_can_interact", LUA_TO_C_BIND(set_can_interact) },
+    { "get_can_grab", LUA_TO_C_BIND(get_can_grab) },
+    { "set_can_grab", LUA_TO_C_BIND(set_can_grab) },
+    { "get_can_push", LUA_TO_C_BIND(get_can_push) },
+    { "set_can_push", LUA_TO_C_BIND(set_can_push) },
+    { "get_pushing_delay", LUA_TO_C_BIND(get_pushing_delay) },
+    { "set_pushing_delay", LUA_TO_C_BIND(set_pushing_delay) },
+    { "get_can_pick_treasure", LUA_TO_C_BIND(get_can_pick_treasure) },
+    { "set_can_pick_treasure", LUA_TO_C_BIND(set_can_pick_treasure) },
+    { "get_can_use_teletransporter", LUA_TO_C_BIND(get_can_use_teletransporter) },
+    { "set_can_use_teletransporter", LUA_TO_C_BIND(set_can_use_teletransporter) },
+    { "get_can_use_switch", LUA_TO_C_BIND(get_can_use_switch) },
+    { "set_can_use_switch", LUA_TO_C_BIND(set_can_use_switch) },
+    { "get_can_use_stream", LUA_TO_C_BIND(get_can_use_stream) },
+    { "set_can_use_stream", LUA_TO_C_BIND(set_can_use_stream) },
+    { "get_can_use_stairs", LUA_TO_C_BIND(get_can_use_stairs) },
+    { "set_can_use_stairs", LUA_TO_C_BIND(set_can_use_stairs) },
+    { "get_can_use_jumper", LUA_TO_C_BIND(get_can_use_jumper) },
+    { "set_can_use_jumper", LUA_TO_C_BIND(set_can_use_jumper) },
+    { "get_jumper_delay", LUA_TO_C_BIND(get_jumper_delay) },
+    { "set_jumper_delay", LUA_TO_C_BIND(set_jumper_delay) },
+    { "get_carried_object_action", LUA_TO_C_BIND(get_carried_object_action) },
+    { "set_carried_object_action", LUA_TO_C_BIND(set_carried_object_action) },
+  };
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table }
+  };
+
+  register_type(state_module_name, functions, methods, metamethods);
 }
 
 }

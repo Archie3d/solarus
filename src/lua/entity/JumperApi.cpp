@@ -90,8 +90,8 @@ static void set_delay(LuaContext& context, Jumper& jumper, int delay) {
  * \brief Registers the jumper entity type to Lua.
  */
 void LuaContext::register_jumper_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> jumper_methods = {};
 
@@ -110,10 +110,10 @@ void LuaContext::register_jumper_entity(
 
   jumper_methods.insert(jumper_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::JUMPER),
-      {},
-      jumper_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::JUMPER),
+    {},
+    jumper_methods,
+    metamethods
   );
 }
 

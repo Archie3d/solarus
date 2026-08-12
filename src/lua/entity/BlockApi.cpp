@@ -245,17 +245,17 @@ static void set_sinking_sound(Block& block, std::optional<std::string> sound_id_
  * \param metamethods Metamethods common to all entities.
  */
 void LuaContext::register_block_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> block_methods = {
-      { "reset", LUA_TO_C_BIND(reset) },
-      { "is_pushable", LUA_TO_C_BIND(is_pushable) },
-      { "set_pushable", LUA_TO_C_BIND(set_pushable) },
-      { "is_pullable", LUA_TO_C_BIND(is_pullable) },
-      { "set_pullable", LUA_TO_C_BIND(set_pullable) },
-      { "get_maximum_moves", LUA_TO_C_BIND(get_maximum_moves) },
-      { "set_maximum_moves", LUA_TO_C_BIND(set_maximum_moves) },
+    { "reset", LUA_TO_C_BIND(reset) },
+    { "is_pushable", LUA_TO_C_BIND(is_pushable) },
+    { "set_pushable", LUA_TO_C_BIND(set_pushable) },
+    { "is_pullable", LUA_TO_C_BIND(is_pullable) },
+    { "set_pullable", LUA_TO_C_BIND(set_pullable) },
+    { "get_maximum_moves", LUA_TO_C_BIND(get_maximum_moves) },
+    { "set_maximum_moves", LUA_TO_C_BIND(set_maximum_moves) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     block_methods.insert(block_methods.end(), {
@@ -277,10 +277,10 @@ void LuaContext::register_block_entity(
 
   block_methods.insert(block_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::BLOCK),
-      {},
-      block_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::BLOCK),
+    {},
+    block_methods,
+    metamethods
   );
 }
 

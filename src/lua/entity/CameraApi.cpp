@@ -224,44 +224,44 @@ static void teleport(
  * \brief Registers the camera entity type to Lua.
  */
 void LuaContext::register_camera_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> camera_methods = {
-      { "get_position_on_screen", LUA_TO_C_BIND(get_position_on_screen) },
-      { "set_position_on_screen", LUA_TO_C_BIND(set_position_on_screen) },
-      { "get_state", LUA_TO_C_BIND(entity_api_get_state) },
-      { "start_tracking", LUA_TO_C_BIND(start_tracking) },
-      { "start_manual", LUA_TO_C_BIND(start_manual) },
-      { "get_position_to_track", LUA_TO_C_BIND(get_position_to_track) },
-      { "get_tracked_entity", LUA_TO_C_BIND(get_tracked_entity) },
-      { "set_viewport", LUA_TO_C_BIND(set_viewport) },
-      { "get_viewport", LUA_TO_C_BIND(get_viewport) },
-      { "set_zoom", LUA_TO_C_BIND(set_zoom) },
-      { "get_zoom", LUA_TO_C_BIND(get_zoom) },
-      { "set_rotation", LUA_TO_C_BIND(set_rotation) },
-      { "get_rotation", LUA_TO_C_BIND(get_rotation) },
-      { "teleport", LUA_TO_C_BIND(teleport) }
+    { "get_position_on_screen", LUA_TO_C_BIND(get_position_on_screen) },
+    { "set_position_on_screen", LUA_TO_C_BIND(set_position_on_screen) },
+    { "get_state", LUA_TO_C_BIND(entity_api_get_state) },
+    { "start_tracking", LUA_TO_C_BIND(start_tracking) },
+    { "start_manual", LUA_TO_C_BIND(start_manual) },
+    { "get_position_to_track", LUA_TO_C_BIND(get_position_to_track) },
+    { "get_tracked_entity", LUA_TO_C_BIND(get_tracked_entity) },
+    { "set_viewport", LUA_TO_C_BIND(set_viewport) },
+    { "get_viewport", LUA_TO_C_BIND(get_viewport) },
+    { "set_zoom", LUA_TO_C_BIND(set_zoom) },
+    { "get_zoom", LUA_TO_C_BIND(get_zoom) },
+    { "set_rotation", LUA_TO_C_BIND(set_rotation) },
+    { "get_rotation", LUA_TO_C_BIND(get_rotation) },
+    { "teleport", LUA_TO_C_BIND(teleport) }
   };
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     camera_methods.insert(camera_methods.end(), {
-        // Available to all entities since 1.6.
-        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+      // Available to all entities since 1.6.
+      { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
     });
   }
 
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     camera_methods.insert(camera_methods.end(), {
-        { "get_surface", LUA_TO_C_BIND(get_surface) },
+      { "get_surface", LUA_TO_C_BIND(get_surface) },
     });
   }
 
   camera_methods.insert(camera_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::CAMERA),
-      {},
-      camera_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::CAMERA),
+    {},
+    camera_methods,
+    metamethods
   );
 }
 

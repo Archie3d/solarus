@@ -251,56 +251,6 @@ static void set_finished(EquipmentItem& item) {
 const std::string LuaContext::item_module_name = "sol.item";
 
 /**
- * \brief Initializes the item features provided to Lua.
- */
-void LuaContext::register_item_module() {
-
-  const std::vector<luaL_Reg> methods = {
-      { "get_name", LUA_TO_C_BIND(get_name) },
-      { "get_game", LUA_TO_C_BIND(get_game) },
-      { "get_map", LUA_TO_C_BIND(get_map) },
-      { "get_savegame_variable", LUA_TO_C_BIND(get_savegame_variable) },
-      { "set_savegame_variable", LUA_TO_C_BIND(set_savegame_variable) },
-      { "get_amount_savegame_variable", LUA_TO_C_BIND(get_amount_savegame_variable) },
-      { "set_amount_savegame_variable", LUA_TO_C_BIND(set_amount_savegame_variable) },
-      { "is_obtainable", LUA_TO_C_BIND(is_obtainable) },
-      { "set_obtainable", LUA_TO_C_BIND(set_obtainable) },
-      { "is_assignable", LUA_TO_C_BIND(is_assignable) },
-      { "set_assignable", LUA_TO_C_BIND(set_assignable) },
-      { "is_being_used", LUA_TO_C_BIND(is_being_used) },
-      { "get_can_disappear", LUA_TO_C_BIND(get_can_disappear) },
-      { "set_can_disappear", LUA_TO_C_BIND(set_can_disappear) },
-      { "get_brandish_when_picked", LUA_TO_C_BIND(get_brandish_when_picked) },
-      { "set_brandish_when_picked", LUA_TO_C_BIND(set_brandish_when_picked) },
-      { "get_shadow", LUA_TO_C_BIND(get_shadow) },
-      { "set_shadow", LUA_TO_C_BIND(set_shadow) },
-      { "get_sound_when_picked", LUA_TO_C_BIND(get_sound_when_picked) },
-      { "set_sound_when_picked", LUA_TO_C_BIND(set_sound_when_picked) },
-      { "get_sound_when_brandished", LUA_TO_C_BIND(get_sound_when_brandished) },
-      { "set_sound_when_brandished", LUA_TO_C_BIND(set_sound_when_brandished) },
-      { "has_variant", LUA_TO_C_BIND(has_variant) },
-      { "get_variant", LUA_TO_C_BIND(get_variant) },
-      { "set_variant", LUA_TO_C_BIND(set_variant) },
-      { "has_amount", LUA_TO_C_BIND(has_amount) },
-      { "get_amount", LUA_TO_C_BIND(get_amount) },
-      { "set_amount", LUA_TO_C_BIND(set_amount) },
-      { "add_amount", LUA_TO_C_BIND(add_amount) },
-      { "remove_amount", LUA_TO_C_BIND(remove_amount) },
-      { "get_max_amount", LUA_TO_C_BIND(get_max_amount) },
-      { "set_max_amount", LUA_TO_C_BIND(set_max_amount) },
-      { "set_finished", LUA_TO_C_BIND(set_finished) }
-  };
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(item_module_name, {}, methods, metamethods);
-}
-
-/**
  * \brief Returns whether a value is a userdata of type item.
  * \param l A Lua context.
  * \param index An index in the stack.
@@ -658,6 +608,56 @@ void LuaContext::item_on_npc_collision_fire(EquipmentItem& item, Npc& npc) {
     on_npc_collision_fire(npc);
     lua_pop(l, 1);
   });
+}
+
+/**
+ * \brief Initializes the item features provided to Lua.
+ */
+void LuaContext::register_item_module() {
+
+  const std::vector<luaL_Reg> methods = {
+    { "get_name", LUA_TO_C_BIND(get_name) },
+    { "get_game", LUA_TO_C_BIND(get_game) },
+    { "get_map", LUA_TO_C_BIND(get_map) },
+    { "get_savegame_variable", LUA_TO_C_BIND(get_savegame_variable) },
+    { "set_savegame_variable", LUA_TO_C_BIND(set_savegame_variable) },
+    { "get_amount_savegame_variable", LUA_TO_C_BIND(get_amount_savegame_variable) },
+    { "set_amount_savegame_variable", LUA_TO_C_BIND(set_amount_savegame_variable) },
+    { "is_obtainable", LUA_TO_C_BIND(is_obtainable) },
+    { "set_obtainable", LUA_TO_C_BIND(set_obtainable) },
+    { "is_assignable", LUA_TO_C_BIND(is_assignable) },
+    { "set_assignable", LUA_TO_C_BIND(set_assignable) },
+    { "is_being_used", LUA_TO_C_BIND(is_being_used) },
+    { "get_can_disappear", LUA_TO_C_BIND(get_can_disappear) },
+    { "set_can_disappear", LUA_TO_C_BIND(set_can_disappear) },
+    { "get_brandish_when_picked", LUA_TO_C_BIND(get_brandish_when_picked) },
+    { "set_brandish_when_picked", LUA_TO_C_BIND(set_brandish_when_picked) },
+    { "get_shadow", LUA_TO_C_BIND(get_shadow) },
+    { "set_shadow", LUA_TO_C_BIND(set_shadow) },
+    { "get_sound_when_picked", LUA_TO_C_BIND(get_sound_when_picked) },
+    { "set_sound_when_picked", LUA_TO_C_BIND(set_sound_when_picked) },
+    { "get_sound_when_brandished", LUA_TO_C_BIND(get_sound_when_brandished) },
+    { "set_sound_when_brandished", LUA_TO_C_BIND(set_sound_when_brandished) },
+    { "has_variant", LUA_TO_C_BIND(has_variant) },
+    { "get_variant", LUA_TO_C_BIND(get_variant) },
+    { "set_variant", LUA_TO_C_BIND(set_variant) },
+    { "has_amount", LUA_TO_C_BIND(has_amount) },
+    { "get_amount", LUA_TO_C_BIND(get_amount) },
+    { "set_amount", LUA_TO_C_BIND(set_amount) },
+    { "add_amount", LUA_TO_C_BIND(add_amount) },
+    { "remove_amount", LUA_TO_C_BIND(remove_amount) },
+    { "get_max_amount", LUA_TO_C_BIND(get_max_amount) },
+    { "set_max_amount", LUA_TO_C_BIND(set_max_amount) },
+    { "set_finished", LUA_TO_C_BIND(set_finished) }
+  };
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(item_module_name, {}, methods, metamethods);
 }
 
 }

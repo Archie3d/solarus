@@ -135,28 +135,28 @@ static void set_allow_item(Stream& stream, std::optional<bool> allow_arg) {
  * \brief Registers the stream entity type to Lua.
  */
 void LuaContext::register_stream_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> stream_methods = {
-      { "get_direction", LUA_TO_C_BIND(get_direction) },
-      { "set_direction", LUA_TO_C_BIND(set_direction) },
-      { "get_speed", LUA_TO_C_BIND(get_speed) },
-      { "set_speed", LUA_TO_C_BIND(set_speed) },
-      { "get_allow_movement", LUA_TO_C_BIND(get_allow_movement) },
-      { "set_allow_movement", LUA_TO_C_BIND(set_allow_movement) },
-      { "get_allow_attack", LUA_TO_C_BIND(get_allow_attack) },
-      { "set_allow_attack", LUA_TO_C_BIND(set_allow_attack) },
-      { "get_allow_item", LUA_TO_C_BIND(get_allow_item) },
-      { "set_allow_item", LUA_TO_C_BIND(set_allow_item) },
+    { "get_direction", LUA_TO_C_BIND(get_direction) },
+    { "set_direction", LUA_TO_C_BIND(set_direction) },
+    { "get_speed", LUA_TO_C_BIND(get_speed) },
+    { "set_speed", LUA_TO_C_BIND(set_speed) },
+    { "get_allow_movement", LUA_TO_C_BIND(get_allow_movement) },
+    { "set_allow_movement", LUA_TO_C_BIND(set_allow_movement) },
+    { "get_allow_attack", LUA_TO_C_BIND(get_allow_attack) },
+    { "set_allow_attack", LUA_TO_C_BIND(set_allow_attack) },
+    { "get_allow_item", LUA_TO_C_BIND(get_allow_item) },
+    { "set_allow_item", LUA_TO_C_BIND(set_allow_item) },
   };
 
   stream_methods.insert(stream_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::STREAM),
-      {},
-      stream_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::STREAM),
+    {},
+    stream_methods,
+    metamethods
   );
 }
 

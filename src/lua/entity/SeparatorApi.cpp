@@ -53,8 +53,8 @@ static void set_scrolling_speed(LuaContext& context, Separator& separator, doubl
  * \brief Registers the separator entity type to Lua.
  */
 void LuaContext::register_separator_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> separator_methods = {};
 
@@ -67,10 +67,10 @@ void LuaContext::register_separator_entity(
 
   separator_methods.insert(separator_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::SEPARATOR),
-      {},
-      separator_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::SEPARATOR),
+    {},
+    separator_methods,
+    metamethods
   );
 }
 

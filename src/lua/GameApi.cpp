@@ -1269,113 +1269,6 @@ static LuaBind::OnStack game_api_get_maps(lua_State* l, Savegame& savegame) {
 }
 
 /**
- * \brief Initializes the game features provided to Lua.
- */
-void LuaContext::register_game_module() {
-
-  // Functions of sol.game.
-  const std::vector<luaL_Reg> functions = {
-      { "exists", LUA_TO_C_BIND(game_exists) },
-      { "delete", LUA_TO_C_BIND(game_delete) },
-      { "load", LUA_TO_C_BIND(game_load) }
-  };
-
-  // Methods of the game type.
-  std::vector<luaL_Reg> methods = {
-      { "save", LUA_TO_C_BIND(save) },
-      { "start", LUA_TO_C_BIND(start) },
-      { "is_started", LUA_TO_C_BIND(is_started) },
-      { "is_suspended", LUA_TO_C_BIND(is_suspended) },
-      { "set_suspended", LUA_TO_C_BIND(set_suspended) },
-      { "is_paused", LUA_TO_C_BIND(is_paused) },
-      { "set_paused", LUA_TO_C_BIND(set_paused) },
-      { "is_pause_allowed", LUA_TO_C_BIND(is_pause_allowed) },
-      { "set_pause_allowed", LUA_TO_C_BIND(set_pause_allowed) },
-      { "is_dialog_enabled", LUA_TO_C_BIND(is_dialog_enabled) },
-      { "start_dialog", LUA_TO_C_BIND(game_api_start_dialog) },
-      { "stop_dialog", LUA_TO_C_BIND(game_api_stop_dialog) },
-      { "is_game_over_enabled", LUA_TO_C_BIND(is_game_over_enabled) },
-      { "start_game_over", LUA_TO_C_BIND(game_api_start_game_over) },
-      { "stop_game_over", LUA_TO_C_BIND(game_api_stop_game_over) },
-      { "get_map", LUA_TO_C_BIND(game_api_get_map) },
-      { "get_hero", LUA_TO_C_BIND(game_api_get_hero) },
-      { "get_value", LUA_TO_C_BIND(game_api_get_value) },
-      { "set_value", LUA_TO_C_BIND(game_api_set_value) },
-      { "get_starting_location", LUA_TO_C_BIND(game_api_get_starting_location) },
-      { "set_starting_location", LUA_TO_C_BIND(set_starting_location) },
-      { "get_transition_style", LUA_TO_C_BIND(get_transition_style) },
-      { "set_transition_style", LUA_TO_C_BIND(set_transition_style) },
-      { "get_life", LUA_TO_C_BIND(get_life) },
-      { "set_life", LUA_TO_C_BIND(set_life) },
-      { "add_life", LUA_TO_C_BIND(add_life) },
-      { "remove_life", LUA_TO_C_BIND(remove_life) },
-      { "get_max_life", LUA_TO_C_BIND(get_max_life) },
-      { "set_max_life", LUA_TO_C_BIND(set_max_life) },
-      { "add_max_life", LUA_TO_C_BIND(add_max_life) },
-      { "get_money", LUA_TO_C_BIND(get_money) },
-      { "set_money", LUA_TO_C_BIND(set_money) },
-      { "add_money", LUA_TO_C_BIND(add_money) },
-      { "remove_money", LUA_TO_C_BIND(remove_money) },
-      { "get_max_money", LUA_TO_C_BIND(get_max_money) },
-      { "set_max_money", LUA_TO_C_BIND(set_max_money) },
-      { "get_magic", LUA_TO_C_BIND(get_magic)},
-      { "set_magic", LUA_TO_C_BIND(set_magic)},
-      { "add_magic", LUA_TO_C_BIND(add_magic)},
-      { "remove_magic", LUA_TO_C_BIND(remove_magic)},
-      { "get_max_magic", LUA_TO_C_BIND(get_max_magic)},
-      { "set_max_magic", LUA_TO_C_BIND(set_max_magic)},
-      { "has_ability", LUA_TO_C_BIND(has_ability) },
-      { "get_ability", LUA_TO_C_BIND(get_ability) },
-      { "set_ability", LUA_TO_C_BIND(set_ability) },
-      { "get_item", LUA_TO_C_BIND(get_item) },
-      { "has_item", LUA_TO_C_BIND(has_item) },
-      { "get_item_assigned", LUA_TO_C_BIND(get_item_assigned) },
-      { "set_item_assigned", LUA_TO_C_BIND(set_item_assigned) },
-      { "is_command_pressed", LUA_TO_C_BIND(game_api_is_command_pressed) },
-      { "get_commands_direction", LUA_TO_C_BIND(game_api_get_commands_direction) },
-      { "get_command_effect", LUA_TO_C_BIND(game_api_get_command_effect) },
-      { "get_command_keyboard_binding", LUA_TO_C_BIND(game_api_get_command_keyboard_binding) },
-      { "set_command_keyboard_binding", LUA_TO_C_BIND(game_api_set_command_keyboard_binding) },
-      { "get_command_joypad_binding", LUA_TO_C_BIND(game_api_get_command_joypad_binding) },
-      { "set_command_joypad_binding", LUA_TO_C_BIND(game_api_set_command_joypad_binding) },
-      { "capture_command_binding", LUA_TO_C_BIND(game_api_capture_command_binding) },
-      { "simulate_command_pressed", LUA_TO_C_BIND(game_api_simulate_command_pressed) },
-      { "simulate_command_released", LUA_TO_C_BIND(game_api_simulate_command_released) },
-  };
-
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    methods.insert(methods.end(), {
-      { "get_controls", LUA_TO_C_BIND(game_api_get_controls) },
-      { "set_controls", LUA_TO_C_BIND(game_api_set_controls) },
-      { "get_legacy_controls_storage", LUA_TO_C_BIND(get_legacy_controls_storage) },
-      { "set_legacy_controls_storage", LUA_TO_C_BIND(set_legacy_controls_storage) },
-      { "create_camera", LUA_TO_C_BIND(game_api_create_camera) },
-      { "remove_camera", LUA_TO_C_BIND(game_api_remove_camera) },
-      { "get_cameras", LUA_TO_C_BIND(game_api_get_cameras) },
-      { "get_maps", LUA_TO_C_BIND(game_api_get_maps) },
-      { "get_values", LUA_TO_C_BIND(game_api_get_values) },
-    });
-  }
-
-  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
-    methods.insert(methods.end(), {
-      { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
-      { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
-      { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
-      { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
-    });
-  }
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(game_module_name, functions, methods, metamethods);
-}
-
-/**
  * \brief Calls the on_started() method of a Lua game.
  *
  * Does nothing if the method is not defined.
@@ -1658,6 +1551,113 @@ bool LuaContext::game_on_control(Game& game, const ControlEvent& event) {
   }
   lua_pop(current_l, 1);
   return handled;
+}
+
+/**
+ * \brief Initializes the game features provided to Lua.
+ */
+void LuaContext::register_game_module() {
+
+  // Functions of sol.game.
+  const std::vector<luaL_Reg> functions = {
+    { "exists", LUA_TO_C_BIND(game_exists) },
+    { "delete", LUA_TO_C_BIND(game_delete) },
+    { "load", LUA_TO_C_BIND(game_load) }
+  };
+
+  // Methods of the game type.
+  std::vector<luaL_Reg> methods = {
+    { "save", LUA_TO_C_BIND(save) },
+    { "start", LUA_TO_C_BIND(start) },
+    { "is_started", LUA_TO_C_BIND(is_started) },
+    { "is_suspended", LUA_TO_C_BIND(is_suspended) },
+    { "set_suspended", LUA_TO_C_BIND(set_suspended) },
+    { "is_paused", LUA_TO_C_BIND(is_paused) },
+    { "set_paused", LUA_TO_C_BIND(set_paused) },
+    { "is_pause_allowed", LUA_TO_C_BIND(is_pause_allowed) },
+    { "set_pause_allowed", LUA_TO_C_BIND(set_pause_allowed) },
+    { "is_dialog_enabled", LUA_TO_C_BIND(is_dialog_enabled) },
+    { "start_dialog", LUA_TO_C_BIND(game_api_start_dialog) },
+    { "stop_dialog", LUA_TO_C_BIND(game_api_stop_dialog) },
+    { "is_game_over_enabled", LUA_TO_C_BIND(is_game_over_enabled) },
+    { "start_game_over", LUA_TO_C_BIND(game_api_start_game_over) },
+    { "stop_game_over", LUA_TO_C_BIND(game_api_stop_game_over) },
+    { "get_map", LUA_TO_C_BIND(game_api_get_map) },
+    { "get_hero", LUA_TO_C_BIND(game_api_get_hero) },
+    { "get_value", LUA_TO_C_BIND(game_api_get_value) },
+    { "set_value", LUA_TO_C_BIND(game_api_set_value) },
+    { "get_starting_location", LUA_TO_C_BIND(game_api_get_starting_location) },
+    { "set_starting_location", LUA_TO_C_BIND(set_starting_location) },
+    { "get_transition_style", LUA_TO_C_BIND(get_transition_style) },
+    { "set_transition_style", LUA_TO_C_BIND(set_transition_style) },
+    { "get_life", LUA_TO_C_BIND(get_life) },
+    { "set_life", LUA_TO_C_BIND(set_life) },
+    { "add_life", LUA_TO_C_BIND(add_life) },
+    { "remove_life", LUA_TO_C_BIND(remove_life) },
+    { "get_max_life", LUA_TO_C_BIND(get_max_life) },
+    { "set_max_life", LUA_TO_C_BIND(set_max_life) },
+    { "add_max_life", LUA_TO_C_BIND(add_max_life) },
+    { "get_money", LUA_TO_C_BIND(get_money) },
+    { "set_money", LUA_TO_C_BIND(set_money) },
+    { "add_money", LUA_TO_C_BIND(add_money) },
+    { "remove_money", LUA_TO_C_BIND(remove_money) },
+    { "get_max_money", LUA_TO_C_BIND(get_max_money) },
+    { "set_max_money", LUA_TO_C_BIND(set_max_money) },
+    { "get_magic", LUA_TO_C_BIND(get_magic)},
+    { "set_magic", LUA_TO_C_BIND(set_magic)},
+    { "add_magic", LUA_TO_C_BIND(add_magic)},
+    { "remove_magic", LUA_TO_C_BIND(remove_magic)},
+    { "get_max_magic", LUA_TO_C_BIND(get_max_magic)},
+    { "set_max_magic", LUA_TO_C_BIND(set_max_magic)},
+    { "has_ability", LUA_TO_C_BIND(has_ability) },
+    { "get_ability", LUA_TO_C_BIND(get_ability) },
+    { "set_ability", LUA_TO_C_BIND(set_ability) },
+    { "get_item", LUA_TO_C_BIND(get_item) },
+    { "has_item", LUA_TO_C_BIND(has_item) },
+    { "get_item_assigned", LUA_TO_C_BIND(get_item_assigned) },
+    { "set_item_assigned", LUA_TO_C_BIND(set_item_assigned) },
+    { "is_command_pressed", LUA_TO_C_BIND(game_api_is_command_pressed) },
+    { "get_commands_direction", LUA_TO_C_BIND(game_api_get_commands_direction) },
+    { "get_command_effect", LUA_TO_C_BIND(game_api_get_command_effect) },
+    { "get_command_keyboard_binding", LUA_TO_C_BIND(game_api_get_command_keyboard_binding) },
+    { "set_command_keyboard_binding", LUA_TO_C_BIND(game_api_set_command_keyboard_binding) },
+    { "get_command_joypad_binding", LUA_TO_C_BIND(game_api_get_command_joypad_binding) },
+    { "set_command_joypad_binding", LUA_TO_C_BIND(game_api_set_command_joypad_binding) },
+    { "capture_command_binding", LUA_TO_C_BIND(game_api_capture_command_binding) },
+    { "simulate_command_pressed", LUA_TO_C_BIND(game_api_simulate_command_pressed) },
+    { "simulate_command_released", LUA_TO_C_BIND(game_api_simulate_command_released) },
+  };
+
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+    methods.insert(methods.end(), {
+      { "get_controls", LUA_TO_C_BIND(game_api_get_controls) },
+      { "set_controls", LUA_TO_C_BIND(game_api_set_controls) },
+      { "get_legacy_controls_storage", LUA_TO_C_BIND(get_legacy_controls_storage) },
+      { "set_legacy_controls_storage", LUA_TO_C_BIND(set_legacy_controls_storage) },
+      { "create_camera", LUA_TO_C_BIND(game_api_create_camera) },
+      { "remove_camera", LUA_TO_C_BIND(game_api_remove_camera) },
+      { "get_cameras", LUA_TO_C_BIND(game_api_get_cameras) },
+      { "get_maps", LUA_TO_C_BIND(game_api_get_maps) },
+      { "get_values", LUA_TO_C_BIND(game_api_get_values) },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    methods.insert(methods.end(), {
+      { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
+      { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
+      { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
+      { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
+    });
+  }
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(game_module_name, functions, methods, metamethods);
 }
 
 }

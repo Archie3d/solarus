@@ -235,45 +235,6 @@ static void set_remaining_time(LuaContext& context, Timer& timer, int val) {
 }
 
 /**
- * \brief Initializes the timer features provided to Lua.
- */
-void LuaContext::register_timer_module() {
-
-  // Functions of sol.timer.
-  const std::vector<luaL_Reg> functions = {
-      { "start", LUA_TO_C_BIND(start) },
-      { "stop_all", LUA_TO_C_BIND(stop_all) },
-  };
-
-  // Methods of the timer type.
-  std::vector<luaL_Reg> methods = {
-      { "stop", LUA_TO_C_BIND(stop) },
-      { "is_with_sound", LUA_TO_C_BIND(&Timer::is_with_sound) },
-      { "set_with_sound", LUA_TO_C_BIND(set_with_sound) },
-      { "is_suspended", LUA_TO_C_BIND(&Timer::is_suspended) },
-      { "set_suspended", LUA_TO_C_BIND(set_suspended) },
-      { "is_suspended_with_map", LUA_TO_C_BIND(&Timer::is_suspended_with_map) },
-      { "set_suspended_with_map", LUA_TO_C_BIND(set_suspended_with_map) },
-      { "get_remaining_time", LUA_TO_C_BIND(get_remaining_time) },
-      { "set_remaining_time", LUA_TO_C_BIND(set_remaining_time) }
-  };
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    methods.insert(methods.end(), {
-      { "get_duration", LUA_TO_C_BIND(&Timer::get_duration) },
-      { "set_duration", LUA_TO_C_BIND(&Timer::set_duration) }
-    });
-  }
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table }
-  };
-
-  register_type(timer_module_name, functions, methods, metamethods);
-}
-
-/**
  * \brief Returns whether a value is a userdata of type timer.
  * \param l A Lua context.
  * \param index An index in the stack.
@@ -576,5 +537,43 @@ void LuaContext::do_timer_callback(const TimerPtr& timer) {
   }
 }
 
+/**
+ * \brief Initializes the timer features provided to Lua.
+ */
+void LuaContext::register_timer_module() {
+
+  // Functions of sol.timer.
+  const std::vector<luaL_Reg> functions = {
+    { "start", LUA_TO_C_BIND(start) },
+    { "stop_all", LUA_TO_C_BIND(stop_all) },
+  };
+
+  // Methods of the timer type.
+  std::vector<luaL_Reg> methods = {
+    { "stop", LUA_TO_C_BIND(stop) },
+    { "is_with_sound", LUA_TO_C_BIND(&Timer::is_with_sound) },
+    { "set_with_sound", LUA_TO_C_BIND(set_with_sound) },
+    { "is_suspended", LUA_TO_C_BIND(&Timer::is_suspended) },
+    { "set_suspended", LUA_TO_C_BIND(set_suspended) },
+    { "is_suspended_with_map", LUA_TO_C_BIND(&Timer::is_suspended_with_map) },
+    { "set_suspended_with_map", LUA_TO_C_BIND(set_suspended_with_map) },
+    { "get_remaining_time", LUA_TO_C_BIND(get_remaining_time) },
+    { "set_remaining_time", LUA_TO_C_BIND(set_remaining_time) }
+  };
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+    methods.insert(methods.end(), {
+      { "get_duration", LUA_TO_C_BIND(&Timer::get_duration) },
+      { "set_duration", LUA_TO_C_BIND(&Timer::set_duration) }
+    });
+  }
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table }
+  };
+
+  register_type(timer_module_name, functions, methods, metamethods);
 }
 
+}

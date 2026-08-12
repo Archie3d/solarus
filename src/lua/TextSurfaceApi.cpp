@@ -241,6 +241,38 @@ static LuaBind::OnStack get_size(lua_State* l, TextSurface& text_surface) {
 }
 
 /**
+ * \brief Returns whether a value is a userdata of type text surface.
+ * \param l A Lua context.
+ * \param index An index in the stack.
+ * \return true if the value at this index is a text surface.
+ */
+bool LuaContext::is_text_surface(lua_State* l, int index) {
+  return is_userdata(l, index, text_surface_module_name);
+}
+
+/**
+ * \brief Checks that the userdata at the specified index of the stack is a
+ * text surface and returns it.
+ * \param l a Lua context
+ * \param index an index in the stack
+ * \return the text surface
+ */
+std::shared_ptr<TextSurface> LuaContext::check_text_surface(lua_State* l, int index) {
+  return std::static_pointer_cast<TextSurface>(check_userdata(
+      l, index, text_surface_module_name
+  ));
+}
+
+/**
+ * \brief Pushes a text surface userdata onto the stack.
+ * \param l a Lua context
+ * \param text_surface a text surface
+ */
+void LuaContext::push_text_surface(lua_State* l, TextSurface& text_surface) {
+  push_userdata(l, text_surface);
+}
+
+/**
  * \brief Initializes the text surface features provided to Lua.
  */
 void LuaContext::register_text_surface_module() {
@@ -252,32 +284,32 @@ void LuaContext::register_text_surface_module() {
 
   // Methods of the text_surface type.
   std::vector<luaL_Reg> methods = {
-      { "get_horizontal_alignment", LUA_TO_C_BIND(get_horizontal_alignment) },
-      { "set_horizontal_alignment", LUA_TO_C_BIND(set_horizontal_alignment) },
-      { "get_vertical_alignment", LUA_TO_C_BIND(get_vertical_alignment) },
-      { "set_vertical_alignment", LUA_TO_C_BIND(set_vertical_alignment) },
-      { "get_font", LUA_TO_C_BIND(get_font) },
-      { "set_font", LUA_TO_C_BIND(set_font) },
-      { "get_rendering_mode", LUA_TO_C_BIND(get_rendering_mode) },
-      { "set_rendering_mode", LUA_TO_C_BIND(set_rendering_mode) },
-      { "get_color", LUA_TO_C_BIND(get_color) },
-      { "set_color", LUA_TO_C_BIND(set_color) },
-      { "get_font_size", LUA_TO_C_BIND(get_font_size) },
-      { "set_font_size", LUA_TO_C_BIND(set_font_size) },
-      { "get_text", LUA_TO_C_BIND(get_text) },
-      { "set_text", LUA_TO_C_BIND(set_text) },
-      { "set_text_key", LUA_TO_C_BIND(set_text_key) },
-      { "get_size", LUA_TO_C_BIND(get_size) },
-      { "draw", LUA_TO_C_BIND(drawable_draw) },
-      { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
-      { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
-      { "set_blend_mode", LUA_TO_C_BIND(&Drawable::set_blend_mode) },
-      { "fade_in", LUA_TO_C_BIND(drawable_fade_in) },
-      { "fade_out", LUA_TO_C_BIND(drawable_fade_out) },
-      { "get_xy", LUA_TO_C_BIND(drawable_get_xy) },
-      { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
-      { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
-      { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) }
+    { "get_horizontal_alignment", LUA_TO_C_BIND(get_horizontal_alignment) },
+    { "set_horizontal_alignment", LUA_TO_C_BIND(set_horizontal_alignment) },
+    { "get_vertical_alignment", LUA_TO_C_BIND(get_vertical_alignment) },
+    { "set_vertical_alignment", LUA_TO_C_BIND(set_vertical_alignment) },
+    { "get_font", LUA_TO_C_BIND(get_font) },
+    { "set_font", LUA_TO_C_BIND(set_font) },
+    { "get_rendering_mode", LUA_TO_C_BIND(get_rendering_mode) },
+    { "set_rendering_mode", LUA_TO_C_BIND(set_rendering_mode) },
+    { "get_color", LUA_TO_C_BIND(get_color) },
+    { "set_color", LUA_TO_C_BIND(set_color) },
+    { "get_font_size", LUA_TO_C_BIND(get_font_size) },
+    { "set_font_size", LUA_TO_C_BIND(set_font_size) },
+    { "get_text", LUA_TO_C_BIND(get_text) },
+    { "set_text", LUA_TO_C_BIND(set_text) },
+    { "set_text_key", LUA_TO_C_BIND(set_text_key) },
+    { "get_size", LUA_TO_C_BIND(get_size) },
+    { "draw", LUA_TO_C_BIND(drawable_draw) },
+    { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
+    { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
+    { "set_blend_mode", LUA_TO_C_BIND(&Drawable::set_blend_mode) },
+    { "fade_in", LUA_TO_C_BIND(drawable_fade_in) },
+    { "fade_out", LUA_TO_C_BIND(drawable_fade_out) },
+    { "get_xy", LUA_TO_C_BIND(drawable_get_xy) },
+    { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
+    { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
+    { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) }
   };
 
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
@@ -309,44 +341,12 @@ void LuaContext::register_text_surface_module() {
   }
 
   const std::vector<luaL_Reg> metamethods = {
-      { "__gc", LUA_TO_C_BIND(drawable_meta_gc) },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table }
+    { "__gc", LUA_TO_C_BIND(drawable_meta_gc) },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table }
   };
 
   register_type(text_surface_module_name, functions, methods, metamethods);
-}
-
-/**
- * \brief Returns whether a value is a userdata of type text surface.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return true if the value at this index is a text surface.
- */
-bool LuaContext::is_text_surface(lua_State* l, int index) {
-  return is_userdata(l, index, text_surface_module_name);
-}
-
-/**
- * \brief Checks that the userdata at the specified index of the stack is a
- * text surface and returns it.
- * \param l a Lua context
- * \param index an index in the stack
- * \return the text surface
- */
-std::shared_ptr<TextSurface> LuaContext::check_text_surface(lua_State* l, int index) {
-  return std::static_pointer_cast<TextSurface>(check_userdata(
-      l, index, text_surface_module_name
-  ));
-}
-
-/**
- * \brief Pushes a text surface userdata onto the stack.
- * \param l a Lua context
- * \param text_surface a text surface
- */
-void LuaContext::push_text_surface(lua_State* l, TextSurface& text_surface) {
-  push_userdata(l, text_surface);
 }
 
 }

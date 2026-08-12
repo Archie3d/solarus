@@ -234,63 +234,6 @@ static LuaBind::OnStack list_dir(lua_State* L, const std::string& dir_name) {
   return {1};
 }
 
-/**
- * \brief Initializes the file features provided to Lua.
- */
-void LuaContext::register_file_module() {
-
-  std::vector<luaL_Reg> functions = {
-      { "open", LUA_TO_C_BIND(open) },
-      { "exists", LUA_TO_C_BIND(exists) },
-      { "remove", LUA_TO_C_BIND(remove) },
-      { "mkdir", LUA_TO_C_BIND(mkdir) },
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    functions.insert(functions.end(), {
-        { "is_dir", LUA_TO_C_BIND(is_dir) },
-        { "list_dir", LUA_TO_C_BIND(list_dir) },
-    });
-  }
-  register_functions(file_module_name, functions);
-
-#ifdef SOLARUS_LUA_WIN_UNICODE_WORKAROUND
-    // Our sol.file.open() needs the same environment as io.open
-    // to initialize the userdata correctly.
-                                  // --
-    lua_getglobal(current_l, "io");
-                                  // io
-    lua_getfield(current_l, -1, "open");
-                                  // io io.open
-    SOLARUS_REQUIRE(lua_isfunction(current_l, -1), "Could not find io.open");
-    lua_getglobal(current_l, "sol");
-                                  // io io.open sol
-    lua_getfield(current_l, -1, "file");
-                                  // io io.open sol sol.file
-    lua_getfield(current_l, -1, "open");
-                                  // io io.open sol sol.file sol.file.open
-    lua_getfenv(current_l, -4);
-                                  // io io.open sol sol.file sol.file.open env
-    lua_setfenv(current_l, -2);
-                                  // io io.open sol sol.file
-    lua_pop(current_l, 4);
-                                  // --
-#else
-
-  // Store the original io.open function in the registry.
-  // We will need to access it from sol.file.open().
-                                  // --
-  lua_getglobal(current_l, "io");
-                                  // io
-  lua_getfield(current_l, -1, "open");
-                                  // io open
-  SOLARUS_REQUIRE(lua_isfunction(current_l, -1), "Could not find io.open");
-  lua_setfield(current_l, LUA_REGISTRYINDEX, "io.open");
-                                  // io
-  lua_pop(current_l, 1);
-                                  // --
-#endif
-}
-
 #ifdef SOLARUS_LUA_WIN_UNICODE_WORKAROUND
 namespace {
 
@@ -422,5 +365,62 @@ FILE*& create_file_pointer(lua_State* l) {
 
 }  // Anonymous namespace.
 #endif
+
+/**
+ * \brief Initializes the file features provided to Lua.
+ */
+void LuaContext::register_file_module() {
+
+  std::vector<luaL_Reg> functions = {
+    { "open", LUA_TO_C_BIND(open) },
+    { "exists", LUA_TO_C_BIND(exists) },
+    { "remove", LUA_TO_C_BIND(remove) },
+    { "mkdir", LUA_TO_C_BIND(mkdir) },
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    functions.insert(functions.end(), {
+      { "is_dir", LUA_TO_C_BIND(is_dir) },
+      { "list_dir", LUA_TO_C_BIND(list_dir) },
+    });
+  }
+  register_functions(file_module_name, functions);
+
+#ifdef SOLARUS_LUA_WIN_UNICODE_WORKAROUND
+    // Our sol.file.open() needs the same environment as io.open
+    // to initialize the userdata correctly.
+                                  // --
+    lua_getglobal(current_l, "io");
+                                  // io
+    lua_getfield(current_l, -1, "open");
+                                  // io io.open
+    SOLARUS_REQUIRE(lua_isfunction(current_l, -1), "Could not find io.open");
+    lua_getglobal(current_l, "sol");
+                                  // io io.open sol
+    lua_getfield(current_l, -1, "file");
+                                  // io io.open sol sol.file
+    lua_getfield(current_l, -1, "open");
+                                  // io io.open sol sol.file sol.file.open
+    lua_getfenv(current_l, -4);
+                                  // io io.open sol sol.file sol.file.open env
+    lua_setfenv(current_l, -2);
+                                  // io io.open sol sol.file
+    lua_pop(current_l, 4);
+                                  // --
+#else
+
+  // Store the original io.open function in the registry.
+  // We will need to access it from sol.file.open().
+                                  // --
+  lua_getglobal(current_l, "io");
+                                  // io
+  lua_getfield(current_l, -1, "open");
+                                  // io open
+  SOLARUS_REQUIRE(lua_isfunction(current_l, -1), "Could not find io.open");
+  lua_setfield(current_l, LUA_REGISTRYINDEX, "io.open");
+                                  // io
+  lua_pop(current_l, 1);
+                                  // --
+#endif
+}
 
 }

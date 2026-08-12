@@ -174,12 +174,12 @@ static LuaBind::OnStack get_dialog(lua_State* l, const std::string& dialog_id) {
 void LuaContext::register_language_module() {
 
   const std::vector<luaL_Reg> functions = {
-      { "get_language", LUA_TO_C_BIND(get_language) },
-      { "set_language", LUA_TO_C_BIND(set_language) },
-      { "get_language_name", LUA_TO_C_BIND(get_language_name) },
-      { "get_languages", LUA_TO_C_BIND(get_languages) },
-      { "get_string", LUA_TO_C_BIND(get_string) },
-      { "get_dialog", LUA_TO_C_BIND(get_dialog) }
+    { "get_language", LUA_TO_C_BIND(get_language) },
+    { "set_language", LUA_TO_C_BIND(set_language) },
+    { "get_language_name", LUA_TO_C_BIND(get_language_name) },
+    { "get_languages", LUA_TO_C_BIND(get_languages) },
+    { "get_string", LUA_TO_C_BIND(get_string) },
+    { "get_dialog", LUA_TO_C_BIND(get_dialog) }
   };
 
   register_functions(language_module_name, functions);

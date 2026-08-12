@@ -1171,158 +1171,6 @@ static LuaBind::OnStack set_properties(lua_State* l, Entity& entity) {
 }
 
 /**
- * \brief Initializes the map entity features provided to Lua.
- */
-void LuaContext::register_entity_module() {
-
-  // Methods common to all entity types.
-  std::vector<luaL_Reg> common_methods = {
-      { "get_type", LUA_TO_C_BIND(get_type) },
-      { "get_map", LUA_TO_C_BIND(get_map) },
-      { "get_game", LUA_TO_C_BIND(get_game) },
-      { "get_name", LUA_TO_C_BIND(get_name) },
-      { "exists", LUA_TO_C_BIND(exists) },
-      { "remove", LUA_TO_C_BIND(remove) },
-      { "is_enabled", LUA_TO_C_BIND(is_enabled) },
-      { "set_enabled", LUA_TO_C_BIND(set_enabled) },
-      { "get_size", LUA_TO_C_BIND(get_size) },
-      { "get_origin", LUA_TO_C_BIND(get_origin) },
-      { "get_position", LUA_TO_C_BIND(get_position) },
-      { "set_position", LUA_TO_C_BIND(set_position) },
-      { "get_center_position", LUA_TO_C_BIND(get_center_position) },
-      { "get_facing_position", LUA_TO_C_BIND(get_facing_position) },
-      { "get_facing_entity", LUA_TO_C_BIND(get_facing_entity) },
-      { "get_ground_position", LUA_TO_C_BIND(get_ground_position) },
-      { "get_ground_below", LUA_TO_C_BIND(get_ground_below) },
-      { "get_bounding_box", LUA_TO_C_BIND(get_bounding_box) },
-      { "get_max_bounding_box", LUA_TO_C_BIND(get_max_bounding_box) },
-      { "overlaps", LUA_TO_C_BIND(overlaps) },
-      { "get_distance", LUA_TO_C_BIND(get_distance) },
-      { "get_angle", LUA_TO_C_BIND(get_angle) },
-      { "get_direction4_to", LUA_TO_C_BIND(get_direction4_to) },
-      { "get_direction8_to", LUA_TO_C_BIND(get_direction8_to) },
-      { "snap_to_grid", LUA_TO_C_BIND(snap_to_grid) },
-      { "bring_to_front", LUA_TO_C_BIND(bring_to_front) },
-      { "bring_to_back", LUA_TO_C_BIND(bring_to_back) },
-      { "is_drawn_in_y_order", LUA_TO_C_BIND(entity_api_is_drawn_in_y_order) },
-      { "set_drawn_in_y_order", LUA_TO_C_BIND(entity_api_set_drawn_in_y_order) },
-      { "get_optimization_distance", LUA_TO_C_BIND(get_optimization_distance) },
-      { "set_optimization_distance", LUA_TO_C_BIND(set_optimization_distance) },
-      { "is_in_same_region", LUA_TO_C_BIND(is_in_same_region) },
-      { "test_obstacles", LUA_TO_C_BIND(test_obstacles) },
-      { "get_sprite", LUA_TO_C_BIND(get_sprite) },
-      { "get_sprites", LUA_TO_C_BIND(get_sprites) },
-      { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
-      { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
-      { "bring_sprite_to_front", LUA_TO_C_BIND(bring_sprite_to_front) },
-      { "bring_sprite_to_back", LUA_TO_C_BIND(bring_sprite_to_back) },
-      { "is_visible", LUA_TO_C_BIND(is_visible) },
-      { "set_visible", LUA_TO_C_BIND(set_visible) },
-      { "get_movement", LUA_TO_C_BIND(get_movement) },
-      { "stop_movement", LUA_TO_C_BIND(stop_movement) },
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    common_methods.insert(common_methods.end(), {
-        { "get_layer", LUA_TO_C_BIND(get_layer) },
-        { "set_layer", LUA_TO_C_BIND(set_layer) },
-        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
-        { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
-        { "get_draw_override", LUA_TO_C_BIND(get_draw_override) },
-        { "set_draw_override", LUA_TO_C_BIND(set_draw_override) },
-        { "get_weight", LUA_TO_C_BIND(entity_api_get_weight) },
-        { "set_weight", LUA_TO_C_BIND(entity_api_set_weight) },
-        { "get_controlling_stream", LUA_TO_C_BIND(get_controlling_stream) },
-        { "get_property", LUA_TO_C_BIND(get_property) },
-        { "set_property", LUA_TO_C_BIND(set_property) },
-        { "get_properties", LUA_TO_C_BIND(get_properties) },
-        { "set_properties", LUA_TO_C_BIND(set_properties) },
-    });
-  }
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-      common_methods.insert(common_methods.end(), {
-        { "set_name", LUA_TO_C_BIND(set_name) },
-    });
-  }
-
-  // Metamethods of all entity types.
-  std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  // Hero.
-  register_hero_entity(common_methods, metamethods);
-
-  // Camera.
-  register_camera_entity(common_methods, metamethods);
-
-  // Destination.
-  register_destination_entity(common_methods, metamethods);
-
-  // Teletransporter.
-  register_teletransporter_entity(common_methods, metamethods);
-
-  // NPC.
-  register_npc_entity(common_methods, metamethods);
-
-  // Chest.
-  register_chest_entity(common_methods, metamethods);
-
-  // Block.
-  register_block_entity(common_methods, metamethods);
-
-  // Switch.
-  register_switch_entity(common_methods, metamethods);
-
-  // Stream.
-  register_stream_entity(common_methods, metamethods);
-
-  // Door.
-  register_door_entity(common_methods, metamethods);
-
-  // Stairs.
-  register_stairs_entity(common_methods, metamethods);
-
-  // Pickable.
-  register_pickable_entity(common_methods, metamethods);
-
-  // Destructible.
-  register_destructible_entity(common_methods, metamethods);
-
-  // Carried object.
-  register_carried_object_entity(common_methods, metamethods);
-
-  // Dynamic tile.
-  register_dynamic_tile_entity(common_methods, metamethods);
-
-  // Enemy.
-  register_enemy_entity(common_methods, metamethods);
-
-  register_jumper_entity(common_methods, metamethods);
-
-  register_shop_treasure_entity(common_methods, metamethods);
-
-  // Custom entity.
-  register_custom_entity_entity(common_methods, metamethods);
-
-  register_sensor_entity(common_methods, metamethods);
-  register_separator_entity(common_methods, metamethods);
-
-  // Also register all other types of entities that have no specific methods.
-  register_type(get_entity_internal_type_name(EntityType::TILE), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::WALL), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::CRYSTAL), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::CRYSTAL_BLOCK), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::BOMB), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::EXPLOSION), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::FIRE), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::ARROW), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::HOOKSHOT), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::BOOMERANG), {}, common_methods, metamethods);
-}
-
-/**
  * \brief Calls the specified a Lua traversable test function.
  * \param traversable_test_ref Lua ref to a traversable test function.
  * \param userdata The object that is testing if it can traverse
@@ -2389,6 +2237,123 @@ void LuaContext::custom_entity_on_ground_below_changed(
     on_ground_below_changed(ground_below);
     lua_pop(l, 1);
   });
+}
+
+/**
+ * \brief Initializes the map entity features provided to Lua.
+ */
+void LuaContext::register_entity_module() {
+
+  // Methods common to all entity types.
+  std::vector<luaL_Reg> common_methods = {
+    { "get_type", LUA_TO_C_BIND(get_type) },
+    { "get_map", LUA_TO_C_BIND(get_map) },
+    { "get_game", LUA_TO_C_BIND(get_game) },
+    { "get_name", LUA_TO_C_BIND(get_name) },
+    { "exists", LUA_TO_C_BIND(exists) },
+    { "remove", LUA_TO_C_BIND(remove) },
+    { "is_enabled", LUA_TO_C_BIND(is_enabled) },
+    { "set_enabled", LUA_TO_C_BIND(set_enabled) },
+    { "get_size", LUA_TO_C_BIND(get_size) },
+    { "get_origin", LUA_TO_C_BIND(get_origin) },
+    { "get_position", LUA_TO_C_BIND(get_position) },
+    { "set_position", LUA_TO_C_BIND(set_position) },
+    { "get_center_position", LUA_TO_C_BIND(get_center_position) },
+    { "get_facing_position", LUA_TO_C_BIND(get_facing_position) },
+    { "get_facing_entity", LUA_TO_C_BIND(get_facing_entity) },
+    { "get_ground_position", LUA_TO_C_BIND(get_ground_position) },
+    { "get_ground_below", LUA_TO_C_BIND(get_ground_below) },
+    { "get_bounding_box", LUA_TO_C_BIND(get_bounding_box) },
+    { "get_max_bounding_box", LUA_TO_C_BIND(get_max_bounding_box) },
+    { "overlaps", LUA_TO_C_BIND(overlaps) },
+    { "get_distance", LUA_TO_C_BIND(get_distance) },
+    { "get_angle", LUA_TO_C_BIND(get_angle) },
+    { "get_direction4_to", LUA_TO_C_BIND(get_direction4_to) },
+    { "get_direction8_to", LUA_TO_C_BIND(get_direction8_to) },
+    { "snap_to_grid", LUA_TO_C_BIND(snap_to_grid) },
+    { "bring_to_front", LUA_TO_C_BIND(bring_to_front) },
+    { "bring_to_back", LUA_TO_C_BIND(bring_to_back) },
+    { "is_drawn_in_y_order", LUA_TO_C_BIND(entity_api_is_drawn_in_y_order) },
+    { "set_drawn_in_y_order", LUA_TO_C_BIND(entity_api_set_drawn_in_y_order) },
+    { "get_optimization_distance", LUA_TO_C_BIND(get_optimization_distance) },
+    { "set_optimization_distance", LUA_TO_C_BIND(set_optimization_distance) },
+    { "is_in_same_region", LUA_TO_C_BIND(is_in_same_region) },
+    { "test_obstacles", LUA_TO_C_BIND(test_obstacles) },
+    { "get_sprite", LUA_TO_C_BIND(get_sprite) },
+    { "get_sprites", LUA_TO_C_BIND(get_sprites) },
+    { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
+    { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
+    { "bring_sprite_to_front", LUA_TO_C_BIND(bring_sprite_to_front) },
+    { "bring_sprite_to_back", LUA_TO_C_BIND(bring_sprite_to_back) },
+    { "is_visible", LUA_TO_C_BIND(is_visible) },
+    { "set_visible", LUA_TO_C_BIND(set_visible) },
+    { "get_movement", LUA_TO_C_BIND(get_movement) },
+    { "stop_movement", LUA_TO_C_BIND(stop_movement) },
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    common_methods.insert(common_methods.end(), {
+      { "get_layer", LUA_TO_C_BIND(get_layer) },
+      { "set_layer", LUA_TO_C_BIND(set_layer) },
+      { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+      { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
+      { "get_draw_override", LUA_TO_C_BIND(get_draw_override) },
+      { "set_draw_override", LUA_TO_C_BIND(set_draw_override) },
+      { "get_weight", LUA_TO_C_BIND(entity_api_get_weight) },
+      { "set_weight", LUA_TO_C_BIND(entity_api_set_weight) },
+      { "get_controlling_stream", LUA_TO_C_BIND(get_controlling_stream) },
+      { "get_property", LUA_TO_C_BIND(get_property) },
+      { "set_property", LUA_TO_C_BIND(set_property) },
+      { "get_properties", LUA_TO_C_BIND(get_properties) },
+      { "set_properties", LUA_TO_C_BIND(set_properties) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+    common_methods.insert(common_methods.end(), {
+      { "set_name", LUA_TO_C_BIND(set_name) },
+    });
+  }
+
+  // Metamethods of all entity types.
+  std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  // Methods of all entity types.
+  register_hero_entity(common_methods, metamethods);
+  register_camera_entity(common_methods, metamethods);
+  register_destination_entity(common_methods, metamethods);
+  register_teletransporter_entity(common_methods, metamethods);
+  register_npc_entity(common_methods, metamethods);
+  register_chest_entity(common_methods, metamethods);
+  register_block_entity(common_methods, metamethods);
+  register_switch_entity(common_methods, metamethods);
+  register_stream_entity(common_methods, metamethods);
+  register_door_entity(common_methods, metamethods);
+  register_stairs_entity(common_methods, metamethods);
+  register_pickable_entity(common_methods, metamethods);
+  register_destructible_entity(common_methods, metamethods);
+  register_carried_object_entity(common_methods, metamethods);
+  register_dynamic_tile_entity(common_methods, metamethods);
+  register_enemy_entity(common_methods, metamethods);
+  register_jumper_entity(common_methods, metamethods);
+  register_shop_treasure_entity(common_methods, metamethods);
+  register_custom_entity_entity(common_methods, metamethods);
+  register_sensor_entity(common_methods, metamethods);
+  register_separator_entity(common_methods, metamethods);
+
+  // Also register all other types of entities that have no specific methods.
+  register_type(get_entity_internal_type_name(EntityType::TILE), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::WALL), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::CRYSTAL), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::CRYSTAL_BLOCK), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::BOMB), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::EXPLOSION), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::FIRE), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::ARROW), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::HOOKSHOT), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::BOOMERANG), {}, common_methods, metamethods);
 }
 
 }

@@ -446,76 +446,6 @@ static void remove_all_audio_effects() {
 }
 
 /**
- * \brief Initializes the main features provided to Lua.
- */
-void LuaContext::register_main_module() {
-
-  std::vector<luaL_Reg> functions = {
-      { "get_solarus_version", LUA_TO_C_BIND(get_solarus_version) },
-      { "get_quest_format", LUA_TO_C_BIND(get_quest_format) },
-      { "load_file", LUA_TO_C_BIND(Solarus::load_file) },
-      { "do_file", LUA_TO_C_BIND(Solarus::do_file) },
-      { "reset", LUA_TO_C_BIND(reset) },
-      { "exit", LUA_TO_C_BIND(Solarus::exit) },
-      { "get_elapsed_time", LUA_TO_C_BIND(System::now_ms) },
-      { "get_quest_write_dir", LUA_TO_C_BIND(get_quest_write_dir) },
-      { "set_quest_write_dir", LUA_TO_C_BIND(set_quest_write_dir) },
-      { "load_settings", LUA_TO_C_BIND(load_settings) },
-      { "save_settings", LUA_TO_C_BIND(save_settings) },
-      { "get_distance", LUA_TO_C_BIND(get_distance) },
-      { "get_angle", LUA_TO_C_BIND(get_angle) },
-      { "get_type", LUA_TO_C_BIND(get_type) },
-      { "get_metatable", LUA_TO_C_BIND(get_metatable) },
-      { "get_os", LUA_TO_C_BIND(System::get_os) }
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    functions.insert(functions.end(), {
-        { "get_quest_version", LUA_TO_C_BIND(get_quest_version) },
-        { "get_resource_ids", LUA_TO_C_BIND(get_resource_ids) },
-        { "resource_exists", LUA_TO_C_BIND(CurrentQuest::resource_exists)},
-        { "get_resource_description", LUA_TO_C_BIND(get_resource_description) },
-        { "add_resource", LUA_TO_C_BIND(add_resource) },
-        { "remove_resource", LUA_TO_C_BIND(remove_resource) },
-        { "get_game", LUA_TO_C_BIND(get_game) },
-    });
-  }
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    functions.insert(functions.end(), {
-        { "rawget", LUA_TO_C_BIND(rawget) },
-        { "rawset", LUA_TO_C_BIND(rawset) },
-    });
-  }
-  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
-    functions.insert(functions.end(), {
-        { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
-        { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
-        { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
-        { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
-    });
-  }
-
-  register_functions(main_module_name, functions);
-
-  // Store sol.main in the registry to access it safely
-  // from C++ (and also slightly faster).
-  // After that, the engine will never rely on the existence of a global
-  // value called "sol". The user can therefore do whatever he wants, including
-  // renaming the sol global table to something else in the unlikely case where
-  // another Lua library called "sol" is required, or if he simply does not
-  // like the name "sol".
-
-                                  // ...
-  lua_getglobal(current_l, "sol");
-                                  // ... sol
-  lua_getfield(current_l, -1, "main");
-                                  // ... sol main
-  lua_setfield(current_l, LUA_REGISTRYINDEX, main_module_name.c_str());
-                                  // ... sol
-  lua_pop(current_l, 1);
-                                  // ...
-}
-
-/**
  * \brief Pushes the sol.main table onto the stack.
  * \param l A Lua state.
  */
@@ -628,6 +558,74 @@ bool LuaContext::main_on_control(const ControlEvent& event) {
   return handled;
 }
 
+/**
+ * \brief Initializes the main features provided to Lua.
+ */
+void LuaContext::register_main_module() {
 
+  std::vector<luaL_Reg> functions = {
+    { "get_solarus_version", LUA_TO_C_BIND(get_solarus_version) },
+    { "get_quest_format", LUA_TO_C_BIND(get_quest_format) },
+    { "load_file", LUA_TO_C_BIND(Solarus::load_file) },
+    { "do_file", LUA_TO_C_BIND(Solarus::do_file) },
+    { "reset", LUA_TO_C_BIND(reset) },
+    { "exit", LUA_TO_C_BIND(Solarus::exit) },
+    { "get_elapsed_time", LUA_TO_C_BIND(System::now_ms) },
+    { "get_quest_write_dir", LUA_TO_C_BIND(get_quest_write_dir) },
+    { "set_quest_write_dir", LUA_TO_C_BIND(set_quest_write_dir) },
+    { "load_settings", LUA_TO_C_BIND(load_settings) },
+    { "save_settings", LUA_TO_C_BIND(save_settings) },
+    { "get_distance", LUA_TO_C_BIND(get_distance) },
+    { "get_angle", LUA_TO_C_BIND(get_angle) },
+    { "get_type", LUA_TO_C_BIND(get_type) },
+    { "get_metatable", LUA_TO_C_BIND(get_metatable) },
+    { "get_os", LUA_TO_C_BIND(System::get_os) }
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    functions.insert(functions.end(), {
+      { "get_quest_version", LUA_TO_C_BIND(get_quest_version) },
+      { "get_resource_ids", LUA_TO_C_BIND(get_resource_ids) },
+      { "resource_exists", LUA_TO_C_BIND(CurrentQuest::resource_exists)},
+      { "get_resource_description", LUA_TO_C_BIND(get_resource_description) },
+      { "add_resource", LUA_TO_C_BIND(add_resource) },
+      { "remove_resource", LUA_TO_C_BIND(remove_resource) },
+      { "get_game", LUA_TO_C_BIND(get_game) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+    functions.insert(functions.end(), {
+      { "rawget", LUA_TO_C_BIND(rawget) },
+      { "rawset", LUA_TO_C_BIND(rawset) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    functions.insert(functions.end(), {
+      { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
+      { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
+      { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
+      { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
+    });
+  }
+
+  register_functions(main_module_name, functions);
+
+  // Store sol.main in the registry to access it safely
+  // from C++ (and also slightly faster).
+  // After that, the engine will never rely on the existence of a global
+  // value called "sol". The user can therefore do whatever he wants, including
+  // renaming the sol global table to something else in the unlikely case where
+  // another Lua library called "sol" is required, or if he simply does not
+  // like the name "sol".
+
+                                  // ...
+  lua_getglobal(current_l, "sol");
+                                  // ... sol
+  lua_getfield(current_l, -1, "main");
+                                  // ... sol main
+  lua_setfield(current_l, LUA_REGISTRYINDEX, main_module_name.c_str());
+                                  // ... sol
+  lua_pop(current_l, 1);
+                                  // ...
 }
 
+}

@@ -170,18 +170,18 @@ static void set_destination_name(Teletransporter& teletransporter, const std::st
  * \brief Registers the teletransporter entity type to Lua.
  */
 void LuaContext::register_teletransporter_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> teletransporter_methods = {
-      { "get_sound", LUA_TO_C_BIND(get_sound) },
-      { "set_sound", LUA_TO_C_BIND(set_sound) },
-      { "get_transition", LUA_TO_C_BIND(get_transition) },
-      { "set_transition", LUA_TO_C_BIND(set_transition) },
-      { "get_destination_map", LUA_TO_C_BIND(get_destination_map) },
-      { "set_destination_map", LUA_TO_C_BIND(set_destination_map) },
-      { "get_destination_name", LUA_TO_C_BIND(get_destination_name) },
-      { "set_destination_name", LUA_TO_C_BIND(set_destination_name) },
+    { "get_sound", LUA_TO_C_BIND(get_sound) },
+    { "set_sound", LUA_TO_C_BIND(set_sound) },
+    { "get_transition", LUA_TO_C_BIND(get_transition) },
+    { "set_transition", LUA_TO_C_BIND(set_transition) },
+    { "get_destination_map", LUA_TO_C_BIND(get_destination_map) },
+    { "set_destination_map", LUA_TO_C_BIND(set_destination_map) },
+    { "get_destination_name", LUA_TO_C_BIND(get_destination_name) },
+    { "set_destination_name", LUA_TO_C_BIND(set_destination_name) },
   };
 
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
@@ -193,10 +193,10 @@ void LuaContext::register_teletransporter_entity(
 
   teletransporter_methods.insert(teletransporter_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::TELETRANSPORTER),
-      {},
-      teletransporter_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::TELETRANSPORTER),
+    {},
+    teletransporter_methods,
+    metamethods
   );
 }
 

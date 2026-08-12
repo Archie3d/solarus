@@ -131,15 +131,15 @@ static void set_sinking_sound(Pickable& pickable, std::optional<std::string> sou
  * \param metamethods Metamethods common to all entities.
  */
 void LuaContext::register_pickable_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> pickable_methods = {
-      { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
-      { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
-      { "get_followed_entity", LUA_TO_C_BIND(get_followed_entity) },
-      { "get_falling_height", LUA_TO_C_BIND(get_falling_height) },
-      { "get_treasure", LUA_TO_C_BIND(get_treasure) },
+    { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
+    { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
+    { "get_followed_entity", LUA_TO_C_BIND(get_followed_entity) },
+    { "get_falling_height", LUA_TO_C_BIND(get_falling_height) },
+    { "get_treasure", LUA_TO_C_BIND(get_treasure) },
   };
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     pickable_methods.insert(pickable_methods.end(), {
@@ -152,10 +152,10 @@ void LuaContext::register_pickable_entity(
 
   pickable_methods.insert(pickable_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::PICKABLE),
-      {},
-      pickable_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::PICKABLE),
+    {},
+    pickable_methods,
+    metamethods
   );
 }
 

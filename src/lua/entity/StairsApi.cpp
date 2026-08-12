@@ -127,15 +127,15 @@ void LuaContext::stairs_on_exited(Stairs& stairs) {
  * \brief Registers the stairs entity type to Lua.
  */
 void LuaContext::register_stairs_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> stairs_methods = {
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     stairs_methods.insert(stairs_methods.end(), {
-        { "get_direction", LUA_TO_C_BIND(get_direction) },
-        { "is_inner", LUA_TO_C_BIND(is_inner) },
+      { "get_direction", LUA_TO_C_BIND(get_direction) },
+      { "is_inner", LUA_TO_C_BIND(is_inner) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 1 })) {
@@ -147,10 +147,10 @@ void LuaContext::register_stairs_entity(
 
   stairs_methods.insert(stairs_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::STAIRS),
-      {},
-      stairs_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::STAIRS),
+    {},
+    stairs_methods,
+    metamethods
   );
 }
 

@@ -289,8 +289,8 @@ void LuaContext::shop_treasure_on_bought(ShopTreasure& shop_treasure) {
  * \param metamethods Metamethods common to all entities.
  */
 void LuaContext::register_shop_treasure_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> shop_treasure_methods = {};
 
@@ -311,10 +311,10 @@ void LuaContext::register_shop_treasure_entity(
 
   shop_treasure_methods.insert(shop_treasure_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::SHOP_TREASURE),
-      {},
-      shop_treasure_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::SHOP_TREASURE),
+    {},
+    shop_treasure_methods,
+    metamethods
   );
 }
 

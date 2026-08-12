@@ -31,6 +31,14 @@ namespace Solarus {
 const std::string LuaContext::video_module_name = "sol.video";
 
 /**
+ * \brief Pushes the sol.video table onto the stack.
+ * \param l A Lua state.
+ */
+void LuaContext::push_video(lua_State* l) {
+  lua_getfield(l, LUA_REGISTRYINDEX, video_module_name.c_str());
+}
+
+/**
  * \brief Implementation of sol.video.get_mode().
  * \param context The Lua context that is calling this function.
  * \return Name of the current mode.
@@ -229,6 +237,20 @@ static void set_shader(lua_State* L) {
 }
 
 /**
+ * \brief Calls sol.video.on_draw() if it exists.
+ * \param screen The destination surface representing the screen.
+ */
+void LuaContext::video_on_draw(const SurfacePtr &screen) {
+
+  if (!CurrentQuest::is_format_at_least({ 1, 6 })) {
+    return;
+  }
+  push_video(current_l);
+  on_draw(screen);
+  lua_pop(current_l, 1);
+}
+
+/**
  * \brief Initializes the video features provided to Lua.
  */
 void LuaContext::register_video_module() {
@@ -268,27 +290,4 @@ void LuaContext::register_video_module() {
   lua_pop(current_l, 1);
 }
 
-/**
- * \brief Pushes the sol.video table onto the stack.
- * \param l A Lua state.
- */
-void LuaContext::push_video(lua_State* l) {
-  lua_getfield(l, LUA_REGISTRYINDEX, video_module_name.c_str());
 }
-
-/**
- * \brief Calls sol.video.on_draw() if it exists.
- * \param screen The destination surface representing the screen.
- */
-void LuaContext::video_on_draw(const SurfacePtr &screen) {
-
-  if (!CurrentQuest::is_format_at_least({ 1, 6 })) {
-    return;
-  }
-  push_video(current_l);
-  on_draw(screen);
-  lua_pop(current_l, 1);
-}
-
-}
-

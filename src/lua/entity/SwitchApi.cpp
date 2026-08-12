@@ -156,31 +156,31 @@ static LuaBind::OnStack set_subtype(lua_State* l, Switch& sw) {
  * \brief Registers the switch entity type to Lua.
  */
 void LuaContext::register_switch_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> switch_methods = {
-      { "is_activated", LUA_TO_C_BIND(is_activated) },
-      { "set_activated", LUA_TO_C_BIND(set_activated) },
-      { "is_locked", LUA_TO_C_BIND(is_locked) },
-      { "set_locked", LUA_TO_C_BIND(set_locked) },
-      { "is_walkable", LUA_TO_C_BIND(is_walkable) },
+    { "is_activated", LUA_TO_C_BIND(is_activated) },
+    { "set_activated", LUA_TO_C_BIND(set_activated) },
+    { "is_locked", LUA_TO_C_BIND(is_locked) },
+    { "set_locked", LUA_TO_C_BIND(set_locked) },
+    { "is_walkable", LUA_TO_C_BIND(is_walkable) },
   };
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     switch_methods.insert(switch_methods.end(), {
-        { "get_inactivate_when_leaving", LUA_TO_C_BIND(get_inactivate_when_leaving) },
-        { "set_inactivate_when_leaving", LUA_TO_C_BIND(set_inactivate_when_leaving) },
-        { "get_subtype", LUA_TO_C_BIND(get_subtype) },
-        { "set_subtype", LUA_TO_C_BIND(set_subtype) },
+      { "get_inactivate_when_leaving", LUA_TO_C_BIND(get_inactivate_when_leaving) },
+      { "set_inactivate_when_leaving", LUA_TO_C_BIND(set_inactivate_when_leaving) },
+      { "get_subtype", LUA_TO_C_BIND(get_subtype) },
+      { "set_subtype", LUA_TO_C_BIND(set_subtype) },
     });
   }
 
   switch_methods.insert(switch_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::SWITCH),
-      {},
-      switch_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::SWITCH),
+    {},
+    switch_methods,
+    metamethods
   );
 }
 

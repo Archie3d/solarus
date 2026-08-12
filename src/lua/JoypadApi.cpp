@@ -57,33 +57,6 @@ static void set_axis_deadzone(Joypad& joypad, JoyPadAxis axis, double deadzone) 
   joypad.set_axis_deadzone(axis, static_cast<int>(deadzone * 32767));
 }
 
-void LuaContext::register_joypad_module() {
-
-  std::vector<luaL_Reg> methods = {
-    { "get_axis", LUA_TO_C_BIND(&Joypad::get_axis) },
-    { "is_button_pressed", LUA_TO_C_BIND(&Joypad::is_button_pressed) },
-    { "get_name", LUA_TO_C_BIND(&Joypad::get_name) },
-    { "rumble", LUA_TO_C_BIND(rumble) },
-    { "has_rumble", LUA_TO_C_BIND(&Joypad::has_rumble) },
-    { "is_attached", LUA_TO_C_BIND(&Joypad::is_attached) },
-  };
-
-  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
-    methods.insert(methods.end(), {
-      { "get_axis_deadzone", LUA_TO_C_BIND(get_axis_deadzone) },
-      { "set_axis_deadzone", LUA_TO_C_BIND(set_axis_deadzone) },
-    });
-  }
-
-  const std::vector<luaL_Reg> metamethods = {
-    { "__gc", userdata_meta_gc },
-    { "__newindex", userdata_meta_newindex_as_table },
-    { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(joypad_module_name, {}, methods, metamethods);
-}
-
 /**
  * @brief push a joypad userdata on the lua stack
  * @param current_l lua state
@@ -213,6 +186,33 @@ bool LuaContext::on_joypad_removed(Joypad& joypad) {
   }
   lua_pop(current_l, 1);
   return handled;
+}
+
+void LuaContext::register_joypad_module() {
+
+  std::vector<luaL_Reg> methods = {
+    { "get_axis", LUA_TO_C_BIND(&Joypad::get_axis) },
+    { "is_button_pressed", LUA_TO_C_BIND(&Joypad::is_button_pressed) },
+    { "get_name", LUA_TO_C_BIND(&Joypad::get_name) },
+    { "rumble", LUA_TO_C_BIND(rumble) },
+    { "has_rumble", LUA_TO_C_BIND(&Joypad::has_rumble) },
+    { "is_attached", LUA_TO_C_BIND(&Joypad::is_attached) },
+  };
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    methods.insert(methods.end(), {
+      { "get_axis_deadzone", LUA_TO_C_BIND(get_axis_deadzone) },
+      { "set_axis_deadzone", LUA_TO_C_BIND(set_axis_deadzone) },
+    });
+  }
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(joypad_module_name, {}, methods, metamethods);
 }
 
 } // Solarus

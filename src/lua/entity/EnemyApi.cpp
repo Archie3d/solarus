@@ -706,71 +706,71 @@ static EntityPtr create_enemy(lua_State* l, Enemy& enemy) {
  * \param metamethods Metamethods common to all entities.
  */
 void LuaContext::register_enemy_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> enemy_methods = {
-      { "get_breed", LUA_TO_C_BIND(get_breed) },
-      { "get_life", LUA_TO_C_BIND(get_life) },
-      { "set_life", LUA_TO_C_BIND(set_life) },
-      { "add_life", LUA_TO_C_BIND(add_life) },
-      { "remove_life", LUA_TO_C_BIND(remove_life) },
-      { "get_damage", LUA_TO_C_BIND(get_damage) },
-      { "set_damage", LUA_TO_C_BIND(set_damage) },
-      { "is_pushed_back_when_hurt", LUA_TO_C_BIND(is_pushed_back_when_hurt) },
-      { "set_pushed_back_when_hurt", LUA_TO_C_BIND(set_pushed_back_when_hurt) },
-      { "get_push_hero_on_sword", LUA_TO_C_BIND(get_push_hero_on_sword) },
-      { "set_push_hero_on_sword", LUA_TO_C_BIND(set_push_hero_on_sword) },
-      { "get_can_hurt_hero_running", LUA_TO_C_BIND(get_can_hurt_hero_running) },
-      { "set_can_hurt_hero_running", LUA_TO_C_BIND(set_can_hurt_hero_running) },
-      { "get_hurt_style", LUA_TO_C_BIND(get_hurt_style) },
-      { "set_hurt_style", LUA_TO_C_BIND(set_hurt_style) },
-      { "get_can_attack", LUA_TO_C_BIND(get_can_attack) },
-      { "set_can_attack", LUA_TO_C_BIND(set_can_attack) },
-      { "get_minimum_shield_needed", LUA_TO_C_BIND(get_minimum_shield_needed) },
-      { "set_minimum_shield_needed", LUA_TO_C_BIND(set_minimum_shield_needed) },
-      { "get_attack_consequence", LUA_TO_C_BIND(get_attack_consequence) },
-      { "set_attack_consequence", LUA_TO_C_BIND(set_attack_consequence) },
-      { "get_attack_consequence_sprite", LUA_TO_C_BIND(get_attack_consequence_sprite) },
-      { "set_attack_consequence_sprite", LUA_TO_C_BIND(set_attack_consequence_sprite) },
-      { "set_default_attack_consequences", LUA_TO_C_BIND(set_default_attack_consequences) },
-      { "set_default_attack_consequences_sprite", LUA_TO_C_BIND(set_default_attack_consequences_sprite) },
-      { "is_invincible", LUA_TO_C_BIND(is_invincible) },
-      { "set_invincible", LUA_TO_C_BIND(set_invincible) },
-      { "set_invincible_sprite", LUA_TO_C_BIND(set_invincible_sprite) },
-      { "set_no_attack_consequences", LUA_TO_C_BIND(set_no_attack_consequences) },
-      { "set_no_attack_consequences_sprite", LUA_TO_C_BIND(set_no_attack_consequences_sprite) },
-      { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
-      { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
-      { "get_treasure", LUA_TO_C_BIND(get_treasure) },
-      { "set_treasure", LUA_TO_C_BIND(set_treasure) },
-      { "is_traversable", LUA_TO_C_BIND(is_traversable) },
-      { "set_traversable", LUA_TO_C_BIND(set_traversable) },
-      { "get_obstacle_behavior", LUA_TO_C_BIND(get_obstacle_behavior) },
-      { "set_obstacle_behavior", LUA_TO_C_BIND(set_obstacle_behavior) },
-      { "get_immobilization_duration", LUA_TO_C_BIND(get_immobilization_duration) },
-      { "set_immobilization_duration", LUA_TO_C_BIND(set_immobilization_duration) },
-      { "restart", LUA_TO_C_BIND(restart) },
-      { "hurt", LUA_TO_C_BIND(hurt) },
-      { "immobilize", LUA_TO_C_BIND(immobilize) },
-      { "create_enemy", LUA_TO_C_BIND(create_enemy) },
+    { "get_breed", LUA_TO_C_BIND(get_breed) },
+    { "get_life", LUA_TO_C_BIND(get_life) },
+    { "set_life", LUA_TO_C_BIND(set_life) },
+    { "add_life", LUA_TO_C_BIND(add_life) },
+    { "remove_life", LUA_TO_C_BIND(remove_life) },
+    { "get_damage", LUA_TO_C_BIND(get_damage) },
+    { "set_damage", LUA_TO_C_BIND(set_damage) },
+    { "is_pushed_back_when_hurt", LUA_TO_C_BIND(is_pushed_back_when_hurt) },
+    { "set_pushed_back_when_hurt", LUA_TO_C_BIND(set_pushed_back_when_hurt) },
+    { "get_push_hero_on_sword", LUA_TO_C_BIND(get_push_hero_on_sword) },
+    { "set_push_hero_on_sword", LUA_TO_C_BIND(set_push_hero_on_sword) },
+    { "get_can_hurt_hero_running", LUA_TO_C_BIND(get_can_hurt_hero_running) },
+    { "set_can_hurt_hero_running", LUA_TO_C_BIND(set_can_hurt_hero_running) },
+    { "get_hurt_style", LUA_TO_C_BIND(get_hurt_style) },
+    { "set_hurt_style", LUA_TO_C_BIND(set_hurt_style) },
+    { "get_can_attack", LUA_TO_C_BIND(get_can_attack) },
+    { "set_can_attack", LUA_TO_C_BIND(set_can_attack) },
+    { "get_minimum_shield_needed", LUA_TO_C_BIND(get_minimum_shield_needed) },
+    { "set_minimum_shield_needed", LUA_TO_C_BIND(set_minimum_shield_needed) },
+    { "get_attack_consequence", LUA_TO_C_BIND(get_attack_consequence) },
+    { "set_attack_consequence", LUA_TO_C_BIND(set_attack_consequence) },
+    { "get_attack_consequence_sprite", LUA_TO_C_BIND(get_attack_consequence_sprite) },
+    { "set_attack_consequence_sprite", LUA_TO_C_BIND(set_attack_consequence_sprite) },
+    { "set_default_attack_consequences", LUA_TO_C_BIND(set_default_attack_consequences) },
+    { "set_default_attack_consequences_sprite", LUA_TO_C_BIND(set_default_attack_consequences_sprite) },
+    { "is_invincible", LUA_TO_C_BIND(is_invincible) },
+    { "set_invincible", LUA_TO_C_BIND(set_invincible) },
+    { "set_invincible_sprite", LUA_TO_C_BIND(set_invincible_sprite) },
+    { "set_no_attack_consequences", LUA_TO_C_BIND(set_no_attack_consequences) },
+    { "set_no_attack_consequences_sprite", LUA_TO_C_BIND(set_no_attack_consequences_sprite) },
+    { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
+    { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
+    { "get_treasure", LUA_TO_C_BIND(get_treasure) },
+    { "set_treasure", LUA_TO_C_BIND(set_treasure) },
+    { "is_traversable", LUA_TO_C_BIND(is_traversable) },
+    { "set_traversable", LUA_TO_C_BIND(set_traversable) },
+    { "get_obstacle_behavior", LUA_TO_C_BIND(get_obstacle_behavior) },
+    { "set_obstacle_behavior", LUA_TO_C_BIND(set_obstacle_behavior) },
+    { "get_immobilization_duration", LUA_TO_C_BIND(get_immobilization_duration) },
+    { "set_immobilization_duration", LUA_TO_C_BIND(set_immobilization_duration) },
+    { "restart", LUA_TO_C_BIND(restart) },
+    { "hurt", LUA_TO_C_BIND(hurt) },
+    { "immobilize", LUA_TO_C_BIND(immobilize) },
+    { "create_enemy", LUA_TO_C_BIND(create_enemy) },
   };
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     enemy_methods.insert(enemy_methods.end(), {
-        // Available to all entities since 1.6.
-        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
-        { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
-        { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
-        { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
+      // Available to all entities since 1.6.
+      { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+      { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
+      { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
+      { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     enemy_methods.insert(enemy_methods.end(), {
-        { "get_dying_sprite_id", LUA_TO_C_BIND(get_dying_sprite_id) },
-        { "set_dying_sprite_id", LUA_TO_C_BIND(set_dying_sprite_id) },
-        { "is_immobilized", LUA_TO_C_BIND(is_immobilized) },
-        { "get_attacking_collision_mode", LUA_TO_C_BIND(get_attacking_collision_mode) },
-        { "set_attacking_collision_mode", LUA_TO_C_BIND(set_attacking_collision_mode) },
+      { "get_dying_sprite_id", LUA_TO_C_BIND(get_dying_sprite_id) },
+      { "set_dying_sprite_id", LUA_TO_C_BIND(set_dying_sprite_id) },
+      { "is_immobilized", LUA_TO_C_BIND(is_immobilized) },
+      { "get_attacking_collision_mode", LUA_TO_C_BIND(get_attacking_collision_mode) },
+      { "set_attacking_collision_mode", LUA_TO_C_BIND(set_attacking_collision_mode) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
@@ -793,10 +793,10 @@ void LuaContext::register_enemy_entity(
 
   enemy_methods.insert(enemy_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::ENEMY),
-      {},
-      enemy_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::ENEMY),
+    {},
+    enemy_methods,
+    metamethods
   );
 }
 

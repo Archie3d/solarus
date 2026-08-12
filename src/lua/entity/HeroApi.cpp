@@ -1281,50 +1281,50 @@ void LuaContext::register_hero_entity(
     const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> hero_methods = {
-      { "teleport", LUA_TO_C_BIND(teleport) },
-      { "get_direction", LUA_TO_C_BIND(get_direction) },
-      { "set_direction", LUA_TO_C_BIND(set_direction) },
-      { "get_walking_speed", LUA_TO_C_BIND(get_walking_speed) },
-      { "set_walking_speed", LUA_TO_C_BIND(set_walking_speed) },
-      { "save_solid_ground", LUA_TO_C_BIND(save_solid_ground) },
-      { "reset_solid_ground", LUA_TO_C_BIND(reset_solid_ground) },
-      { "get_solid_ground_position", LUA_TO_C_BIND(get_solid_ground_position) },
-      { "get_animation", LUA_TO_C_BIND(get_animation) },
-      { "set_animation", LUA_TO_C_BIND(set_animation) },
-      { "get_tunic_sprite_id", LUA_TO_C_BIND(get_tunic_sprite_id) },
-      { "set_tunic_sprite_id", LUA_TO_C_BIND(set_tunic_sprite_id) },
-      { "get_sword_sprite_id", LUA_TO_C_BIND(get_sword_sprite_id) },
-      { "set_sword_sprite_id", LUA_TO_C_BIND(set_sword_sprite_id) },
-      { "get_sword_sound_id", LUA_TO_C_BIND(get_sword_sound_id) }, // deprecated
-      { "set_sword_sound_id", LUA_TO_C_BIND(set_sword_sound_id) }, // deprecated
-      { "get_shield_sprite_id", LUA_TO_C_BIND(get_shield_sprite_id) },
-      { "set_shield_sprite_id", LUA_TO_C_BIND(set_shield_sprite_id) },
-      { "is_blinking", LUA_TO_C_BIND(is_blinking) },
-      { "set_blinking", LUA_TO_C_BIND(set_blinking) },
-      { "is_invincible", LUA_TO_C_BIND(is_invincible) },
-      { "set_invincible", LUA_TO_C_BIND(set_invincible) },
-      { "freeze", LUA_TO_C_BIND(freeze) },
-      { "unfreeze", LUA_TO_C_BIND(unfreeze) },
-      { "walk", LUA_TO_C_BIND(walk) },  // TODO use the more general movement:start
-      { "start_attack", LUA_TO_C_BIND(start_attack) },
-      { "start_attack_loading", LUA_TO_C_BIND(start_attack_loading) },
-      { "start_item", LUA_TO_C_BIND(start_item) },
-      { "start_grabbing", LUA_TO_C_BIND(start_grabbing) },
-      { "start_jumping", LUA_TO_C_BIND(start_jumping) },
-      { "start_treasure", LUA_TO_C_BIND(start_treasure) },
-      { "start_victory", LUA_TO_C_BIND(start_victory) },
-      { "start_boomerang", LUA_TO_C_BIND(start_boomerang) },
-      { "start_bow", LUA_TO_C_BIND(start_bow) },
-      { "start_hookshot", LUA_TO_C_BIND(start_hookshot) },
-      { "start_running", LUA_TO_C_BIND(start_running) },
-      { "start_hurt", LUA_TO_C_BIND(start_hurt) },
-      { "get_state", LUA_TO_C_BIND(entity_api_get_state) },
-      { "get_state_object", LUA_TO_C_BIND(get_state_object) },
+    { "teleport", LUA_TO_C_BIND(teleport) },
+    { "get_direction", LUA_TO_C_BIND(get_direction) },
+    { "set_direction", LUA_TO_C_BIND(set_direction) },
+    { "get_walking_speed", LUA_TO_C_BIND(get_walking_speed) },
+    { "set_walking_speed", LUA_TO_C_BIND(set_walking_speed) },
+    { "save_solid_ground", LUA_TO_C_BIND(save_solid_ground) },
+    { "reset_solid_ground", LUA_TO_C_BIND(reset_solid_ground) },
+    { "get_solid_ground_position", LUA_TO_C_BIND(get_solid_ground_position) },
+    { "get_animation", LUA_TO_C_BIND(get_animation) },
+    { "set_animation", LUA_TO_C_BIND(set_animation) },
+    { "get_tunic_sprite_id", LUA_TO_C_BIND(get_tunic_sprite_id) },
+    { "set_tunic_sprite_id", LUA_TO_C_BIND(set_tunic_sprite_id) },
+    { "get_sword_sprite_id", LUA_TO_C_BIND(get_sword_sprite_id) },
+    { "set_sword_sprite_id", LUA_TO_C_BIND(set_sword_sprite_id) },
+    { "get_sword_sound_id", LUA_TO_C_BIND(get_sword_sound_id) }, // deprecated
+    { "set_sword_sound_id", LUA_TO_C_BIND(set_sword_sound_id) }, // deprecated
+    { "get_shield_sprite_id", LUA_TO_C_BIND(get_shield_sprite_id) },
+    { "set_shield_sprite_id", LUA_TO_C_BIND(set_shield_sprite_id) },
+    { "is_blinking", LUA_TO_C_BIND(is_blinking) },
+    { "set_blinking", LUA_TO_C_BIND(set_blinking) },
+    { "is_invincible", LUA_TO_C_BIND(is_invincible) },
+    { "set_invincible", LUA_TO_C_BIND(set_invincible) },
+    { "freeze", LUA_TO_C_BIND(freeze) },
+    { "unfreeze", LUA_TO_C_BIND(unfreeze) },
+    { "walk", LUA_TO_C_BIND(walk) },  // TODO use the more general movement:start
+    { "start_attack", LUA_TO_C_BIND(start_attack) },
+    { "start_attack_loading", LUA_TO_C_BIND(start_attack_loading) },
+    { "start_item", LUA_TO_C_BIND(start_item) },
+    { "start_grabbing", LUA_TO_C_BIND(start_grabbing) },
+    { "start_jumping", LUA_TO_C_BIND(start_jumping) },
+    { "start_treasure", LUA_TO_C_BIND(start_treasure) },
+    { "start_victory", LUA_TO_C_BIND(start_victory) },
+    { "start_boomerang", LUA_TO_C_BIND(start_boomerang) },
+    { "start_bow", LUA_TO_C_BIND(start_bow) },
+    { "start_hookshot", LUA_TO_C_BIND(start_hookshot) },
+    { "start_running", LUA_TO_C_BIND(start_running) },
+    { "start_hurt", LUA_TO_C_BIND(start_hurt) },
+    { "get_state", LUA_TO_C_BIND(entity_api_get_state) },
+    { "get_state_object", LUA_TO_C_BIND(get_state_object) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     hero_methods.insert(hero_methods.end(), {
-        { "get_carried_object", LUA_TO_C_BIND(get_carried_object) },
-        { "start_state", LUA_TO_C_BIND(start_state) },
+      { "get_carried_object", LUA_TO_C_BIND(get_carried_object) },
+      { "start_state", LUA_TO_C_BIND(start_state) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
@@ -1405,10 +1405,10 @@ void LuaContext::register_hero_entity(
 
   hero_methods.insert(hero_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::HERO),
-      {},
-      hero_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::HERO),
+    {},
+    hero_methods,
+    metamethods
   );
 }
 

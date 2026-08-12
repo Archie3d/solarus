@@ -23,15 +23,15 @@ namespace Solarus {
  * \brief Registers the sensor entity type to Lua.
  */
 void LuaContext::register_sensor_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   // Sensors have no methods of their own.
   register_type(
-      get_entity_internal_type_name(EntityType::SENSOR),
-      {},
-      common_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::SENSOR),
+    {},
+    common_methods,
+    metamethods
   );
 }
 

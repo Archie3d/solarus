@@ -26,6 +26,11 @@
 namespace Solarus {
 
 /**
+ * Name of the Lua table representing the music module.
+ */
+const std::string LuaContext::music_module_name = "sol.music";
+
+/**
  * \brief Returns whether a value is a userdata of type sound.
  * \param l A Lua context.
  * \param index An index in the stack.
@@ -200,11 +205,6 @@ static void set_channel_pan(lua_State* l) {
   int pan = LuaTools::check_int(l, 3);
   music->set_channel_pan(channel_index, pan);
 }
-
-/**
- * Name of the Lua table representing the music module.
- */
-const std::string LuaContext::music_module_name = "sol.music";
 
 void LuaContext::register_music_module() {
   // Functions of sol.music.

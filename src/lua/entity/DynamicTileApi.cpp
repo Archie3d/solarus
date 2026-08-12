@@ -146,16 +146,16 @@ static void set_flip_y(DynamicTile& dynamic_tile, std::optional<bool> flip_y_arg
  * \brief Registers the dynamic tile entity type to Lua.
  */
 void LuaContext::register_dynamic_tile_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> dynamic_tile_methods = {
-      { "get_pattern_id", LUA_TO_C_BIND(get_pattern_id) },
-      { "get_modified_ground", LUA_TO_C_BIND(get_modified_ground) },
-      { "get_tileset", LUA_TO_C_BIND(get_tileset) },
-      { "set_tileset", LUA_TO_C_BIND(set_tileset) },
-      { "get_flip_y", LUA_TO_C_BIND(get_flip_y) },
-      { "set_flip_y", LUA_TO_C_BIND(set_flip_y) },
+    { "get_pattern_id", LUA_TO_C_BIND(get_pattern_id) },
+    { "get_modified_ground", LUA_TO_C_BIND(get_modified_ground) },
+    { "get_tileset", LUA_TO_C_BIND(get_tileset) },
+    { "set_tileset", LUA_TO_C_BIND(set_tileset) },
+    { "get_flip_y", LUA_TO_C_BIND(get_flip_y) },
+    { "set_flip_y", LUA_TO_C_BIND(set_flip_y) },
   };
 
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
@@ -169,10 +169,10 @@ void LuaContext::register_dynamic_tile_entity(
 
   dynamic_tile_methods.insert(dynamic_tile_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::DYNAMIC_TILE),
-      {},
-      dynamic_tile_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::DYNAMIC_TILE),
+    {},
+    dynamic_tile_methods,
+    metamethods
   );
 }
 

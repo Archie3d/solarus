@@ -135,6 +135,49 @@ struct Marshalling<Controls::JoypadAxisBinding>{
 }
 
 /**
+ * @brief push a commands userdata on the lua stack
+ * @param current_l lua state
+ * @param joypad
+ */
+void LuaContext::push_controls(lua_State* current_l, Controls& commands) {
+  push_userdata(current_l, commands);
+}
+
+/**
+ * @brief check wheter a value on the stack is a joypad
+ * @param current_l lua state
+ * @param index index on the stack
+ * @return
+ */
+bool LuaContext::is_controls(lua_State* current_l, int index) {
+  return is_userdata(current_l,index, controls_module_name);
+}
+
+/**
+ * @brief return a Shared Joypad from the lua stack
+ * @param current_l lua state
+ * @param index index on the stack
+ * @return a joypad if index point to a true joypad
+ */
+std::shared_ptr<Controls> LuaContext::check_controls(lua_State* current_l, int index) {
+  return std::static_pointer_cast<Controls>(check_userdata(
+                                              current_l,index,controls_module_name)
+                                            );
+}
+
+/**
+ * @brief Check a command string on the stack
+ * @param l the lua state
+ * @param index index of the object on the stack
+ * @return command sum type
+ */
+Command LuaContext::check_command(lua_State* l, int index) {
+  std::string name = LuaTools::check_string(l, index);
+
+  return Controls::get_command_by_name(name);
+}
+
+/**
  * \brief Implementation of sol.controls.create_from_keyboard().
  * \return A newly created control object with default keyboard mapping
  */
@@ -273,49 +316,6 @@ void LuaContext::register_controls_module() {
   };
 
   register_type(controls_module_name, functions, methods, metamethods);
-}
-
-/**
- * @brief push a commands userdata on the lua stack
- * @param current_l lua state
- * @param joypad
- */
-void LuaContext::push_controls(lua_State* current_l, Controls& commands) {
-  push_userdata(current_l, commands);
-}
-
-/**
- * @brief check wheter a value on the stack is a joypad
- * @param current_l lua state
- * @param index index on the stack
- * @return
- */
-bool LuaContext::is_controls(lua_State* current_l, int index) {
-  return is_userdata(current_l,index, controls_module_name);
-}
-
-/**
- * @brief return a Shared Joypad from the lua stack
- * @param current_l lua state
- * @param index index on the stack
- * @return a joypad if index point to a true joypad
- */
-std::shared_ptr<Controls> LuaContext::check_controls(lua_State* current_l, int index) {
-  return std::static_pointer_cast<Controls>(check_userdata(
-                                              current_l,index,controls_module_name)
-                                            );
-}
-
-/**
- * @brief Check a command string on the stack
- * @param l the lua state
- * @param index index of the object on the stack
- * @return command sum type
- */
-Command LuaContext::check_command(lua_State* l, int index) {
-  std::string name = LuaTools::check_string(l, index);
-
-  return Controls::get_command_by_name(name);
 }
 
 } //Solarus

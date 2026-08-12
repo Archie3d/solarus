@@ -207,14 +207,14 @@ static void set_opening_sound(Chest& chest, std::optional<std::string> sound_id_
  * \param metamethods Metamethods common to all entities.
  */
 void LuaContext::register_chest_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> chest_methods = {
-      { "is_open", LUA_TO_C_BIND(is_open) },
-      { "set_open", LUA_TO_C_BIND(set_open) },
-      { "get_treasure", LUA_TO_C_BIND(get_treasure) },
-      { "set_treasure", LUA_TO_C_BIND(set_treasure) },
+    { "is_open", LUA_TO_C_BIND(is_open) },
+    { "set_open", LUA_TO_C_BIND(set_open) },
+    { "get_treasure", LUA_TO_C_BIND(get_treasure) },
+    { "set_treasure", LUA_TO_C_BIND(set_treasure) },
   };
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     chest_methods.insert(chest_methods.end(), {
@@ -233,10 +233,10 @@ void LuaContext::register_chest_entity(
 
   chest_methods.insert(chest_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::CHEST),
-      {},
-      chest_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::CHEST),
+    {},
+    chest_methods,
+    metamethods
   );
 }
 

@@ -32,6 +32,11 @@
 namespace Solarus {
 
 /**
+ * Name of the Lua table representing the surface module.
+ */
+const std::string LuaContext::surface_module_name = "sol.surface";
+
+/**
  * \brief Implementation of sol.surface.create().
  *
  * Accepts no arguments (screen size), two numbers (w, h), or a string
@@ -235,9 +240,36 @@ static void surface_draw_circle(lua_State* l, Surface& surface) {
 }
 
 /**
- * Name of the Lua table representing the surface module.
+ * \brief Returns whether a value is a userdata of type surface.
+ * \param l A Lua context.
+ * \param index An index in the stack.
+ * \return true if the value at this index is a surface.
  */
-const std::string LuaContext::surface_module_name = "sol.surface";
+bool LuaContext::is_surface(lua_State* l, int index) {
+  return is_userdata(l, index, surface_module_name);
+}
+
+/**
+ * \brief Checks that the userdata at the specified index of the stack is a
+ * surface and returns it.
+ * \param l a Lua context
+ * \param index an index in the stack
+ * \return the surface
+ */
+SurfacePtr LuaContext::check_surface(lua_State* l, int index) {
+  return std::static_pointer_cast<Surface>(check_userdata(
+      l, index, surface_module_name
+  ));
+}
+
+/**
+ * \brief Pushes a surface userdata onto the stack.
+ * \param l a Lua context
+ * \param surface a surface
+ */
+void LuaContext::push_surface(lua_State* l, Surface& surface) {
+  push_userdata(l, surface);
+}
 
 /**
  * \brief Initializes the surface features provided to Lua.
@@ -245,26 +277,26 @@ const std::string LuaContext::surface_module_name = "sol.surface";
 void LuaContext::register_surface_module() {
 
   std::vector<luaL_Reg> functions = {
-      { "create", LUA_TO_C_BIND(surface_create) }
+    { "create", LUA_TO_C_BIND(surface_create) }
   };
 
   std::vector<luaL_Reg> methods = {
-      { "get_size", LUA_TO_C_BIND(surface_get_size) },
-      { "clear", LUA_TO_C_BIND(surface_clear) },
-      { "fill_color", LUA_TO_C_BIND(surface_fill_color) },
-      { "draw", LUA_TO_C_BIND(drawable_draw) },
-      { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
-      { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
-      { "set_blend_mode", LUA_TO_C_BIND(&Drawable::set_blend_mode) },
-      { "get_opacity", LUA_TO_C_BIND(drawable_get_opacity) },
-      { "set_opacity", LUA_TO_C_BIND(drawable_set_opacity) },
-      { "fade_in", LUA_TO_C_BIND(drawable_fade_in) },
-      { "fade_out", LUA_TO_C_BIND(drawable_fade_out) },
-      { "get_xy", LUA_TO_C_BIND(drawable_get_xy) },
-      { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
-      { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
-      { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) },
-      { "get_pixels", LUA_TO_C_BIND(surface_get_pixels) },
+    { "get_size", LUA_TO_C_BIND(surface_get_size) },
+    { "clear", LUA_TO_C_BIND(surface_clear) },
+    { "fill_color", LUA_TO_C_BIND(surface_fill_color) },
+    { "draw", LUA_TO_C_BIND(drawable_draw) },
+    { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
+    { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
+    { "set_blend_mode", LUA_TO_C_BIND(&Drawable::set_blend_mode) },
+    { "get_opacity", LUA_TO_C_BIND(drawable_get_opacity) },
+    { "set_opacity", LUA_TO_C_BIND(drawable_set_opacity) },
+    { "fade_in", LUA_TO_C_BIND(drawable_fade_in) },
+    { "fade_out", LUA_TO_C_BIND(drawable_fade_out) },
+    { "get_xy", LUA_TO_C_BIND(drawable_get_xy) },
+    { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
+    { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
+    { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) },
+    { "get_pixels", LUA_TO_C_BIND(surface_get_pixels) },
   };
 
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
@@ -303,44 +335,12 @@ void LuaContext::register_surface_module() {
   }
 
   const std::vector<luaL_Reg> metamethods = {
-      { "__gc", LUA_TO_C_BIND(drawable_meta_gc) },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table }
+    { "__gc", LUA_TO_C_BIND(drawable_meta_gc) },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table }
   };
 
   register_type(surface_module_name, functions, methods, metamethods);
-}
-
-/**
- * \brief Returns whether a value is a userdata of type surface.
- * \param l A Lua context.
- * \param index An index in the stack.
- * \return true if the value at this index is a surface.
- */
-bool LuaContext::is_surface(lua_State* l, int index) {
-  return is_userdata(l, index, surface_module_name);
-}
-
-/**
- * \brief Checks that the userdata at the specified index of the stack is a
- * surface and returns it.
- * \param l a Lua context
- * \param index an index in the stack
- * \return the surface
- */
-SurfacePtr LuaContext::check_surface(lua_State* l, int index) {
-  return std::static_pointer_cast<Surface>(check_userdata(
-      l, index, surface_module_name
-  ));
-}
-
-/**
- * \brief Pushes a surface userdata onto the stack.
- * \param l a Lua context
- * \param surface a surface
- */
-void LuaContext::push_surface(lua_State* l, Surface& surface) {
-  push_userdata(l, surface);
 }
 
 }

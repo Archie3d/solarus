@@ -102,28 +102,6 @@ static void menu_bring_to_back(lua_State* l) {
 }
 
 /**
- * \brief Initializes the menu features provided to Lua.
- */
-void LuaContext::register_menu_module() {
-
-  // Functions of sol.menu.
-  std::vector<luaL_Reg> functions = {
-    { "start", LUA_TO_C_BIND(menu_start) },
-    { "stop", LUA_TO_C_BIND(menu_stop) },
-    { "stop_all", LUA_TO_C_BIND(menu_stop_all) },
-    { "is_started", LUA_TO_C_BIND(menu_is_started) },
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    functions.insert(functions.end(), {
-      { "bring_to_front", LUA_TO_C_BIND(menu_bring_to_front) },
-      { "bring_to_back", LUA_TO_C_BIND(menu_bring_to_back) },
-    });
-  }
-
-  register_functions(menu_module_name, functions);
-}
-
-/**
  * \brief Registers a menu into a context (table or a userdata).
  *
  * This function can be called safely even while iterating on the menus list.
@@ -488,5 +466,26 @@ bool LuaContext::menus_on_command(int context_index, const ControlEvent& event) 
   return handled;
 }
 
+/**
+ * \brief Initializes the menu features provided to Lua.
+ */
+void LuaContext::register_menu_module() {
+
+  // Functions of sol.menu.
+  std::vector<luaL_Reg> functions = {
+    { "start", LUA_TO_C_BIND(menu_start) },
+    { "stop", LUA_TO_C_BIND(menu_stop) },
+    { "stop_all", LUA_TO_C_BIND(menu_stop_all) },
+    { "is_started", LUA_TO_C_BIND(menu_is_started) },
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    functions.insert(functions.end(), {
+      { "bring_to_front", LUA_TO_C_BIND(menu_bring_to_front) },
+      { "bring_to_back", LUA_TO_C_BIND(menu_bring_to_back) },
+    });
+  }
+
+  register_functions(menu_module_name, functions);
 }
 
+}

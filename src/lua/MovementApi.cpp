@@ -738,288 +738,6 @@ static void pixel_set_delay(PixelMovement& movement, int delay) {
 }
 
 /**
- * \brief Initializes the movement features provided to Lua.
- */
-void LuaContext::register_movement_module() {
-
-  // Functions of sol.movement.
-  const std::vector<luaL_Reg> movement_functions = {
-      { "create", LUA_TO_C_BIND(create) },
-  };
-
-  // Methods common to all movement types.
-  std::vector<luaL_Reg> movement_common_methods = {
-      { "get_xy", LUA_TO_C_BIND(get_xy) },
-      { "set_xy", LUA_TO_C_BIND_AS(void(Movement::*)(int, int), &Movement::set_xy) },
-      { "start", LUA_TO_C_BIND(start) },
-      { "stop", LUA_TO_C_BIND(stop) },
-      { "is_suspended", LUA_TO_C_BIND(&Movement::is_suspended) },
-      { "get_ignore_suspend", LUA_TO_C_BIND(&Movement::get_ignore_suspend) },
-      { "set_ignore_suspend", LUA_TO_C_BIND(set_ignore_suspend) },
-      { "get_ignore_obstacles", LUA_TO_C_BIND(&Movement::are_obstacles_ignored) },
-      { "set_ignore_obstacles", LUA_TO_C_BIND(set_ignore_obstacles) },
-      { "get_direction4", LUA_TO_C_BIND(&Movement::get_displayed_direction4) },
-  };
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    movement_common_methods.insert(movement_common_methods.end(), {
-      { "get_type", LUA_TO_C_BIND(get_type) },
-    });
-  }
-
-  // Metamethods of all movement types.
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(
-      movement_module_name,
-      movement_functions,
-      movement_common_methods,
-      metamethods
-  );
-
-  // Straight movement.
-  std::vector<luaL_Reg> straight_movement_methods = {
-      { "get_speed", LUA_TO_C_BIND(&StraightMovement::get_speed) },
-      { "set_speed", LUA_TO_C_BIND(&StraightMovement::set_speed) },
-      { "get_angle", LUA_TO_C_BIND(&StraightMovement::get_angle) },
-      { "set_angle", LUA_TO_C_BIND(&StraightMovement::set_angle) },
-      { "get_max_distance", LUA_TO_C_BIND(&StraightMovement::get_max_distance) },
-      { "set_max_distance", LUA_TO_C_BIND(&StraightMovement::set_max_distance) },
-      { "is_smooth", LUA_TO_C_BIND(&StraightMovement::is_smooth) },
-      { "set_smooth", LUA_TO_C_BIND(straight_set_smooth) },
-  };
-  straight_movement_methods.insert(
-        straight_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_straight_module_name,
-      {},
-      straight_movement_methods,
-      metamethods
-  );
-
-  // Random movement.
-  std::vector<luaL_Reg> random_movement_methods = {
-      { "get_speed", LUA_TO_C_BIND(random_get_speed) },
-      { "set_speed", LUA_TO_C_BIND(&RandomMovement::set_normal_speed) },
-      { "get_angle", LUA_TO_C_BIND(&RandomMovement::get_angle) },
-      { "get_max_distance", LUA_TO_C_BIND(&RandomMovement::get_max_radius) },
-      { "set_max_distance", LUA_TO_C_BIND(&RandomMovement::set_max_radius) },
-      { "is_smooth", LUA_TO_C_BIND(random_is_smooth) },
-      { "set_smooth", LUA_TO_C_BIND(random_set_smooth) },
-  };
-  random_movement_methods.insert(
-        random_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_random_module_name,
-      {},
-      random_movement_methods,
-      metamethods
-  );
-
-  // Target movement.
-  std::vector<luaL_Reg> target_movement_methods = {
-      { "set_target", LUA_TO_C_BIND(target_set_target) },
-      { "get_speed", LUA_TO_C_BIND(target_get_speed) },
-      { "set_speed", LUA_TO_C_BIND(&TargetMovement::set_moving_speed) },
-      { "get_angle", LUA_TO_C_BIND(target_get_angle) },
-      { "is_smooth", LUA_TO_C_BIND(target_is_smooth) },
-      { "set_smooth", LUA_TO_C_BIND(target_set_smooth) },
-  };
-  target_movement_methods.insert(
-        target_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_target_module_name,
-      {},
-      target_movement_methods,
-      metamethods
-  );
-
-  // Path movement.
-  std::vector<luaL_Reg> path_movement_methods = {
-      { "get_path", LUA_TO_C_BIND(path_get_path) },
-      { "set_path", LUA_TO_C_BIND(path_set_path) },
-      { "get_speed", LUA_TO_C_BIND(&PathMovement::get_speed) },
-      { "set_speed", LUA_TO_C_BIND(&PathMovement::set_speed) },
-      { "get_loop", LUA_TO_C_BIND(&PathMovement::get_loop) },
-      { "set_loop", LUA_TO_C_BIND(path_set_loop) },
-      { "get_snap_to_grid", LUA_TO_C_BIND(&PathMovement::get_snap_to_grid) },
-      { "set_snap_to_grid", LUA_TO_C_BIND(path_set_snap_to_grid) },
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    path_movement_methods.insert(path_movement_methods.end(), {
-        { "get_angle", LUA_TO_C_BIND(&PathMovement::get_angle) },
-    });
-  }
-
-  path_movement_methods.insert(
-        path_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_path_module_name,
-      {},
-      path_movement_methods,
-      metamethods
-  );
-
-  // Random path movement.
-  std::vector<luaL_Reg> random_path_movement_methods = {
-      { "get_speed", LUA_TO_C_BIND(random_path_get_speed) },
-      { "set_speed", LUA_TO_C_BIND(random_path_set_speed) },
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    random_path_movement_methods.insert(random_path_movement_methods.end(), {
-        { "get_angle", LUA_TO_C_BIND(random_path_get_angle) },
-    });
-  }
-  random_path_movement_methods.insert(
-        random_path_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_random_path_module_name,
-      {},
-      random_path_movement_methods,
-      metamethods
-  );
-
-  // Path finding movement.
-  std::vector<luaL_Reg> path_finding_movement_methods = {
-      { "set_target", LUA_TO_C_BIND(path_finding_set_target) },
-      { "get_speed", LUA_TO_C_BIND(path_finding_get_speed) },
-      { "set_speed", LUA_TO_C_BIND(path_finding_set_speed) },
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    path_finding_movement_methods.insert(path_finding_movement_methods.end(), {
-        { "get_angle", LUA_TO_C_BIND(path_finding_get_angle) },
-    });
-  }
-  path_finding_movement_methods.insert(
-        path_finding_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_path_finding_module_name,
-      {},
-      path_finding_movement_methods,
-      metamethods
-  );
-
-  // Circle movement.
-  std::vector<luaL_Reg> circle_movement_methods = {
-      { "set_center", LUA_TO_C_BIND(circle_set_center) },
-      { "get_radius", LUA_TO_C_BIND(&CircleMovement::get_radius) },
-      { "set_radius", LUA_TO_C_BIND(&CircleMovement::set_radius) },
-      { "get_radius_speed", LUA_TO_C_BIND(&CircleMovement::get_radius_speed) },
-      { "set_radius_speed", LUA_TO_C_BIND(&CircleMovement::set_radius_speed) },
-      { "is_clockwise", LUA_TO_C_BIND(&CircleMovement::is_clockwise) },
-      { "set_clockwise", LUA_TO_C_BIND(circle_set_clockwise) },
-      { "get_initial_angle", LUA_TO_C_BIND(circle_get_initial_angle) },
-      { "set_initial_angle", LUA_TO_C_BIND(circle_set_initial_angle) },
-      { "get_angle_speed", LUA_TO_C_BIND(circle_get_angle_speed) },
-      { "set_angle_speed", LUA_TO_C_BIND(circle_set_angle_speed) },
-      { "get_max_rotations", LUA_TO_C_BIND(&CircleMovement::get_max_rotations) },
-      { "set_max_rotations", LUA_TO_C_BIND(&CircleMovement::set_max_rotations) },
-      { "get_duration", LUA_TO_C_BIND(circle_get_duration) },
-      { "set_duration", LUA_TO_C_BIND(circle_set_duration) },
-      { "get_loop_delay", LUA_TO_C_BIND(circle_get_loop_delay) },
-      { "set_loop_delay", LUA_TO_C_BIND(circle_set_loop_delay) }
-  };
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    circle_movement_methods.insert(circle_movement_methods.end(), {
-        { "get_center", LUA_TO_C_BIND(circle_get_center) },
-        { "get_angle_from_center", LUA_TO_C_BIND(&CircleMovement::get_angle_from_center) },
-        { "set_angle_from_center", LUA_TO_C_BIND(&CircleMovement::set_angle_from_center) },
-        { "get_angular_speed", LUA_TO_C_BIND(&CircleMovement::get_angular_speed) },
-        { "set_angular_speed", LUA_TO_C_BIND(&CircleMovement::set_angular_speed) },
-    });
-  }
-  circle_movement_methods.insert(
-        circle_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_circle_module_name,
-      {},
-      circle_movement_methods,
-      metamethods
-  );
-
-  // Jump movement.
-  std::vector<luaL_Reg> jump_movement_methods = {
-      { "get_direction8", LUA_TO_C_BIND(&JumpMovement::get_direction8) },
-      { "set_direction8", LUA_TO_C_BIND(&JumpMovement::set_direction8) },
-      { "get_distance", LUA_TO_C_BIND(&JumpMovement::get_distance) },
-      { "set_distance", LUA_TO_C_BIND(&JumpMovement::set_distance) },
-      { "get_speed", LUA_TO_C_BIND(&JumpMovement::get_speed) },
-      { "set_speed", LUA_TO_C_BIND(&JumpMovement::set_speed) },
-  };
-  jump_movement_methods.insert(
-        jump_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_jump_module_name,
-      {},
-      jump_movement_methods,
-      metamethods
-  );
-
-  // Pixel movement.
-  std::vector<luaL_Reg> pixel_movement_methods = {
-      { "get_trajectory", LUA_TO_C_BIND(pixel_get_trajectory) },
-      { "set_trajectory", LUA_TO_C_BIND(pixel_set_trajectory) },
-      { "get_loop", LUA_TO_C_BIND(&PixelMovement::get_loop) },
-      { "set_loop", LUA_TO_C_BIND(pixel_set_loop) },
-      { "get_delay", LUA_TO_C_BIND(pixel_get_delay) },
-      { "set_delay", LUA_TO_C_BIND(pixel_set_delay) },
-  };
-  pixel_movement_methods.insert(
-        pixel_movement_methods.end(),
-        movement_common_methods.begin(),
-        movement_common_methods.end()
-  );
-  register_type(
-      movement_pixel_module_name,
-      {},
-      pixel_movement_methods,
-      metamethods
-  );
-
-  // Create the table that will store the movements applied to x,y points.
-                                  // ...
-  lua_newtable(current_l);
-                                  // ... movements
-  lua_newtable(current_l);
-                                  // ... movements meta
-  lua_pushstring(current_l, "v");
-                                  // ... movements meta "v"
-  lua_setfield(current_l, -2, "__mode");
-                                  // ... movements meta
-  lua_setmetatable(current_l, -2);
-                                  // ... movements
-  lua_setfield(current_l, LUA_REGISTRYINDEX, "sol.movements_on_points");
-                                  // ...
-}
-
-/**
  * \brief Returns whether a value is a userdata of type movement.
  * \param l A Lua context.
  * \param index An index in the stack.
@@ -1484,6 +1202,288 @@ void LuaContext::movement_on_finished(Movement& movement) {
     on_finished();
     lua_pop(l, 1);
   });
+}
+
+/**
+ * \brief Initializes the movement features provided to Lua.
+ */
+void LuaContext::register_movement_module() {
+
+  // Functions of sol.movement.
+  const std::vector<luaL_Reg> movement_functions = {
+    { "create", LUA_TO_C_BIND(create) },
+  };
+
+  // Methods common to all movement types.
+  std::vector<luaL_Reg> movement_common_methods = {
+    { "get_xy", LUA_TO_C_BIND(get_xy) },
+    { "set_xy", LUA_TO_C_BIND_AS(void(Movement::*)(int, int), &Movement::set_xy) },
+    { "start", LUA_TO_C_BIND(start) },
+    { "stop", LUA_TO_C_BIND(stop) },
+    { "is_suspended", LUA_TO_C_BIND(&Movement::is_suspended) },
+    { "get_ignore_suspend", LUA_TO_C_BIND(&Movement::get_ignore_suspend) },
+    { "set_ignore_suspend", LUA_TO_C_BIND(set_ignore_suspend) },
+    { "get_ignore_obstacles", LUA_TO_C_BIND(&Movement::are_obstacles_ignored) },
+    { "set_ignore_obstacles", LUA_TO_C_BIND(set_ignore_obstacles) },
+    { "get_direction4", LUA_TO_C_BIND(&Movement::get_displayed_direction4) },
+  };
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+    movement_common_methods.insert(movement_common_methods.end(), {
+      { "get_type", LUA_TO_C_BIND(get_type) },
+    });
+  }
+
+  // Metamethods of all movement types.
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(
+    movement_module_name,
+    movement_functions,
+    movement_common_methods,
+    metamethods
+  );
+
+  // Straight movement.
+  std::vector<luaL_Reg> straight_movement_methods = {
+    { "get_speed", LUA_TO_C_BIND(&StraightMovement::get_speed) },
+    { "set_speed", LUA_TO_C_BIND(&StraightMovement::set_speed) },
+    { "get_angle", LUA_TO_C_BIND(&StraightMovement::get_angle) },
+    { "set_angle", LUA_TO_C_BIND(&StraightMovement::set_angle) },
+    { "get_max_distance", LUA_TO_C_BIND(&StraightMovement::get_max_distance) },
+    { "set_max_distance", LUA_TO_C_BIND(&StraightMovement::set_max_distance) },
+    { "is_smooth", LUA_TO_C_BIND(&StraightMovement::is_smooth) },
+    { "set_smooth", LUA_TO_C_BIND(straight_set_smooth) },
+  };
+  straight_movement_methods.insert(
+    straight_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_straight_module_name,
+    {},
+    straight_movement_methods,
+    metamethods
+  );
+
+  // Random movement.
+  std::vector<luaL_Reg> random_movement_methods = {
+    { "get_speed", LUA_TO_C_BIND(random_get_speed) },
+    { "set_speed", LUA_TO_C_BIND(&RandomMovement::set_normal_speed) },
+    { "get_angle", LUA_TO_C_BIND(&RandomMovement::get_angle) },
+    { "get_max_distance", LUA_TO_C_BIND(&RandomMovement::get_max_radius) },
+    { "set_max_distance", LUA_TO_C_BIND(&RandomMovement::set_max_radius) },
+    { "is_smooth", LUA_TO_C_BIND(random_is_smooth) },
+    { "set_smooth", LUA_TO_C_BIND(random_set_smooth) },
+  };
+  random_movement_methods.insert(
+    random_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_random_module_name,
+    {},
+    random_movement_methods,
+    metamethods
+  );
+
+  // Target movement.
+  std::vector<luaL_Reg> target_movement_methods = {
+    { "set_target", LUA_TO_C_BIND(target_set_target) },
+    { "get_speed", LUA_TO_C_BIND(target_get_speed) },
+    { "set_speed", LUA_TO_C_BIND(&TargetMovement::set_moving_speed) },
+    { "get_angle", LUA_TO_C_BIND(target_get_angle) },
+    { "is_smooth", LUA_TO_C_BIND(target_is_smooth) },
+    { "set_smooth", LUA_TO_C_BIND(target_set_smooth) },
+  };
+  target_movement_methods.insert(
+      target_movement_methods.end(),
+      movement_common_methods.begin(),
+      movement_common_methods.end()
+  );
+  register_type(
+    movement_target_module_name,
+    {},
+    target_movement_methods,
+    metamethods
+  );
+
+  // Path movement.
+  std::vector<luaL_Reg> path_movement_methods = {
+    { "get_path", LUA_TO_C_BIND(path_get_path) },
+    { "set_path", LUA_TO_C_BIND(path_set_path) },
+    { "get_speed", LUA_TO_C_BIND(&PathMovement::get_speed) },
+    { "set_speed", LUA_TO_C_BIND(&PathMovement::set_speed) },
+    { "get_loop", LUA_TO_C_BIND(&PathMovement::get_loop) },
+    { "set_loop", LUA_TO_C_BIND(path_set_loop) },
+    { "get_snap_to_grid", LUA_TO_C_BIND(&PathMovement::get_snap_to_grid) },
+    { "set_snap_to_grid", LUA_TO_C_BIND(path_set_snap_to_grid) },
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    path_movement_methods.insert(path_movement_methods.end(), {
+      { "get_angle", LUA_TO_C_BIND(&PathMovement::get_angle) },
+    });
+  }
+
+  path_movement_methods.insert(
+    path_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_path_module_name,
+    {},
+    path_movement_methods,
+    metamethods
+  );
+
+  // Random path movement.
+  std::vector<luaL_Reg> random_path_movement_methods = {
+    { "get_speed", LUA_TO_C_BIND(random_path_get_speed) },
+    { "set_speed", LUA_TO_C_BIND(random_path_set_speed) },
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    random_path_movement_methods.insert(random_path_movement_methods.end(), {
+      { "get_angle", LUA_TO_C_BIND(random_path_get_angle) },
+    });
+  }
+  random_path_movement_methods.insert(
+    random_path_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_random_path_module_name,
+    {},
+    random_path_movement_methods,
+    metamethods
+  );
+
+  // Path finding movement.
+  std::vector<luaL_Reg> path_finding_movement_methods = {
+    { "set_target", LUA_TO_C_BIND(path_finding_set_target) },
+    { "get_speed", LUA_TO_C_BIND(path_finding_get_speed) },
+    { "set_speed", LUA_TO_C_BIND(path_finding_set_speed) },
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    path_finding_movement_methods.insert(path_finding_movement_methods.end(), {
+      { "get_angle", LUA_TO_C_BIND(path_finding_get_angle) },
+    });
+  }
+  path_finding_movement_methods.insert(
+    path_finding_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_path_finding_module_name,
+    {},
+    path_finding_movement_methods,
+    metamethods
+  );
+
+  // Circle movement.
+  std::vector<luaL_Reg> circle_movement_methods = {
+    { "set_center", LUA_TO_C_BIND(circle_set_center) },
+    { "get_radius", LUA_TO_C_BIND(&CircleMovement::get_radius) },
+    { "set_radius", LUA_TO_C_BIND(&CircleMovement::set_radius) },
+    { "get_radius_speed", LUA_TO_C_BIND(&CircleMovement::get_radius_speed) },
+    { "set_radius_speed", LUA_TO_C_BIND(&CircleMovement::set_radius_speed) },
+    { "is_clockwise", LUA_TO_C_BIND(&CircleMovement::is_clockwise) },
+    { "set_clockwise", LUA_TO_C_BIND(circle_set_clockwise) },
+    { "get_initial_angle", LUA_TO_C_BIND(circle_get_initial_angle) },
+    { "set_initial_angle", LUA_TO_C_BIND(circle_set_initial_angle) },
+    { "get_angle_speed", LUA_TO_C_BIND(circle_get_angle_speed) },
+    { "set_angle_speed", LUA_TO_C_BIND(circle_set_angle_speed) },
+    { "get_max_rotations", LUA_TO_C_BIND(&CircleMovement::get_max_rotations) },
+    { "set_max_rotations", LUA_TO_C_BIND(&CircleMovement::set_max_rotations) },
+    { "get_duration", LUA_TO_C_BIND(circle_get_duration) },
+    { "set_duration", LUA_TO_C_BIND(circle_set_duration) },
+    { "get_loop_delay", LUA_TO_C_BIND(circle_get_loop_delay) },
+    { "set_loop_delay", LUA_TO_C_BIND(circle_set_loop_delay) }
+  };
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    circle_movement_methods.insert(circle_movement_methods.end(), {
+      { "get_center", LUA_TO_C_BIND(circle_get_center) },
+      { "get_angle_from_center", LUA_TO_C_BIND(&CircleMovement::get_angle_from_center) },
+      { "set_angle_from_center", LUA_TO_C_BIND(&CircleMovement::set_angle_from_center) },
+      { "get_angular_speed", LUA_TO_C_BIND(&CircleMovement::get_angular_speed) },
+      { "set_angular_speed", LUA_TO_C_BIND(&CircleMovement::set_angular_speed) },
+    });
+  }
+  circle_movement_methods.insert(
+    circle_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_circle_module_name,
+    {},
+    circle_movement_methods,
+    metamethods
+  );
+
+  // Jump movement.
+  std::vector<luaL_Reg> jump_movement_methods = {
+    { "get_direction8", LUA_TO_C_BIND(&JumpMovement::get_direction8) },
+    { "set_direction8", LUA_TO_C_BIND(&JumpMovement::set_direction8) },
+    { "get_distance", LUA_TO_C_BIND(&JumpMovement::get_distance) },
+    { "set_distance", LUA_TO_C_BIND(&JumpMovement::set_distance) },
+    { "get_speed", LUA_TO_C_BIND(&JumpMovement::get_speed) },
+    { "set_speed", LUA_TO_C_BIND(&JumpMovement::set_speed) },
+  };
+  jump_movement_methods.insert(
+    jump_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_jump_module_name,
+    {},
+    jump_movement_methods,
+    metamethods
+  );
+
+  // Pixel movement.
+  std::vector<luaL_Reg> pixel_movement_methods = {
+    { "get_trajectory", LUA_TO_C_BIND(pixel_get_trajectory) },
+    { "set_trajectory", LUA_TO_C_BIND(pixel_set_trajectory) },
+    { "get_loop", LUA_TO_C_BIND(&PixelMovement::get_loop) },
+    { "set_loop", LUA_TO_C_BIND(pixel_set_loop) },
+    { "get_delay", LUA_TO_C_BIND(pixel_get_delay) },
+    { "set_delay", LUA_TO_C_BIND(pixel_set_delay) },
+  };
+  pixel_movement_methods.insert(
+    pixel_movement_methods.end(),
+    movement_common_methods.begin(),
+    movement_common_methods.end()
+  );
+  register_type(
+    movement_pixel_module_name,
+    {},
+    pixel_movement_methods,
+    metamethods
+  );
+
+  // Create the table that will store the movements applied to x,y points.
+                                  // ...
+  lua_newtable(current_l);
+                                  // ... movements
+  lua_newtable(current_l);
+                                  // ... movements meta
+  lua_pushstring(current_l, "v");
+                                  // ... movements meta "v"
+  lua_setfield(current_l, -2, "__mode");
+                                  // ... movements meta
+  lua_setmetatable(current_l, -2);
+                                  // ... movements
+  lua_setfield(current_l, LUA_REGISTRYINDEX, "sol.movements_on_points");
+                                  // ...
 }
 
 }

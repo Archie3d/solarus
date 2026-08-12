@@ -67,6 +67,11 @@
 
 namespace Solarus {
 
+/**
+ * Name of the Lua table representing the map module.
+ */
+const std::string LuaContext::map_module_name = "sol.map";
+
 namespace {
 
 /**
@@ -108,11 +113,6 @@ const char* move_camera_code =
 "end)\n";
 
 }  // Anonymous namespace.
-
-/**
- * Name of the Lua table representing the map module.
- */
-const std::string LuaContext::map_module_name = "sol.map";
 
 /**
  * \brief Implementation of map:get_game().
@@ -791,100 +791,6 @@ static void remove_audio_effect(lua_State* l) {
 static void remove_all_audio_effects() {
   auto context = AudioContext::get_context(AudioContext::MAP);
   context->remove_all_effects();
-}
-
-/**
- * \brief Initializes the map features provided to Lua.
- */
-void LuaContext::register_map_module() {
-
-  std::vector<luaL_Reg> methods = {
-      { "get_id", LUA_TO_C_BIND(&Map::get_id) },
-      { "get_game", LUA_TO_C_BIND(get_game) },
-      { "get_world", LUA_TO_C_BIND(get_world) },
-      { "set_world", LUA_TO_C_BIND(set_world) },
-      { "get_min_layer", LUA_TO_C_BIND(&Map::get_min_layer) },
-      { "get_max_layer", LUA_TO_C_BIND(&Map::get_max_layer) },
-      { "get_size", LUA_TO_C_BIND(get_size) },
-      { "get_location", LUA_TO_C_BIND(get_location) },
-      { "get_floor", LUA_TO_C_BIND(get_floor) },
-      { "set_floor", LUA_TO_C_BIND(set_floor) },
-      { "get_tileset", LUA_TO_C_BIND(&Map::get_tileset_id) },
-      { "set_tileset", LUA_TO_C_BIND(&Map::set_tileset) },
-      { "get_music", LUA_TO_C_BIND(get_music) },
-      { "get_camera", LUA_TO_C_BIND(get_camera) },
-      { "get_camera_position", LUA_TO_C_BIND(get_camera_position) },
-      { "move_camera", LUA_TO_C_BIND(move_camera) },
-      { "get_ground", LUA_TO_C_BIND(get_ground) },
-      { "draw_visual", LUA_TO_C_BIND(draw_visual) },
-      { "draw_sprite", LUA_TO_C_BIND(draw_sprite) },
-      { "get_crystal_state", LUA_TO_C_BIND(get_crystal_state) },
-      { "set_crystal_state", LUA_TO_C_BIND(set_crystal_state) },
-      { "change_crystal_state", LUA_TO_C_BIND(change_crystal_state) },
-      { "open_doors", LUA_TO_C_BIND(open_doors) },
-      { "close_doors", LUA_TO_C_BIND(close_doors) },
-      { "set_doors_open", LUA_TO_C_BIND(set_doors_open) },
-      { "get_entity", LUA_TO_C_BIND(get_entity) },
-      { "has_entity", LUA_TO_C_BIND(has_entity) },
-      { "get_entities", LUA_TO_C_BIND(get_entities) },
-      { "get_entities_count", LUA_TO_C_BIND(get_entities_count) },
-      { "has_entities", LUA_TO_C_BIND(has_entities) },
-      { "get_entities_by_type", LUA_TO_C_BIND(get_entities_by_type) },
-      { "get_entities_in_rectangle", LUA_TO_C_BIND(get_entities_in_rectangle) },
-      { "get_entities_in_region", LUA_TO_C_BIND(get_entities_in_region) },
-      { "get_hero", LUA_TO_C_BIND(get_hero) },
-      { "set_entities_enabled", LUA_TO_C_BIND(set_entities_enabled) },
-      { "remove_entities", LUA_TO_C_BIND(remove_entities) },
-  };
-
-  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
-    methods.insert(methods.end(), {
-      { "get_cameras", LUA_TO_C_BIND(get_cameras) },
-      { "get_heroes", LUA_TO_C_BIND(get_heroes) },
-    });
-  }
-
-  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
-    methods.insert(methods.end(), {
-      { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
-      { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
-      { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
-      { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
-    });
-  }
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", userdata_meta_gc },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-
-  register_type(map_module_name, {}, methods, metamethods);
-
-  // Add map:create_* functions as closures because we pass the entity type as upvalue.
-  luaL_getmetatable(current_l, map_module_name.c_str());
-  for (const auto& kvp : EnumInfoTraits<EntityType>::names) {
-    EntityType type = kvp.first;
-    const std::string& type_name = kvp.second;
-    if (!EntityTypeInfo::can_be_created_from_lua_api(type)) {
-      continue;
-    }
-    std::string function_name = "create_" + type_name;
-    push_string(current_l, type_name);
-    lua_pushcclosure(current_l, LUA_TO_C_BIND(create_entity), 1);
-    lua_setfield(current_l, -2, function_name.c_str());
-  }
-
-  // Add a Lua implementation of the deprecated map:move_camera() function.
-  int result = luaL_loadstring(current_l, move_camera_code);
-  if (result != 0) {
-    Debug::error(std::string("Failed to initialize map:move_camera(): ") + lua_tostring(current_l, -1));
-    lua_pop(current_l, 1);
-  }
-  else {
-    SOLARUS_ASSERT(lua_isfunction(current_l, -1), "map:move_camera() is not a function");
-    lua_setfield(current_l, LUA_REGISTRYINDEX, "map.move_camera");
-  }
 }
 
 /**
@@ -2630,5 +2536,98 @@ void LuaContext::map_on_obtained_treasure(Map& map, const Treasure& treasure, He
   lua_pop(current_l, 1);
 }
 
+/**
+ * \brief Initializes the map features provided to Lua.
+ */
+void LuaContext::register_map_module() {
+
+  std::vector<luaL_Reg> methods = {
+    { "get_id", LUA_TO_C_BIND(&Map::get_id) },
+    { "get_game", LUA_TO_C_BIND(get_game) },
+    { "get_world", LUA_TO_C_BIND(get_world) },
+    { "set_world", LUA_TO_C_BIND(set_world) },
+    { "get_min_layer", LUA_TO_C_BIND(&Map::get_min_layer) },
+    { "get_max_layer", LUA_TO_C_BIND(&Map::get_max_layer) },
+    { "get_size", LUA_TO_C_BIND(get_size) },
+    { "get_location", LUA_TO_C_BIND(get_location) },
+    { "get_floor", LUA_TO_C_BIND(get_floor) },
+    { "set_floor", LUA_TO_C_BIND(set_floor) },
+    { "get_tileset", LUA_TO_C_BIND(&Map::get_tileset_id) },
+    { "set_tileset", LUA_TO_C_BIND(&Map::set_tileset) },
+    { "get_music", LUA_TO_C_BIND(get_music) },
+    { "get_camera", LUA_TO_C_BIND(get_camera) },
+    { "get_camera_position", LUA_TO_C_BIND(get_camera_position) },
+    { "move_camera", LUA_TO_C_BIND(move_camera) },
+    { "get_ground", LUA_TO_C_BIND(get_ground) },
+    { "draw_visual", LUA_TO_C_BIND(draw_visual) },
+    { "draw_sprite", LUA_TO_C_BIND(draw_sprite) },
+    { "get_crystal_state", LUA_TO_C_BIND(get_crystal_state) },
+    { "set_crystal_state", LUA_TO_C_BIND(set_crystal_state) },
+    { "change_crystal_state", LUA_TO_C_BIND(change_crystal_state) },
+    { "open_doors", LUA_TO_C_BIND(open_doors) },
+    { "close_doors", LUA_TO_C_BIND(close_doors) },
+    { "set_doors_open", LUA_TO_C_BIND(set_doors_open) },
+    { "get_entity", LUA_TO_C_BIND(get_entity) },
+    { "has_entity", LUA_TO_C_BIND(has_entity) },
+    { "get_entities", LUA_TO_C_BIND(get_entities) },
+    { "get_entities_count", LUA_TO_C_BIND(get_entities_count) },
+    { "has_entities", LUA_TO_C_BIND(has_entities) },
+    { "get_entities_by_type", LUA_TO_C_BIND(get_entities_by_type) },
+    { "get_entities_in_rectangle", LUA_TO_C_BIND(get_entities_in_rectangle) },
+    { "get_entities_in_region", LUA_TO_C_BIND(get_entities_in_region) },
+    { "get_hero", LUA_TO_C_BIND(get_hero) },
+    { "set_entities_enabled", LUA_TO_C_BIND(set_entities_enabled) },
+    { "remove_entities", LUA_TO_C_BIND(remove_entities) },
+  };
+
+  if (CurrentQuest::is_format_at_least({ 2, 0 })) {
+    methods.insert(methods.end(), {
+      { "get_cameras", LUA_TO_C_BIND(get_cameras) },
+      { "get_heroes", LUA_TO_C_BIND(get_heroes) },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 1 })) {
+    methods.insert(methods.end(), {
+      { "add_audio_effect", LUA_TO_C_BIND(add_audio_effect) },
+      { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
+      { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
+      { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
+    });
+  }
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", userdata_meta_gc },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+
+  register_type(map_module_name, {}, methods, metamethods);
+
+  // Add map:create_* functions as closures because we pass the entity type as upvalue.
+  luaL_getmetatable(current_l, map_module_name.c_str());
+  for (const auto& kvp : EnumInfoTraits<EntityType>::names) {
+    EntityType type = kvp.first;
+    const std::string& type_name = kvp.second;
+    if (!EntityTypeInfo::can_be_created_from_lua_api(type)) {
+      continue;
+    }
+    std::string function_name = "create_" + type_name;
+    push_string(current_l, type_name);
+    lua_pushcclosure(current_l, LUA_TO_C_BIND(create_entity), 1);
+    lua_setfield(current_l, -2, function_name.c_str());
+  }
+
+  // Add a Lua implementation of the deprecated map:move_camera() function.
+  int result = luaL_loadstring(current_l, move_camera_code);
+  if (result != 0) {
+    Debug::error(std::string("Failed to initialize map:move_camera(): ") + lua_tostring(current_l, -1));
+    lua_pop(current_l, 1);
+  }
+  else {
+    SOLARUS_ASSERT(lua_isfunction(current_l, -1), "map:move_camera() is not a function");
+    lua_setfield(current_l, LUA_REGISTRYINDEX, "map.move_camera");
+  }
 }
 
+}

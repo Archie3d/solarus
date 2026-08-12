@@ -252,20 +252,20 @@ static void set_unlocking_sound(Door& door, std::optional<std::string> sound_id_
  * \brief Registers the door entity type to Lua.
  */
 void LuaContext::register_door_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> door_methods = {
-      { "is_open", LUA_TO_C_BIND(&Door::is_open) },
-      { "is_opening", LUA_TO_C_BIND(&Door::is_opening) },
-      { "is_closed", LUA_TO_C_BIND(&Door::is_closed) },
-      { "is_closing", LUA_TO_C_BIND(&Door::is_closing) },
+    { "is_open", LUA_TO_C_BIND(&Door::is_open) },
+    { "is_opening", LUA_TO_C_BIND(&Door::is_opening) },
+    { "is_closed", LUA_TO_C_BIND(&Door::is_closed) },
+    { "is_closing", LUA_TO_C_BIND(&Door::is_closing) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     door_methods.insert(door_methods.end(), {
-        { "open", LUA_TO_C_BIND(open) },
-        { "close", LUA_TO_C_BIND(close) },
-        { "set_open", LUA_TO_C_BIND(set_open) },
+      { "open", LUA_TO_C_BIND(open) },
+      { "close", LUA_TO_C_BIND(close) },
+      { "set_open", LUA_TO_C_BIND(set_open) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
@@ -290,10 +290,10 @@ void LuaContext::register_door_entity(
 
   door_methods.insert(door_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::DOOR),
-      {},
-      door_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::DOOR),
+    {},
+    door_methods,
+    metamethods
   );
 }
 

@@ -30,6 +30,11 @@
 namespace Solarus {
 
 /**
+ * Name of the Lua table representing the sprite module.
+ */
+const std::string LuaContext::sprite_module_name = "sol.sprite";
+
+/**
  * \brief Implementation of sol.sprite.create().
  */
 static SpritePtr sprite_create(LuaContext& context, const std::string& animation_set_id) {
@@ -361,80 +366,6 @@ static void synchronize(Sprite& sprite, Sprite* reference_sprite) {
 }
 
 /**
- * Name of the Lua table representing the sprite module.
- */
-const std::string LuaContext::sprite_module_name = "sol.sprite";
-
-/**
- * \brief Initializes the sprite features provided to Lua.
- */
-void LuaContext::register_sprite_module() {
-
-  const std::vector<luaL_Reg> functions = {
-      { "create", LUA_TO_C_BIND(sprite_create) }
-  };
-
-  std::vector<luaL_Reg> methods = {
-      { "get_animation_set", LUA_TO_C_BIND(get_animation_set) },
-      { "has_animation", LUA_TO_C_BIND(&Sprite::has_animation) },
-      { "get_animation", LUA_TO_C_BIND(get_animation) },
-      { "set_animation", LUA_TO_C_BIND(set_animation) },
-      { "get_direction", LUA_TO_C_BIND(get_direction) },
-      { "set_direction", LUA_TO_C_BIND(set_direction) },
-      { "get_num_directions", LUA_TO_C_BIND(get_num_directions) },
-      { "get_frame", LUA_TO_C_BIND(get_frame) },
-      { "set_frame", LUA_TO_C_BIND(set_frame) },
-      { "get_num_frames", LUA_TO_C_BIND(get_num_frames) },
-      { "get_frame_delay", LUA_TO_C_BIND(get_frame_delay) },
-      { "set_frame_delay", LUA_TO_C_BIND(set_frame_delay) },
-      { "get_size", LUA_TO_C_BIND(get_size) },
-      { "get_origin", LUA_TO_C_BIND(get_origin) },
-      { "is_paused", LUA_TO_C_BIND(&Sprite::is_paused) },
-      { "set_paused", LUA_TO_C_BIND(set_paused) },
-      { "get_ignore_suspend", LUA_TO_C_BIND(&Sprite::get_ignore_suspend) },
-      { "set_ignore_suspend", LUA_TO_C_BIND(set_ignore_suspend) },
-      { "synchronize", LUA_TO_C_BIND(synchronize) },
-      { "draw", LUA_TO_C_BIND(drawable_draw) },
-      { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
-      { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
-      { "set_blend_mode", LUA_TO_C_BIND(&Drawable::set_blend_mode) },
-      { "fade_in", LUA_TO_C_BIND(drawable_fade_in) },
-      { "fade_out", LUA_TO_C_BIND(drawable_fade_out) },
-      { "get_xy", LUA_TO_C_BIND(drawable_get_xy) },
-      { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
-      { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
-      { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) },
-  };
-
-  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-    methods.insert(methods.end(), {
-      { "stop_animation", LUA_TO_C_BIND(&Sprite::stop_animation) },
-      { "is_animation_started", LUA_TO_C_BIND(&Sprite::is_animation_started) },
-      { "set_shader", LUA_TO_C_BIND(&Drawable::set_shader) },
-      { "get_shader", LUA_TO_C_BIND(&Drawable::get_shader) },
-      { "set_color_modulation", LUA_TO_C_BIND(drawable_set_color_modulation) },
-      { "get_color_modulation", LUA_TO_C_BIND(drawable_get_color_modulation) },
-      { "get_opacity", LUA_TO_C_BIND(drawable_get_opacity) },
-      { "set_opacity", LUA_TO_C_BIND(drawable_set_opacity) },
-      { "get_frame_src_xy", LUA_TO_C_BIND(get_frame_src_xy) },
-      { "set_rotation", LUA_TO_C_BIND(&Drawable::set_rotation) },
-      { "get_rotation", LUA_TO_C_BIND(&Drawable::get_rotation) },
-      { "set_scale", LUA_TO_C_BIND(drawable_set_scale) },
-      { "get_scale", LUA_TO_C_BIND(drawable_get_scale) },
-      { "set_transformation_origin", LUA_TO_C_BIND(drawable_set_transformation_origin) },
-      { "get_transformation_origin", LUA_TO_C_BIND(drawable_get_transformation_origin) },
-    });
-  }
-
-  const std::vector<luaL_Reg> metamethods = {
-      { "__gc", LUA_TO_C_BIND(drawable_meta_gc) },
-      { "__newindex", userdata_meta_newindex_as_table },
-      { "__index", userdata_meta_index_as_table },
-  };
-  register_type(sprite_module_name, functions, methods, metamethods);
-}
-
-/**
  * \brief Returns whether a value is a userdata of type sprite.
  * \param l A Lua context.
  * \param index An index in the stack.
@@ -552,6 +483,75 @@ void LuaContext::sprite_on_frame_changed(Sprite& sprite,
     on_frame_changed(animation, frame);
     lua_pop(l, 1);
   });
+}
+
+/**
+ * \brief Initializes the sprite features provided to Lua.
+ */
+void LuaContext::register_sprite_module() {
+
+  const std::vector<luaL_Reg> functions = {
+    { "create", LUA_TO_C_BIND(sprite_create) }
+  };
+
+  std::vector<luaL_Reg> methods = {
+    { "get_animation_set", LUA_TO_C_BIND(get_animation_set) },
+    { "has_animation", LUA_TO_C_BIND(&Sprite::has_animation) },
+    { "get_animation", LUA_TO_C_BIND(get_animation) },
+    { "set_animation", LUA_TO_C_BIND(set_animation) },
+    { "get_direction", LUA_TO_C_BIND(get_direction) },
+    { "set_direction", LUA_TO_C_BIND(set_direction) },
+    { "get_num_directions", LUA_TO_C_BIND(get_num_directions) },
+    { "get_frame", LUA_TO_C_BIND(get_frame) },
+    { "set_frame", LUA_TO_C_BIND(set_frame) },
+    { "get_num_frames", LUA_TO_C_BIND(get_num_frames) },
+    { "get_frame_delay", LUA_TO_C_BIND(get_frame_delay) },
+    { "set_frame_delay", LUA_TO_C_BIND(set_frame_delay) },
+    { "get_size", LUA_TO_C_BIND(get_size) },
+    { "get_origin", LUA_TO_C_BIND(get_origin) },
+    { "is_paused", LUA_TO_C_BIND(&Sprite::is_paused) },
+    { "set_paused", LUA_TO_C_BIND(set_paused) },
+    { "get_ignore_suspend", LUA_TO_C_BIND(&Sprite::get_ignore_suspend) },
+    { "set_ignore_suspend", LUA_TO_C_BIND(set_ignore_suspend) },
+    { "synchronize", LUA_TO_C_BIND(synchronize) },
+    { "draw", LUA_TO_C_BIND(drawable_draw) },
+    { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
+    { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
+    { "set_blend_mode", LUA_TO_C_BIND(&Drawable::set_blend_mode) },
+    { "fade_in", LUA_TO_C_BIND(drawable_fade_in) },
+    { "fade_out", LUA_TO_C_BIND(drawable_fade_out) },
+    { "get_xy", LUA_TO_C_BIND(drawable_get_xy) },
+    { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
+    { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
+    { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) },
+  };
+
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    methods.insert(methods.end(), {
+      { "stop_animation", LUA_TO_C_BIND(&Sprite::stop_animation) },
+      { "is_animation_started", LUA_TO_C_BIND(&Sprite::is_animation_started) },
+      { "set_shader", LUA_TO_C_BIND(&Drawable::set_shader) },
+      { "get_shader", LUA_TO_C_BIND(&Drawable::get_shader) },
+      { "set_color_modulation", LUA_TO_C_BIND(drawable_set_color_modulation) },
+      { "get_color_modulation", LUA_TO_C_BIND(drawable_get_color_modulation) },
+      { "get_opacity", LUA_TO_C_BIND(drawable_get_opacity) },
+      { "set_opacity", LUA_TO_C_BIND(drawable_set_opacity) },
+      { "get_frame_src_xy", LUA_TO_C_BIND(get_frame_src_xy) },
+      { "set_rotation", LUA_TO_C_BIND(&Drawable::set_rotation) },
+      { "get_rotation", LUA_TO_C_BIND(&Drawable::get_rotation) },
+      { "set_scale", LUA_TO_C_BIND(drawable_set_scale) },
+      { "get_scale", LUA_TO_C_BIND(drawable_get_scale) },
+      { "set_transformation_origin", LUA_TO_C_BIND(drawable_set_transformation_origin) },
+      { "get_transformation_origin", LUA_TO_C_BIND(drawable_get_transformation_origin) },
+    });
+  }
+
+  const std::vector<luaL_Reg> metamethods = {
+    { "__gc", LUA_TO_C_BIND(drawable_meta_gc) },
+    { "__newindex", userdata_meta_newindex_as_table },
+    { "__index", userdata_meta_index_as_table },
+  };
+  register_type(sprite_module_name, functions, methods, metamethods);
 }
 
 }

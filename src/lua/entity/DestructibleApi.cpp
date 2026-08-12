@@ -288,25 +288,25 @@ void LuaContext::destructible_on_regenerating(Destructible& destructible) {
 }
 
 void LuaContext::register_destructible_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> destructible_methods = {
-      { "get_treasure", LUA_TO_C_BIND(get_treasure) },
-      { "set_treasure", LUA_TO_C_BIND(set_treasure) },
-      { "get_destruction_sound", LUA_TO_C_BIND(get_destruction_sound) },
-      { "set_destruction_sound", LUA_TO_C_BIND(set_destruction_sound) },
-      { "get_can_be_cut", LUA_TO_C_BIND(get_can_be_cut) },
-      { "set_can_be_cut", LUA_TO_C_BIND(set_can_be_cut) },
-      { "get_cut_method", LUA_TO_C_BIND(get_cut_method) },
-      { "set_cut_method", LUA_TO_C_BIND(set_cut_method) },
-      { "get_can_explode", LUA_TO_C_BIND(get_can_explode) },
-      { "set_can_explode", LUA_TO_C_BIND(set_can_explode) },
-      { "get_can_regenerate", LUA_TO_C_BIND(get_can_regenerate) },
-      { "set_can_regenerate", LUA_TO_C_BIND(set_can_regenerate) },
-      { "get_damage_on_enemies", LUA_TO_C_BIND(get_damage_on_enemies) },
-      { "set_damage_on_enemies", LUA_TO_C_BIND(set_damage_on_enemies) },
-      { "get_modified_ground", LUA_TO_C_BIND(get_modified_ground) },
+    { "get_treasure", LUA_TO_C_BIND(get_treasure) },
+    { "set_treasure", LUA_TO_C_BIND(set_treasure) },
+    { "get_destruction_sound", LUA_TO_C_BIND(get_destruction_sound) },
+    { "set_destruction_sound", LUA_TO_C_BIND(set_destruction_sound) },
+    { "get_can_be_cut", LUA_TO_C_BIND(get_can_be_cut) },
+    { "set_can_be_cut", LUA_TO_C_BIND(set_can_be_cut) },
+    { "get_cut_method", LUA_TO_C_BIND(get_cut_method) },
+    { "set_cut_method", LUA_TO_C_BIND(set_cut_method) },
+    { "get_can_explode", LUA_TO_C_BIND(get_can_explode) },
+    { "set_can_explode", LUA_TO_C_BIND(set_can_explode) },
+    { "get_can_regenerate", LUA_TO_C_BIND(get_can_regenerate) },
+    { "set_can_regenerate", LUA_TO_C_BIND(set_can_regenerate) },
+    { "get_damage_on_enemies", LUA_TO_C_BIND(get_damage_on_enemies) },
+    { "set_damage_on_enemies", LUA_TO_C_BIND(set_damage_on_enemies) },
+    { "get_modified_ground", LUA_TO_C_BIND(get_modified_ground) },
   };
   if (CurrentQuest::is_format_at_least({ 2, 1 })) {
     destructible_methods.insert(destructible_methods.end(), {
@@ -315,24 +315,24 @@ void LuaContext::register_destructible_entity(
   }
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     destructible_methods.insert(destructible_methods.end(), {
-        // Available to all entities since 1.6.
-        { "get_weight", LUA_TO_C_BIND(entity_api_get_weight) },
-        { "set_weight", LUA_TO_C_BIND(entity_api_set_weight) },
+      // Available to all entities since 1.6.
+      { "get_weight", LUA_TO_C_BIND(entity_api_get_weight) },
+      { "set_weight", LUA_TO_C_BIND(entity_api_set_weight) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     destructible_methods.insert(destructible_methods.end(), {
-        { "get_exploding_sound", LUA_TO_C_BIND(get_exploding_sound) },
-        { "set_exploding_sound", LUA_TO_C_BIND(set_exploding_sound) },
+      { "get_exploding_sound", LUA_TO_C_BIND(get_exploding_sound) },
+      { "set_exploding_sound", LUA_TO_C_BIND(set_exploding_sound) },
     });
   }
 
   destructible_methods.insert(destructible_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::DESTRUCTIBLE),
-      {},
-      destructible_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::DESTRUCTIBLE),
+    {},
+    destructible_methods,
+    metamethods
   );
 }
 

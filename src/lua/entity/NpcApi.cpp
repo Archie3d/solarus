@@ -106,12 +106,12 @@ static void set_subtype(Npc& npc, std::optional<int> subtype_arg) {
  * \brief Registers the NPC entity type to Lua.
  */
 void LuaContext::register_npc_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> npc_methods = {
-      { "is_traversable", LUA_TO_C_BIND(is_traversable) },
-      { "set_traversable", LUA_TO_C_BIND(set_traversable) },
+    { "is_traversable", LUA_TO_C_BIND(is_traversable) },
+    { "set_traversable", LUA_TO_C_BIND(set_traversable) },
   };
 
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
@@ -123,10 +123,10 @@ void LuaContext::register_npc_entity(
 
   npc_methods.insert(npc_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::NPC),
-      {},
-      npc_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::NPC),
+    {},
+    npc_methods,
+    metamethods
   );
 }
 

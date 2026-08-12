@@ -301,52 +301,52 @@ static void set_follow_streams(CustomEntity& entity, std::optional<bool> follow_
  * \brief Registers the custom entity type to Lua.
  */
 void LuaContext::register_custom_entity_entity(
-    const std::vector<luaL_Reg>& common_methods,
-    const std::vector<luaL_Reg>& metamethods
+  const std::vector<luaL_Reg>& common_methods,
+  const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> custom_entity_methods = {
-      { "get_model", LUA_TO_C_BIND(get_model) },
-      { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
-      { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
-      { "get_direction", LUA_TO_C_BIND(get_direction) },
-      { "set_direction", LUA_TO_C_BIND(set_direction) },
-      { "set_traversable_by", LUA_TO_C_BIND(set_traversable_by) },
-      { "set_can_traverse", LUA_TO_C_BIND(set_can_traverse) },
-      { "can_traverse_ground", LUA_TO_C_BIND(can_traverse_ground) },
-      { "set_can_traverse_ground", LUA_TO_C_BIND(set_can_traverse_ground) },
-      { "add_collision_test", LUA_TO_C_BIND(add_collision_test) },
-      { "clear_collision_tests", LUA_TO_C_BIND(clear_collision_tests) },
-      { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
-      { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
-      { "get_modified_ground", LUA_TO_C_BIND(get_modified_ground) },
-      { "set_modified_ground", LUA_TO_C_BIND(set_modified_ground) },
+    { "get_model", LUA_TO_C_BIND(get_model) },
+    { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+    { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
+    { "get_direction", LUA_TO_C_BIND(get_direction) },
+    { "set_direction", LUA_TO_C_BIND(set_direction) },
+    { "set_traversable_by", LUA_TO_C_BIND(set_traversable_by) },
+    { "set_can_traverse", LUA_TO_C_BIND(set_can_traverse) },
+    { "can_traverse_ground", LUA_TO_C_BIND(can_traverse_ground) },
+    { "set_can_traverse_ground", LUA_TO_C_BIND(set_can_traverse_ground) },
+    { "add_collision_test", LUA_TO_C_BIND(add_collision_test) },
+    { "clear_collision_tests", LUA_TO_C_BIND(clear_collision_tests) },
+    { "has_layer_independent_collisions", LUA_TO_C_BIND(entity_api_has_layer_independent_collisions) },
+    { "set_layer_independent_collisions", LUA_TO_C_BIND(entity_api_set_layer_independent_collisions) },
+    { "get_modified_ground", LUA_TO_C_BIND(get_modified_ground) },
+    { "set_modified_ground", LUA_TO_C_BIND(set_modified_ground) },
   };
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     // Available to all entities since 1.6.
     custom_entity_methods.insert(custom_entity_methods.end(), {
-        { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
-        { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
-        { "is_drawn_in_y_order", LUA_TO_C_BIND(entity_api_is_drawn_in_y_order) },
-        { "set_drawn_in_y_order", LUA_TO_C_BIND(entity_api_set_drawn_in_y_order) },
-        { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
-        { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
+      { "set_size", LUA_TO_C_BIND(entity_api_set_size) },
+      { "set_origin", LUA_TO_C_BIND(entity_api_set_origin) },
+      { "is_drawn_in_y_order", LUA_TO_C_BIND(entity_api_is_drawn_in_y_order) },
+      { "set_drawn_in_y_order", LUA_TO_C_BIND(entity_api_set_drawn_in_y_order) },
+      { "create_sprite", LUA_TO_C_BIND(entity_api_create_sprite) },
+      { "remove_sprite", LUA_TO_C_BIND(entity_api_remove_sprite) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     custom_entity_methods.insert(custom_entity_methods.end(), {
-        { "is_tiled", LUA_TO_C_BIND(is_tiled) },
-        { "set_tiled", LUA_TO_C_BIND(set_tiled) },
-        { "get_follow_streams", LUA_TO_C_BIND(get_follow_streams) },
-        { "set_follow_streams", LUA_TO_C_BIND(set_follow_streams) },
+      { "is_tiled", LUA_TO_C_BIND(is_tiled) },
+      { "set_tiled", LUA_TO_C_BIND(set_tiled) },
+      { "get_follow_streams", LUA_TO_C_BIND(get_follow_streams) },
+      { "set_follow_streams", LUA_TO_C_BIND(set_follow_streams) },
     });
   }
 
   custom_entity_methods.insert(custom_entity_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
-      get_entity_internal_type_name(EntityType::CUSTOM),
-      {},
-      custom_entity_methods,
-      metamethods
+    get_entity_internal_type_name(EntityType::CUSTOM),
+    {},
+    custom_entity_methods,
+    metamethods
   );
 }
 
