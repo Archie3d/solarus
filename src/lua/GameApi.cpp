@@ -173,18 +173,14 @@ void LuaContext::push_game(lua_State* l, Savegame& game) {
 /**
  * \brief Implementation of sol.game.exists().
  */
-static void game_exists(lua_State* l) {
-
-  const std::string& file_name = LuaTools::check_string(l, 1);
+static bool game_exists(LuaContext& ctx, const std::string& file_name) {
 
   if (QuestFiles::get_quest_write_dir().empty()) {
-    LuaTools::error(l, "Cannot check savegame: no write directory was specified in quest.dat");
+    LuaTools::error(ctx.get_internal_state(), "Cannot check savegame: no write directory was specified in quest.dat");
   }
 
-  bool exists = QuestFiles::data_file_exists(file_name) &&
+  return QuestFiles::data_file_exists(file_name) &&
       !QuestFiles::data_file_is_dir(file_name);
-
-  lua_pushboolean(l, exists);
 }
 
 /**
@@ -204,22 +200,20 @@ static void game_delete(lua_State* l) {
 /**
  * \brief Implementation of sol.game.load().
  */
-static void game_load(lua_State* l) {
-
-  const std::string& file_name = LuaTools::check_string(l, 1);
+static std::shared_ptr<Savegame> game_load(LuaContext& ctx, const std::string& file_name) {
 
   if (QuestFiles::get_quest_write_dir().empty()) {
-    LuaTools::error(l, "Cannot load savegame: no write directory was specified in quest.dat");
+    LuaTools::error(ctx.get_internal_state(), "Cannot load savegame: no write directory was specified in quest.dat");
   }
 
   std::shared_ptr<Savegame> savegame = std::make_shared<Savegame>(
-      LuaContext::get().get_main_loop(), file_name
+      ctx.get_main_loop(), file_name
   );
   if (!savegame->initialize()) {
-    LuaTools::arg_error(l, 1, "Invalid savegame file: '" + file_name + "'");
+    LuaTools::arg_error(ctx.get_internal_state(), 1, "Invalid savegame file: '" + file_name + "'");
   }
 
-  LuaContext::push_game(l, *savegame);
+  return savegame;
 }
 
 /**
