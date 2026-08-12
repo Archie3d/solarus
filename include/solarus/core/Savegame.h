@@ -39,6 +39,8 @@ class MainLoop;
 class SOLARUS_API Savegame: public ExportableToLua {
   public:
 
+    static constexpr const char module_name[] = "sol.game";
+
     static const int SAVEGAME_VERSION;  /**< Version number of the savegame file format. */
 
     // Keys to built-in values saved.
