@@ -24,11 +24,226 @@
 #include "solarus/entities/Hero.h"
 #include "solarus/entities/Pickable.h"
 #include "solarus/graphics/Sprite.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include "solarus/movements/Movement.h"
 
 namespace Solarus {
+
+static std::string get_name(EquipmentItem& item) {
+  return item.get_name();
+}
+
+static LuaBind::OnStack get_game(lua_State* l, EquipmentItem& item) {
+  LuaContext::push_game(l, item.get_savegame());
+  return { 1 };
+}
+
+static LuaBind::OnStack get_map(lua_State* l, EquipmentItem& item) {
+  Game* game = item.get_game();
+  if (game != nullptr) {
+    LuaContext::push_map(l, game->get_default_map());
+  }
+  else {
+    lua_pushnil(l);
+  }
+  return { 1 };
+}
+
+static std::optional<std::string> get_savegame_variable(EquipmentItem& item) {
+  const std::string& var = item.get_savegame_variable();
+  if (var.empty()) {
+    return std::nullopt;
+  }
+  return var;
+}
+
+static void set_savegame_variable(lua_State* l, EquipmentItem& item, std::optional<std::string> savegame_variable) {
+  const std::string var = savegame_variable.value_or("");
+  if (!var.empty() && !LuaTools::is_valid_lua_identifier(var)) {
+    LuaTools::arg_error(l, 2,
+        std::string("savegame variable identifier expected, got '") + var + "'");
+  }
+  item.set_savegame_variable(var);
+}
+
+static std::optional<std::string> get_amount_savegame_variable(EquipmentItem& item) {
+  const std::string& var = item.get_amount_savegame_variable();
+  if (var.empty()) {
+    return std::nullopt;
+  }
+  return var;
+}
+
+static void set_amount_savegame_variable(lua_State* l, EquipmentItem& item, std::optional<std::string> amount_savegame_variable) {
+  const std::string var = amount_savegame_variable.value_or("");
+  if (!var.empty() && !LuaTools::is_valid_lua_identifier(var)) {
+    LuaTools::arg_error(l, 2,
+        std::string("savegame variable identifier expected, got '") + var + "'");
+  }
+  item.set_amount_savegame_variable(var);
+}
+
+static bool is_obtainable(EquipmentItem& item) {
+  return item.is_obtainable();
+}
+
+static void set_obtainable(EquipmentItem& item, std::optional<bool> obtainable) {
+  item.set_obtainable(obtainable.value_or(true));
+}
+
+static bool is_assignable(EquipmentItem& item) {
+  return item.is_assignable();
+}
+
+static void set_assignable(EquipmentItem& item, std::optional<bool> assignable) {
+  item.set_assignable(assignable.value_or(true));
+}
+
+static bool is_being_used(EquipmentItem& item) {
+  return item.is_being_used();
+}
+
+static bool get_can_disappear(EquipmentItem& item) {
+  return item.get_can_disappear();
+}
+
+static void set_can_disappear(EquipmentItem& item, std::optional<bool> can_disappear) {
+  item.set_can_disappear(can_disappear.value_or(true));
+}
+
+static bool get_brandish_when_picked(EquipmentItem& item) {
+  return item.get_brandish_when_picked();
+}
+
+static void set_brandish_when_picked(EquipmentItem& item, std::optional<bool> brandish_when_picked) {
+  item.set_brandish_when_picked(brandish_when_picked.value_or(true));
+}
+
+static std::optional<std::string> get_shadow(EquipmentItem& item) {
+  const std::string& shadow = item.get_shadow();
+  if (shadow.empty()) {
+    return std::nullopt;
+  }
+  return shadow;
+}
+
+static void set_shadow(EquipmentItem& item, std::optional<std::string> shadow) {
+  item.set_shadow(shadow.value_or(""));
+}
+
+static std::optional<std::string> get_sound_when_picked(EquipmentItem& item) {
+  const std::string& sound = item.get_sound_when_picked();
+  if (sound.empty()) {
+    return std::nullopt;
+  }
+  return sound;
+}
+
+static void set_sound_when_picked(EquipmentItem& item, std::optional<std::string> sound) {
+  item.set_sound_when_picked(sound.value_or(""));
+}
+
+static std::optional<std::string> get_sound_when_brandished(EquipmentItem& item) {
+  const std::string& sound = item.get_sound_when_brandished();
+  if (sound.empty()) {
+    return std::nullopt;
+  }
+  return sound;
+}
+
+static void set_sound_when_brandished(EquipmentItem& item, std::optional<std::string> sound) {
+  item.set_sound_when_brandished(sound.value_or(""));
+}
+
+static bool has_variant(EquipmentItem& item, std::optional<int> variant) {
+  return item.get_variant() >= variant.value_or(1);
+}
+
+static int get_variant(lua_State* l, EquipmentItem& item) {
+  if (!item.is_saved()) {
+    LuaTools::error(l, std::string("Item '") + item.get_name() + "' is not saved");
+  }
+  return item.get_variant();
+}
+
+static void set_variant(lua_State* l, EquipmentItem& item, int variant) {
+  if (!item.is_saved()) {
+    LuaTools::error(l, std::string("Item '") + item.get_name() + "' is not saved");
+  }
+  item.set_variant(variant);
+}
+
+static bool has_amount(lua_State* l, EquipmentItem& item) {
+  if (lua_gettop(l) >= 2) {
+    int amount = LuaTools::check_int(l, 2);
+    if (!item.has_amount()) {
+      LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
+    }
+    return item.get_amount() >= amount;
+  }
+  return item.has_amount();
+}
+
+static std::optional<int> get_amount(EquipmentItem& item) {
+  if (!item.has_amount()) {
+    return std::nullopt;
+  }
+  return item.get_amount();
+}
+
+static void set_amount(lua_State* l, EquipmentItem& item, int amount) {
+  if (!item.has_amount()) {
+    LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
+  }
+  item.set_amount(amount);
+}
+
+static void add_amount(lua_State* l, EquipmentItem& item, int amount) {
+  if (!item.has_amount()) {
+    LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
+  }
+  if (amount < 0) {
+    LuaTools::arg_error(l, 2, "Invalid amount value: must be positive or zero");
+  }
+  item.set_amount(item.get_amount() + amount);
+}
+
+static void remove_amount(lua_State* l, EquipmentItem& item, int amount) {
+  if (!item.has_amount()) {
+    LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
+  }
+  if (amount < 0) {
+    LuaTools::arg_error(l, 2, "Invalid amount value: must be positive or zero");
+  }
+  item.set_amount(item.get_amount() - amount);
+}
+
+static int get_max_amount(lua_State* l, EquipmentItem& item) {
+  if (!item.has_amount()) {
+    LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
+  }
+  return item.get_max_amount();
+}
+
+static void set_max_amount(lua_State* l, EquipmentItem& item, int max_amount) {
+  if (!item.has_amount()) {
+    LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
+  }
+  if (max_amount < 0) {
+    LuaTools::arg_error(l, 2, "Invalid amount value: must be positive or zero");
+  }
+  item.set_max_amount(max_amount);
+}
+
+static void set_finished(EquipmentItem& item) {
+  Hero& hero = *item.get_equipment().get_hero();
+  if (hero.is_using_item()) {  // Do nothing if the script has already changed the hero's state.
+    EquipmentItemUsage& item_usage = hero.get_item_being_used();
+    item_usage.set_finished();
+  }
+}
 
 /**
  * Name of the Lua table representing the item module.
@@ -41,39 +256,39 @@ const std::string LuaContext::item_module_name = "sol.item";
 void LuaContext::register_item_module() {
 
   const std::vector<luaL_Reg> methods = {
-      { "get_name", item_api_get_name },
-      { "get_game", item_api_get_game },
-      { "get_map", item_api_get_map },
-      { "get_savegame_variable", item_api_get_savegame_variable },
-      { "set_savegame_variable", item_api_set_savegame_variable },
-      { "get_amount_savegame_variable", item_api_get_amount_savegame_variable },
-      { "set_amount_savegame_variable", item_api_set_amount_savegame_variable },
-      { "is_obtainable", item_api_is_obtainable },
-      { "set_obtainable", item_api_set_obtainable },
-      { "is_assignable", item_api_is_assignable },
-      { "set_assignable", item_api_set_assignable },
-      { "is_being_used", item_api_is_being_used },
-      { "get_can_disappear", item_api_get_can_disappear },
-      { "set_can_disappear", item_api_set_can_disappear },
-      { "get_brandish_when_picked", item_api_get_brandish_when_picked },
-      { "set_brandish_when_picked", item_api_set_brandish_when_picked },
-      { "get_shadow", item_api_get_shadow },
-      { "set_shadow", item_api_set_shadow },
-      { "get_sound_when_picked", item_api_get_sound_when_picked },
-      { "set_sound_when_picked", item_api_set_sound_when_picked },
-      { "get_sound_when_brandished", item_api_get_sound_when_brandished },
-      { "set_sound_when_brandished", item_api_set_sound_when_brandished },
-      { "has_variant", item_api_has_variant },
-      { "get_variant", item_api_get_variant },
-      { "set_variant", item_api_set_variant },
-      { "has_amount", item_api_has_amount },
-      { "get_amount", item_api_get_amount },
-      { "set_amount", item_api_set_amount },
-      { "add_amount", item_api_add_amount },
-      { "remove_amount", item_api_remove_amount },
-      { "get_max_amount", item_api_get_max_amount },
-      { "set_max_amount", item_api_set_max_amount },
-      { "set_finished", item_api_set_finished }
+      { "get_name", LUA_TO_C_BIND(get_name) },
+      { "get_game", LUA_TO_C_BIND(get_game) },
+      { "get_map", LUA_TO_C_BIND(get_map) },
+      { "get_savegame_variable", LUA_TO_C_BIND(get_savegame_variable) },
+      { "set_savegame_variable", LUA_TO_C_BIND(set_savegame_variable) },
+      { "get_amount_savegame_variable", LUA_TO_C_BIND(get_amount_savegame_variable) },
+      { "set_amount_savegame_variable", LUA_TO_C_BIND(set_amount_savegame_variable) },
+      { "is_obtainable", LUA_TO_C_BIND(is_obtainable) },
+      { "set_obtainable", LUA_TO_C_BIND(set_obtainable) },
+      { "is_assignable", LUA_TO_C_BIND(is_assignable) },
+      { "set_assignable", LUA_TO_C_BIND(set_assignable) },
+      { "is_being_used", LUA_TO_C_BIND(is_being_used) },
+      { "get_can_disappear", LUA_TO_C_BIND(get_can_disappear) },
+      { "set_can_disappear", LUA_TO_C_BIND(set_can_disappear) },
+      { "get_brandish_when_picked", LUA_TO_C_BIND(get_brandish_when_picked) },
+      { "set_brandish_when_picked", LUA_TO_C_BIND(set_brandish_when_picked) },
+      { "get_shadow", LUA_TO_C_BIND(get_shadow) },
+      { "set_shadow", LUA_TO_C_BIND(set_shadow) },
+      { "get_sound_when_picked", LUA_TO_C_BIND(get_sound_when_picked) },
+      { "set_sound_when_picked", LUA_TO_C_BIND(set_sound_when_picked) },
+      { "get_sound_when_brandished", LUA_TO_C_BIND(get_sound_when_brandished) },
+      { "set_sound_when_brandished", LUA_TO_C_BIND(set_sound_when_brandished) },
+      { "has_variant", LUA_TO_C_BIND(has_variant) },
+      { "get_variant", LUA_TO_C_BIND(get_variant) },
+      { "set_variant", LUA_TO_C_BIND(set_variant) },
+      { "has_amount", LUA_TO_C_BIND(has_amount) },
+      { "get_amount", LUA_TO_C_BIND(get_amount) },
+      { "set_amount", LUA_TO_C_BIND(set_amount) },
+      { "add_amount", LUA_TO_C_BIND(add_amount) },
+      { "remove_amount", LUA_TO_C_BIND(remove_amount) },
+      { "get_max_amount", LUA_TO_C_BIND(get_max_amount) },
+      { "set_max_amount", LUA_TO_C_BIND(set_max_amount) },
+      { "set_finished", LUA_TO_C_BIND(set_finished) }
   };
 
   const std::vector<luaL_Reg> metamethods = {
@@ -116,658 +331,6 @@ std::shared_ptr<EquipmentItem> LuaContext::check_item(lua_State* l, int index) {
 void LuaContext::push_item(lua_State* l, EquipmentItem& item) {
 
   push_userdata(l, item);
-}
-
-/**
- * \brief Implementation of item:get_name().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_name(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    push_string(l, item.get_name());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:get_game().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_game(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    push_game(l, item.get_savegame());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:get_map().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_map(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    Game* game = item.get_game();
-    if (game != nullptr) {
-      push_map(l, game->get_default_map());
-    }
-    else {
-      lua_pushnil(l);
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:get_savegame_variable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_savegame_variable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    const std::string& savegame_variable = item.get_savegame_variable();
-    if (savegame_variable.empty()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, savegame_variable);
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_savegame_variable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_savegame_variable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    std::string savegame_variable;
-    if (!lua_isnil(l, 2)) {
-      savegame_variable = LuaTools::check_string(l, 2);
-    }
-
-    if (!savegame_variable.empty()
-        && !LuaTools::is_valid_lua_identifier(savegame_variable)) {
-      LuaTools::arg_error(l, 2,
-          std::string("savegame variable identifier expected, got '")
-      + savegame_variable + "'");
-    }
-
-    item.set_savegame_variable(savegame_variable);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:get_amount_savegame_variable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_amount_savegame_variable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    const std::string& amount_savegame_variable = item.get_amount_savegame_variable();
-    if (amount_savegame_variable.empty()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, amount_savegame_variable);
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_amount_savegame_variable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_amount_savegame_variable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    std::string amount_savegame_variable;
-    if (lua_gettop(l) >= 2) {
-      amount_savegame_variable = LuaTools::check_string(l, 2);
-    }
-
-    if (!amount_savegame_variable.empty()
-        && !LuaTools::is_valid_lua_identifier(amount_savegame_variable)) {
-      LuaTools::arg_error(l, 2,
-          std::string("savegame variable identifier expected, got '")
-      + amount_savegame_variable + "'");
-    }
-
-    item.set_amount_savegame_variable(amount_savegame_variable);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:is_obtainable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_is_obtainable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    lua_pushboolean(l, item.is_obtainable());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_obtainable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_obtainable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    bool obtainable = LuaTools::opt_boolean(l, 2, true);
-
-    item.set_obtainable(obtainable);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:is_assignable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_is_assignable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    lua_pushboolean(l, item.is_assignable());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_assignable().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_assignable(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    bool assignable = LuaTools::opt_boolean(l, 2, true);
-
-    item.set_assignable(assignable);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:is_being_used().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_is_being_used(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const EquipmentItem& item = *check_item(l, 1);
-
-    lua_pushboolean(l, item.is_being_used());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:get_can_disappear().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_can_disappear(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    lua_pushboolean(l, item.get_can_disappear());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_can_disappear().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_can_disappear(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    bool can_disappear = LuaTools::opt_boolean(l, 2, true);
-
-    item.set_can_disappear(can_disappear);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:get_brandish_when_picked().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_brandish_when_picked(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    lua_pushboolean(l, item.get_brandish_when_picked());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_brandish_when_picked().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_brandish_when_picked(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    bool brandish_when_picked = LuaTools::opt_boolean(l, 2, true);
-
-    item.set_brandish_when_picked(brandish_when_picked);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:get_shadow().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_shadow(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    const std::string& shadow = item.get_shadow();
-    if (shadow.empty()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, shadow);
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_shadow().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_shadow(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    std::string shadow;
-    if (!lua_isnil(l, 2)) {
-      shadow = LuaTools::check_string(l, 2);
-    }
-
-    item.set_shadow(shadow);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:get_sound_when_picked().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_sound_when_picked(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    const std::string& sound_when_picked = item.get_sound_when_picked();
-    if (sound_when_picked.empty()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, sound_when_picked);
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_sound_when_picked().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_sound_when_picked(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    std::string sound_when_picked;
-    if (!lua_isnil(l, 2)) {
-      sound_when_picked = LuaTools::check_string(l, 2);
-    }
-
-    item.set_sound_when_picked(sound_when_picked);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:get_sound_when_brandished().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_sound_when_brandished(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    const std::string& sound_when_brandished = item.get_sound_when_brandished();
-    if (sound_when_brandished.empty()) {
-      lua_pushnil(l);
-    }
-    else {
-      push_string(l, sound_when_brandished);
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_sound_when_brandished().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_sound_when_brandished(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    std::string sound_when_brandished;
-    if (!lua_isnil(l, 2)) {
-      sound_when_brandished = LuaTools::check_string(l, 2);
-    }
-
-    item.set_sound_when_brandished(sound_when_brandished);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:has_variant().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_has_variant(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    int variant = 1;
-    if (lua_gettop(l) >= 2) {
-      variant = LuaTools::check_int(l, 2);
-    }
-
-    lua_pushboolean(l, item.get_variant() >= variant);
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:get_variant().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_variant(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    if (!item.is_saved()) {
-      LuaTools::error(l, std::string("Item '") + item.get_name() + "' is not saved");
-    }
-
-    lua_pushinteger(l, item.get_variant());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_variant().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_variant(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    int variant = LuaTools::check_int(l, 2);
-
-    if (!item.is_saved()) {
-      LuaTools::error(l, std::string("Item '") + item.get_name() + "' is not saved");
-    }
-
-    item.set_variant(variant);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:has_amount().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_has_amount(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    if (lua_gettop(l) >= 2) {
-      int amount = LuaTools::check_int(l, 2);
-      if (!item.has_amount()) {
-        LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
-      }
-      lua_pushboolean(l, item.get_amount() >= amount);
-    }
-    else {
-      lua_pushboolean(l, item.has_amount());
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:get_amount().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_amount(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    if (!item.has_amount()) {
-      lua_pushnil(l);
-    }
-    else {
-      lua_pushinteger(l, item.get_amount());
-    }
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_amount().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_amount(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    int amount = LuaTools::check_int(l, 2);
-
-    if (!item.has_amount()) {
-      LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
-    }
-
-    item.set_amount(amount);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:add_amount().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_add_amount(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    int amount = LuaTools::check_int(l, 2);
-
-    if (!item.has_amount()) {
-      LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
-    }
-
-    if (amount < 0) {
-      LuaTools::arg_error(l, 2, "Invalid amount value: must be positive or zero");
-    }
-
-    item.set_amount(item.get_amount() + amount);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:remove_amount().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_remove_amount(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    int amount = LuaTools::check_int(l, 2);
-
-    if (!item.has_amount()) {
-      LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
-    }
-
-    if (amount < 0) {
-      LuaTools::arg_error(l, 2, "Invalid amount value: must be positive or zero");
-    }
-
-    item.set_amount(item.get_amount() - amount);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:get_max_amount().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_get_max_amount(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    if (!item.has_amount()) {
-      LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
-    }
-
-    lua_pushinteger(l, item.get_max_amount());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of item:set_max_amount().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_max_amount(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-    int max_amount = LuaTools::check_int(l, 2);
-
-    if (!item.has_amount()) {
-      LuaTools::error(l, std::string("Item '") + item.get_name() + "' has no amount");
-    }
-
-    if (max_amount < 0) {
-      LuaTools::arg_error(l, 2, "Invalid amount value: must be positive or zero");
-    }
-
-    item.set_max_amount(max_amount);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of item:set_finished().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::item_api_set_finished(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    EquipmentItem& item = *check_item(l, 1);
-
-    // Retrieve the equipment item from the hero.
-    Hero& hero = *item.get_equipment().get_hero();
-    if (hero.is_using_item()) {  // Do nothing if the script has already changed the hero's state.
-
-      EquipmentItemUsage& item_usage = hero.get_item_being_used();
-      item_usage.set_finished();
-    }
-
-    return 0;
-  });
 }
 
 /**
@@ -1098,4 +661,3 @@ void LuaContext::item_on_npc_collision_fire(EquipmentItem& item, Npc& npc) {
 }
 
 }
-
