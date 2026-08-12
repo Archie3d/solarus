@@ -613,23 +613,6 @@ class LuaContext {
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
 
-      // Surface API.
-      surface_api_create,
-      surface_api_load,
-      surface_api_save,
-      surface_api_get_size,
-      surface_api_clear,
-      surface_api_fill_color,
-      surface_api_draw_line,
-      surface_api_draw_rectangle,
-      surface_api_draw_circle,
-      surface_api_get_opacity,
-      surface_api_set_opacity,
-      surface_api_get_pixels,
-      surface_api_set_pixels,
-      surface_api_gl_bind_as_texture,
-      surface_api_gl_bind_as_target,
-
       // Shader API.
       shader_api_create,
       shader_api_get_opengl_version,

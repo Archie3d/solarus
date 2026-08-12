@@ -32,6 +32,209 @@
 namespace Solarus {
 
 /**
+ * \brief Implementation of sol.surface.create().
+ *
+ * Accepts no arguments (screen size), two numbers (w, h), or a string
+ * (deprecated file path) — a union of types that LuaBind cannot express,
+ * so this stays hand-written.
+ */
+static LuaBind::OnStack surface_create(lua_State* l) {
+
+  LuaContext& ctx = LuaContext::get();
+  SurfacePtr surface;
+  if (lua_gettop(l) == 0) {
+    surface = Surface::create(Video::get_quest_size());
+  }
+  else if (lua_type(l, 1) == LUA_TNUMBER) {
+    int width = LuaTools::check_int(l, 1);
+    int height = LuaTools::check_int(l, 2);
+    surface = Surface::create(width, height);
+  }
+  else if (lua_type(l, 1) == LUA_TSTRING) {
+    ctx.warning_deprecated_removal(
+        { 2, 0 },
+        { 2, 4 },
+        "sol.surface.create(file_name, [language_specific])",
+        "Use sol.surface.load() instead."
+        );
+    const std::string& file_name = lua_tostring(l, 1);
+    bool language_specific = LuaTools::opt_boolean(l, 2, false);
+    surface = Surface::create(file_name, language_specific ?
+        Surface::DIR_LANGUAGE : Surface::DIR_SPRITES);
+  }
+  else {
+    LuaTools::type_error(l, 1, "number, string or no value");
+  }
+
+  if (surface == nullptr) {
+    lua_pushnil(l);
+  }
+  else {
+    ctx.add_drawable(surface);
+    LuaContext::push_surface(l, *surface);
+  }
+  return { 1 };
+}
+
+/**
+ * \brief Implementation of sol.surface.load().
+ */
+static SurfacePtr surface_load(LuaContext& context, const std::string& file_name) {
+
+  SurfacePtr surface = Surface::create(file_name, Surface::DIR_DATA);
+  if (surface == nullptr) {
+    LuaTools::error(context.get_internal_state(),
+        std::string("Failed to load image '") + file_name + ("'"));
+  }
+  context.add_drawable(surface);
+  return surface;
+}
+
+/**
+ * \brief Implementation of surface:save().
+ */
+static void surface_save(lua_State* l, Surface& surface) {
+
+  const std::string& file_name = LuaTools::check_string(l, 2);
+  if (!surface.save(file_name)) {
+    LuaTools::error(l, "Failed to save surface");
+  }
+}
+
+/**
+ * \brief Implementation of surface:get_size().
+ */
+static std::tuple<int, int> surface_get_size(Surface& surface) {
+  return { surface.get_width(), surface.get_height() };
+}
+
+/**
+ * \brief Implementation of surface:clear().
+ */
+static void surface_clear(Surface& surface) {
+  surface.clear();
+}
+
+/**
+ * \brief Implementation of surface:fill_color().
+ *
+ * Color is a {r,g,b,a} table not supported by LuaBind, and the rectangle
+ * arguments are optional, so this stays hand-written.
+ */
+static void surface_fill_color(lua_State* l, Surface& surface) {
+
+  Color color = LuaTools::check_color(l, 2);
+  if (lua_gettop(l) >= 3) {
+    int x = LuaTools::check_int(l, 3);
+    int y = LuaTools::check_int(l, 4);
+    int width = LuaTools::check_int(l, 5);
+    int height = LuaTools::check_int(l, 6);
+    surface.fill_with_color(color, Rectangle(x, y, width, height));
+  }
+  else {
+    surface.fill_with_color(color);
+  }
+}
+
+/**
+ * \brief Implementation of surface:get_pixels().
+ */
+static std::string surface_get_pixels(Surface& surface) {
+  return surface.get_pixels();
+}
+
+/**
+ * \brief Implementation of surface:set_pixels().
+ */
+static void surface_set_pixels(Surface& surface, const std::string& buffer) {
+  surface.set_pixels(buffer);
+}
+
+/**
+ * \brief Implementation of surface:gl_bind_as_texture().
+ */
+static void surface_gl_bind_as_texture(Surface& surface) {
+  surface.bind_as_texture();
+}
+
+/**
+ * \brief Implementation of surface:gl_bind_as_target().
+ */
+static void surface_gl_bind_as_target(Surface& surface) {
+  surface.bind_as_target();
+}
+
+/**
+ * \brief Implementation of surface:draw_line().
+ *
+ * Color is a {r,g,b,a} table not supported by LuaBind.
+ */
+static void surface_draw_line(lua_State* l, Surface& surface) {
+
+  int x1 = LuaTools::check_int(l, 2);
+  int y1 = LuaTools::check_int(l, 3);
+  int x2 = LuaTools::check_int(l, 4);
+  int y2 = LuaTools::check_int(l, 5);
+  Color color = LuaTools::check_color(l, 6);
+  double thickness = LuaTools::opt_number(l, 7, 1.0);
+
+  if (thickness < 1.0) {
+    LuaTools::arg_error(l, 7, "thickness must be at least 1");
+  }
+
+  surface.draw_line(Point(x1, y1), Point(x2, y2), color, static_cast<float>(thickness));
+}
+
+/**
+ * \brief Implementation of surface:draw_rectangle().
+ *
+ * Color is a {r,g,b,a} table not supported by LuaBind.
+ */
+static void surface_draw_rectangle(lua_State* l, Surface& surface) {
+
+  int x      = LuaTools::check_int(l, 2);
+  int y      = LuaTools::check_int(l, 3);
+  int width  = LuaTools::check_int(l, 4);
+  int height = LuaTools::check_int(l, 5);
+  Color color = LuaTools::check_color(l, 6);
+  double thickness = LuaTools::opt_number(l, 7, 1.0);
+  bool filled = LuaTools::opt_boolean(l, 8, false);
+
+  if (width <= 0 || height <= 0) {
+    LuaTools::arg_error(l, 4, "rectangle width and height must be positive");
+  }
+  if (thickness < 1.0) {
+    LuaTools::arg_error(l, 7, "thickness must be at least 1");
+  }
+
+  surface.draw_rectangle(Rectangle(x, y, width, height), color, static_cast<float>(thickness), filled);
+}
+
+/**
+ * \brief Implementation of surface:draw_circle().
+ *
+ * Color is a {r,g,b,a} table not supported by LuaBind.
+ */
+static void surface_draw_circle(lua_State* l, Surface& surface) {
+
+  int x      = LuaTools::check_int(l, 2);
+  int y      = LuaTools::check_int(l, 3);
+  int radius = LuaTools::check_int(l, 4);
+  Color color = LuaTools::check_color(l, 5);
+  double thickness = LuaTools::opt_number(l, 6, 1.0);
+  bool filled = LuaTools::opt_boolean(l, 7, false);
+
+  if (radius < 1) {
+    LuaTools::arg_error(l, 4, "radius must be at least 1");
+  }
+  if (thickness < 1.0) {
+    LuaTools::arg_error(l, 6, "thickness must be at least 1");
+  }
+
+  surface.draw_circle(Point(x, y), radius, color, static_cast<float>(thickness), filled);
+}
+
+/**
  * Name of the Lua table representing the surface module.
  */
 const std::string LuaContext::surface_module_name = "sol.surface";
@@ -42,13 +245,13 @@ const std::string LuaContext::surface_module_name = "sol.surface";
 void LuaContext::register_surface_module() {
 
   std::vector<luaL_Reg> functions = {
-      { "create", surface_api_create }
+      { "create", LUA_TO_C_BIND(surface_create) }
   };
 
   std::vector<luaL_Reg> methods = {
-      { "get_size", surface_api_get_size },
-      { "clear", surface_api_clear },
-      { "fill_color", surface_api_fill_color },
+      { "get_size", LUA_TO_C_BIND(surface_get_size) },
+      { "clear", LUA_TO_C_BIND(surface_clear) },
+      { "fill_color", LUA_TO_C_BIND(surface_fill_color) },
       { "draw", LUA_TO_C_BIND(drawable_draw) },
       { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
       { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
@@ -61,14 +264,14 @@ void LuaContext::register_surface_module() {
       { "set_xy", LUA_TO_C_BIND(drawable_set_xy) },
       { "get_movement", LUA_TO_C_BIND(&Drawable::get_movement) },
       { "stop_movement", LUA_TO_C_BIND(&Drawable::stop_movement) },
-      { "get_pixels", surface_api_get_pixels } //Was already present in 1.5.x
+      { "get_pixels", LUA_TO_C_BIND(surface_get_pixels) },
   };
 
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     methods.insert(methods.end(), {
       { "set_color_modulation", LUA_TO_C_BIND(drawable_set_color_modulation) },
       { "get_color_modulation", LUA_TO_C_BIND(drawable_get_color_modulation) },
-      { "set_pixels", surface_api_set_pixels },
+      { "set_pixels", LUA_TO_C_BIND(surface_set_pixels) },
       { "set_shader", LUA_TO_C_BIND(&Drawable::set_shader) },
       { "get_shader", LUA_TO_C_BIND(&Drawable::get_shader) },
       { "set_rotation", LUA_TO_C_BIND(&Drawable::set_rotation) },
@@ -77,25 +280,25 @@ void LuaContext::register_surface_module() {
       { "get_scale", LUA_TO_C_BIND(drawable_get_scale) },
       { "set_transformation_origin", LUA_TO_C_BIND(drawable_set_transformation_origin) },
       { "get_transformation_origin", LUA_TO_C_BIND(drawable_get_transformation_origin) },
-      { "gl_bind_as_texture", surface_api_gl_bind_as_texture },
-      { "gl_bind_as_target", surface_api_gl_bind_as_target }
+      { "gl_bind_as_texture", LUA_TO_C_BIND(surface_gl_bind_as_texture) },
+      { "gl_bind_as_target", LUA_TO_C_BIND(surface_gl_bind_as_target) }
     });
   }
 
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     methods.insert(methods.end(), {
-      { "save", surface_api_save }
+      { "save", LUA_TO_C_BIND(surface_save) }
     });
     functions.insert(functions.end(), {
-      { "load", surface_api_load }
+      { "load", LUA_TO_C_BIND(surface_load) }
     });
   }
 
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
     methods.insert(methods.end(), {
-      { "draw_line", surface_api_draw_line },
-      { "draw_rectangle", surface_api_draw_rectangle },
-      { "draw_circle", surface_api_draw_circle }
+      { "draw_line", LUA_TO_C_BIND(surface_draw_line) },
+      { "draw_rectangle", LUA_TO_C_BIND(surface_draw_rectangle) },
+      { "draw_circle", LUA_TO_C_BIND(surface_draw_circle) }
     });
   }
 
@@ -140,295 +343,4 @@ void LuaContext::push_surface(lua_State* l, Surface& surface) {
   push_userdata(l, surface);
 }
 
-/**
- * \brief Implementation of sol.surface.create().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_create(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-
-    SurfacePtr surface;
-    if (lua_gettop(l) == 0) {
-      // create an empty surface with the screen size
-      surface = Surface::create(Video::get_quest_size());
-    }
-    else if (lua_type(l, 1) == LUA_TNUMBER) {
-      // create an empty surface with the specified size
-      int width = LuaTools::check_int(l, 1);
-      int height = LuaTools::check_int(l, 2);
-      surface = Surface::create(width, height);
-    }
-    else if (lua_type(l, 1) == LUA_TSTRING) {
-      // load from a file
-      get().warning_deprecated_removal(
-          { 2, 0 },
-          { 2, 4 },
-          "sol.surface.create(file_name, [language_specific])",
-          "Use sol.surface.load() instead."
-          );
-
-      const std::string& file_name = lua_tostring(l, 1);
-      bool language_specific = LuaTools::opt_boolean(l, 2, false);
-      surface = Surface::create(file_name, language_specific ?
-          Surface::DIR_LANGUAGE : Surface::DIR_SPRITES);
-    }
-    else {
-      LuaTools::type_error(l, 1, "number, string or no value");
-    }
-
-    if (surface == nullptr) {
-      // Image file not found or not valid.
-      lua_pushnil(l);
-    }
-    else {
-      get().add_drawable(surface);
-      push_surface(l, *surface);
-    }
-    return 1;
-  });
 }
-
-/**
- * \brief Implementation of sol.surface.load().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_load(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-
-    const std::string& file_name = lua_tostring(l, 1);
-    SurfacePtr surface = Surface::create(file_name, Surface::DIR_DATA);
-
-    if (surface == nullptr) {
-      // Image file not found or not valid.
-      LuaTools::error(l, std::string("Failed to load image '") + file_name + ("'"));
-    }
-    get().add_drawable(surface);
-    push_surface(l, *surface);
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of surface:save().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_save(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Surface& surface = *check_surface(l, 1);
-    const std::string& file_name = LuaTools::check_string(l, 2);
-
-    if (!surface.save(file_name)) {
-      LuaTools::error(l, "Failed to save surface");
-    }
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:get_size().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_get_size(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l, 1);
-
-    lua_pushinteger(l, surface.get_width());
-    lua_pushinteger(l, surface.get_height());
-    return 2;
-  });
-}
-
-/**
- * \brief Implementation of surface:clear().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_clear(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l, 1);
-
-    surface.clear();
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:fill_color().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_fill_color(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l, 1);
-    Color color = LuaTools::check_color(l, 2);
-
-    if (lua_gettop(l) >= 3) {
-      int x = LuaTools::check_int(l, 3);
-      int y = LuaTools::check_int(l, 4);
-      int width = LuaTools::check_int(l, 5);
-      int height = LuaTools::check_int(l, 6);
-      Rectangle where(x, y, width, height);
-      surface.fill_with_color(color, where);
-    }
-    else {
-      surface.fill_with_color(color);
-    }
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:draw_line().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_draw_line(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l, 1);
-    int x1 = LuaTools::check_int(l, 2);
-    int y1 = LuaTools::check_int(l, 3);
-    int x2 = LuaTools::check_int(l, 4);
-    int y2 = LuaTools::check_int(l, 5);
-    Color color = LuaTools::check_color(l, 6);
-    double thickness = LuaTools::opt_number(l, 7, 1.0);
-
-    if (thickness < 1.0) {
-      LuaTools::arg_error(l, 7, "thickness must be at least 1");
-    }
-
-    surface.draw_line(Point(x1, y1), Point(x2, y2), color, static_cast<float>(thickness));
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:draw_rectangle().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_draw_rectangle(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l, 1);
-    int x      = LuaTools::check_int(l, 2);
-    int y      = LuaTools::check_int(l, 3);
-    int width  = LuaTools::check_int(l, 4);
-    int height = LuaTools::check_int(l, 5);
-    Color color = LuaTools::check_color(l, 6);
-    double thickness = LuaTools::opt_number(l, 7, 1.0);
-    bool filled = LuaTools::opt_boolean(l, 8, false);
-
-    if (width <= 0 || height <= 0) {
-      LuaTools::arg_error(l, 4, "rectangle width and height must be positive");
-    }
-    if (thickness < 1.0) {
-      LuaTools::arg_error(l, 7, "thickness must be at least 1");
-    }
-
-    surface.draw_rectangle(Rectangle(x, y, width, height), color, static_cast<float>(thickness), filled);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:get_pixels().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_get_pixels(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l, 1);
-    // TODO optional parameters x, y, width, height
-
-    push_string(l, surface.get_pixels());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of surface:set_pixels().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_set_pixels(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l,1);
-    const std::string& buffer = LuaTools::check_string(l,2);
-    surface.set_pixels(buffer);
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:gl_bind_as_texture().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_gl_bind_as_texture(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-      const Surface& surface = *check_surface(l,1);
-      surface.bind_as_texture();
-      return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:gl_bind_as_target().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_gl_bind_as_target(lua_State* l) {
-  return state_boundary_handle(l, [&] {
-      Surface& surface = *check_surface(l,1);
-      surface.bind_as_target();
-      return 0;
-  });
-}
-
-/**
- * \brief Implementation of surface:draw_circle().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::surface_api_draw_circle(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Surface& surface = *check_surface(l, 1);
-    int x      = LuaTools::check_int(l, 2);
-    int y      = LuaTools::check_int(l, 3);
-    int radius = LuaTools::check_int(l, 4);
-    Color color = LuaTools::check_color(l, 5);
-    double thickness = LuaTools::opt_number(l, 6, 1.0);
-    bool filled = LuaTools::opt_boolean(l, 7, false);
-
-    if (radius < 1) {
-      LuaTools::arg_error(l, 4, "radius must be at least 1");
-    }
-    if (thickness < 1.0) {
-      LuaTools::arg_error(l, 6, "thickness must be at least 1");
-    }
-
-    surface.draw_circle(Point(x, y), radius, color, static_cast<float>(thickness), filled);
-
-    return 0;
-  });
-}
-
-}
-
