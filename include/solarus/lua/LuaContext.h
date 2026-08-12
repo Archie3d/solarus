@@ -630,28 +630,6 @@ class LuaContext {
       surface_api_gl_bind_as_texture,
       surface_api_gl_bind_as_target,
 
-      // Text surface API.
-      text_surface_api_create,
-      text_surface_api_get_predicted_size,
-      text_surface_api_get_horizontal_alignment,
-      text_surface_api_set_horizontal_alignment,
-      text_surface_api_get_vertical_alignment,
-      text_surface_api_set_vertical_alignment,
-      text_surface_api_get_font,
-      text_surface_api_set_font,
-      text_surface_api_get_rendering_mode,
-      text_surface_api_set_rendering_mode,
-      text_surface_api_get_color,
-      text_surface_api_set_color,
-      text_surface_api_get_font_size,
-      text_surface_api_set_font_size,
-      text_surface_api_get_text,
-      text_surface_api_set_text,
-      text_surface_api_set_text_key,
-      text_surface_api_get_size,
-      text_surface_api_get_letter_spacing,
-      text_surface_api_set_letter_spacing,
-
       // Shader API.
       shader_api_create,
       shader_api_get_opengl_version,
