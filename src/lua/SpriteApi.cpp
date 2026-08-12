@@ -30,6 +30,337 @@
 namespace Solarus {
 
 /**
+ * \brief Implementation of sol.sprite.create().
+ */
+static SpritePtr sprite_create(LuaContext& context, const std::string& animation_set_id) {
+
+  const SpritePtr sprite = Sprite::create(animation_set_id);
+  if (!sprite->is_valid()) {
+    LuaTools::arg_error(context.get_internal_state(), 1, "Invalid sprite sheet: " + animation_set_id);
+  }
+  context.add_drawable(sprite);
+  return sprite;
+}
+
+/**
+ * \brief Implementation of sprite:get_animation_set().
+ */
+static std::string get_animation_set(Sprite& sprite) {
+  return sprite.get_animation_set_id();
+}
+
+/**
+ * \brief Implementation of sprite:get_animation().
+ */
+static std::string get_animation(Sprite& sprite) {
+  return sprite.get_current_animation();
+}
+
+/**
+ * \brief Implementation of sprite:set_animation().
+ *
+ * The third argument can be a function or a string (animation name to chain).
+ */
+static void set_animation(lua_State* l, Sprite& sprite) {
+
+  const std::string& animation_name = LuaTools::check_string(l, 2);
+  ScopedLuaRef callback_ref;
+  if (lua_gettop(l) >= 3) {
+    if (!lua_isfunction(l, 3) && !lua_isstring(l, 3)) {
+      LuaTools::type_error(l, 3, "function or string");
+    }
+    callback_ref = LuaTools::create_ref(l, 3);
+  }
+
+  if (!sprite.has_animation(animation_name)) {
+    LuaTools::arg_error(l, 2,
+        std::string("Animation '") + animation_name
+        + "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  sprite.set_current_animation(animation_name);
+  sprite.set_finished_callback(callback_ref);
+  sprite.restart_animation();
+}
+
+/**
+ * \brief Implementation of sprite:get_direction().
+ */
+static int get_direction(Sprite& sprite) {
+  return sprite.get_current_direction();
+}
+
+/**
+ * \brief Implementation of sprite:set_direction().
+ */
+static void set_direction(lua_State* l, Sprite& sprite) {
+
+  int direction = LuaTools::check_int(l, 2);
+  if (direction < 0 || direction >= sprite.get_nb_directions()) {
+    std::ostringstream oss;
+    oss << "Illegal direction " << direction
+        << " for sprite '" << sprite.get_animation_set_id()
+        << "' in animation '" << sprite.get_current_animation() << "'";
+    LuaTools::arg_error(l, 2, oss.str());
+  }
+  sprite.set_current_direction(direction);
+}
+
+/**
+ * \brief Implementation of sprite:get_num_directions().
+ */
+static LuaBind::OnStack get_num_directions(lua_State* l, Sprite& sprite) {
+
+  const std::string animation_name = LuaTools::opt_string(l, 2, sprite.get_current_animation());
+  if (!sprite.has_animation(animation_name)) {
+    LuaTools::arg_error(l, 2,
+        std::string("Animation '") + animation_name
+        + "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const int num_directions = sprite.get_animation_set().get_animation(animation_name).get_nb_directions();
+  lua_pushinteger(l, num_directions);
+  return { 1 };
+}
+
+/**
+ * \brief Implementation of sprite:get_frame().
+ */
+static int get_frame(Sprite& sprite) {
+  return sprite.get_current_frame();
+}
+
+/**
+ * \brief Implementation of sprite:set_frame().
+ */
+static void set_frame(lua_State* l, Sprite& sprite) {
+
+  int frame = LuaTools::check_int(l, 2);
+  if (frame < 0 || frame >= sprite.get_nb_frames()) {
+    std::ostringstream oss;
+    oss << "Illegal frame " << frame
+        << " for sprite '" << sprite.get_animation_set_id()
+        << "' in direction " << sprite.get_current_direction()
+        << " of animation '" << sprite.get_current_animation() << "'";
+    LuaTools::arg_error(l, 2, oss.str());
+  }
+  sprite.set_current_frame(frame);
+}
+
+/**
+ * \brief Implementation of sprite:get_num_frames().
+ */
+static LuaBind::OnStack get_num_frames(lua_State* l, Sprite& sprite) {
+
+  std::string animation_name = sprite.get_current_animation();
+  int direction = sprite.get_current_direction();
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    if (lua_gettop(l) > 1) {
+      animation_name = LuaTools::check_string(l, 2);
+      direction = LuaTools::check_int(l, 3);
+    }
+  }
+
+  if (!sprite.has_animation(animation_name)) {
+    LuaTools::arg_error(l, 2,
+        std::string("Animation '") + animation_name +
+        "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
+  if (direction < 0 || direction >= animation.get_nb_directions()) {
+    LuaTools::arg_error(l, 2,
+        std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
+        "' of sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  lua_pushinteger(l, animation.get_direction(direction).get_nb_frames());
+  return { 1 };
+}
+
+/**
+ * \brief Implementation of sprite:get_frame_delay().
+ */
+static LuaBind::OnStack get_frame_delay(lua_State* l, Sprite& sprite) {
+
+  std::string animation_name = sprite.get_current_animation();
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    animation_name = LuaTools::opt_string(l, 2, sprite.get_current_animation());
+  }
+  if (!sprite.has_animation(animation_name)) {
+    LuaTools::arg_error(l, 2,
+        std::string("Animation '") + animation_name
+        + "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
+  uint32_t frame_delay = animation.get_frame_delay();
+  if (frame_delay == 0) {
+    lua_pushnil(l);
+  }
+  else {
+    lua_pushinteger(l, frame_delay);
+  }
+  return { 1 };
+}
+
+/**
+ * \brief Implementation of sprite:set_frame_delay().
+ *
+ * Accepts nil to reset the delay to 0.
+ */
+static void set_frame_delay(lua_State* l, Sprite& sprite) {
+
+  uint32_t delay = 0;
+  if (!lua_isnil(l, 2)) {
+    delay = uint32_t(LuaTools::check_int(l, 2));
+  }
+  sprite.set_frame_delay(delay);
+}
+
+/**
+ * \brief Implementation of sprite:get_size().
+ */
+static LuaBind::OnStack get_size(lua_State* l, Sprite& sprite) {
+
+  std::string animation_name = sprite.get_current_animation();
+  int direction = sprite.get_current_direction();
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    if (lua_gettop(l) > 1) {
+      animation_name = LuaTools::check_string(l, 2);
+      direction = LuaTools::check_int(l, 3);
+    }
+  }
+
+  if (!sprite.has_animation(animation_name)) {
+    LuaTools::arg_error(l, 2,
+        std::string("Animation '") + animation_name +
+        "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
+  if (direction < 0 || direction >= animation.get_nb_directions()) {
+    LuaTools::arg_error(l, 2,
+        std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
+        "' of sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const Size& size = animation.get_direction(direction).get_size();
+  lua_pushinteger(l, size.width);
+  lua_pushinteger(l, size.height);
+  return { 2 };
+}
+
+/**
+ * \brief Implementation of sprite:get_origin().
+ */
+static LuaBind::OnStack get_origin(lua_State* l, Sprite& sprite) {
+
+  std::string animation_name = sprite.get_current_animation();
+  int direction = sprite.get_current_direction();
+  if (CurrentQuest::is_format_at_least({ 1, 6 })) {
+    if (lua_gettop(l) > 1) {
+      animation_name = LuaTools::check_string(l, 2);
+      direction = LuaTools::check_int(l, 3);
+    }
+  }
+
+  if (!sprite.has_animation(animation_name)) {
+    LuaTools::arg_error(l, 2,
+        std::string("Animation '") + animation_name +
+        "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
+  if (direction < 0 || direction >= animation.get_nb_directions()) {
+    LuaTools::arg_error(l, 2,
+        std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
+        "' of sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const Point& origin = animation.get_direction(direction).get_origin();
+  lua_pushinteger(l, origin.x);
+  lua_pushinteger(l, origin.y);
+  return { 2 };
+}
+
+/**
+ * \brief Implementation of sprite:get_frame_src_xy().
+ */
+static LuaBind::OnStack get_frame_src_xy(lua_State* l, Sprite& sprite) {
+
+  std::string animation_name = sprite.get_current_animation();
+  int direction = sprite.get_current_direction();
+  int frame = sprite.get_current_frame();
+  if (lua_gettop(l) > 1) {
+    animation_name = LuaTools::check_string(l, 2);
+    direction = LuaTools::check_int(l, 3);
+    frame = LuaTools::check_int(l, 4);
+  }
+
+  if (!sprite.has_animation(animation_name)) {
+    LuaTools::arg_error(l, 2,
+        std::string("Animation '") + animation_name +
+        "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
+  if (direction < 0 || direction >= animation.get_nb_directions()) {
+    LuaTools::arg_error(l, 2,
+        std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
+        "' of sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  if (frame < 0 || frame >= animation.get_direction(direction).get_nb_frames()) {
+    LuaTools::arg_error(l, 2,
+        std::string("Illegal frame '") + lua_tostring(l, 4) + " in animation '" + animation_name +
+        "' and direction " + lua_tostring(l, 2) + " of sprite '" + sprite.get_animation_set_id() + "'"
+    );
+  }
+
+  const Rectangle& box = animation.get_direction(direction).get_frame(frame);
+  lua_pushinteger(l, box.get_x());
+  lua_pushinteger(l, box.get_y());
+  return { 2 };
+}
+
+/**
+ * \brief Implementation of sprite:set_paused().
+ */
+static void set_paused(Sprite& sprite, std::optional<bool> paused) {
+  sprite.set_paused(paused.value_or(true));
+}
+
+/**
+ * \brief Implementation of sprite:set_ignore_suspend().
+ */
+static void set_ignore_suspend(Sprite& sprite, std::optional<bool> ignore_suspend) {
+  sprite.set_ignore_suspend(ignore_suspend.value_or(true));
+}
+
+/**
+ * \brief Implementation of sprite:synchronize().
+ */
+static void synchronize(Sprite& sprite, Sprite* reference_sprite) {
+  sprite.set_synchronized_to(
+      reference_sprite != nullptr
+          ? reference_sprite->shared_from_this_cast<Sprite>()
+          : nullptr
+  );
+}
+
+/**
  * Name of the Lua table representing the sprite module.
  */
 const std::string LuaContext::sprite_module_name = "sol.sprite";
@@ -40,29 +371,29 @@ const std::string LuaContext::sprite_module_name = "sol.sprite";
 void LuaContext::register_sprite_module() {
 
   const std::vector<luaL_Reg> functions = {
-      { "create", sprite_api_create }
+      { "create", LUA_TO_C_BIND(sprite_create) }
   };
 
   std::vector<luaL_Reg> methods = {
-      { "get_animation_set", sprite_api_get_animation_set },
-      { "has_animation", sprite_api_has_animation },
-      { "get_animation", sprite_api_get_animation },
-      { "set_animation", sprite_api_set_animation },
-      { "get_direction", sprite_api_get_direction },
-      { "set_direction", sprite_api_set_direction },
-      { "get_num_directions", sprite_api_get_num_directions },
-      { "get_frame", sprite_api_get_frame },
-      { "set_frame", sprite_api_set_frame },
-      { "get_num_frames", sprite_api_get_num_frames },
-      { "get_frame_delay", sprite_api_get_frame_delay },
-      { "set_frame_delay", sprite_api_set_frame_delay },
-      { "get_size", sprite_api_get_size },
-      { "get_origin", sprite_api_get_origin },
-      { "is_paused", sprite_api_is_paused },
-      { "set_paused", sprite_api_set_paused },
-      { "get_ignore_suspend", sprite_api_get_ignore_suspend },
-      { "set_ignore_suspend", sprite_api_set_ignore_suspend },
-      { "synchronize", sprite_api_synchronize },
+      { "get_animation_set", LUA_TO_C_BIND(get_animation_set) },
+      { "has_animation", LUA_TO_C_BIND(&Sprite::has_animation) },
+      { "get_animation", LUA_TO_C_BIND(get_animation) },
+      { "set_animation", LUA_TO_C_BIND(set_animation) },
+      { "get_direction", LUA_TO_C_BIND(get_direction) },
+      { "set_direction", LUA_TO_C_BIND(set_direction) },
+      { "get_num_directions", LUA_TO_C_BIND(get_num_directions) },
+      { "get_frame", LUA_TO_C_BIND(get_frame) },
+      { "set_frame", LUA_TO_C_BIND(set_frame) },
+      { "get_num_frames", LUA_TO_C_BIND(get_num_frames) },
+      { "get_frame_delay", LUA_TO_C_BIND(get_frame_delay) },
+      { "set_frame_delay", LUA_TO_C_BIND(set_frame_delay) },
+      { "get_size", LUA_TO_C_BIND(get_size) },
+      { "get_origin", LUA_TO_C_BIND(get_origin) },
+      { "is_paused", LUA_TO_C_BIND(&Sprite::is_paused) },
+      { "set_paused", LUA_TO_C_BIND(set_paused) },
+      { "get_ignore_suspend", LUA_TO_C_BIND(&Sprite::get_ignore_suspend) },
+      { "set_ignore_suspend", LUA_TO_C_BIND(set_ignore_suspend) },
+      { "synchronize", LUA_TO_C_BIND(synchronize) },
       { "draw", LUA_TO_C_BIND(drawable_draw) },
       { "draw_region", LUA_TO_C_BIND(drawable_draw_region) },
       { "get_blend_mode", LUA_TO_C_BIND(&Drawable::get_blend_mode) },
@@ -77,15 +408,15 @@ void LuaContext::register_sprite_module() {
 
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     methods.insert(methods.end(), {
-      { "stop_animation", sprite_api_stop_animation },
-      { "is_animation_started", sprite_api_is_animation_started },
+      { "stop_animation", LUA_TO_C_BIND(&Sprite::stop_animation) },
+      { "is_animation_started", LUA_TO_C_BIND(&Sprite::is_animation_started) },
       { "set_shader", LUA_TO_C_BIND(&Drawable::set_shader) },
       { "get_shader", LUA_TO_C_BIND(&Drawable::get_shader) },
       { "set_color_modulation", LUA_TO_C_BIND(drawable_set_color_modulation) },
       { "get_color_modulation", LUA_TO_C_BIND(drawable_get_color_modulation) },
       { "get_opacity", LUA_TO_C_BIND(drawable_get_opacity) },
       { "set_opacity", LUA_TO_C_BIND(drawable_set_opacity) },
-      { "get_frame_src_xy", sprite_api_get_frame_src_xy },
+      { "get_frame_src_xy", LUA_TO_C_BIND(get_frame_src_xy) },
       { "set_rotation", LUA_TO_C_BIND(&Drawable::set_rotation) },
       { "get_rotation", LUA_TO_C_BIND(&Drawable::get_rotation) },
       { "set_scale", LUA_TO_C_BIND(drawable_set_scale) },
@@ -134,553 +465,6 @@ SpritePtr LuaContext::check_sprite(lua_State* l, int index) {
 void LuaContext::push_sprite(lua_State* l, Sprite& sprite) {
 
   push_userdata(l, sprite);
-}
-
-/**
- * \brief Implementation of sol.sprite.create().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_create(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const std::string& animation_set_id = LuaTools::check_string(l, 1);
-
-    const SpritePtr sprite = Sprite::create(animation_set_id);
-    if (sprite->is_valid()) {
-      get().add_drawable(sprite);
-      push_sprite(l, *sprite);
-      return 1;
-    }
-
-    LuaTools::arg_error(l, 1, "Invalid sprite sheet: " + animation_set_id);
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_animation_set().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_animation_set(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-
-    const std::string& animation_set_id = sprite.get_animation_set_id();
-
-    push_string(l, animation_set_id);
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:has_animation().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_has_animation(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-    const std::string& animation_name = LuaTools::check_string(l, 2);
-
-    lua_pushboolean(l, sprite.has_animation(animation_name));
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_animation().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_animation(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-
-    const std::string& animation_name = sprite.get_current_animation();
-
-    push_string(l, animation_name);
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:set_animation().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_set_animation(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-    const std::string& animation_name = LuaTools::check_string(l, 2);
-    ScopedLuaRef callback_ref;
-    if (lua_gettop(l) >= 3) {
-      if (!lua_isfunction(l, 3) && !lua_isstring(l, 3)) {
-        LuaTools::type_error(l, 3, "function or string");
-      }
-      callback_ref = LuaTools::create_ref(l, 3);
-    }
-
-    if (!sprite.has_animation(animation_name)) {
-      LuaTools::arg_error(l, 2,
-          std::string("Animation '") + animation_name
-          + "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    sprite.set_current_animation(animation_name);
-    sprite.set_finished_callback(callback_ref);
-    sprite.restart_animation();
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sprite:stop_animation().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_stop_animation(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-
-    sprite.stop_animation();
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sprite:is_animation_started().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_is_animation_started(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-
-    lua_pushboolean(l, sprite.is_animation_started());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_direction().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_direction(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-
-    lua_pushinteger(l, sprite.get_current_direction());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:set_direction().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_set_direction(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-    int direction = LuaTools::check_int(l, 2);
-
-    if (direction < 0 || direction >= sprite.get_nb_directions()) {
-      std::ostringstream oss;
-      oss << "Illegal direction " << direction
-          << " for sprite '" + sprite.get_animation_set_id()
-          << "' in animation '" + sprite.get_current_animation() + "'";
-      LuaTools::arg_error(l, 2, oss.str());
-    }
-    sprite.set_current_direction(direction);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_num_directions().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_num_directions(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-    const std::string& animation_name = LuaTools::opt_string(l, 2, sprite.get_current_animation());
-    if (!sprite.has_animation(animation_name)) {
-      LuaTools::arg_error(l, 2,
-          std::string("Animation '") + animation_name
-          + "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const int num_directions = sprite.get_animation_set().get_animation(animation_name).get_nb_directions();
-
-    lua_pushinteger(l, num_directions);
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_frame().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_frame(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-
-    lua_pushinteger(l, sprite.get_current_frame());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:set_frame().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_set_frame(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-    int frame = LuaTools::check_int(l, 2);
-
-    if (frame < 0 || frame >= sprite.get_nb_frames()) {
-      std::ostringstream oss;
-      oss << "Illegal frame " << frame
-          << " for sprite '" << sprite.get_animation_set_id()
-          << "' in direction " << sprite.get_current_direction()
-          << " of animation '" << sprite.get_current_animation() << "'";
-      LuaTools::arg_error(l, 2, oss.str());
-    }
-    sprite.set_current_frame(frame);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_num_frames().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_num_frames(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-    std::string animation_name = sprite.get_current_animation();
-    int direction = sprite.get_current_direction();
-    if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-      if (lua_gettop(l) > 1) {
-        animation_name = LuaTools::check_string(l, 2);
-        direction = LuaTools::check_int(l, 3);
-      }
-    }
-
-    if (!sprite.has_animation(animation_name)) {
-      LuaTools::arg_error(l, 2,
-          std::string("Animation '") + animation_name +
-          "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
-    if (direction < 0 || direction >= animation.get_nb_directions()) {
-      LuaTools::arg_error(l, 2,
-          std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
-          "' of sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    lua_pushinteger(l, animation.get_direction(direction).get_nb_frames());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_frame_delay().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_frame_delay(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-    std::string animation_name = sprite.get_current_animation();
-
-    if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-      animation_name = LuaTools::opt_string(l, 2, sprite.get_current_animation());
-    }
-    if (!sprite.has_animation(animation_name)) {
-      LuaTools::arg_error(l, 2,
-          std::string("Animation '") + animation_name
-          + "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
-    uint32_t frame_delay = animation.get_frame_delay();
-    if (frame_delay == 0) {
-      lua_pushnil(l);
-    }
-    else {
-      lua_pushinteger(l, frame_delay);
-    }
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:set_frame_delay().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_set_frame_delay(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-    uint32_t delay = 0;
-    if (!lua_isnil(l, 2)) {
-      delay = uint32_t(LuaTools::check_int(l, 2));
-    }
-
-    sprite.set_frame_delay(delay);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_size().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_size(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-    std::string animation_name = sprite.get_current_animation();
-    int direction = sprite.get_current_direction();
-    if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-      if (lua_gettop(l) > 1) {
-        animation_name = LuaTools::check_string(l, 2);
-        direction = LuaTools::check_int(l, 3);
-      }
-    }
-
-    if (!sprite.has_animation(animation_name)) {
-      LuaTools::arg_error(l, 2,
-          std::string("Animation '") + animation_name +
-          "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
-    if (direction < 0 || direction >= animation.get_nb_directions()) {
-      LuaTools::arg_error(l, 2,
-          std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
-          "' of sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const Size& size = animation.get_direction(direction).get_size();
-
-    lua_pushinteger(l, size.width);
-    lua_pushinteger(l, size.height);
-    return 2;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_origin().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_origin(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-    std::string animation_name = sprite.get_current_animation();
-    int direction = sprite.get_current_direction();
-    if (CurrentQuest::is_format_at_least({ 1, 6 })) {
-      if (lua_gettop(l) > 1) {
-        animation_name = LuaTools::check_string(l, 2);
-        direction = LuaTools::check_int(l, 3);
-      }
-    }
-
-    if (!sprite.has_animation(animation_name)) {
-      LuaTools::arg_error(l, 2,
-          std::string("Animation '") + animation_name +
-          "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
-    if (direction < 0 || direction >= animation.get_nb_directions()) {
-      LuaTools::arg_error(l, 2,
-          std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
-          "' of sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const Point& origin = animation.get_direction(direction).get_origin();
-
-    lua_pushinteger(l, origin.x);
-    lua_pushinteger(l, origin.y);
-    return 2;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_frame_src_xy().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_get_frame_src_xy(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-    std::string animation_name = sprite.get_current_animation();
-    int direction = sprite.get_current_direction();
-    int frame = sprite.get_current_frame();
-    if (lua_gettop(l) > 1) {
-      animation_name = LuaTools::check_string(l, 2);
-      direction = LuaTools::check_int(l, 3);
-      frame = LuaTools::check_int(l, 4);
-    }
-
-    if (!sprite.has_animation(animation_name)) {
-      LuaTools::arg_error(l, 2,
-          std::string("Animation '") + animation_name +
-          "' does not exist in sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const SpriteAnimation& animation = sprite.get_animation_set().get_animation(animation_name);
-    if (direction < 0 || direction >= animation.get_nb_directions()) {
-      LuaTools::arg_error(l, 2,
-          std::string("Illegal direction '") + lua_tostring(l, 2) + " in animation '" + animation_name +
-          "' of sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    if (frame < 0 || frame >= animation.get_direction(direction).get_nb_frames()) {
-      LuaTools::arg_error(l, 2,
-          std::string("Illegal frame '") + lua_tostring(l, 4) + " in animation '" + animation_name +
-          "' and direction " + lua_tostring(l, 2) + " of sprite '" + sprite.get_animation_set_id() + "'"
-      );
-    }
-
-    const Rectangle& box = animation.get_direction(direction).get_frame(frame);
-
-    lua_pushinteger(l, box.get_x());
-    lua_pushinteger(l, box.get_y());
-    return 2;
-  });
-}
-
-/**
- * \brief Implementation of sprite:is_paused().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_is_paused(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    const Sprite& sprite = *check_sprite(l, 1);
-
-    lua_pushboolean(l, sprite.is_paused());
-
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:set_paused().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_set_paused(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-    bool paused = LuaTools::opt_boolean(l, 2, true);
-
-    sprite.set_paused(paused);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sprite:get_ignore_suspend().
- * \param l the Lua context that is calling this function
- * \return number of values to return to Lua
- */
-int LuaContext::sprite_api_get_ignore_suspend(lua_State* l) {
-
-  return state_boundary_handle(l, [&] {
-    std::shared_ptr<Sprite> sprite = check_sprite(l, 1);
-
-    lua_pushboolean(l, sprite->get_ignore_suspend());
-    return 1;
-  });
-}
-
-/**
- * \brief Implementation of sprite:set_ignore_suspend().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_set_ignore_suspend(lua_State *l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-    bool ignore_suspend = LuaTools::opt_boolean(l, 2, true);
-
-    sprite.set_ignore_suspend(ignore_suspend);
-
-    return 0;
-  });
-}
-
-/**
- * \brief Implementation of sprite:synchronize().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
- */
-int LuaContext::sprite_api_synchronize(lua_State *l) {
-
-  return state_boundary_handle(l, [&] {
-    Sprite& sprite = *check_sprite(l, 1);
-
-    if (!lua_isnil(l, 2)) {
-      const SpritePtr& reference_sprite = check_sprite(l, 2);
-      sprite.set_synchronized_to(reference_sprite);
-    }
-    else {
-      sprite.set_synchronized_to(nullptr);
-    }
-
-    return 0;
-  });
 }
 
 /**
@@ -771,4 +555,3 @@ void LuaContext::sprite_on_frame_changed(Sprite& sprite,
 }
 
 }
-
