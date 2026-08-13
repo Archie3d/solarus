@@ -115,6 +115,7 @@ public:
   bool is_no_direction_allowed() const;
   QString get_no_direction_text() const;
   int get_num_directions() const;
+  QList<int> get_allowed_directions() const;
   int get_direction() const;
   void set_direction(int direction);
   bool is_enabled_at_start() const;
@@ -223,6 +224,7 @@ protected:
   void set_preferred_layer(int preferred_layer);
 
   void set_num_directions(int num_directions);
+  void set_allowed_directions(const QList<int>& allowed_directions);
   void set_no_direction_allowed(bool no_direction_allowed);
   void set_no_direction_text(const QString& no_direction_text);
 
@@ -272,6 +274,8 @@ private:
   bool has_preferred_layer = false;       /**< Whether the entity has a preferred layer when added to the map. */
   int preferred_layer = 0;        /**< The preferred layer if has_preferred_layer is true. */
   int num_directions = 1;         /**< Number of possible directions (except the possible special one -1). */
+  QList<int> allowed_directions;  /**< Subset of directions from 0 to num_directions - 1 that are actually
+                                    * allowed, or an empty list if all of them are allowed. */
   bool no_direction_allowed = false;      /**< Whether the special no-value -1 is an allowed direction. */
   QString no_direction_text;      /**< The text to show in a GUI for the special no-value -1 (if allowed). */
   bool traversable = true;        /**< Whether this entity is assumed to be traversable. */
