@@ -217,8 +217,15 @@ void TrackingState::traverse_separator(Separator& separator) {
   separator_next_scrolling_date_ns = System::now_ns();
 
   // Move the tracked entity two pixels ahead to avoid to traverse the separator again.
-  tracked_entity->set_xy(tracked_entity->get_xy() + 2 * separator_scrolling_delta);
-  tracked_entity->notify_bounding_box_changed();
+  // This is done one pixel at a time (instead of a single raw jump) and with a full
+  // position change notification at each step, so that other detectors overlapping
+  // the separator (e.g. a sensor) are not skipped by the jump. Re-triggering this same
+  // separator while already traversing it is harmless: it is ignored by
+  // Camera::notify_tracked_entity_traversing_separator().
+  for (int i = 0; i < 2; ++i) {
+    tracked_entity->set_xy(tracked_entity->get_xy() + separator_scrolling_delta);
+    tracked_entity->notify_position_changed();
+  }
 }
 
 /**
@@ -650,7 +657,17 @@ void Camera::notify_tracked_entity_traversing_separator(Separator& separator) {
     return;
   }
 
-  std::static_pointer_cast<TrackingState>(get_state())->traverse_separator(separator);
+  const std::shared_ptr<TrackingState>& tracking_state =
+      std::static_pointer_cast<TrackingState>(get_state());
+  if (tracking_state->is_traversing_separator()) {
+    // Already traversing a separator: ignore this collision.
+    // This can happen because the tracked entity is moved forward by a
+    // couple of pixels while it starts traversing a separator, and this
+    // move can trigger the separator's collision again.
+    return;
+  }
+
+  tracking_state->traverse_separator(separator);
 }
 
 /**
