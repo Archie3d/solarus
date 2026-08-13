@@ -3,6 +3,7 @@
 ## Solarus Editor 2.1.2 (In progress)
 
 * Fix checkerboard background in tileset editor (#1951).
+* Fix Ctrl+W closing current tab (#1771).
 
 ## Solarus Editor 2.1.1 (2026-08-05)
 
