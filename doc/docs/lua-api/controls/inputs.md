@@ -146,6 +146,36 @@ Simulates releasing a keyboard key.
 `key` (string)
 : The keyboard key to simulate.
 
+### `sol.input.simulate_mouse_pressed(button, x, y)`
+
+Simulates pressing a mouse button.
+
+`button` (string)
+: The name of the mouse button to simulate. See
+  [`sol.input.is_mouse_button_pressed()`](#solinputis_mouse_button_pressedbutton)
+  for the list of valid values.
+
+`x` (integer)
+: The `x` position of the mouse, in [quest size](../video.md#solvideoget_quest_size) coordinates.
+
+`y` (integer)
+: The `y` position of the mouse, in [quest size](../video.md#solvideoget_quest_size) coordinates.
+
+### `sol.input.simulate_mouse_released(button, x, y)`
+
+Simulates releasing a mouse button.
+
+`button` (string)
+: The name of the mouse button to simulate. See
+  [`sol.input.is_mouse_button_pressed()`](#solinputis_mouse_button_pressedbutton)
+  for the list of valid values.
+
+`x` (integer)
+: The `x` position of the mouse, in [quest size](../video.md#solvideoget_quest_size) coordinates.
+
+`y` (integer)
+: The `y` position of the mouse, in [quest size](../video.md#solvideoget_quest_size) coordinates.
+
 ### `sol.input.get_joypad_count()`
 
 Return value (number)

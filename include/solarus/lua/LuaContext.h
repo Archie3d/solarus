@@ -398,6 +398,7 @@ class LuaContext {
     void menus_on_draw(int context_index, const SurfacePtr& dst_surface);
     bool menus_on_input(int context_index, const InputEvent& event);
     bool menus_on_command(int context_index, const ControlEvent& command);
+    bool is_menu_still_active(const ScopedLuaRef& menu_ref) const;
 
     // Sprite events.
     void sprite_on_animation_finished(
@@ -625,6 +626,8 @@ class LuaContext {
       input_api_get_finger_pressure,
       input_api_simulate_key_pressed,
       input_api_simulate_key_released,
+      input_api_simulate_mouse_pressed,
+      input_api_simulate_mouse_released,
       input_api_get_joypad_count,
       input_api_get_joypads,
       input_api_get_joypad_deadzone,
