@@ -4,6 +4,7 @@
 
 * Fix checkerboard background in tileset editor (#1951).
 * Fix Ctrl+W closing current tab (#1771).
+* Limit stairs directions to top and bottom (#1103).
 
 ## Solarus Editor 2.1.1 (2026-08-05)
 
