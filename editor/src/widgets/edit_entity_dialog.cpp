@@ -996,15 +996,12 @@ void EditEntityDialog::initialize_direction() {
       texts.append(QString::number(i));
     }
   }
-  for (int i = 0; i < texts.size(); ++i) {
+  for (int i : entity_before.get_allowed_directions()) {
     ui.direction_field->addItem(texts[i], i);
   }
 
-  int index = entity_before.get_direction();
-  if (entity_before.is_no_direction_allowed()) {
-    ++index;
-  }
-  ui.direction_field->setCurrentIndex(index);
+  int index = ui.direction_field->findData(entity_before.get_direction());
+  ui.direction_field->setCurrentIndex(qMax(index, 0));
 
   connect(ui.direction_field, SIGNAL(currentIndexChanged(int)),
           this, SLOT(direction_changed()));

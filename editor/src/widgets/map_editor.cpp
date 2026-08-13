@@ -2644,7 +2644,8 @@ void MapEditor::set_entities_direction_requested(const EntityIndexes& indexes,
 
   int num_directions;
   QString no_direction_text;
-  if (!map->is_common_direction_rules(indexes, num_directions, no_direction_text)) {
+  QList<int> allowed_directions;
+  if (!map->is_common_direction_rules(indexes, num_directions, no_direction_text, allowed_directions)) {
     // Incompatible direction rules.
     return;
   }

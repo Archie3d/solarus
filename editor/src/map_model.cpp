@@ -1305,9 +1305,25 @@ int MapModel::get_entity_num_directions(const EntityIndex& index) const {
 }
 
 /**
+ * @brief Returns the direction values actually allowed for an entity.
+ * @param index Index of an entity.
+ * @return The allowed direction values for this entity.
+ * Returns an empty list if there is no entity with this index.
+ */
+QList<int> MapModel::get_entity_allowed_directions(const EntityIndex& index) const {
+
+  if (!entity_exists(index)) {
+    return QList<int>();
+  }
+
+  return get_entity(index).get_allowed_directions();
+}
+
+/**
  * @brief Returns whether the given entities all have the same direction rules.
  *
  * It means that they have the same number of possible directions,
+ * the same subset of allowed directions,
  * the same setting of allowing the special no-direction value
  * and the same no-direction text.
  *
@@ -1315,12 +1331,15 @@ int MapModel::get_entity_num_directions(const EntityIndex& index) const {
  * @param[out] num_directions The common number of directions found if any.
  * @param[out] no_direction_text The text corresponding to the special
  * no-direction value if allowed (an empty string means not allowed).
+ * @param[out] allowed_directions The common subset of allowed direction
+ * values found if any.
  * @return @c true if they all have the same direction rules.
  */
 bool MapModel::is_common_direction_rules(
     const EntityIndexes& indexes,
     int& num_directions,
-    QString& no_direction_text) const {
+    QString& no_direction_text,
+    QList<int>& allowed_directions) const {
 
   if (indexes.isEmpty()) {
     return false;
@@ -1330,11 +1349,13 @@ bool MapModel::is_common_direction_rules(
   num_directions = get_entity_num_directions(first);
   bool no_direction_allowed = is_entity_no_direction_allowed(first);
   no_direction_text = get_entity_no_direction_text(first);
+  allowed_directions = get_entity_allowed_directions(first);
 
   for (const EntityIndex& index : indexes) {
     if (get_entity_num_directions(index) != num_directions ||
         is_entity_no_direction_allowed(index) != no_direction_allowed ||
-        get_entity_no_direction_text(index) != no_direction_text) {
+        get_entity_no_direction_text(index) != no_direction_text ||
+        get_entity_allowed_directions(index) != allowed_directions) {
       return false;
     }
   }
@@ -1406,7 +1427,8 @@ bool MapModel::is_common_direction(const EntityIndexes& indexes, int& direction)
 
   int num_directions = 0;
   QString no_direction_text;
-  if (!is_common_direction_rules(indexes, num_directions, no_direction_text)) {
+  QList<int> allowed_directions;
+  if (!is_common_direction_rules(indexes, num_directions, no_direction_text, allowed_directions)) {
     return false;
   }
 

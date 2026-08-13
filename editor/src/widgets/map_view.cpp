@@ -946,7 +946,8 @@ QMenu* MapView::create_direction_context_menu(const EntityIndexes& indexes) {
 
   int num_directions = 0;
   QString no_direction_text;
-  if (!map->is_common_direction_rules(indexes, num_directions, no_direction_text)) {
+  QList<int> allowed_directions;
+  if (!map->is_common_direction_rules(indexes, num_directions, no_direction_text, allowed_directions)) {
     // Directions rules are incompatible.
     menu->setEnabled(false);
     return menu;
@@ -995,7 +996,7 @@ QMenu* MapView::create_direction_context_menu(const EntityIndexes& indexes) {
     });
     menu->addAction(action);
   }
-  for (int i = 0; i < num_directions; ++i) {
+  for (int i : allowed_directions) {
     // Normal direction.
     QAction* action = new QAction(texts[i], menu);
     action->setCheckable(true);
@@ -1008,11 +1009,19 @@ QMenu* MapView::create_direction_context_menu(const EntityIndexes& indexes) {
   // Check the common direction if any.
   int direction = -1;
   if (map->is_common_direction(indexes, direction)) {
-    int i = direction;
-    if (!no_direction_text.isEmpty()) {
-      ++i;
+    int i = -1;
+    if (direction == -1 && !no_direction_text.isEmpty()) {
+      i = 0;
     }
-    menu->actions().at(i)->setChecked(true);
+    else {
+      i = allowed_directions.indexOf(direction);
+      if (i != -1 && !no_direction_text.isEmpty()) {
+        ++i;
+      }
+    }
+    if (i != -1) {
+      menu->actions().at(i)->setChecked(true);
+    }
   }
 
   return menu;
