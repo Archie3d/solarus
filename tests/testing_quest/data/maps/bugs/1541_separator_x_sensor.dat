@@ -1,0 +1,62 @@
+properties{
+  x = 0,
+  y = 0,
+  width = 640,
+  height = 240,
+  min_layer = 0,
+  max_layer = 2,
+  tileset = "castle",
+}
+
+tile{
+  layer = 0,
+  x = 0,
+  y = 0,
+  width = 640,
+  height = 240,
+  pattern = "3",
+}
+
+sensor{
+  name = "sns_1",
+  layer = 0,
+  x = 320,
+  y = 93,
+  width = 16,
+  height = 80,
+}
+
+destination{
+  name = "destination",
+  layer = 0,
+  x = 296,
+  y = 125,
+  direction = 1,
+}
+
+separator{
+  layer = 0,
+  x = 312,
+  y = 0,
+  width = 16,
+  height = 240,
+}
+
+sensor{
+  name = "assert_right",
+  layer = 0,
+  x = 344,
+  y = 125,
+  width = 16,
+  height = 16,
+}
+
+sensor{
+  name = "assert_left",
+  layer = 0,
+  x = 264,
+  y = 125,
+  width = 16,
+  height = 16,
+}
+
