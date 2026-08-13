@@ -192,7 +192,15 @@ MainWindow::MainWindow(QWidget* parent) :
 
   // Set standard keyboard shortcuts.
   ui.action_new_quest->setShortcut(QKeySequence::New);
-  ui.action_close->setShortcut(QKeySequence::Close);
+  // QKeySequence::Close does not include Ctrl+W on Windows (only Ctrl+F4),
+  // even though it does on macOS (Cmd+W) and Linux (Ctrl+W).
+  // Add it explicitly so "close tab" is consistent on all platforms.
+  QList<QKeySequence> close_shortcuts = QKeySequence::keyBindings(QKeySequence::Close);
+  const QKeySequence ctrl_w(Qt::CTRL | Qt::Key_W);
+  if (!close_shortcuts.contains(ctrl_w)) {
+    close_shortcuts.append(ctrl_w);
+  }
+  ui.action_close->setShortcuts(close_shortcuts);
   ui.action_save->setShortcut(QKeySequence::Save);
   ui.action_exit->setShortcut(QKeySequence::Quit);
   undo_action->setShortcut(QKeySequence::Undo);
