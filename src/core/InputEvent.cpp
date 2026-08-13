@@ -921,6 +921,42 @@ void InputEvent::simulate_key_released(KeyboardKey key) {
 }
 
 /**
+ * \brief Simulates pressing a mouse button.
+ * \param button The button to simulate.
+ * \param xy The mouse position, in quest size coordinates.
+ */
+void InputEvent::simulate_mouse_pressed(MouseButton button, const Point& xy) {
+
+  const Point& output_xy = Video::quest_to_output_coordinates(xy);
+
+  SDL_Event event;
+  event.type = SDL_MOUSEBUTTONDOWN;
+  event.button.button = static_cast<Uint8>(button);
+  event.button.x = output_xy.x;
+  event.button.y = output_xy.y;
+
+  SDL_PushEvent(&event);
+}
+
+/**
+ * \brief Simulates releasing a mouse button.
+ * \param button The button to simulate.
+ * \param xy The mouse position, in quest size coordinates.
+ */
+void InputEvent::simulate_mouse_released(MouseButton button, const Point& xy) {
+
+  const Point& output_xy = Video::quest_to_output_coordinates(xy);
+
+  SDL_Event event;
+  event.type = SDL_MOUSEBUTTONUP;
+  event.button.button = static_cast<Uint8>(button);
+  event.button.x = output_xy.x;
+  event.button.y = output_xy.y;
+
+  SDL_PushEvent(&event);
+}
+
+/**
  * \brief Simulates a window closing event.
  */
 void InputEvent::simulate_window_closing() {
