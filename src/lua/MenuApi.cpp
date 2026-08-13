@@ -21,6 +21,7 @@
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include <list>
+#include <vector>
 #include <lua.hpp>
 
 namespace Solarus {
@@ -307,6 +308,26 @@ bool LuaContext::is_menu(lua_State* l, int index) {
 
 
 /**
+ * \brief Returns whether a menu is still currently registered and running.
+ *
+ * Used to know if a menu found in an earlier snapshot of the menus list
+ * was stopped in the meantime (its entry is cleared, not erased, as soon
+ * as it is stopped: see stop_menu() and remove_menus()).
+ *
+ * \param menu_ref A reference to a menu object.
+ * \return \c true if this menu is still registered and not finished.
+ */
+bool LuaContext::is_menu_still_active(const ScopedLuaRef& menu_ref) const {
+
+  for (const LuaMenuData& menu: menus) {
+    if (!menu.ref.is_empty() && menu.ref == menu_ref) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * \brief Calls the on_started() method of a Lua menu.
  * \param menu_ref A reference to the menu object.
  */
@@ -441,26 +462,57 @@ void LuaContext::menus_on_draw(int context_index, const SurfacePtr& dst_surface)
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::menus_on_input(int context_index, const InputEvent& event) {
-  bool handled = false;
-  std::list<LuaMenuData>::reverse_iterator it;
-  for (it = menus.rbegin(); it != menus.rend() && !handled; ++it) {
-    const ScopedLuaRef& menu_ref = it->ref;
-    if (it->context.equals(current_l,context_index)) {
-      handled = menu_on_input(menu_ref, event);
+
+  // Take a snapshot of the menus currently attached to this context before
+  // calling into Lua below: on_input() (called by menu_on_input()) may
+  // start or stop menus (e.g. sol.menu.start()), which would otherwise
+  // mutate the "menus" list while we are still iterating over it with a
+  // reverse_iterator, causing some menus to be notified of this event
+  // twice (or others to be skipped).
+  std::vector<ScopedLuaRef> snapshot;
+  for (auto it = menus.rbegin(); it != menus.rend(); ++it) {
+    if (it->context.equals(current_l, context_index)) {
+      snapshot.push_back(it->ref);
     }
+  }
+
+  bool handled = false;
+  for (const ScopedLuaRef& menu_ref : snapshot) {
+    if (handled) {
+      break;
+    }
+    if (!is_menu_still_active(menu_ref)) {
+      // The menu was stopped by a previous callback in this same loop.
+      continue;
+    }
+    handled = menu_on_input(menu_ref, event);
   }
 
   return handled;
 }
 
 bool LuaContext::menus_on_command(int context_index, const ControlEvent& event) {
-  bool handled = false;
-  std::list<LuaMenuData>::reverse_iterator it;
-  for (it = menus.rbegin(); it != menus.rend() && !handled; ++it) {
-    const ScopedLuaRef& menu_ref = it->ref;
-    if (it->context.equals(current_l,context_index)) {
-      handled = menu_on_command(menu_ref, event);
+
+  // See the comment in menus_on_input() above: take a snapshot first so
+  // that menus started or stopped by a callback below don't corrupt this
+  // iteration.
+  std::vector<ScopedLuaRef> snapshot;
+  for (auto it = menus.rbegin(); it != menus.rend(); ++it) {
+    if (it->context.equals(current_l, context_index)) {
+      snapshot.push_back(it->ref);
     }
+  }
+
+  bool handled = false;
+  for (const ScopedLuaRef& menu_ref : snapshot) {
+    if (handled) {
+      break;
+    }
+    if (!is_menu_still_active(menu_ref)) {
+      // The menu was stopped by a previous callback in this same loop.
+      continue;
+    }
+    handled = menu_on_command(menu_ref, event);
   }
 
   return handled;

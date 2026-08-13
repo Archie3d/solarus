@@ -223,6 +223,54 @@ static void set_joypad_deadzone(lua_State* l, double deadzone) {
 }
 
 /**
+ * \brief Implementation of sol.input.simulate_mouse_pressed().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::input_api_simulate_mouse_pressed(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+
+    const std::string& button_name = LuaTools::check_string(l, 1);
+    InputEvent::MouseButton button = name_to_enum(button_name, InputEvent::MouseButton::NONE);
+    int x = LuaTools::check_int(l, 2);
+    int y = LuaTools::check_int(l, 3);
+
+    if (button == InputEvent::MouseButton::NONE) {
+      LuaTools::arg_error(l, 1, std::string(
+          "Unknown mouse button name: '") + button_name + "'");
+    }
+
+    InputEvent::simulate_mouse_pressed(button, Point(x, y));
+    return 0;
+  });
+}
+
+/**
+ * \brief Implementation of sol.input.simulate_mouse_released().
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::input_api_simulate_mouse_released(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+
+    const std::string& button_name = LuaTools::check_string(l, 1);
+    InputEvent::MouseButton button = name_to_enum(button_name, InputEvent::MouseButton::NONE);
+    int x = LuaTools::check_int(l, 2);
+    int y = LuaTools::check_int(l, 3);
+
+    if (button == InputEvent::MouseButton::NONE) {
+      LuaTools::arg_error(l, 1, std::string(
+          "Unknown mouse button name: '") + button_name + "'");
+    }
+
+    InputEvent::simulate_mouse_released(button, Point(x, y));
+    return 0;
+  });
+}
+
+/**
  * \brief Initializes the input features provided to Lua.
  */
 void LuaContext::register_input_module() {
@@ -255,8 +303,10 @@ void LuaContext::register_input_module() {
   }
   if (CurrentQuest::is_format_at_least({ 2, 1 })) {
     functions.insert(functions.end(), {
-      { "get_joypad_deadzone", LUA_TO_C_BIND(get_joypad_deadzone)},
-      { "set_joypad_deadzone", LUA_TO_C_BIND(set_joypad_deadzone)},
+      { "get_joypad_deadzone", LUA_TO_C_BIND(get_joypad_deadzone) },
+      { "set_joypad_deadzone", LUA_TO_C_BIND(set_joypad_deadzone) },
+      { "simulate_mouse_pressed", input_api_simulate_mouse_pressed },
+      { "simulate_mouse_released", input_api_simulate_mouse_released },
     });
   }
 

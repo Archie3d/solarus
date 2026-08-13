@@ -1028,6 +1028,32 @@ Point output_to_quest_coordinates(const Point& output_xy) {
 }
 
 /**
+ * \brief Converts quest size coordinates to renderer output coordinates.
+ *
+ * This is the inverse of output_to_quest_coordinates().
+ *
+ * \param quest_xy A position in quest size coordinates.
+ * \return The corresponding position relative to the renderer output, not
+ * including window decorations.
+ */
+Point quest_to_output_coordinates(const Point& quest_xy) {
+
+  Rectangle viewport = get_letter_box(get_output_size());
+  Size qs = get_quest_size();
+
+  SOLARUS_REQUIRE(!qs.is_flat(), "Quest size is not initialized");
+  SOLARUS_REQUIRE(!viewport.is_flat(), "Viewport is not initialized");
+
+  float scale_x = viewport.get_width() / static_cast<float>(qs.width);
+  float scale_y = viewport.get_height() / static_cast<float>(qs.height);
+
+  const int x = static_cast<int>(quest_xy.x * scale_x) + viewport.get_x();
+  const int y = static_cast<int>(quest_xy.y * scale_y) + viewport.get_y();
+
+  return {x, y};
+}
+
+/**
  * \brief Converts logical renderer coordinates to quest size coordinates.
  * \param[in] renderer_xy A position in renderer coordinates, without window scaling.
  * \return The corresponding value in quest coordinates.

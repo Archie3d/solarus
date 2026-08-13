@@ -306,6 +306,9 @@ class InputEvent {
     MouseButton get_mouse_button() const;
     Point get_mouse_position() const;
 
+    static void simulate_mouse_pressed(MouseButton button, const Point& xy);
+    static void simulate_mouse_released(MouseButton button, const Point& xy);
+
     // touch finger
     bool is_finger_pressed() const;
     bool is_finger_pressed(int finger_id) const;

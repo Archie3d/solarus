@@ -254,4 +254,5 @@ list(APPEND LUA_TEST_MAPS_NON_FATAL
 list(APPEND LUA_TEST_MAPS_REQUIRE_WINDOW
   "bugs/1200_create_shader_from_source"
   "bugs/1210_shader_scaling_factor"
+  "bugs/1490_mouse_on_released"
 )

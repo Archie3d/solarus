@@ -126,6 +126,7 @@ namespace Video {
     Video::GeometryMode get_geometry_mode();
 
     Point output_to_quest_coordinates(const Point& output_xy);
+    Point quest_to_output_coordinates(const Point& quest_xy);
     Point renderer_to_quest_coordinates(const Point& renderer_xy);
 
     void clear_screen_surface();

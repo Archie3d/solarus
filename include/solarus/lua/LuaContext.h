@@ -429,6 +429,7 @@ class LuaContext {
     void menus_on_draw(int context_index, const SurfacePtr& dst_surface);
     bool menus_on_input(int context_index, const InputEvent& event);
     bool menus_on_command(int context_index, const ControlEvent& command);
+    bool is_menu_still_active(const ScopedLuaRef& menu_ref) const;
 
     // Sprite events.
     void sprite_on_animation_finished(
@@ -612,6 +613,10 @@ class LuaContext {
 
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
+
+      // TODO: Migrate to LuaBind
+      input_api_simulate_mouse_pressed,
+      input_api_simulate_mouse_released,
 
       // available to all userdata types
       userdata_rawget_as_table,

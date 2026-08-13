@@ -20,6 +20,7 @@
 * Fix shallow water and tall grass sound effects not played during custom states (#1558).
 * Fix hero landing when using a "same point" teletransporter (#1566).
 * Fix sensor not activating when overlapping a separator (#1541).
+* Fix `menu:on_mouse_released` called twice (#1490).
 
 ## Solarus 2.1.1 (2026-08-05)
 
