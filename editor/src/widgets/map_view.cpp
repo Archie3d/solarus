@@ -3161,7 +3161,8 @@ void AddingEntitiesState::mouse_pressed(QMouseEvent& event) {
 
   // Add the entities.
   const bool control_pressed = (event.modifiers() & Qt::ControlModifier);
-  const bool replace_selection = !control_pressed;
+  const bool shift_pressed = (event.modifiers() & Qt::ShiftModifier);
+  const bool replace_selection = !control_pressed && !shift_pressed;
   emit view.add_entities_requested(addable_entities, replace_selection, true);
 
   // Decide what to do next: resize them, add new ones or do nothing.
