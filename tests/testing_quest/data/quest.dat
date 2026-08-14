@@ -22,5 +22,6 @@ This is not a playable game, but a quest that contains automated tests for the S
   controls = 7,
   dynamic_timestep = false,
   subpixel_camera = false,
+  target_fps = 100,
 }
 
