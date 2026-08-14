@@ -105,6 +105,7 @@ map{ id = "bugs/1503_crash_invalid_save_file", description = "#1503: Crash when 
 map{ id = "bugs/1508_carried_object_height", description = "#1508 Acessing the item_height value of Carried Objects" }
 map{ id = "bugs/1510_state_on_finished_game_over", description = "#1510: state:on_finished() not called when the game finishes" }
 map{ id = "bugs/1514_drowning_on_taking_damage", description = "#1514: Drowning does not trigger hero:on_taking_damage" }
+map{ id = "bugs/1521_cut_destructible_lift_action", description = "#1521: Cut destructible still shows lift action in HUD" }
 map{ id = "bugs/1524_push_delay", description = "!1359 Push state delay" }
 map{ id = "bugs/1526_destructible_cut_method", description = "#1526: destructible:get/set_cut_method()" }
 map{ id = "bugs/1527_entity_set_name", description = "#1527: entity:set_name()" }
@@ -724,6 +725,8 @@ file{ path = "maps/bugs/1510_state_on_finished_game_over.dat", author = "Metalli
 file{ path = "maps/bugs/1510_state_on_finished_game_over.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1514_drowning_on_taking_damage.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1514_drowning_on_taking_damage.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/1521_cut_destructible_lift_action.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1521_cut_destructible_lift_action.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1524_push_delay.dat", author = "TwilCynder", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1524_push_delay.lua", author = "TwilCynder", license = "GPL v3" }
 file{ path = "maps/bugs/1526_destructible_cut_method.dat", author = "Christopho", license = "CC BY-SA 4.0" }

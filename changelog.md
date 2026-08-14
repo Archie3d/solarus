@@ -16,6 +16,7 @@
 * Fix `hero:set_walking_speed()` does not take effect in reduced speed grounds (#1559).
 * Fix picking up destructibles with regeneration always plays destroy animation and sound (#1480).
 * Fix changing movement speed multiple times makes the entity not moving (#1350).
+* Fix cut destructible still showing up the lift action in HUD (#1521).
 
 ## Solarus 2.1.1 (2026-08-05)
 
