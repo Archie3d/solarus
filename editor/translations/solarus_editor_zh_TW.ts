@@ -5063,6 +5063,26 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Target FPS</source>
+        <translation>目標 FPS</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Unlimited</source>
+        <translation>無限制</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Ignored when update rate is synchronized with video.</source>
+        <translation>當更新速率與視訊同步時此設定將被忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="0"/>
+        <source>Set target FPS</source>
+        <translation>設定目標 FPS</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
         <source>Change initial release date</source>
         <translation type="unfinished"></translation>

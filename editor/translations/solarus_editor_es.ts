@@ -5172,6 +5172,26 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Target FPS</source>
+        <translation>FPS objetivo</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Unlimited</source>
+        <translation>Ilimitado</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Ignored when update rate is synchronized with video.</source>
+        <translation>Se ignora cuando la tasa de actualización está sincronizada con el vídeo.</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="0"/>
+        <source>Set target FPS</source>
+        <translation>Cambiar FPS objetivo</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
         <source>Change initial release date</source>
         <translation type="unfinished"></translation>

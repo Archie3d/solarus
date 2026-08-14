@@ -5630,6 +5630,26 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation>Changer la synchronisation du taux de rafraîchissement</translation>
     </message>
     <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Target FPS</source>
+        <translation>FPS cible</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Unlimited</source>
+        <translation>Illimité</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Ignored when update rate is synchronized with video.</source>
+        <translation>Ignoré lorsque le taux de rafraîchissement est synchronisé avec la vidéo.</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="0"/>
+        <source>Set target FPS</source>
+        <translation>Changer les FPS cibles</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
         <source>Change initial release date</source>
         <translation>Changer la date de sortie initiale</translation>
