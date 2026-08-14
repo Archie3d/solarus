@@ -21,6 +21,7 @@
 * Fix hero landing when using a "same point" teletransporter (#1566).
 * Fix sensor not activating when overlapping a separator (#1541).
 * Fix `menu:on_mouse_released` called twice (#1490).
+* Fix brandish animation stuck in frame 1 (#1767).
 
 ## Solarus 2.1.1 (2026-08-05)
 
