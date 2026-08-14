@@ -182,6 +182,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1461_tileset_sprite"
   "bugs/1471_pickable_wrong_layer"
   "bugs/1476_crash_command_binding"
+  "bugs/1480_destructible_regeneration_pickup"
   "bugs/1494_no_error_nonexistant_model"
   "bugs/1498_y_order_tie"
   "bugs/1503_crash_invalid_save_file"
