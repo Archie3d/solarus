@@ -202,6 +202,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1551_error_teletransporter_set_destination_map"
   "bugs/1552_entire_savegame_access"
   "bugs/1556_boolean_parameters_treat_nil_as_true"
+  "bugs/1559_set_walking_speed_on_special_ground"
   "bugs/1562_crash_entity_on_stream"
   "bugs/1565_state_set_can_control_direction"
   "bugs/1566_hole_axis_missing/map_1"
