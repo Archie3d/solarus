@@ -22,6 +22,7 @@
 #include "solarus/hero/SwimmingState.h"
 #include "solarus/core/Equipment.h"
 #include "solarus/core/Game.h"
+#include "solarus/lua/LuaContext.h"
 
 namespace Solarus {
 
@@ -82,7 +83,10 @@ void Hero::PlungingState::update() {
     }
 
     if (drown > 0) {
-      get_equipment().remove_life(drown);
+      bool handled = get_lua_context().hero_on_taking_damage(hero, drown);
+      if (!handled) {
+        get_equipment().remove_life(drown);
+      }
       hero.set_state(std::make_shared<BackToSolidGroundState>(hero, true, 300));
     }
   }

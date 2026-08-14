@@ -101,6 +101,7 @@ map{ id = "bugs/1494_no_error_nonexistant_model", description = "#1494: map:crea
 map{ id = "bugs/1498_y_order_tie", description = "#1498: Make y order of entities at same coordinates stable" }
 map{ id = "bugs/1503_crash_invalid_save_file", description = "#1503: Crash when loading an invalid save file" }
 map{ id = "bugs/1508_carried_object_height", description = "#1508 Acessing the item_height value of Carried Objects" }
+map{ id = "bugs/1514_drowning_on_taking_damage", description = "#1514: Drowning does not trigger hero:on_taking_damage" }
 map{ id = "bugs/1524_push_delay", description = "!1359 Push state delay" }
 map{ id = "bugs/1526_destructible_cut_method", description = "#1526: destructible:get/set_cut_method()" }
 map{ id = "bugs/1527_entity_set_name", description = "#1527: entity:set_name()" }
@@ -711,6 +712,8 @@ file{ path = "maps/bugs/1503_crash_invalid_save_file.dat", author = "Christopho"
 file{ path = "maps/bugs/1503_crash_invalid_save_file.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1508_carried_object_height.dat", author = "TwilCynder", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1508_carried_object_height.lua", author = "TwilCynder", license = "GPL v3" }
+file{ path = "maps/bugs/1514_drowning_on_taking_damage.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1514_drowning_on_taking_damage.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1524_push_delay.dat", author = "TwilCynder", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1524_push_delay.lua", author = "TwilCynder", license = "GPL v3" }
 file{ path = "maps/bugs/1526_destructible_cut_method.dat", author = "Christopho", license = "CC BY-SA 4.0" }
