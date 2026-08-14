@@ -176,7 +176,7 @@ class SOLARUS_API QuestProperties : public LuaData {
 
     bool use_dynamic_timestep = false;   /**< Quest requests engine in dynamic timestep */
     bool use_subpixel_camera = false;    /**< Quest requests engine to do subpixel camera movement */
-    int target_fps = 100;                /**< Target FPS for fixed timestep mode; 0 means unlimited. */
+    int target_fps = 60;                 /**< Target FPS for fixed timestep mode; 0 means unlimited. */
 };
 
 template <>
