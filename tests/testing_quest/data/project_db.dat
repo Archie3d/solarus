@@ -96,6 +96,7 @@ map{ id = "bugs/1458_ground_sprite_when_jumping", description = "#1458: Ground s
 map{ id = "bugs/1461_tileset_sprite", description = "#1461 : Tileset sprite dynamicaly created cause crash" }
 map{ id = "bugs/1471_pickable_wrong_layer", description = "#1471: Pickables fall to the wrong layer" }
 map{ id = "bugs/1476_crash_command_binding", description = "#1476: Crash in game:set_command_keyboard_binding()" }
+map{ id = "bugs/1480_destructible_regeneration_pickup", description = "#1480: Picking up regenerating destructible plays destroy sound" }
 map{ id = "bugs/1490_mouse_on_released", description = "#1490: menu:on_mouse_released() called twice if a new menu is started from it" }
 map{ id = "bugs/1494_no_error_nonexistant_model", description = "#1494: map:create_custom_entity, no error thrown if nonexistent model is passed" }
 map{ id = "bugs/1498_y_order_tie", description = "#1498: Make y order of entities at same coordinates stable" }
@@ -703,6 +704,8 @@ file{ path = "maps/bugs/1471_pickable_wrong_layer.dat", author = "Christopho", l
 file{ path = "maps/bugs/1471_pickable_wrong_layer.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1476_crash_command_binding.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1476_crash_command_binding.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1480_destructible_regeneration_pickup.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1480_destructible_regeneration_pickup.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1490_mouse_on_released.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/bugs/1490_mouse_on_released.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1494_no_error_nonexistant_model.dat", author = "Cluedrew", license = "CC BY-SA 4.0" }
