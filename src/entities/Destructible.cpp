@@ -487,6 +487,16 @@ bool Destructible::is_waiting_for_regeneration() const {
 }
 
 /**
+ * \copydoc Entity::can_be_lifted
+ */
+bool Destructible::can_be_lifted(Hero& hero) const {
+  return !is_being_cut &&
+      !is_waiting_for_regeneration() &&
+      !is_regenerating &&
+      Entity::can_be_lifted(hero);
+}
+
+/**
  * \brief Triggers the cut behavior on this destructible object programmatically.
  */
 void Destructible::cut() {

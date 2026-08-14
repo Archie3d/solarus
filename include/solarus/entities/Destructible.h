@@ -88,6 +88,7 @@ class Destructible: public Entity {
     void cut();
     void explode();
     bool is_waiting_for_regeneration() const;
+    virtual bool can_be_lifted(Hero& hero) const override;
 
     // Collisions.
     virtual bool is_obstacle_for(Entity& other) override;
