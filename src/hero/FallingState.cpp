@@ -18,6 +18,7 @@
 #include "solarus/audio/Sound.h"
 #include "solarus/core/Equipment.h"
 #include "solarus/core/Game.h"
+#include "solarus/lua/LuaContext.h"
 #include "solarus/hero/BackToSolidGroundState.h"
 #include "solarus/hero/FallingState.h"
 #include "solarus/hero/HeroSprites.h"
@@ -108,7 +109,10 @@ void Hero::FallingState::update() {
     }
     else {
       // normal hole that hurts the hero
-      get_equipment().remove_life(2);
+      bool handled = get_lua_context().hero_on_taking_damage(hero, 2);
+      if (!handled) {
+        get_equipment().remove_life(2);
+      }
       hero.set_state(std::make_shared<BackToSolidGroundState>(hero, true));
     }
   }
