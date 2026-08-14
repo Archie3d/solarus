@@ -68,6 +68,7 @@ class SOLARUS_API MainLoop {
 
     void dynamic_run();
     void fixed_run();
+    void unlimited_run();
 
     void check_input();
     void notify_input(const InputEvent& event);

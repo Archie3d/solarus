@@ -143,6 +143,12 @@ public:
   virtual void present(SDL_Window* window) = 0;
 
   /**
+   * @brief Enables or disables vertical synchronization.
+   * @param enabled true to enable vsync, false to disable.
+   */
+  virtual void set_vsync(bool /*enabled*/) {}
+
+  /**
    * @brief event called when the window is resized
    * @param viewport the region of the window that should be the renderer output
    */

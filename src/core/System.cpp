@@ -39,6 +39,8 @@
 namespace Solarus {
 System::Clock::time_point System::initial_time;
 uint64_t System::ticks = 0;
+uint64_t System::fixed_timestep_ns = 10000000;
+bool System::unlimited_fps = false;
 
 /**
  * \brief Initializes the basic low-level system.
@@ -249,6 +251,15 @@ uint32_t System::get_real_time_ms() {
  */
 void System::sleep(uint32_t duration) {
   SDL_Delay(duration);
+}
+
+void System::set_target_fps(int fps) {
+  if (fps <= 0) {
+    unlimited_fps = true;
+  } else {
+    unlimited_fps = false;
+    fixed_timestep_ns = 1000000000ULL / static_cast<uint64_t>(fps);
+  }
 }
 
 }

@@ -400,6 +400,8 @@ void MainLoop::run() {
 
   if(CurrentQuest::get_properties().is_dynamic_timestep()) {
     dynamic_run();
+  } else if (System::unlimited_fps) {
+    unlimited_run();
   } else {
     fixed_run();
   }
@@ -527,6 +529,31 @@ void MainLoop::fixed_run() {
     if (last_frame_duration < System::fixed_timestep_ns && !turbo) {
       SOL_PBLOCK("Timestep sleep");
       System::sleep(static_cast<uint32_t>((System::fixed_timestep_ns - last_frame_duration) / 1000000));
+    }
+  }
+}
+
+void MainLoop::unlimited_run() {
+  uint64_t last_frame_date = System::get_real_time_ns();
+
+  while (!is_exiting()) {
+    SOL_PBLOCK("Solarus::MainLoop::Frame");
+    check_input();
+
+    if (!is_exiting() && !is_suspended()) {
+      uint64_t now = System::get_real_time_ns();
+      uint64_t elapsed = now - last_frame_date;
+      last_frame_date = now;
+
+      // Clamp to avoid a huge spike after suspend or heavy loading.
+      if (elapsed > 200000000) {
+        elapsed = System::fixed_timestep_ns;
+      }
+
+      step(elapsed > 0 ? elapsed : 1);
+      draw();
+    } else {
+      System::sleep(System::fixed_timestep_ns / 1000000);
     }
   }
 }
@@ -777,6 +804,12 @@ void MainLoop::load_quest_properties() {
       properties.get_min_quest_size(),
       properties.get_max_quest_size()
   );
+
+  System::set_target_fps(properties.get_target_fps());
+
+  if (System::unlimited_fps) {
+    Video::set_vsync(false);
+  }
 }
 
 /**

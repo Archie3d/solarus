@@ -74,6 +74,7 @@ public:
   void invalidate(const SurfaceImpl& surf) override;
   std::string get_name() const override;
   void present(SDL_Window* window) override;
+  void set_vsync(bool enabled) override;
   void on_window_size_changed(const Rectangle& viewport) override;
   static GlRenderer& get(){
     return *instance;

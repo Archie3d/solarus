@@ -88,6 +88,9 @@ int l_quest(lua_State* l) {
     const bool use_dynamic_timestep =
         LuaTools::opt_boolean_field(l, 1, "dynamic_timestep", false);
 
+    const int fps =
+        LuaTools::opt_int_field(l, 1, "target_fps", 60);
+
     properties.set_solarus_version(solarus_version);
     properties.set_quest_write_dir(quest_write_dir);
     properties.set_title(title);
@@ -103,6 +106,7 @@ int l_quest(lua_State* l) {
     properties.set_max_players(static_cast<uint64_t>(max_players));
     properties.set_dynamic_timestep(use_dynamic_timestep);
     properties.set_subpixel_camera(use_subpixel_camera);
+    properties.set_target_fps(fps);
 
     const auto languages = LuaTools::opt_string_list_field(l, 1, "languages", {});
     properties.set_languages(languages);
@@ -204,6 +208,7 @@ bool QuestProperties::export_to_lua(std::ostream& out) const {
       << "  controls = " << controls << ",\n"
       << "  dynamic_timestep = " << (use_dynamic_timestep ? "true" : "false") << ",\n"
       << "  subpixel_camera = " << (use_subpixel_camera ? "true" : "false") << ",\n"
+      << "  target_fps = " << target_fps << ",\n"
       << "}\n\n";
 
   return true;
@@ -514,6 +519,14 @@ void QuestProperties::set_dynamic_timestep(bool dynamic) {
 
 void QuestProperties::set_subpixel_camera(bool subpixel) {
   use_subpixel_camera = subpixel;
+}
+
+int QuestProperties::get_target_fps() const {
+  return target_fps;
+}
+
+void QuestProperties::set_target_fps(int fps) {
+  target_fps = fps;
 }
 
 const std::string EnumInfoTraits<QuestProperties::AgeRating>::pretty_name = "age_rating";

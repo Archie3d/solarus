@@ -450,6 +450,10 @@ void GlRenderer::present(SDL_Window* window) {
   SDL_GL_SwapWindow(window);
 }
 
+void GlRenderer::set_vsync(bool enabled) {
+  SDL_GL_SetSwapInterval(enabled ? 1 : 0);
+}
+
 void GlRenderer::on_window_size_changed(const Rectangle& viewport) {
   if(!viewport.is_flat()) {
     window_viewport = viewport;
