@@ -147,6 +147,10 @@ void Game::stop() {
     if(hero.is_on_map()) {
       hero.notify_being_removed();
     }
+    const auto& current_state = hero.get_state();
+    if (current_state != nullptr && !current_state->is_stopping()) {
+      current_state->stop(nullptr);
+    }
     hero.get_equipment().notify_game_finished();
   });
 
