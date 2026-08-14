@@ -54,6 +54,9 @@ The recognized properties are listed below. Only `solarus_version` and `title` a
 `dynamic_timestep` (boolean, optional)
 : `true` to synchronize the main loop update rate with the video refresh rate. The default value is `false`
 
+`target_fps` (number, optional)
+: Target frame rate when running in fixed timestep mode (i.e. when `dynamic_timestep` is `false`). Use `0` for unlimited frame rate. The default value is `60`. This setting is ignored when `dynamic_timestep` is `true`.
+
 `normal_quest_size` (string, optional)
 : Usual size of the logical screen in pixels, as two integer values separated by `"x"` Example: `"320x240"` The default value is `"320x240"`
 
@@ -136,5 +139,6 @@ You will encounter great characters, epic battles and awesome puzzles.]],
   controls = 7,
   dynamic_timestep = false,
   subpixel_camera = false,
+  target_fps = 60,
 }
 ```
