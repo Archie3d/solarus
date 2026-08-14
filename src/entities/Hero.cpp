@@ -1285,6 +1285,22 @@ void Hero::set_normal_walking_speed(int normal_walking_speed) {
   if (was_normal) {
     set_walking_speed(normal_walking_speed);
   }
+  else {
+    // Hero is on ground that reduces speed; recalculate with the new normal.
+    switch (get_ground_below()) {
+    case Ground::GRASS:
+    case Ground::SHALLOW_WATER:
+      set_walking_speed(normal_walking_speed * 4 / 5);
+      break;
+    case Ground::LADDER:
+      if (get_state()->is_affected_by_ladder()) {
+        set_walking_speed(normal_walking_speed * 3 / 5);
+      }
+      break;
+    default:
+      break;
+    }
+  }
 }
 
 /**

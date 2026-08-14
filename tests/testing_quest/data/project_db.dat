@@ -117,6 +117,7 @@ map{ id = "bugs/1550_use_bow", description = "#1550: Using bow crash" }
 map{ id = "bugs/1551_error_teletransporter_set_destination_map", description = "#1551: No Error Reported: teletransporter:set_destination_map(map_id)" }
 map{ id = "bugs/1552_entire_savegame_access", description = "#1552: Entire Savegame Access" }
 map{ id = "bugs/1556_boolean_parameters_treat_nil_as_true", description = "#1556: Boolean Parameters Treat Nil as True" }
+map{ id = "bugs/1559_set_walking_speed_on_special_ground", description = "#1559: hero:set_walking_speed() not applied while in shallow water, grass, or ladder" }
 map{ id = "bugs/1562_crash_entity_on_stream", description = "#1562: Crash when throwing an entity on a stream" }
 map{ id = "bugs/1565_state_set_can_control_direction", description = "#1565: Custom state direction control without movement" }
 map{ id = "bugs/1566_hole_axis_missing/map_1", description = "#1566 (1): Hero not centered in teleporter hole" }
@@ -748,6 +749,8 @@ file{ path = "maps/bugs/1552_entire_savegame_access.dat", author = "Cluedrew Ken
 file{ path = "maps/bugs/1552_entire_savegame_access.lua", author = "Cluedrew Kenfar Ink", license = "GPL v3" }
 file{ path = "maps/bugs/1556_boolean_parameters_treat_nil_as_true.dat", author = "Cluedrew Kenfar Ink", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1556_boolean_parameters_treat_nil_as_true.lua", author = "Cluedrew Kenfar Ink", license = "GPL v3" }
+file{ path = "maps/bugs/1559_set_walking_speed_on_special_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1559_set_walking_speed_on_special_ground.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1562_crash_entity_on_stream.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1562_crash_entity_on_stream.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1565_state_set_can_control_direction.dat", author = "Christopho", license = "CC BY-SA 4.0" }

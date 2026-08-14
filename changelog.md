@@ -24,6 +24,7 @@
 * Fix brandish animation stuck in frame 1 (#1767).
 * Fix plunging and falling states don't trigger `hero:on_taking_damage` (#1514).
 * Fix `state:on_finished()` is never called on game finishing (#1510).
+* Fix `hero:set_walking_speed()` does not take effect in reduced speed grounds (#1559).
 
 ## Solarus 2.1.1 (2026-08-05)
 
