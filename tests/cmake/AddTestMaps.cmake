@@ -186,6 +186,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1498_y_order_tie"
   "bugs/1503_crash_invalid_save_file"
   "bugs/1508_carried_object_height"
+  "bugs/1514_drowning_on_taking_damage"
   "bugs/1524_push_delay"
   "bugs/1526_destructible_cut_method"
   "bugs/1527_entity_set_name"
