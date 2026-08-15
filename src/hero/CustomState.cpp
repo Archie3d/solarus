@@ -261,6 +261,10 @@ void CustomState::update() {
     carried_object->update();
   }
 
+  if (is_suspended()) {
+    return;
+  }
+
   get_lua_context().state_on_update(*this);
 }
 
