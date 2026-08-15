@@ -29,6 +29,7 @@
 * Fix changing movement speed changed the max distance (#1463).
 * Fix changing movement speed multiple times makes the entity not moving (#1350).
 * Fix cut destructible still showing up the lift action in HUD (#1521).
+* Fix fatal error with map-side teletransporters when the hero size is not 16x16 (#2021).
 
 ## Solarus 2.1.1 (2026-08-05)
 

@@ -464,9 +464,10 @@ std::shared_ptr<Destination> Map::get_destination(const std::string& destination
  */
 int Map::get_destination_side(const std::string& destination_name) const {
 
-  if (destination_name.substr(0,5) == "_side") {
-    int destination_side = destination_name[5] - '0';
-    return destination_side;
+  if (destination_name.size() == 6 &&
+      destination_name.compare(0, 5, "_side") == 0 &&
+      destination_name[5] >= '0' && destination_name[5] <= '3') {
+    return destination_name[5] - '0';
   }
   return -1;
 }

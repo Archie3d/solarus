@@ -82,24 +82,23 @@ void Teletransporter::notify_creating() {
 
   // Compute the destination side in case the destination name is "_side"
   // or becomes it later.
-  if (get_height() >= get_width()) {
-    if (x + get_width() == 0) {
-      destination_side = 0;
-    }
-    else if (x == get_map().get_width()) {
-      destination_side = 2;
-    }
+  // The side is determined by which map border the teletransporter is
+  // exactly flush against. This must not be guessed from the width/height
+  // ratio: a side teletransporter has to be thickened on its perpendicular
+  // axis to fully cover heroes taller or wider than the default 16x16,
+  // which can easily make height >= width for a top/bottom teletransporter
+  // (or the opposite for a left/right one) and pick the wrong axis to test.
+  if (x + get_width() == 0) {
+    destination_side = 0;
   }
-
-  if (destination_side == -1) {
-    if (get_width() >= get_height()) {
-      if (y + get_height() == 0) {
-        destination_side = 3;
-      }
-      else if (y == get_map().get_height()) {
-        destination_side = 1;
-      }
-    }
+  else if (x == get_map().get_width()) {
+    destination_side = 2;
+  }
+  else if (y + get_height() == 0) {
+    destination_side = 3;
+  }
+  else if (y == get_map().get_height()) {
+    destination_side = 1;
   }
 
   if (destination_side != -1) {
@@ -254,6 +253,19 @@ bool Teletransporter::test_collision_custom(Entity& entity) {
       const Point& touching_point = hero.get_touching_point(transition_direction);
       collision = hero.is_moving_towards(transition_direction)
           && overlaps(touching_point);
+      normal_case = false;
+    }
+
+    else if (destination_name == "_side") {
+      // This teletransporter is meant to be a side-of-the-map one, but its
+      // side could not be resolved (destination_side is still -1): either it
+      // is not exactly flush against a map border, or -- as can happen right
+      // when the hero is placed on a map, before that map's entities have
+      // run their own notify_creating() -- this instance simply has not
+      // finished initializing yet. "_side" alone is never a valid normal
+      // destination point name, so there is no legitimate fallback here:
+      // never let it collide, instead of falling through to the generic
+      // overlap test below and teleporting with an unresolved destination.
       normal_case = false;
     }
 
