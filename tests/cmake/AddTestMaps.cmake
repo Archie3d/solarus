@@ -240,6 +240,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1979_destructible_explode_arrow"
   "bugs/1990_spin_attack_ice_ground"
   "bugs/2021_side_teleporter_small_hero/1"
+  "bugs/2022_custom_state_suspended_update"
   "features/audio/audio_api_tests"
   "features/1457_destructible_cut"
   "features/1544_enemy_set_invincible"
