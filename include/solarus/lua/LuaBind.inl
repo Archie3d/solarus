@@ -513,6 +513,14 @@ struct CheckStack {
           // Allow number to string conversion like lua_tostring does.
           return to_type<T>(L, index);
       }
+      if (LuaTypeId<T>::value == LUA_TNUMBER && lua_type(L, index) == LUA_TSTRING &&
+          lua_isnumber(L, index)) {
+          // Allow numeric string to number conversion, like lua_tonumber()
+          // and the pre-LuaBind luaL_checknumber()/checkinteger() helpers
+          // used to do. Quest scripts relied on this coercion (e.g. values
+          // captured from string patterns), so keep it working.
+          return to_type<T>(L, index);
+      }
       const char * name = lua_typename(L, LuaTypeId<T>::value);
       type_error(context, L, index, name);
     }
