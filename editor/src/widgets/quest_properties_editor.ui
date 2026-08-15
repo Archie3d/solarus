@@ -998,6 +998,85 @@ Must identify your quest to avoid confusion with other quests.</string>
              </layout>
             </item>
             <item row="1" column="0">
+             <widget class="QLabel" name="label_target_fps">
+              <property name="text">
+               <string>Target FPS</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <layout class="QVBoxLayout" name="target_fps_layout">
+              <property name="spacing">
+               <number>4</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_fps">
+                <item>
+                 <widget class="QSpinBox" name="target_fps_field">
+                  <property name="minimumSize">
+                   <size>
+                    <width>90</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="minimum">
+                   <number>1</number>
+                  </property>
+                  <property name="maximum">
+                   <number>1000</number>
+                  </property>
+                  <property name="value">
+                   <number>60</number>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="unlimited_fps">
+                  <property name="text">
+                   <string>Unlimited</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="horizontalSpacer_fps">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QLabel" name="label_target_fps_desc">
+                <property name="text">
+                 <string>Ignored when update rate is synchronized with video.</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item row="2" column="0">
              <widget class="QLabel" name="normal_size_label">
               <property name="font">
                <font>
@@ -1009,7 +1088,7 @@ Must identify your quest to avoid confusion with other quests.</string>
               </property>
              </widget>
             </item>
-            <item row="1" column="1">
+            <item row="2" column="1">
              <layout class="QVBoxLayout" name="normal_quest_size_layout">
               <property name="spacing">
                <number>4</number>
@@ -1113,7 +1192,7 @@ This will be the visible space of the current map.</string>
               </item>
              </layout>
             </item>
-            <item row="2" column="0">
+            <item row="3" column="0">
              <widget class="QLabel" name="min_size_label">
               <property name="font">
                <font>
@@ -1125,7 +1204,7 @@ This will be the visible space of the current map.</string>
               </property>
              </widget>
             </item>
-            <item row="2" column="1">
+            <item row="3" column="1">
              <layout class="QVBoxLayout" name="min_quest_size_layout">
               <property name="spacing">
                <number>4</number>
@@ -1225,7 +1304,7 @@ This will be the visible space of the current map.</string>
               </item>
              </layout>
             </item>
-            <item row="3" column="0">
+            <item row="4" column="0">
              <widget class="QLabel" name="max_size_label">
               <property name="font">
                <font>
@@ -1237,7 +1316,7 @@ This will be the visible space of the current map.</string>
               </property>
              </widget>
             </item>
-            <item row="3" column="1">
+            <item row="4" column="1">
              <layout class="QVBoxLayout" name="max_quest_size_layout">
               <property name="spacing">
                <number>4</number>

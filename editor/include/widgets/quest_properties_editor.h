@@ -67,6 +67,8 @@ private slots:
   void change_subpixel_camera_requested();
   void update_dynamic_timestep_field();
   void change_dynamic_timestep_requested();
+  void update_target_fps_field();
+  void change_target_fps_requested();
   void update_initial_release_date_field();
   void change_initial_release_date_requested();
   void update_license_field();

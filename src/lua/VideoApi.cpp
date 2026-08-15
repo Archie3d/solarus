@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/core/CurrentQuest.h"
+#include "solarus/core/QuestProperties.h"
 #include "solarus/core/Size.h"
 #include "solarus/graphics/SoftwareVideoMode.h"
 #include "solarus/graphics/Video.h"
@@ -251,6 +252,14 @@ void LuaContext::video_on_draw(const SurfacePtr &screen) {
 }
 
 /**
+ * \brief Implementation of sol.video.get_target_fps().
+ * \return The target FPS set in the quest properties, or 0 for unlimited.
+ */
+static int get_target_fps() {
+  return CurrentQuest::get_properties().get_target_fps();
+}
+
+/**
  * \brief Initializes the video features provided to Lua.
  */
 void LuaContext::register_video_module() {
@@ -270,13 +279,18 @@ void LuaContext::register_video_module() {
       { "get_quest_size", LUA_TO_C_BIND(get_quest_size) },
       { "get_window_size", LUA_TO_C_BIND(get_window_size) },
       { "set_window_size", LUA_TO_C_BIND(set_window_size) },
-      { "reset_window_size", LUA_TO_C_BIND(reset_window_size) }
+      { "reset_window_size", LUA_TO_C_BIND(reset_window_size) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     functions.insert(functions.end(), {
       { "get_shader", LUA_TO_C_BIND(get_shader) },
       { "set_shader", LUA_TO_C_BIND(set_shader) },
-      { "set_geometry_mode", LUA_TO_C_BIND(Video::set_geometry_mode) }
+      { "set_geometry_mode", LUA_TO_C_BIND(Video::set_geometry_mode) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    functions.insert(functions.end(), {
+      { "get_target_fps", LUA_TO_C_BIND(get_target_fps) },
     });
   }
 

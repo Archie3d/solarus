@@ -596,4 +596,25 @@ void QuestProperties::set_subpixel_camera(bool enable) {
   emit subpixel_camera_changed(enable);
 }
 
+/**
+ * @brief Returns the target FPS of the quest.
+ * @return The target FPS, or 0 for unlimited.
+ */
+int QuestProperties::get_target_fps() const {
+  return properties.get_target_fps();
+}
+
+/**
+ * @brief Sets the target FPS of the quest.
+ * @param fps The target FPS, or 0 for unlimited.
+ */
+void QuestProperties::set_target_fps(int fps) {
+  if (properties.get_target_fps() == fps) {
+    return;
+  }
+
+  properties.set_target_fps(fps);
+  emit target_fps_changed(fps);
+}
+
 }

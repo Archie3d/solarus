@@ -48,7 +48,10 @@ class SOLARUS_API System {
     static uint32_t get_real_time_ms();
     static void sleep(uint32_t duration);
 
-    static constexpr uint64_t fixed_timestep_ns = 10000000;  /**< Timestep added to the simulated time at each update. */
+    static uint64_t fixed_timestep_ns;  /**< Timestep added to the simulated time at each update. */
+    static bool unlimited_fps;          /**< True when the quest requests uncapped frame rate. */
+
+    static void set_target_fps(int fps);
 
   private:
     using Clock = std::chrono::steady_clock;

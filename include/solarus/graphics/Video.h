@@ -136,6 +136,7 @@ namespace Video {
     SurfacePtr& get_screen_surface();
 
     uint64_t get_display_period_ns();
+    void set_vsync(bool enabled);
 }  // namespace Video
 
 template <>

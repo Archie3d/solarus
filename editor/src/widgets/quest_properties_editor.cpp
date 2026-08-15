@@ -441,6 +441,33 @@ class SetDynamicTimestepCommand : public QuestPropertiesEditorCommand {
 };
 
 /**
+ * @brief Change target FPS.
+ */
+class SetTargetFpsCommand : public QuestPropertiesEditorCommand {
+
+  public:
+
+  SetTargetFpsCommand(QuestPropertiesEditor& editor, int fps) :
+      QuestPropertiesEditorCommand(
+          editor, QuestPropertiesEditor::tr("Set target FPS")),
+      fps_before(get_model().get_target_fps()),
+      fps_after(fps) {
+  }
+
+  virtual void undo() override {
+    get_model().set_target_fps(fps_before);
+  }
+
+  virtual void redo() override {
+    get_model().set_target_fps(fps_after);
+  }
+
+  private:
+  int fps_before;
+  int fps_after;
+};
+
+/**
  * @brief Changing the initial release date.
  */
 class SetInitialReleaseDateCommand : public QuestPropertiesEditorCommand {
@@ -744,6 +771,13 @@ QuestPropertiesEditor::QuestPropertiesEditor(Quest& quest, QWidget* parent) :
   connect(ui.dynamic_timestep, SIGNAL(clicked(bool)),
           this, SLOT(change_dynamic_timestep_requested()));
 
+  connect(&model, &QuestProperties::target_fps_changed,
+          this, &QuestPropertiesEditor::update_target_fps_field);
+  connect(ui.target_fps_field, &QSpinBox::editingFinished,
+          this, &QuestPropertiesEditor::change_target_fps_requested);
+  connect(ui.unlimited_fps, &QCheckBox::clicked,
+          this, &QuestPropertiesEditor::change_target_fps_requested);
+
   connect(&model, &QuestProperties::initial_release_date_changed,
           this, &QuestPropertiesEditor::update_initial_release_date_field);
   connect(ui.initial_release_status_progress_radio, &QRadioButton::clicked,
@@ -816,6 +850,7 @@ void QuestPropertiesEditor::update() {
   update_max_size_field();
   update_subpixel_camera_field();
   update_dynamic_timestep_field();
+  update_target_fps_field();
   update_initial_release_date_field();
   update_license_field();
   update_language_field();
@@ -1131,6 +1166,27 @@ void QuestPropertiesEditor::update_dynamic_timestep_field() {
 void QuestPropertiesEditor::change_dynamic_timestep_requested() {
   auto enabled = ui.dynamic_timestep->isChecked();
   try_command(new SetDynamicTimestepCommand(*this, enabled));
+}
+
+/**
+ * @brief Updates the target FPS field.
+ */
+void QuestPropertiesEditor::update_target_fps_field() {
+  const int fps = model.get_target_fps();
+  const bool unlimited = (fps == 0);
+  ui.unlimited_fps->setChecked(unlimited);
+  ui.target_fps_field->setEnabled(!unlimited);
+  if (!unlimited) {
+    ui.target_fps_field->setValue(fps);
+  }
+}
+
+/**
+ * @brief Slot called when the user changes the target FPS or the unlimited checkbox.
+ */
+void QuestPropertiesEditor::change_target_fps_requested() {
+  const int fps = ui.unlimited_fps->isChecked() ? 0 : ui.target_fps_field->value();
+  try_command(new SetTargetFpsCommand(*this, fps));
 }
 
 /**

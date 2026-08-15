@@ -79,6 +79,8 @@ public:
   void set_dynamic_timestep(bool enable);
   bool is_subpixel_camera() const;
   void set_subpixel_camera(bool enable);
+  int get_target_fps() const;
+  void set_target_fps(int fps);
 
 signals:
 
@@ -101,6 +103,7 @@ signals:
   void languages_changed(const QStringList& languages);
   void dynamic_timestep_changed(bool enable);
   void subpixel_camera_changed(bool enable);
+  void target_fps_changed(int fps);
 
 private slots:
 

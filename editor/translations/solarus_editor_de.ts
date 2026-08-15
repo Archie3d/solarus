@@ -5633,6 +5633,26 @@ Titel des Fensters. Sie sollten hier wahrscheinlich den Titel Ihres Spiels einf�
         <translation>Dynamischen Zeitschritt einstellen</translation>
     </message>
     <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Target FPS</source>
+        <translation>Ziel-FPS</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Unlimited</source>
+        <translation>Unbegrenzt</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Ignored when update rate is synchronized with video.</source>
+        <translation>Wird ignoriert, wenn die Aktualisierungsrate mit dem Video synchronisiert wird.</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="0"/>
+        <source>Set target FPS</source>
+        <translation>Ziel-FPS einstellen</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
         <source>Change initial release date</source>
         <translation>Datum der Erstveröffentlichung ändern</translation>

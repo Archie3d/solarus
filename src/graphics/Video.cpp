@@ -1047,6 +1047,12 @@ uint64_t get_display_period_ns() {
   return 1000000000 / mode.refresh_rate;
 }
 
+void set_vsync(bool enabled) {
+  if (context.renderer) {
+    context.renderer->set_vsync(enabled);
+  }
+}
+
 }  // namespace Video
 
 }  // namespace Solarus

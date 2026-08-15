@@ -231,3 +231,12 @@ Restores the size of the window to a default value that depends on the current v
 !!! warning "Deprecated"
 
     This method is deprecated since Solarus 1.6. Indeed, [shaders](./shaders.md) are the new recommended way to implement video filters. Use [`sol.video.set_window_size()`](#solvideoset_window_sizewidth-height) instead.
+
+### `sol.video.get_target_fps()`
+
+Returns the target frame rate set in the [quest properties](../files-specs/properties-file.md).
+
+This value is read-only at runtime and reflects what was defined in `quest.dat`. It only applies to the fixed timestep loop (i.e. when `dynamic_timestep` is `false`).
+
+Return value (number)
+: The target number of frames per second, or `0` if the frame rate is unlimited.

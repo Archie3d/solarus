@@ -4336,6 +4336,26 @@ Título da janela. Você provavelmente deve colocar o título do seu jogo aqui.
         <translation>Alterar sincronização da taxa de atualização</translation>
     </message>
     <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Target FPS</source>
+        <translation>FPS alvo</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Unlimited</source>
+        <translation>Ilimitado</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <source>Ignored when update rate is synchronized with video.</source>
+        <translation>Ignorado quando a taxa de atualização está sincronizada com o vídeo.</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="0"/>
+        <source>Set target FPS</source>
+        <translation>Alterar FPS alvo</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
         <source>Change initial release date</source>
         <translation>Alterar data de lançamento inicial</translation>

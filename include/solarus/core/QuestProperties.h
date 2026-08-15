@@ -140,6 +140,9 @@ class SOLARUS_API QuestProperties : public LuaData {
     bool is_subpixel_camera() const;
     void set_subpixel_camera(bool subpixel);
 
+    int get_target_fps() const;
+    void set_target_fps(int fps);
+
   private:
 
     std::string solarus_version;         /**< Version of Solarus the quest is
@@ -173,6 +176,7 @@ class SOLARUS_API QuestProperties : public LuaData {
 
     bool use_dynamic_timestep = false;   /**< Quest requests engine in dynamic timestep */
     bool use_subpixel_camera = false;    /**< Quest requests engine to do subpixel camera movement */
+    int target_fps = 60;                 /**< Target FPS for fixed timestep mode; 0 means unlimited. */
 };
 
 template <>
