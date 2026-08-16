@@ -87,6 +87,10 @@ const std::string& get_base_write_dir() {
  *
  * This should only be called once, and calculates the platform dependent
  * write directory.
+ *
+ * \param path Dynamic override of the base write directory (absolute path),
+ * or an empty string to fall back to the static override
+ * (SOLARUS_BASE_WRITE_DIR) or the platform default.
  */
 void set_base_write_dir(const std::string& path) {
 
@@ -95,7 +99,7 @@ void set_base_write_dir(const std::string& path) {
   SOLARUS_REQUIRE(base_write_dir_.empty(),
       "The Solarus write directory is already set");
 
-  // Static Override:
+  // Dynamic Override:
   if (!path.empty()) {
     base_write_dir_ = path;
   } else {
@@ -157,9 +161,12 @@ void set_base_write_dir(const std::string& path) {
  * \param program_name Program name passed as first command-line argument.
  * Necessary for the quest file management system.
  * \param quest_path Path of the quest to open, in UTF-8 encoding.
+ * \param base_write_dir Dynamic override of the base write directory
+ * (absolute path), or an empty string to use the static override
+ * (SOLARUS_BASE_WRITE_DIR) or the platform default.
  * \return \c true if the quest was found.
  */
-SOLARUS_API bool open_quest(const std::string& program_name, const std::string& quest_path) {
+SOLARUS_API bool open_quest(const std::string& program_name, const std::string& quest_path, const std::string& base_write_dir) {
 
   if (is_open()) {
     close_quest();
@@ -204,7 +211,7 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
   PHYSFS_mount((base_dir + "/" + archive_quest_path_2).c_str(), nullptr, 1);
 
   // Set the engine root write directory.
-  set_base_write_dir("");
+  set_base_write_dir(base_write_dir);
 
   if (!quest_exists()) {
     return false;

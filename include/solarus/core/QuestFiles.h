@@ -53,7 +53,8 @@ enum class DataFileLocation {
 // Initialization.
 SOLARUS_API bool open_quest(
     const std::string& program_name,
-    const std::string& quest_path
+    const std::string& quest_path,
+    const std::string& base_write_dir = ""
 );
 SOLARUS_API void close_quest();
 SOLARUS_API bool is_open();
