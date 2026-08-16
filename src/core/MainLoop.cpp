@@ -168,8 +168,9 @@ MainLoop::MainLoop(const Arguments& args):
 
   // Try to open the quest.
   const std::string& quest_path = get_quest_path(args);
+  const std::string& base_write_dir_arg = args.get_argument_value("-base-write-dir");
   Logger::info("Opening quest '" + quest_path + "'");
-  if (!QuestFiles::open_quest(args.get_program_name(), quest_path)) {
+  if (!QuestFiles::open_quest(args.get_program_name(), quest_path, base_write_dir_arg)) {
     Debug::error("No quest was found in the directory '" + quest_path + "'");
     return;
   }

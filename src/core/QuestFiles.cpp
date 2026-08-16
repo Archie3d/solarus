@@ -50,14 +50,32 @@ namespace {
 std::string quest_path_;
 
 /**
- * \brief Directory where the engine can write files,
- * relative to the user's home.
+ * \brief Absolute path to the directory where the engine can write files.
+ *
+ * This is the base path for the quest write directory.
+ *
+ * Left empty by set_base_write_dir() on the Windows/Linux platform default,
+ * until set_quest_write_dir() resolves it for the specific quest being
+ * opened -- see legacy_base_write_dir_ below.
  */
-std::string solarus_write_dir_;
+std::string base_write_dir_;
 
-/**<
+/**
+ * \brief Candidate legacy base write directory, to be checked against a
+ * specific quest's write directory by set_quest_write_dir().
+ *
+ * Only used on the Windows/Linux platform default, where the choice between
+ * the legacy directory and the modern one must be made per quest: a quest
+ * that already has a save in the legacy directory must keep using it, but a
+ * quest with no legacy save should go straight to the modern location, even
+ * if the legacy directory already has data for other quests.
+ * Empty if not applicable (static/dynamic override, macOS/iOS, Android).
+ */
+std::string legacy_base_write_dir_;
+
+/**
  * \brief Write directory of the current quest,
- * relative to solarus_write_dir.
+ * relative to base_write_dir_.
  */
 std::string quest_write_dir_;
 
@@ -67,38 +85,83 @@ std::string quest_write_dir_;
 std::vector<std::string> temporary_files_;
 
 /**
+ * \brief Returns the directory where the engine can write files.
+ *
+ * Must set the base write directory first.
+ *
+ * \returns The full path to the engine write directory.
+ */
+const std::string& get_base_write_dir() {
+
+  SOLARUS_REQUIRE(!base_write_dir_.empty(),
+      "The Solarus write directory has not been set.");
+
+  return base_write_dir_;
+}
+
+/**
  * \brief Sets the directory where the engine can write files.
  *
- * Initially, this directory is set to the preprocessor constant
- * SOLARUS_WRITE_DIR (by default ".solarus").
- * You normally don't need to change this, it should have been set correctly
- * at compilation time to a value that depends on the target system.
+ * This should only be called once, and calculates the platform dependent
+ * write directory.
  *
- * \param solarus_write_dir The directory where the engine can write files,
- * relative to the base write directory.
+ * \param path Dynamic override of the base write directory (absolute path),
+ * or an empty string to fall back to the static override
+ * (SOLARUS_BASE_WRITE_DIR) or the platform default.
  */
-void set_solarus_write_dir(const std::string& solarus_write_dir) {
+void set_base_write_dir(const std::string& path) {
 
   // This setting never changes at runtime.
   // Allowing to change it would be complex and we don't need that.
-  SOLARUS_REQUIRE(solarus_write_dir_.empty(),
+  SOLARUS_REQUIRE(base_write_dir_.empty(),
       "The Solarus write directory is already set");
 
-  solarus_write_dir_ = solarus_write_dir;
+  // Dynamic Override:
+  if (!path.empty()) {
+    base_write_dir_ = path;
+  } else {
+    // Static Override:
+#if defined(SOLARUS_BASE_WRITE_DIR)
+    base_write_dir_ = std::string(SOLARUS_BASE_WRITE_DIR);
 
-  // First check that we can write in a directory.
-  if (!PHYSFS_setWriteDir(get_base_write_dir().c_str())) {
-     Debug::die(std::string("Cannot write in user directory '")
-         + get_base_write_dir().c_str() + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+    // Platform Defaults:
+#elif defined(SOLARUS_OSX) || defined(SOLARUS_IOS)
+    base_write_dir_ = get_user_application_support_directory();
+
+    // First check that we can write in a directory.
+    if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
+      Debug::die(std::string("Cannot write in user directory '")
+          + base_write_dir_.c_str() + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+    }
+
+    // Create the directory.
+    PHYSFS_mkdir(SOLARUS_WRITE_DIR);
+
+    // Update the target directory.
+    base_write_dir_ = base_write_dir_ + "/" + SOLARUS_WRITE_DIR;
+#elif defined(__ANDROID__)
+    char *base_path = SDL_GetPrefPath("org.solarus-games", "solarus");
+    base_write_dir_ = base_path;
+    SDL_free(base_path);
+#else
+    // Whether the legacy write directory should be used depends on the
+    // specific quest being opened (does *this* quest already have a save
+    // there?), which isn't known yet at this point. Just remember the
+    // legacy candidate; set_quest_write_dir() makes the actual decision.
+    // PHYSFS_getUserDir is deprecated, but we still have to check it to make
+    // sure we don't "lose" saves that already exist.
+    legacy_base_write_dir_ = std::string(PHYSFS_getUserDir()) + SOLARUS_WRITE_DIR;
+#endif
   }
 
-  // Create the directory.
-  PHYSFS_mkdir(solarus_write_dir.c_str());
-
-  const std::string& full_write_dir = get_base_write_dir() + "/" + solarus_write_dir;
-  if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
-    Debug::die(std::string("Cannot set Solarus write directory to '")
-        + full_write_dir + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+  // Set the write directory to its final location.
+  // (Left unset here if the platform default deferred the decision to
+  // set_quest_write_dir() -- see legacy_base_write_dir_.)
+  if (!base_write_dir_.empty()) {
+    if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
+      Debug::die(std::string("Cannot set Solarus write directory to '")
+          + base_write_dir_ + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+    }
   }
 
   // The quest subdirectory may be new, create it if needed.
@@ -118,9 +181,12 @@ void set_solarus_write_dir(const std::string& solarus_write_dir) {
  * \param program_name Program name passed as first command-line argument.
  * Necessary for the quest file management system.
  * \param quest_path Path of the quest to open, in UTF-8 encoding.
+ * \param base_write_dir Dynamic override of the base write directory
+ * (absolute path), or an empty string to use the static override
+ * (SOLARUS_BASE_WRITE_DIR) or the platform default.
  * \return \c true if the quest was found.
  */
-SOLARUS_API bool open_quest(const std::string& program_name, const std::string& quest_path) {
+SOLARUS_API bool open_quest(const std::string& program_name, const std::string& quest_path, const std::string& base_write_dir) {
 
   if (is_open()) {
     close_quest();
@@ -165,7 +231,7 @@ SOLARUS_API bool open_quest(const std::string& program_name, const std::string& 
   PHYSFS_mount((base_dir + "/" + archive_quest_path_2).c_str(), nullptr, 1);
 
   // Set the engine root write directory.
-  set_solarus_write_dir(SOLARUS_WRITE_DIR);
+  set_base_write_dir(base_write_dir);
 
   if (!quest_exists()) {
     return false;
@@ -192,7 +258,8 @@ SOLARUS_API void close_quest() {
   remove_temporary_files();
 
   quest_path_ = "";
-  solarus_write_dir_ = "";
+  base_write_dir_ = "";
+  legacy_base_write_dir_ = "";
   quest_write_dir_ = "";
 
   PHYSFS_deinit();
@@ -457,15 +524,6 @@ SOLARUS_API std::vector<std::string> data_file_list_dir(
 }
 
 /**
- * \brief Returns the directory where the engine can write files.
- * \returns The directory where the engine can write files, relative to the
- * base write directory.
- */
-SOLARUS_API const std::string& get_solarus_write_dir() {
-  return solarus_write_dir_;
-}
-
-/**
  * \brief Returns the subdirectory where files specific to the quest are
  * saved, like savegames and configuration files.
  * \return The quest write directory, relative to the Solarus write directory,
@@ -497,9 +555,26 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
 
   quest_write_dir_ = quest_write_dir;
 
+  if (base_write_dir_.empty()) {
+    // The platform default deferred the legacy-vs-modern base directory
+    // choice to here (see legacy_base_write_dir_): keep using the legacy
+    // directory only if this specific quest already has a save there,
+    // regardless of whether other quests do. Otherwise, use the modern
+    // per-OS location so quests with no legacy save don't get stuck in it.
+    SOLARUS_REQUIRE(!legacy_base_write_dir_.empty(),
+        "The Solarus write directory has not been set.");
+    const std::string legacy_quest_dir = legacy_base_write_dir_ + "/" + quest_write_dir;
+    if (PHYSFS_setWriteDir(legacy_quest_dir.c_str())) {
+      base_write_dir_ = legacy_base_write_dir_;
+    }
+    else {
+      base_write_dir_ = PHYSFS_getPrefDir("org.solarus-games", "solarus");
+    }
+  }
+
   // Reset the write directory to the Solarus directory
   // so that we can create the new quest subdirectory.
-  std::string full_write_dir = get_base_write_dir() + "/" + solarus_write_dir_;
+  std::string full_write_dir = get_base_write_dir();
   if (!PHYSFS_setWriteDir(full_write_dir.c_str())) {
     Debug::die(std::string("Cannot set Solarus write directory to '")
         + full_write_dir + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
@@ -511,7 +586,7 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
     PHYSFS_mkdir(quest_write_dir.c_str());
 
     // Set the write directory to this new place.
-    full_write_dir = get_base_write_dir() + "/" + solarus_write_dir_ + "/" + quest_write_dir;
+    full_write_dir = get_base_write_dir() + "/" + quest_write_dir;
     PHYSFS_setWriteDir(full_write_dir.c_str());
 
     // Also allow the quest to read savegames, settings and data files there.
@@ -523,34 +598,7 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
  * \brief Returns the absolute path of the quest write directory.
  */
 SOLARUS_API std::string get_full_quest_write_dir() {
-  return get_base_write_dir() + "/" + get_solarus_write_dir() + "/" + get_quest_write_dir();
-}
-
-/**
- * \brief Returns the privileged base write directory, depending on the OS.
- * \return The base write directory.
- */
-SOLARUS_API std::string get_base_write_dir() {
-
-#if defined(SOLARUS_BASE_WRITE_DIR)
-  return SOLARUS_BASE_WRITE_DIR;
-#elif defined(SOLARUS_OSX) || defined(SOLARUS_IOS)
-  return get_user_application_support_directory();
-#elif defined(__ANDROID__)
-          char *base_path = SDL_GetPrefPath("org.solarus-games.solarus", "solarus");
-          std::string path(base_path);
-          SDL_free(base_path);
-          return path;
-#else
-  // Note: we should use PHYSFS_getPrefDir because PHYSFS_getUserDir is
-  // deprecated.
-  // Currently, on Linux and Windows, we write savegames to a `.solarus` dir in
-  // the user's home dir. However, PHYSFS_getPrefDir gives us a dir in
-  // `~/.local/share` (Linux) and `%APPDATA%` (Windows),
-  // This would break compatibility because solarus won't be able to find
-  // savegames made with older versions.
-  return std::string(PHYSFS_getUserDir());
-#endif
+  return get_base_write_dir() + "/" + get_quest_write_dir();
 }
 
 /**

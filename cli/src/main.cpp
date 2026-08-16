@@ -82,6 +82,8 @@ void print_help(const Arguments& args) {
     << "  -s=<code>                     execute some Lua code before the main.lua script of the quest."
     << std::endl
     << "  -force-software-rendering     force the engine to use SDL software rendering. Disabling opengl."
+    << std::endl
+    << "  -base-write-dir=<path>        overrides the base directory where the engine writes files (must be an absolute path)"
     << std::endl;
 }
 
