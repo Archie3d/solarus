@@ -53,8 +53,25 @@ std::string quest_path_;
  * \brief Absolute path to the directory where the engine can write files.
  *
  * This is the base path for the quest write directory.
+ *
+ * Left empty by set_base_write_dir() on the Windows/Linux platform default,
+ * until set_quest_write_dir() resolves it for the specific quest being
+ * opened -- see legacy_base_write_dir_ below.
  */
 std::string base_write_dir_;
+
+/**
+ * \brief Candidate legacy base write directory, to be checked against a
+ * specific quest's write directory by set_quest_write_dir().
+ *
+ * Only used on the Windows/Linux platform default, where the choice between
+ * the legacy directory and the modern one must be made per quest: a quest
+ * that already has a save in the legacy directory must keep using it, but a
+ * quest with no legacy save should go straight to the modern location, even
+ * if the legacy directory already has data for other quests.
+ * Empty if not applicable (static/dynamic override, macOS/iOS, Android).
+ */
+std::string legacy_base_write_dir_;
 
 /**
  * \brief Write directory of the current quest,
@@ -127,21 +144,24 @@ void set_base_write_dir(const std::string& path) {
     base_write_dir_ = base_path;
     SDL_free(base_path);
 #else
-    // See if the legacy write directory option has been created.
+    // Whether the legacy write directory should be used depends on the
+    // specific quest being opened (does *this* quest already have a save
+    // there?), which isn't known yet at this point. Just remember the
+    // legacy candidate; set_quest_write_dir() makes the actual decision.
     // PHYSFS_getUserDir is deprecated, but we still have to check it to make
     // sure we don't "lose" saves that already exist.
-    base_write_dir_ = std::string(PHYSFS_getUserDir()) + SOLARUS_WRITE_DIR;
-    if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
-      // The legacy directory does not exist, get (and create) the updated one.
-      base_write_dir_ = PHYSFS_getPrefDir("org.solarus-games", "solarus");
-    }
+    legacy_base_write_dir_ = std::string(PHYSFS_getUserDir()) + SOLARUS_WRITE_DIR;
 #endif
   }
 
   // Set the write directory to its final location.
-  if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
-    Debug::die(std::string("Cannot set Solarus write directory to '")
-        + base_write_dir_ + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+  // (Left unset here if the platform default deferred the decision to
+  // set_quest_write_dir() -- see legacy_base_write_dir_.)
+  if (!base_write_dir_.empty()) {
+    if (!PHYSFS_setWriteDir(base_write_dir_.c_str())) {
+      Debug::die(std::string("Cannot set Solarus write directory to '")
+          + base_write_dir_ + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+    }
   }
 
   // The quest subdirectory may be new, create it if needed.
@@ -239,6 +259,7 @@ SOLARUS_API void close_quest() {
 
   quest_path_ = "";
   base_write_dir_ = "";
+  legacy_base_write_dir_ = "";
   quest_write_dir_ = "";
 
   PHYSFS_deinit();
@@ -533,6 +554,23 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
   }
 
   quest_write_dir_ = quest_write_dir;
+
+  if (base_write_dir_.empty()) {
+    // The platform default deferred the legacy-vs-modern base directory
+    // choice to here (see legacy_base_write_dir_): keep using the legacy
+    // directory only if this specific quest already has a save there,
+    // regardless of whether other quests do. Otherwise, use the modern
+    // per-OS location so quests with no legacy save don't get stuck in it.
+    SOLARUS_REQUIRE(!legacy_base_write_dir_.empty(),
+        "The Solarus write directory has not been set.");
+    const std::string legacy_quest_dir = legacy_base_write_dir_ + "/" + quest_write_dir;
+    if (PHYSFS_setWriteDir(legacy_quest_dir.c_str())) {
+      base_write_dir_ = legacy_base_write_dir_;
+    }
+    else {
+      base_write_dir_ = PHYSFS_getPrefDir("org.solarus-games", "solarus");
+    }
+  }
 
   // Reset the write directory to the Solarus directory
   // so that we can create the new quest subdirectory.
