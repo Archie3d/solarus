@@ -74,7 +74,6 @@ class SOLARUS_API Sound: public ExportableToLua {
     void notify_device_reconnected();
 
     static bool exists(const std::string& sound_id);
-    static void play(const std::string& sound_id);
     static void play_on_map(const std::string& sound_id);
     static void play_on_game(const std::string& sound_id);
 

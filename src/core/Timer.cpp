@@ -180,11 +180,11 @@ void Timer::update() {
 
     uint32_t remaining_time = expiration_date - now;
     if (remaining_time > 6000) {
-      Sound::play("timer");
+      Sound::play_on_game("timer");
       next_sound_date += 1000;
     }
     else {
-      Sound::play("timer_hurry");
+      Sound::play_on_game("timer_hurry");
       if (remaining_time > 2000) {
         next_sound_date += 1000;
       }
