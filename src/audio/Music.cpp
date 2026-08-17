@@ -560,26 +560,11 @@ void Music::stop() {
   // Empty the source.
   ALWrapper::stop_source(source, file_name);
 
-  // Unqueue buffers.
-  ALint nb_processed = 0;
-  ALuint processed_buffers[nb_buffers];
-  ALWrapper::get_source_int(source, AL_BUFFERS_PROCESSED, &nb_processed, file_name);
-
-  if (nb_processed > 0) {
-    ALWrapper::unqueue_source_buffers(source, 1, processed_buffers, file_name);
-  }
-
-  ALint nb_queued = 0;
-  ALuint queued_buffers[nb_buffers];
-  ALWrapper::get_source_int(source, AL_BUFFERS_QUEUED, &nb_queued, file_name);
-
-  if (nb_queued > 0) {
-    ALWrapper::unqueue_source_buffers(source, 1, queued_buffers, file_name);
-    // OpenAL Soft refuses to unqueue buffers that were just queued but this is fine,
-    // they will still deleted properly in alDeleteBuffers().
-  }
-
-  // Delete the source.
+  // Delete the source. This automatically detaches all buffers still
+  // queued on it, whether or not they were fully processed, so there is
+  // no need to manually unqueue them first (alSourceUnqueueBuffers would
+  // fail with AL_INVALID_VALUE on buffers that are queued but not yet
+  // processed, e.g. when stop() is called shortly after start()).
   ALWrapper::set_source_int(source, AL_DIRECT_FILTER, AL_FILTER_NULL, file_name);
   ALWrapper::delete_sources(1, &source, file_name);
   source = AL_NONE;
