@@ -69,7 +69,11 @@ void Hero::CarryingState::stop(const State* next_state) {
 
   if (carried_object != nullptr) {
 
-    switch (next_state->get_previous_carried_object_behavior()) {
+    const CarriedObject::Behavior carried_behavior = (next_state != nullptr)
+        ? next_state->get_previous_carried_object_behavior()
+        : CarriedObject::Behavior::REMOVE;
+
+    switch (carried_behavior) {
 
     case CarriedObject::Behavior::THROW:
       throw_item();
