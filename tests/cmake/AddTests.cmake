@@ -2,6 +2,7 @@
 list(APPEND TEST_SOURCES
   src/tests/Initialization.cpp
   src/tests/QuestProperties.cpp
+  src/tests/QuestWriteDir.cpp
   src/tests/MapData.cpp
   src/tests/LanguageData.cpp
   src/tests/PathFinding.cpp

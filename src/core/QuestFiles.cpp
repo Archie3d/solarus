@@ -74,15 +74,106 @@ std::string base_write_dir_;
 std::string legacy_base_write_dir_;
 
 /**
- * \brief Write directory of the current quest,
- * relative to base_write_dir_.
+ * \brief Write directory of the current quest, as declared by the
+ * "write_dir" property of quest.dat.
+ *
+ * This is the value returned by get_quest_write_dir(): it never includes
+ * the author-namespacing performed by set_quest_write_dir() below, so that
+ * quests reading it back (including from Lua) keep seeing exactly what
+ * they declared.
  */
 std::string quest_write_dir_;
+
+/**
+ * \brief Subdirectory of base_write_dir_ actually used by PHYSFS to read
+ * and write savegames and settings of the current quest.
+ *
+ * Equal to quest_write_dir_, unless the quest has a non-empty "author"
+ * property and no legacy save already exists in the plain
+ * "<base_write_dir_>/<quest_write_dir_>" location, in which case it is
+ * "<sanitized author>/<quest_write_dir_>" instead. See
+ * set_quest_write_dir() for details.
+ */
+std::string resolved_quest_write_dir_;
 
 /**
  * \brief Name of all temporary files created.
  */
 std::vector<std::string> temporary_files_;
+
+/**
+ * \brief Turns arbitrary text from quest.dat (typically the "author"
+ * property) into a string safe to use as a single path component.
+ *
+ * Strips path separators, characters invalid in Windows paths, and
+ * control characters, trims leading/trailing spaces and dots, and caps
+ * the length. This is a defense in depth measure: quest.dat is free-form
+ * text that could otherwise be used to escape the write directory (e.g.
+ * an author of "..").
+ *
+ * \param text Arbitrary text coming from quest.dat.
+ * \return The sanitized text, or an empty string if nothing usable
+ * remains.
+ */
+std::string sanitize_path_component(const std::string& text) {
+
+  std::string result;
+  result.reserve(text.size());
+  for (char c : text) {
+    // Reject path separators and characters invalid in Windows paths
+    // (also awkward or invalid on other platforms).
+    if (c == '/' || c == '\\' ||
+        c == ':' || c == '*' || c == '?' || c == '"' ||
+        c == '<' || c == '>' || c == '|') {
+      continue;
+    }
+    // Reject control characters.
+    if (static_cast<unsigned char>(c) < 0x20) {
+      continue;
+    }
+    result += c;
+  }
+
+  // Trim leading/trailing spaces and dots
+  // (a name of only dots could otherwise resolve to "." or "..").
+  const auto is_trimmable = [](char c) {
+    return c == ' ' || c == '\t' || c == '.';
+  };
+  size_t begin = 0;
+  while (begin < result.size() && is_trimmable(result[begin])) {
+    ++begin;
+  }
+  size_t end = result.size();
+  while (end > begin && is_trimmable(result[end - 1])) {
+    --end;
+  }
+  result = result.substr(begin, end - begin);
+
+  // Cap the length to something reasonable for a directory name.
+  constexpr size_t max_length = 64;
+  if (result.size() > max_length) {
+    result.resize(max_length);
+  }
+
+  return result;
+}
+
+/**
+ * \brief Returns whether an absolute directory already exists on disk.
+ *
+ * Used before that directory has been mounted or set as the PHYSFS write
+ * directory, so PHYSFS_exists() (which only looks at the current search
+ * path) cannot be used. Instead, this relies on the fact that
+ * PHYSFS_setWriteDir() only succeeds if the directory already exists.
+ * This mirrors the technique already used below to detect the legacy
+ * base write directory.
+ *
+ * \param absolute_dir_path Absolute path of the directory to check.
+ * \return \c true if the directory exists.
+ */
+bool absolute_dir_exists(const std::string& absolute_dir_path) {
+  return PHYSFS_setWriteDir(absolute_dir_path.c_str()) != 0;
+}
 
 /**
  * \brief Returns the directory where the engine can write files.
@@ -261,6 +352,7 @@ SOLARUS_API void close_quest() {
   base_write_dir_ = "";
   legacy_base_write_dir_ = "";
   quest_write_dir_ = "";
+  resolved_quest_write_dir_ = "";
 
   PHYSFS_deinit();
 }
@@ -572,6 +664,32 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
     }
   }
 
+  // Determine the subdirectory of the base write directory that will
+  // actually hold this quest's savegames and settings.
+  //
+  // Two different quests can end up with the same "write_dir" by mistake
+  // (typically when a quest is built by copying another quest's project
+  // without changing that property), which would make them silently share
+  // -- and corrupt -- each other's savegames. To reduce that risk, the
+  // quest subdirectory is namespaced by a sanitized version of the
+  // quest's "author" property when one is set.
+  //
+  // For backward compatibility, if the plain (non-namespaced) directory
+  // already exists for this specific write_dir, it is kept as is: this
+  // quest is assumed to already have its data there from an earlier
+  // version of the engine, or from a previous run without an author set.
+  resolved_quest_write_dir_ = quest_write_dir;
+  if (!quest_write_dir.empty()) {
+    const std::string& author = CurrentQuest::get_properties().get_author();
+    const std::string sanitized_author = sanitize_path_component(author);
+    if (!sanitized_author.empty()) {
+      const std::string plain_quest_dir = get_base_write_dir() + "/" + quest_write_dir;
+      if (!absolute_dir_exists(plain_quest_dir)) {
+        resolved_quest_write_dir_ = sanitized_author + "/" + quest_write_dir;
+      }
+    }
+  }
+
   // Reset the write directory to the Solarus directory
   // so that we can create the new quest subdirectory.
   std::string full_write_dir = get_base_write_dir();
@@ -580,13 +698,15 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
         + full_write_dir + "': " + PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
   }
 
-  if (!quest_write_dir.empty()) {
+  if (!resolved_quest_write_dir_.empty()) {
     // Create the quest subdirectory (if not existing)
-    // in the Solarus write directory.
-    PHYSFS_mkdir(quest_write_dir.c_str());
+    // in the Solarus write directory. PHYSFS_mkdir() also creates the
+    // intermediate author subdirectory when resolved_quest_write_dir_ is
+    // namespaced.
+    PHYSFS_mkdir(resolved_quest_write_dir_.c_str());
 
     // Set the write directory to this new place.
-    full_write_dir = get_base_write_dir() + "/" + quest_write_dir;
+    full_write_dir = get_base_write_dir() + "/" + resolved_quest_write_dir_;
     PHYSFS_setWriteDir(full_write_dir.c_str());
 
     // Also allow the quest to read savegames, settings and data files there.
@@ -598,7 +718,7 @@ SOLARUS_API void set_quest_write_dir(const std::string& quest_write_dir) {
  * \brief Returns the absolute path of the quest write directory.
  */
 SOLARUS_API std::string get_full_quest_write_dir() {
-  return get_base_write_dir() + "/" + get_quest_write_dir();
+  return get_base_write_dir() + "/" + resolved_quest_write_dir_;
 }
 
 /**
