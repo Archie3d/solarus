@@ -560,6 +560,63 @@ bool EntityData::is_user_property_key_valid(const std::string& key) {
 }
 
 /**
+ * \brief Reads a user property from the Lua table at the specified index.
+ *
+ * The table must have a \c key field, a \c value field, and an optional
+ * \c type field (\c "string" or \c "boolean", \c "string" being the
+ * default). The type of the \c value field must match this type.
+ *
+ * \param l A Lua state.
+ * \param index Index of the table in the Lua stack.
+ * \return The key and value of the property.
+ */
+EntityData::UserProperty EntityData::check_user_property(lua_State* l, int index) {
+
+  LuaTools::check_type(l, index, LUA_TTABLE);
+  const std::string& key = LuaTools::check_string_field(l, index, "key");
+  const std::string& type = LuaTools::opt_string_field(l, index, "type", "string");
+
+  if (type == "string") {
+    const std::string& value = LuaTools::check_string_field(l, index, "value");
+    return std::make_pair(key, UserPropertyValue(value));
+  }
+
+  if (type == "boolean") {
+    bool value = LuaTools::check_boolean_field(l, index, "value");
+    return std::make_pair(key, UserPropertyValue(value));
+  }
+
+  LuaTools::error(l, "Invalid property type: '" + type + "'");
+  return std::make_pair(key, UserPropertyValue());  // Unreachable.
+}
+
+/**
+ * \brief Exports a user property to a stream.
+ * \param out Output stream to write.
+ * \param user_property The key and value of the property to export.
+ */
+void EntityData::export_user_property(std::ostream& out, const UserProperty& user_property) {
+
+  const std::string& key = user_property.first;
+  const UserPropertyValue& value = user_property.second;
+
+  out << "    {\n";
+  out << "      key = \"" << escape_string(key) << "\",\n";
+  switch (value.get_type()) {
+
+    case UserPropertyValue::Type::STRING:
+      out << "      value = \"" << escape_string(value.get_string()) << "\",\n";
+      break;
+
+    case UserPropertyValue::Type::BOOLEAN:
+      out << "      value = " << (value.get_boolean() ? "true" : "false") << ",\n";
+      out << "      type = \"boolean\",\n";
+      break;
+  }
+  out << "    },\n";
+}
+
+/**
  * \brief Returns the user-defined properties of this entity.
  * \return The user-defined properties.
  */
@@ -968,16 +1025,15 @@ EntityData EntityData::check_entity_data(lua_State* l, int index, EntityType typ
     LuaTools::check_type(l, -1, LUA_TTABLE);
     lua_pushnil(l);
     while (lua_next(l, -2) != 0) {
-      LuaTools::check_type(l, -1, LUA_TTABLE);
-      const std::string& key = LuaTools::check_string_field(l, -1, "key");
-      const std::string& value = LuaTools::check_string_field(l, -1, "value");
+      const UserProperty& user_property = EntityData::check_user_property(l, -1);
+      const std::string& key = user_property.first;
       if (entity.has_user_property(key)) {
         LuaTools::error(l, "Duplicate property '" + key + "'");
       }
       if (!EntityData::is_user_property_key_valid(key)) {
         LuaTools::error(l, "Invalid property key: '" + key + "'");
       }
-      entity.add_user_property(std::make_pair(key, value));
+      entity.add_user_property(user_property);
       lua_pop(l, 1);
     }
   }
@@ -1133,10 +1189,7 @@ void EntityData::export_user_properties(std::ostream& out) const {
 
   out << "  properties = {\n";
   for (const UserProperty& user_property : user_properties) {
-    out << "    {\n";
-    out << "      key = \"" << escape_string(user_property.first) << "\",\n";
-    out << "      value = \"" << escape_string(user_property.second) << "\",\n";
-    out << "    },\n";
+    export_user_property(out, user_property);
   }
   out << "  },\n";
 }

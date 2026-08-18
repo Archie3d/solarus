@@ -1322,7 +1322,7 @@ bool Entity::has_user_property(const std::string& key) const {
  * \param key Key of the property to get.
  * \return The corresponding value or an empty string.
  */
-const std::string& Entity::get_user_property_value(const std::string& key) const {
+const UserPropertyValue& Entity::get_user_property_value(const std::string& key) const {
 
   for (const UserProperty& user_property : user_properties) {
     if (user_property.first == key) {
@@ -1330,8 +1330,8 @@ const std::string& Entity::get_user_property_value(const std::string& key) const
     }
   }
 
-  static const std::string empty_string;
-  return empty_string;
+  static const UserPropertyValue empty_value;
+  return empty_value;
 }
 
 /**
@@ -1342,7 +1342,7 @@ const std::string& Entity::get_user_property_value(const std::string& key) const
  * \param key Key of the property to set.
  * \param value The value to set.
  */
-void Entity::set_user_property_value(const std::string& key, const std::string& value) {
+void Entity::set_user_property_value(const std::string& key, const UserPropertyValue& value) {
 
   for (UserProperty& user_property : user_properties) {
     if (user_property.first == key) {

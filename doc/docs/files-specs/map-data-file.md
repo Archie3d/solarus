@@ -143,8 +143,11 @@ The following properties exist for all types of entities (with some exceptions f
 `key` (string)
 : The name of the property. It must be a valid identifier (only alphanumeric ASCII characters or `'_'`).
 
-`value` (string)
-: Value of the property.
+`value` (string or boolean)
+: Value of the property. Its Lua type must match `type` below.
+
+`type` (string, optional)
+: Type of the property: `"string"` or `"boolean"`. The default value is `"string"`.
 
 `name,` `x,` `y,` `layer,` `enabled_at_start` and `properties`are common to all types of entities, except `name` and `enabled_at_start` that do not exist for [tiles](./map-data-file.md#tile). This is because tiles don't exist individually at runtime for performance reasons.
 
@@ -160,6 +163,7 @@ sensor {
   properties = {
     { key = "sound",  value = "fanfare" },
     { key = "image", value = "smiley.png" },
+    { key = "active", value = true, type = "boolean" },
   }
 }
 ```

@@ -727,7 +727,7 @@ User-defined properties are arbitrary key-value pairs that you can set to any en
 `key` (string)
 : Name of the property to get.
 
-Return value (string or `nil`)
+Return value (string or boolean or `nil`)
 : The corresponding value, or `nil` if there is no such property.
 
 ### `entity:set_property(key, value)`
@@ -741,7 +741,7 @@ User-defined properties are arbitrary key-value pairs that you can set to any en
 `key` (string)
 : Name of the property to set. It must be a valid identifier (only alphanumeric ASCII characters or `'_'`).
 
-`value` (string or `nil`)
+`value` (string or boolean or `nil`)
 : The value to set, or `nil` to remove the property.
 
 ### `entity:get_properties()`
@@ -754,7 +754,7 @@ Return value (table)
 `key` (string)
 : Name of the property.
 
-`value` (string)
+`value` (string or boolean)
 : Value of the property.
 
 ### `entity:set_properties(properties)`
@@ -769,7 +769,7 @@ Existing properties if any are removed.
 `key` (string)
 : Name of the property. It must be a valid identifier (only alphanumeric ASCII characters or `'_'`).
 
-`value` (string)
+`value` (string or boolean)
 : Value of the property.
 
 ## Events of all entity types

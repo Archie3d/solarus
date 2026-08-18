@@ -35,6 +35,7 @@
 #include "solarus/entities/Door.h"
 #include "solarus/entities/Enemy.h"
 #include "solarus/entities/Entities.h"
+#include "solarus/entities/EntityData.h"
 #include "solarus/entities/EntityTypeInfo.h"
 #include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/Hero.h"
@@ -1085,16 +1086,65 @@ LuaBind::OnStack LuaContext::entity_api_get_state(lua_State* l, Entity& entity) 
 }
 
 /**
+ * \brief Pushes a user property value onto the Lua stack.
+ * \param l The Lua state.
+ * \param value The value to push.
+ */
+static void push_user_property_value(lua_State* l, const UserPropertyValue& value) {
+
+  switch (value.get_type()) {
+
+    case UserPropertyValue::Type::STRING:
+      LuaContext::push_string(l, value.get_string());
+      break;
+
+    case UserPropertyValue::Type::BOOLEAN:
+      lua_pushboolean(l, value.get_boolean());
+      break;
+  }
+}
+
+/**
+ * \brief Reads a user property value from the Lua stack.
+ *
+ * Accepts a string or a boolean.
+ *
+ * \param l The Lua state.
+ * \param index Index of the value in the Lua stack.
+ * \return The corresponding value.
+ */
+static UserPropertyValue check_user_property_value(lua_State* l, int index) {
+
+  switch (lua_type(l, index)) {
+
+    case LUA_TSTRING:
+      return UserPropertyValue(LuaTools::check_string(l, index));
+
+    case LUA_TBOOLEAN:
+      return UserPropertyValue(lua_toboolean(l, index) != 0);
+
+    default:
+      LuaTools::type_error(l, index, "string or boolean");
+      return UserPropertyValue();  // Unreachable.
+  }
+}
+
+/**
  * \brief Implementation of entity:get_property().
+ * \param l The Lua state.
  * \param entity The entity to query.
  * \param key Key of the property to get.
- * \return The value of this property, or nil if it is not set.
+ * \return The value of this property (a string or a boolean), or nil if it is not set.
  */
-static std::optional<std::string> get_property(Entity& entity, const std::string& key) {
+static LuaBind::OnStack get_property(lua_State* l, Entity& entity, const std::string& key) {
+
   if (!entity.has_user_property(key)) {
-    return std::nullopt;
+    lua_pushnil(l);
+    return { 1 };
   }
-  return entity.get_user_property_value(key);
+
+  push_user_property_value(l, entity.get_user_property_value(key));
+  return { 1 };
 }
 
 /**
@@ -1107,22 +1157,22 @@ static void set_property(lua_State* l, Entity& entity, const std::string& key) {
 
   if (lua_isnil(l, 3)) {
     entity.remove_user_property(key);
+    return;
   }
-  else {
-    const std::string& value = LuaTools::check_string(l, 3);
 
-    if (!EntityData::is_user_property_key_valid(key)) {
-      LuaTools::arg_error(l, 2, "Invalid property key: '" + key + "'");
-    }
-    entity.set_user_property_value(key, value);
+  if (!EntityData::is_user_property_key_valid(key)) {
+    LuaTools::arg_error(l, 2, "Invalid property key: '" + key + "'");
   }
+
+  const UserPropertyValue& value = check_user_property_value(l, 3);
+  entity.set_user_property_value(key, value);
 }
 
 /**
  * \brief Implementation of entity:get_properties().
  * \param l The Lua state.
  * \param entity The entity to query.
- * \return An array of { key, value } tables.
+ * \return An array of { key, value, type } tables.
  */
 static LuaBind::OnStack get_properties(lua_State* l, Entity& entity) {
 
@@ -1133,7 +1183,7 @@ static LuaBind::OnStack get_properties(lua_State* l, Entity& entity) {
     lua_createtable(l, 0, 2);
     LuaContext::push_string(l, property.first);
     lua_setfield(l, -2, "key");
-    LuaContext::push_string(l, property.second);
+    push_user_property_value(l, property.second);
     lua_setfield(l, -2, "value");
     lua_rawseti(l, -2, i);
     ++i;
@@ -1156,7 +1206,9 @@ static LuaBind::OnStack set_properties(lua_State* l, Entity& entity) {
   while (lua_next(l, 2) != 0) {
     LuaTools::check_type(l, -1, LUA_TTABLE);
     const std::string& key = LuaTools::check_string_field(l, -1, "key");
-    const std::string& value = LuaTools::check_string_field(l, -1, "value");
+    lua_getfield(l, -1, "value");
+    const UserPropertyValue& value = check_user_property_value(l, -1);
+    lua_pop(l, 1);
     if (entity.has_user_property(key)) {
       LuaTools::error(l, "Duplicate property '" + key + "'");
     }

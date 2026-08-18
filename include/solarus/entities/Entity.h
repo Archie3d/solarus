@@ -26,6 +26,7 @@
 #include "solarus/entities/CollisionMode.h"
 #include "solarus/entities/EnemyAttack.h"
 #include "solarus/entities/EnemyReaction.h"
+#include "solarus/entities/UserPropertyValue.h"
 #include "solarus/graphics/SpritePtr.h"
 #include "solarus/graphics/SurfacePtr.h"
 #include "solarus/lua/ExportableToLua.h"
@@ -94,7 +95,7 @@ class SOLARUS_API Entity: public ExportableToLua {
     // static information
     static constexpr const char type_name[] = "entity";
 
-    using UserProperty = std::pair<std::string, std::string>;
+    using UserProperty = std::pair<std::string, UserPropertyValue>;
 
     struct NamedSprite {
       std::string name;
@@ -217,8 +218,8 @@ class SOLARUS_API Entity: public ExportableToLua {
     const std::vector<UserProperty>& get_user_properties() const;
     void set_user_properties(const std::vector<UserProperty>& user_properties);
     bool has_user_property(const std::string& key) const;
-    const std::string& get_user_property_value(const std::string& key) const;
-    void set_user_property_value(const std::string& key, const std::string& value);
+    const UserPropertyValue& get_user_property_value(const std::string& key) const;
+    void set_user_property_value(const std::string& key, const UserPropertyValue& value);
     void remove_user_property(const std::string& key);
 
     // Sprites.
