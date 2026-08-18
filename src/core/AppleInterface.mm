@@ -60,4 +60,31 @@ std::string get_user_application_support_directory()
   }
 }
 
+#if defined(SOLARUS_OSX)
+
+/**
+ * @brief Brings this process to the foreground.
+ *
+ * A plain (non app-bundle) executable launched by another process, like
+ * the Solarus quest runner started by the Launcher or the Editor, does not
+ * become the active application by itself on macOS: its window is created
+ * but stays behind the window of the application that launched it.
+ * Explicitly setting a regular activation policy and activating the
+ * application fixes this.
+ */
+void activate_application() {
+
+  @autoreleasepool {
+    [NSApplication sharedApplication];
+
+    if ([NSApp activationPolicy] != NSApplicationActivationPolicyRegular) {
+      [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    }
+
+    [NSApp activateIgnoringOtherApps:YES];
+  }
+}
+
+#endif
+
 #endif
