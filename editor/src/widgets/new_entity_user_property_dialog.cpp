@@ -20,39 +20,74 @@
 
 namespace SolarusEditor {
 
+namespace {
+
+constexpr int TYPE_INDEX_STRING = 0;
+constexpr int TYPE_INDEX_BOOLEAN = 1;
+
+}
+
 /**
  * @brief Creates a new entity user property dialog.
  * @param key Initial key of the new property.
- * @param value Initial value of the new property.
+ * @param value Initial value of the new property (a string or a bool).
  * @param parent Parent object or nullptr.
  */
 NewEntityUserPropertyDialog::NewEntityUserPropertyDialog (
-  const QString& key, const QString &value, QWidget *parent) :
+  const QString& key, const QVariant& value, QWidget *parent) :
   QDialog(parent) {
 
   ui.setupUi(this);
-  set_property(QPair<QString, QString>(key, value));
+
+  connect(ui.property_type_field, qOverload<int>(&QComboBox::currentIndexChanged),
+          this, &NewEntityUserPropertyDialog::type_changed);
+
+  set_property(QPair<QString, QVariant>(key, value));
+
+  adjustSize();
 }
 
 /**
- * @brief Returns the property key entered by the user.
+ * @brief Returns the property key and value entered by the user.
  * @return The property.
  */
-QPair<QString, QString> NewEntityUserPropertyDialog::get_property() const {
+QPair<QString, QVariant> NewEntityUserPropertyDialog::get_property() const {
 
-  return QPair<QString, QString>(
-    ui.property_key_field->text(), ui.property_value_field->text());
+  QVariant value;
+  if (ui.property_type_field->currentIndex() == TYPE_INDEX_BOOLEAN) {
+    value = ui.property_value_check_box->isChecked();
+  } else {
+    value = ui.property_value_field->text();
+  }
+
+  return QPair<QString, QVariant>(ui.property_key_field->text(), value);
 }
 
 /**
- * @brief Sets the property displayed in the text edit.
+ * @brief Sets the property displayed in the dialog.
  * @param property The property to set.
  */
 void NewEntityUserPropertyDialog::set_property(
-    const QPair<QString, QString> &property) {
+    const QPair<QString, QVariant>& property) {
 
   ui.property_key_field->setText(property.first);
-  ui.property_value_field->setText(property.second);
+
+  const bool is_boolean = property.second.typeId() == QMetaType::Bool;
+  ui.property_type_field->setCurrentIndex(
+        is_boolean ? TYPE_INDEX_BOOLEAN : TYPE_INDEX_STRING);
+  ui.property_value_check_box->setChecked(is_boolean && property.second.toBool());
+  ui.property_value_field->setText(is_boolean ? "" : property.second.toString());
+  type_changed(ui.property_type_field->currentIndex());
+}
+
+/**
+ * @brief Slot called when the user changes the type of the new property.
+ * @param type_index Index of the newly selected type in the combo box.
+ */
+void NewEntityUserPropertyDialog::type_changed(int type_index) {
+
+  ui.property_value_stack->setCurrentIndex(
+        type_index == TYPE_INDEX_BOOLEAN ? 1 : 0);
 }
 
 /**

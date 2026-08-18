@@ -136,9 +136,9 @@ public:
   int create_group(const EntityIndexes& indexes);
   void set_entity_group(const EntityIndex& index, int group);
   int get_entity_user_property_count(const EntityIndex& index) const;
-  QPair<QString, QString> get_entity_user_property(const EntityIndex& index, int property_index) const;
-  void set_entity_user_property(const EntityIndex& index, int property_index, const QPair<QString, QString>& property);
-  void add_entity_user_property(const EntityIndex& index, const QPair<QString, QString>& property);
+  QPair<QString, QVariant> get_entity_user_property(const EntityIndex& index, int property_index) const;
+  void set_entity_user_property(const EntityIndex& index, int property_index, const QPair<QString, QVariant>& property);
+  void add_entity_user_property(const EntityIndex& index, const QPair<QString, QVariant>& property);
   void remove_entity_user_property(const EntityIndex& index, int property_index);
   bool has_entity_field(const EntityIndex& index, const QString& key) const;
   QVariant get_entity_field(const EntityIndex& index, const QString& key) const;
@@ -176,8 +176,8 @@ signals:
   void entity_direction_changed(const EntityIndex& index, int direction);
   void entity_locked_changed(const EntityIndex& index, bool locked);
   void entity_group_changed(const EntityIndex& index, int group);
-  void entity_user_property_changed(const EntityIndex& index, int property_index, const QPair<QString, QString>& property);
-  void entity_user_property_added(const EntityIndex& index, int property_index, const QPair<QString, QString>& property);
+  void entity_user_property_changed(const EntityIndex& index, int property_index, const QPair<QString, QVariant>& property);
+  void entity_user_property_added(const EntityIndex& index, int property_index, const QPair<QString, QVariant>& property);
   void entity_user_property_removed(const EntityIndex& index, int property_index);
   void entity_field_changed(const EntityIndex& index, const QString& key, const QVariant& value);
 

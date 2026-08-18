@@ -93,6 +93,8 @@ protected:
 
   Status widgetStatus(QWidget const* widget) const override;
   QColor const& textFieldBackgroundColor(MouseState const mouse, Status const status) const override;
+  QColor const& buttonBackgroundColor(
+      MouseState const mouse, ColorRole const role, const QWidget* w = nullptr) const override;
 
 private:
   void osThemeChanged();

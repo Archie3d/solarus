@@ -2,7 +2,9 @@
 #include "editor_style.h"
 #include "widgets/resource_selector.h"
 #include <map>
+#include <QAbstractItemView>
 #include <QApplication>
+#include <QComboBox>
 #include <QStyleHints>
 #include <QStyleOptionComboBox>
 #include <QWidget>
@@ -228,6 +230,31 @@ QColor const& EditorStyle::textFieldBackgroundColor(MouseState const mouse, Stat
   default:
     return QlementineStyle::textFieldBackgroundColor(mouse, status);
   }
+}
+
+/**
+ * @brief Allows combo boxes used as tree/table cell editors to blend into
+ * the row instead of showing the usual button background.
+ * @param mouse The state of the widget.
+ * @param role The color role of the widget.
+ * @param w The widget, if any.
+ * @return The button background color.
+ */
+QColor const& EditorStyle::buttonBackgroundColor(
+    MouseState const mouse, ColorRole const role, const QWidget* w) const {
+
+  const QWidget* parent_widget = w != nullptr ? w->parentWidget() : nullptr;
+  const bool is_item_view_cell_editor =
+      qobject_cast<const QComboBox*>(w) != nullptr &&
+      parent_widget != nullptr &&
+      qobject_cast<const QAbstractItemView*>(parent_widget->parentWidget()) != nullptr;
+
+  if (is_item_view_cell_editor) {
+    static const QColor transparent_color = Qt::transparent;
+    return transparent_color;
+  }
+
+  return QlementineStyle::buttonBackgroundColor(mouse, role, w);
 }
 
 /**
