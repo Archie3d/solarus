@@ -46,7 +46,9 @@ The recognized properties are listed below. Only `solarus_version` and `title` a
 : URL of your website.
 
 `write_dir` (string, optional)
-: Directory where Solarus will write savegames and setting files for your quest. It will be a subdirectory of `'$HOME/.solarus/'`, automatically created by the engine. Its name should identify your quest, to avoid confusion with other Solarus quests that might also be installed on the user's machine. You must define it before you can use savegames or setting files. It is like a unique identifier for your quest.
+: Directory where Solarus will write savegames and setting files for your quest. It will be a subdirectory of a per-user application data location chosen and created automatically by the engine, in a platform-specific place: for example `%APPDATA%\org.solarus-games\solarus\` on Windows, `~/Library/Application Support/Solarus/` on macOS, or an XDG data directory on Linux. Its name should identify your quest, to avoid confusion with other Solarus quests that might also be installed on the user's machine. You must define it before you can use savegames or setting files. It is like a unique identifier for your quest.
+
+    If `author` is also set, the engine additionally namespaces this directory by author (unless a plain, non-namespaced directory already exists for this `write_dir`, in which case it keeps using that one for backward compatibility). This reduces the risk of accidentally sharing savegames with another quest, but it is not a substitute for choosing a unique `write_dir`: **if you started your quest by copying another one's project (for example a base project such as `zelda-alttd`), always change `write_dir` to something that identifies your own quest.** Leaving it untouched can make your quest silently read and corrupt another quest's savegames on players who have both installed, especially if `author` was left unchanged too.
 
 `subpixel_camera` (boolean, optional)
 : `true` to enable subpixel smoothing of camera movement. The default value is `false`
