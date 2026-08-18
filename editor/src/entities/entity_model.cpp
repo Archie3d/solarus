@@ -1192,25 +1192,31 @@ int EntityModel::get_user_property_count() const {
 /**
  * @brief Converts a Solarus user property value to a QVariant.
  * @param value The value to convert.
- * @return The corresponding QVariant (a QString or a bool).
+ * @return The corresponding QVariant (a QString, a bool or a double).
  */
 QVariant EntityModel::to_qvariant(const Solarus::UserPropertyValue& value) {
 
   if (value.is_boolean()) {
     return value.get_boolean();
   }
+  if (value.is_number()) {
+    return value.get_number();
+  }
   return QString::fromStdString(value.get_string());
 }
 
 /**
  * @brief Converts a QVariant to a Solarus user property value.
- * @param value The value to convert. It must be a QString or a bool.
+ * @param value The value to convert. It must be a QString, a bool or a double.
  * @return The corresponding user property value.
  */
 Solarus::UserPropertyValue EntityModel::to_user_property_value(const QVariant& value) {
 
   if (value.typeId() == QMetaType::Bool) {
     return Solarus::UserPropertyValue(value.toBool());
+  }
+  if (value.typeId() == QMetaType::Double) {
+    return Solarus::UserPropertyValue(value.toDouble());
   }
   return Solarus::UserPropertyValue(value.toString().toStdString());
 }

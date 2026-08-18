@@ -9,6 +9,7 @@
 * Add `separator:get/set_scrolling_speed` methods (#2014).
 * Add `teletransporter:get/set_scrolling_speed` methods (#2015).
 * Add boolean type for custom entity properties (#2024).
+* Add number type for custom entity properties (#2025).
 
 ## Solarus 2.1.1 (2026-08-05)
 

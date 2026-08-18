@@ -24,13 +24,14 @@ namespace {
 
 constexpr int TYPE_INDEX_STRING = 0;
 constexpr int TYPE_INDEX_BOOLEAN = 1;
+constexpr int TYPE_INDEX_NUMBER = 2;
 
 }
 
 /**
  * @brief Creates a new entity user property dialog.
  * @param key Initial key of the new property.
- * @param value Initial value of the new property (a string or a bool).
+ * @param value Initial value of the new property (a string, a bool or a double).
  * @param parent Parent object or nullptr.
  */
 NewEntityUserPropertyDialog::NewEntityUserPropertyDialog (
@@ -56,6 +57,8 @@ QPair<QString, QVariant> NewEntityUserPropertyDialog::get_property() const {
   QVariant value;
   if (ui.property_type_field->currentIndex() == TYPE_INDEX_BOOLEAN) {
     value = ui.property_value_check_box->isChecked();
+  } else if (ui.property_type_field->currentIndex() == TYPE_INDEX_NUMBER) {
+    value = ui.property_value_number_field->text().toDouble();
   } else {
     value = ui.property_value_field->text();
   }
@@ -73,10 +76,19 @@ void NewEntityUserPropertyDialog::set_property(
   ui.property_key_field->setText(property.first);
 
   const bool is_boolean = property.second.typeId() == QMetaType::Bool;
-  ui.property_type_field->setCurrentIndex(
-        is_boolean ? TYPE_INDEX_BOOLEAN : TYPE_INDEX_STRING);
+  const bool is_number = property.second.typeId() == QMetaType::Double;
+  int type_index = TYPE_INDEX_STRING;
+  if (is_boolean) {
+    type_index = TYPE_INDEX_BOOLEAN;
+  } else if (is_number) {
+    type_index = TYPE_INDEX_NUMBER;
+  }
+  ui.property_type_field->setCurrentIndex(type_index);
   ui.property_value_check_box->setChecked(is_boolean && property.second.toBool());
-  ui.property_value_field->setText(is_boolean ? "" : property.second.toString());
+  ui.property_value_field->setText(
+        (is_boolean || is_number) ? "" : property.second.toString());
+  ui.property_value_number_field->setText(
+        is_number ? QString::number(property.second.toDouble(), 'g', 17) : "");
   type_changed(ui.property_type_field->currentIndex());
 }
 
@@ -86,8 +98,7 @@ void NewEntityUserPropertyDialog::set_property(
  */
 void NewEntityUserPropertyDialog::type_changed(int type_index) {
 
-  ui.property_value_stack->setCurrentIndex(
-        type_index == TYPE_INDEX_BOOLEAN ? 1 : 0);
+  ui.property_value_stack->setCurrentIndex(type_index);
 }
 
 /**
@@ -103,6 +114,15 @@ void NewEntityUserPropertyDialog::done(int result) {
     if (!EntityModel::is_valid_user_property_key(key)) {
       GuiTools::error_dialog("Invalid user property key");
       return;
+    }
+
+    if (ui.property_type_field->currentIndex() == TYPE_INDEX_NUMBER) {
+      bool ok = false;
+      ui.property_value_number_field->text().toDouble(&ok);
+      if (!ok) {
+        GuiTools::error_dialog(tr("Invalid number value"));
+        return;
+      }
     }
   }
 

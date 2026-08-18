@@ -68,6 +68,7 @@ constexpr int USER_PROPERTY_VALUE_COLUMN = 2;
 // Indexes in the type combo box of a user property row.
 constexpr int USER_PROPERTY_TYPE_INDEX_STRING = 0;
 constexpr int USER_PROPERTY_TYPE_INDEX_BOOLEAN = 1;
+constexpr int USER_PROPERTY_TYPE_INDEX_NUMBER = 2;
 
 // Width of the type column, just enough for its combo box
 // ("Boolean" plus the dropdown arrow).
@@ -350,12 +351,12 @@ void EditEntityDialog::user_property_double_clicked(
     QTreeWidgetItem* item, int column) {
 
   Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
-  const bool is_string_value_cell =
+  const bool is_text_value_cell =
       column == USER_PROPERTY_VALUE_COLUMN &&
       ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN) == nullptr;
-  if (is_string_value_cell) {
+  if (is_text_value_cell) {
     // Boolean properties are edited with the checkbox widget in the cell,
-    // only string properties are edited as inline text.
+    // only string and number properties are edited as inline text.
     flags |= Qt::ItemIsEditable;
   }
 
@@ -1970,6 +1971,8 @@ void EditEntityDialog::initialize_user_properties() {
 
   connect(ui.user_properties_table, &QTreeWidget::itemDoubleClicked,
           this, &EditEntityDialog::user_property_double_clicked);
+  connect(ui.user_properties_table, &QTreeWidget::itemChanged,
+          this, &EditEntityDialog::user_property_value_changed);
 
   connect(ui.user_properties_table->selectionModel(), &QItemSelectionModel::selectionChanged,
           this, &EditEntityDialog::update_user_property_buttons);
@@ -2052,13 +2055,18 @@ void EditEntityDialog::setup_user_property_type_combo_box(
   QComboBox* type_combo_box = new QComboBox();
   type_combo_box->addItem(tr("String"));
   type_combo_box->addItem(tr("Boolean"));
+  type_combo_box->addItem(tr("Number"));
   // Never let the combo box ask for more than the (fixed-width) type column:
   // its natural size hint can otherwise overflow into the value column.
   type_combo_box->setMaximumWidth(USER_PROPERTY_TYPE_COLUMN_WIDTH);
 
-  const bool is_boolean = value.typeId() == QMetaType::Bool;
-  type_combo_box->setCurrentIndex(
-        is_boolean ? USER_PROPERTY_TYPE_INDEX_BOOLEAN : USER_PROPERTY_TYPE_INDEX_STRING);
+  int type_index = USER_PROPERTY_TYPE_INDEX_STRING;
+  if (value.typeId() == QMetaType::Bool) {
+    type_index = USER_PROPERTY_TYPE_INDEX_BOOLEAN;
+  } else if (value.typeId() == QMetaType::Double) {
+    type_index = USER_PROPERTY_TYPE_INDEX_NUMBER;
+  }
+  type_combo_box->setCurrentIndex(type_index);
 
   connect(type_combo_box, qOverload<int>(&QComboBox::currentIndexChanged),
           this, [this, item](int type_index) {
@@ -2079,8 +2087,14 @@ void EditEntityDialog::setup_user_property_type_combo_box(
  */
 void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int type_index) {
 
-  QVariant value = (type_index == USER_PROPERTY_TYPE_INDEX_BOOLEAN) ?
-        QVariant(false) : QVariant(QString());
+  QVariant value;
+  if (type_index == USER_PROPERTY_TYPE_INDEX_BOOLEAN) {
+    value = false;
+  } else if (type_index == USER_PROPERTY_TYPE_INDEX_NUMBER) {
+    value = 0.0;
+  } else {
+    value = QString();
+  }
   set_user_property_value_widget(item, value);
 }
 
@@ -2088,8 +2102,8 @@ void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int typ
  * @brief Sets the value widget of a user property row according to the
  * type of the given value.
  *
- * A boolean value is shown as a checkbox, a string value is shown as
- * plain text that becomes editable when double-clicked.
+ * A boolean value is shown as a checkbox, a string or number value is
+ * shown as plain text that becomes editable when double-clicked.
  *
  * The item must already be added to the tree.
  *
@@ -2104,20 +2118,28 @@ void EditEntityDialog::set_user_property_value_widget(
     check_box->setChecked(value.toBool());
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, check_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else if (value.typeId() == QMetaType::Double) {
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, nullptr);
+    // Use enough digits to round-trip any double exactly.
+    const QString text = QString::number(value.toDouble(), 'g', 17);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, text);
+    // Remember the last known valid text, to restore it if the user later
+    // types something that is not a number.
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::UserRole, text);
   } else {
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, nullptr);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, value.toString());
   }
 
-  // The cell starts non-editable again: string values only become editable
-  // text after a new double-click.
+  // The cell starts non-editable again: string and number values only
+  // become editable text after a new double-click.
   item->setFlags(item->flags() & ~Qt::ItemIsEditable);
 }
 
 /**
  * @brief Returns the current value of a user property row.
  * @param item The row to read.
- * @return The corresponding value (a QString or a bool).
+ * @return The corresponding value (a QString, a bool or a double).
  */
 QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const {
 
@@ -2127,7 +2149,61 @@ QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const 
     return check_box->isChecked();
   }
 
-  return item->data(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole).toString();
+  const QString text = item->data(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole).toString();
+
+  const QComboBox* type_combo_box = qobject_cast<const QComboBox*>(
+        ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN));
+  if (type_combo_box != nullptr &&
+      type_combo_box->currentIndex() == USER_PROPERTY_TYPE_INDEX_NUMBER) {
+    return text.toDouble();
+  }
+
+  return text;
+}
+
+/**
+ * @brief Slot called when the text of a user property cell changes.
+ *
+ * Only used to validate number values typed inline in the table: an
+ * invalid number is rejected with an error dialog and reverted to the
+ * last known valid text.
+ *
+ * @param item The row whose cell changed.
+ * @param column The column that changed.
+ */
+void EditEntityDialog::user_property_value_changed(QTreeWidgetItem* item, int column) {
+
+  if (column != USER_PROPERTY_VALUE_COLUMN) {
+    return;
+  }
+
+  const QComboBox* type_combo_box = qobject_cast<const QComboBox*>(
+        ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN));
+  if (type_combo_box == nullptr ||
+      type_combo_box->currentIndex() != USER_PROPERTY_TYPE_INDEX_NUMBER) {
+    // Not a number cell: nothing to validate.
+    return;
+  }
+
+  const QString text = item->data(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole).toString();
+  bool ok = false;
+  text.toDouble(&ok);
+
+  // Block signals while writing back: setData() would otherwise re-trigger
+  // this very slot recursively.
+  ui.user_properties_table->blockSignals(true);
+  if (ok) {
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::UserRole, text);
+  } else {
+    const QString previous_text =
+        item->data(USER_PROPERTY_VALUE_COLUMN, Qt::UserRole).toString();
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, previous_text);
+  }
+  ui.user_properties_table->blockSignals(false);
+
+  if (!ok) {
+    GuiTools::error_dialog(tr("Invalid number value"));
+  }
 }
 
 /**

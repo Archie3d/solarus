@@ -25,8 +25,8 @@ namespace SolarusEditor {
 /**
  * @brief A dialog to create a new user property of an entity.
  *
- * This dialog lets the user choose a key, a type (string or boolean)
- * and a value whose editor depends on the chosen type.
+ * This dialog lets the user choose a key, a type (string, boolean or
+ * number) and a value whose editor depends on the chosen type.
  */
 class NewEntityUserPropertyDialog : public QDialog {
   Q_OBJECT

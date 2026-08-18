@@ -18,7 +18,10 @@
 #include "solarus/entities/EntityData.h"
 #include "solarus/entities/EntityTypeInfo.h"
 #include "solarus/lua/LuaTools.h"
+#include <iomanip>
+#include <limits>
 #include <ostream>
+#include <sstream>
 
 namespace Solarus {
 
@@ -563,8 +566,8 @@ bool EntityData::is_user_property_key_valid(const std::string& key) {
  * \brief Reads a user property from the Lua table at the specified index.
  *
  * The table must have a \c key field, a \c value field, and an optional
- * \c type field (\c "string" or \c "boolean", \c "string" being the
- * default). The type of the \c value field must match this type.
+ * \c type field (\c "string", \c "boolean" or \c "number", \c "string"
+ * being the default). The type of the \c value field must match this type.
  *
  * \param l A Lua state.
  * \param index Index of the table in the Lua stack.
@@ -583,6 +586,11 @@ EntityData::UserProperty EntityData::check_user_property(lua_State* l, int index
 
   if (type == "boolean") {
     bool value = LuaTools::check_boolean_field(l, index, "value");
+    return std::make_pair(key, UserPropertyValue(value));
+  }
+
+  if (type == "number") {
+    double value = LuaTools::check_number_field(l, index, "value");
     return std::make_pair(key, UserPropertyValue(value));
   }
 
@@ -612,6 +620,15 @@ void EntityData::export_user_property(std::ostream& out, const UserProperty& use
       out << "      value = " << (value.get_boolean() ? "true" : "false") << ",\n";
       out << "      type = \"boolean\",\n";
       break;
+
+    case UserPropertyValue::Type::NUMBER: {
+      std::ostringstream oss;
+      oss << std::setprecision(std::numeric_limits<double>::max_digits10)
+          << value.get_number();
+      out << "      value = " << oss.str() << ",\n";
+      out << "      type = \"number\",\n";
+      break;
+    }
   }
   out << "    },\n";
 }

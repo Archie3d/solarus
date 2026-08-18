@@ -45,6 +45,11 @@ sensor{
       value = false,
       type = "boolean",
     },
+    {
+      key = "number_prop",
+      value = 3.5,
+      type = "number",
+    },
   },
   width = 16,
   height = 16,

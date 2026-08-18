@@ -25,7 +25,8 @@ namespace Solarus {
 UserPropertyValue::UserPropertyValue():
     type(Type::STRING),
     string_value(),
-    boolean_value(false) {
+    boolean_value(false),
+    number_value(0.0) {
 }
 
 /**
@@ -35,7 +36,8 @@ UserPropertyValue::UserPropertyValue():
 UserPropertyValue::UserPropertyValue(const std::string& value):
     type(Type::STRING),
     string_value(value),
-    boolean_value(false) {
+    boolean_value(false),
+    number_value(0.0) {
 }
 
 /**
@@ -57,7 +59,19 @@ UserPropertyValue::UserPropertyValue(const char* value):
 UserPropertyValue::UserPropertyValue(bool value):
     type(Type::BOOLEAN),
     string_value(),
-    boolean_value(value) {
+    boolean_value(value),
+    number_value(0.0) {
+}
+
+/**
+ * \brief Creates a value of type number.
+ * \param value The value.
+ */
+UserPropertyValue::UserPropertyValue(double value):
+    type(Type::NUMBER),
+    string_value(),
+    boolean_value(false),
+    number_value(value) {
 }
 
 /**
@@ -111,6 +125,27 @@ bool UserPropertyValue::get_boolean() const {
 }
 
 /**
+ * \brief Returns whether this value is a number.
+ * \return \c true if this value is a number.
+ */
+bool UserPropertyValue::is_number() const {
+  return type == Type::NUMBER;
+}
+
+/**
+ * \brief Returns the number value.
+ *
+ * This value must be a number.
+ *
+ * \return The number value.
+ */
+double UserPropertyValue::get_number() const {
+
+  SOLARUS_REQUIRE(is_number(), "This user property value is not a number");
+  return number_value;
+}
+
+/**
  * \brief Returns whether two values are equal.
  * \param other The value to compare.
  * \return \c true if both values are equal.
@@ -126,6 +161,8 @@ bool UserPropertyValue::operator==(const UserPropertyValue& other) const {
       return string_value == other.string_value;
     case Type::BOOLEAN:
       return boolean_value == other.boolean_value;
+    case Type::NUMBER:
+      return number_value == other.number_value;
   }
 
   return false;

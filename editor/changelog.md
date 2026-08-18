@@ -4,6 +4,7 @@
 
 * Tiles can be flipped horizontaly or verticaly (#1881).
 * Custom properties can be strings or boolean values (#2024).
+* Custom properties can be number values (#2025).
 * Better lua script editor colors and style.
 
 ## Solarus Editor 2.1.1 (2026-08-05)

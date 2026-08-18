@@ -52,6 +52,7 @@ private slots:
 
   void user_property_double_clicked(QTreeWidgetItem* item, int column);
   void user_property_type_changed(QTreeWidgetItem* item, int type_index);
+  void user_property_value_changed(QTreeWidgetItem* item, int column);
 
   void update_user_property_buttons();
 

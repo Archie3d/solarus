@@ -1101,13 +1101,17 @@ static void push_user_property_value(lua_State* l, const UserPropertyValue& valu
     case UserPropertyValue::Type::BOOLEAN:
       lua_pushboolean(l, value.get_boolean());
       break;
+
+    case UserPropertyValue::Type::NUMBER:
+      lua_pushnumber(l, value.get_number());
+      break;
   }
 }
 
 /**
  * \brief Reads a user property value from the Lua stack.
  *
- * Accepts a string or a boolean.
+ * Accepts a string, a boolean or a number.
  *
  * \param l The Lua state.
  * \param index Index of the value in the Lua stack.
@@ -1123,8 +1127,11 @@ static UserPropertyValue check_user_property_value(lua_State* l, int index) {
     case LUA_TBOOLEAN:
       return UserPropertyValue(lua_toboolean(l, index) != 0);
 
+    case LUA_TNUMBER:
+      return UserPropertyValue(LuaTools::check_number(l, index));
+
     default:
-      LuaTools::type_error(l, index, "string or boolean");
+      LuaTools::type_error(l, index, "string, boolean or number");
       return UserPropertyValue();  // Unreachable.
   }
 }
@@ -1134,7 +1141,7 @@ static UserPropertyValue check_user_property_value(lua_State* l, int index) {
  * \param l The Lua state.
  * \param entity The entity to query.
  * \param key Key of the property to get.
- * \return The value of this property (a string or a boolean), or nil if it is not set.
+ * \return The value of this property (a string, a boolean or a number), or nil if it is not set.
  */
 static LuaBind::OnStack get_property(lua_State* l, Entity& entity, const std::string& key) {
 
