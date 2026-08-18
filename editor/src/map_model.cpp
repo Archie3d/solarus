@@ -1583,10 +1583,10 @@ int MapModel::get_entity_user_property_count(const EntityIndex& index) const {
  * @param property_index Index of a user-defined property of this entity.
  * @return The corresponding user-defined property or an empty property.
  */
-QPair<QString, QString> MapModel::get_entity_user_property(const EntityIndex& index, int property_index) const {
+QPair<QString, QVariant> MapModel::get_entity_user_property(const EntityIndex& index, int property_index) const {
 
   if (!entity_exists(index)) {
-    return QPair<QString, QString>();
+    return QPair<QString, QVariant>();
   }
 
   return get_entity(index).get_user_property(property_index);
@@ -1602,7 +1602,7 @@ QPair<QString, QString> MapModel::get_entity_user_property(const EntityIndex& in
  * @param property_index Index of a user-defined property of this entity.
  * @param property The new property to set.
  */
-void MapModel::set_entity_user_property(const EntityIndex& index, int property_index, const QPair<QString, QString>& property) {
+void MapModel::set_entity_user_property(const EntityIndex& index, int property_index, const QPair<QString, QVariant>& property) {
 
   if (!entity_exists(index)) {
     return;
@@ -1630,7 +1630,7 @@ void MapModel::set_entity_user_property(const EntityIndex& index, int property_i
  *
  * @param property The new property to set.
  */
-void MapModel::add_entity_user_property(const EntityIndex& index, const QPair<QString, QString>& property) {
+void MapModel::add_entity_user_property(const EntityIndex& index, const QPair<QString, QVariant>& property) {
 
   if (!entity_exists(index)) {
     return;

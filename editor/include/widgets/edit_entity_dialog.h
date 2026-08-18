@@ -51,6 +51,7 @@ private slots:
   void move_down_user_property_requested();
 
   void user_property_double_clicked(QTreeWidgetItem* item, int column);
+  void user_property_type_changed(QTreeWidgetItem* item, int type_index);
 
   void update_user_property_buttons();
 
@@ -126,6 +127,10 @@ private:
   void apply_xy();
   void initialize_user_properties();
   void apply_user_properties();
+  QTreeWidgetItem* create_user_property_item(const QString& key);
+  void setup_user_property_type_combo_box(QTreeWidgetItem* item, const QVariant& value);
+  void set_user_property_value_widget(QTreeWidgetItem* item, const QVariant& value);
+  QVariant get_user_property_value(QTreeWidgetItem* item) const;
 
   void initialize_possibly_optional_field(const QString& field_name,
                                           QLayout* label_layout,

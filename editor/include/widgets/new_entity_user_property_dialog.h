@@ -25,7 +25,8 @@ namespace SolarusEditor {
 /**
  * @brief A dialog to create a new user property of an entity.
  *
- * This dialog is similar to a standard QInputDialog but with two line edit.
+ * This dialog lets the user choose a key, a type (string or boolean)
+ * and a value whose editor depends on the chosen type.
  */
 class NewEntityUserPropertyDialog : public QDialog {
   Q_OBJECT
@@ -33,16 +34,18 @@ class NewEntityUserPropertyDialog : public QDialog {
 public:
 
   explicit NewEntityUserPropertyDialog(
-      const QString& key, const QString& value = "", QWidget* parent = nullptr);
+      const QString& key, const QVariant& value = QString(), QWidget* parent = nullptr);
 
-  QPair<QString, QString> get_property() const;
-  void set_property(const QPair<QString, QString> &property);
+  QPair<QString, QVariant> get_property() const;
+  void set_property(const QPair<QString, QVariant>& property);
 
 public slots:
 
   virtual void done(int result) override;
 
 private:
+
+  void type_changed(int type_index);
 
   Ui::NewEntityUserPropertyDialog ui;   /**< The widgets. */
 

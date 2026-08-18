@@ -20,6 +20,7 @@
 #include "solarus/core/Common.h"
 #include "solarus/core/Point.h"
 #include "solarus/entities/EntityType.h"
+#include "solarus/entities/UserPropertyValue.h"
 #include "solarus/lua/LuaData.h"
 #include <iosfwd>
 #include <map>
@@ -94,9 +95,11 @@ class SOLARUS_API EntityData : public LuaData {
     using EntityTypeDescription = std::vector<EntityFieldDescription>;
 
     /**
-     * \brief Property defined by the user as any string key-value pair.
+     * \brief Property defined by the user as a key-value pair.
+     *
+     * The value can be a string or a boolean.
      */
-    using UserProperty = std::pair<std::string, std::string>;
+    using UserProperty = std::pair<std::string, UserPropertyValue>;
 
     EntityData();
     explicit EntityData(EntityType type);
@@ -122,6 +125,8 @@ class SOLARUS_API EntityData : public LuaData {
     void set_group(int group);
 
     static bool is_user_property_key_valid(const std::string& key);
+    static UserProperty check_user_property(lua_State* l, int index);
+    static void export_user_property(std::ostream& out, const UserProperty& user_property);
     const std::vector<UserProperty>& get_user_properties() const;
     void set_user_properties(const std::vector<UserProperty>& user_properties);
     int get_user_property_count() const;

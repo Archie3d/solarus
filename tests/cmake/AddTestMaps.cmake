@@ -236,6 +236,7 @@ list(APPEND LUA_TEST_MAPS
   "features/separator/scrolling_speed"
   "features/teletransporter/scrolling_speed"
   "features/tile_flip"
+  "features/custom_property_types"
 )
 
 # Test that should succeed when there are non-fatal errors

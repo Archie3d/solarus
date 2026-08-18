@@ -1190,21 +1190,47 @@ int EntityModel::get_user_property_count() const {
 }
 
 /**
+ * @brief Converts a Solarus user property value to a QVariant.
+ * @param value The value to convert.
+ * @return The corresponding QVariant (a QString or a bool).
+ */
+QVariant EntityModel::to_qvariant(const Solarus::UserPropertyValue& value) {
+
+  if (value.is_boolean()) {
+    return value.get_boolean();
+  }
+  return QString::fromStdString(value.get_string());
+}
+
+/**
+ * @brief Converts a QVariant to a Solarus user property value.
+ * @param value The value to convert. It must be a QString or a bool.
+ * @return The corresponding user property value.
+ */
+Solarus::UserPropertyValue EntityModel::to_user_property_value(const QVariant& value) {
+
+  if (value.typeId() == QMetaType::Bool) {
+    return Solarus::UserPropertyValue(value.toBool());
+  }
+  return Solarus::UserPropertyValue(value.toString().toStdString());
+}
+
+/**
  * @brief Returns a user-defined property of this entity.
  * @param index An index between @c 0 and <tt>get_user_property_count() - 1</tt>.
  * @return The corresponding user-defined property or an empty property.
  */
-QPair<QString, QString> EntityModel::get_user_property(int index) const {
+QPair<QString, QVariant> EntityModel::get_user_property(int index) const {
 
   const Solarus::EntityData& entity = get_entity();
   if (index < 0 || index >= get_user_property_count()) {
-    return QPair<QString, QString>();
+    return QPair<QString, QVariant>();
   }
 
   const Solarus::EntityData::UserProperty& property = entity.get_user_property(index);
   return qMakePair(
       QString::fromStdString(property.first),
-      QString::fromStdString(property.second)
+      to_qvariant(property.second)
   );
 }
 
@@ -1217,7 +1243,7 @@ QPair<QString, QString> EntityModel::get_user_property(int index) const {
  * @param property The new property to set.
  * @return @c true in case of success.
  */
-bool EntityModel::set_user_property(int index, const QPair<QString, QString>& property) {
+bool EntityModel::set_user_property(int index, const QPair<QString, QVariant>& property) {
 
   Solarus::EntityData& entity = get_entity();
   if (index < 0 || index >= get_user_property_count()) {
@@ -1226,7 +1252,7 @@ bool EntityModel::set_user_property(int index, const QPair<QString, QString>& pr
 
   Solarus::EntityData::UserProperty solarus_property = std::make_pair(
       property.first.toStdString(),
-      property.second.toStdString()
+      to_user_property_value(property.second)
   );
   if (!Solarus::EntityData::is_user_property_key_valid(solarus_property.first)) {
     // Invalid key.
@@ -1247,13 +1273,13 @@ bool EntityModel::set_user_property(int index, const QPair<QString, QString>& pr
  * @param property The new property to set.
  * @return @c true in case of success.
  */
-bool EntityModel::add_user_property(const QPair<QString, QString>& property) {
+bool EntityModel::add_user_property(const QPair<QString, QVariant>& property) {
 
   Solarus::EntityData& entity = get_entity();
 
   Solarus::EntityData::UserProperty solarus_property = std::make_pair(
       property.first.toStdString(),
-      property.second.toStdString()
+      to_user_property_value(property.second)
   );
 
   if (!Solarus::EntityData::is_user_property_key_valid(solarus_property.first)) {

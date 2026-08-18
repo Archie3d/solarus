@@ -22,6 +22,9 @@
 #include "map_model.h"
 #include "quest.h"
 #include "tileset_model.h"
+#include <QCheckBox>
+#include <QComboBox>
+#include <QHeaderView>
 #include <QInputDialog>
 
 namespace SolarusEditor {
@@ -56,6 +59,26 @@ const QString treasure_name_field_name = "treasure_name";
 const QString treasure_variant_field_name = "treasure_variant";
 const QString treasure_savegame_variable_field_name = "treasure_savegame_variable";
 const QString weight_field_name = "weight";
+
+// Columns of the user properties table.
+constexpr int USER_PROPERTY_KEY_COLUMN = 0;
+constexpr int USER_PROPERTY_TYPE_COLUMN = 1;
+constexpr int USER_PROPERTY_VALUE_COLUMN = 2;
+
+// Indexes in the type combo box of a user property row.
+constexpr int USER_PROPERTY_TYPE_INDEX_STRING = 0;
+constexpr int USER_PROPERTY_TYPE_INDEX_BOOLEAN = 1;
+
+// Width of the type column, just enough for its combo box
+// ("Boolean" plus the dropdown arrow).
+constexpr int USER_PROPERTY_TYPE_COLUMN_WIDTH = 90;
+// Default width of the key column.
+constexpr int USER_PROPERTY_KEY_COLUMN_WIDTH = 110;
+// Minimum width of the value column, so it stays usable to type text in.
+constexpr int USER_PROPERTY_VALUE_COLUMN_MIN_WIDTH = 120;
+// Extra room for the tree indentation, frame and a possible vertical
+// scrollbar, so the three columns above never need a horizontal scrollbar.
+constexpr int USER_PROPERTY_TABLE_EXTRA_WIDTH = 30;
 
 }  // Anonymous namespace.
 
@@ -187,9 +210,9 @@ void EditEntityDialog::add_user_property_requested() {
 
   QTreeWidgetItem* selected = ui.user_properties_table->currentItem();
   QString selected_key =
-      selected != nullptr ? selected->data(0, 0).toString() : "";
-  QString selected_value =
-      selected != nullptr ? selected->data(1, 0).toString() : "";
+      selected != nullptr ? selected->data(USER_PROPERTY_KEY_COLUMN, 0).toString() : "";
+  QVariant selected_value =
+      selected != nullptr ? get_user_property_value(selected) : QVariant(QString());
 
   NewEntityUserPropertyDialog dialog(selected_key, selected_value, this);
 
@@ -198,7 +221,7 @@ void EditEntityDialog::add_user_property_requested() {
     return;
   }
 
-  QPair<QString, QString> property = dialog.get_property();
+  QPair<QString, QVariant> property = dialog.get_property();
 
   if (user_property_exists(property.first)) {
     GuiTools::error_dialog(
@@ -206,10 +229,10 @@ void EditEntityDialog::add_user_property_requested() {
     return;
   }
 
-  QTreeWidgetItem* item = new QTreeWidgetItem();
-  item->setData(0, Qt::DisplayRole, property.first);
-  item->setData(1, Qt::DisplayRole, property.second);
+  QTreeWidgetItem* item = create_user_property_item(property.first);
   ui.user_properties_table->addTopLevelItem(item);
+  setup_user_property_type_combo_box(item, property.second);
+  set_user_property_value_widget(item, property.second);
 
   ui.user_properties_table->setCurrentItem(item);
 }
@@ -224,7 +247,7 @@ void EditEntityDialog::change_user_property_key_requested() {
     return;
   }
 
-  QString old_key =selected->data(0, 0).toString();
+  QString old_key = selected->data(USER_PROPERTY_KEY_COLUMN, 0).toString();
   bool ok;
   QString new_key = QInputDialog::getText(
         this, tr("Change user property key"),
@@ -252,7 +275,7 @@ void EditEntityDialog::change_user_property_key_requested() {
     return;
   }
 
-  selected->setData(0, 0, new_key);
+  selected->setData(USER_PROPERTY_KEY_COLUMN, 0, new_key);
 }
 
 /**
@@ -277,8 +300,18 @@ void EditEntityDialog::move_up_user_property_requested() {
     return;
   }
 
-  QTreeWidgetItem* item = ui.user_properties_table->takeTopLevelItem(index);
+  QTreeWidgetItem* item = ui.user_properties_table->topLevelItem(index);
+  QVariant value = get_user_property_value(item);
+
+  // Item widgets do not survive being taken out of the tree: clear them
+  // first so Qt properly deletes them, and recreate them after the move.
+  ui.user_properties_table->setItemWidget(item, USER_PROPERTY_TYPE_COLUMN, nullptr);
+  ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, nullptr);
+
+  ui.user_properties_table->takeTopLevelItem(index);
   ui.user_properties_table->insertTopLevelItem(index - 1, item);
+  setup_user_property_type_combo_box(item, value);
+  set_user_property_value_widget(item, value);
 
   ui.user_properties_table->setCurrentItem(item);
 }
@@ -294,8 +327,18 @@ void EditEntityDialog::move_down_user_property_requested() {
     return;
   }
 
-  QTreeWidgetItem* item = ui.user_properties_table->takeTopLevelItem(index);
+  QTreeWidgetItem* item = ui.user_properties_table->topLevelItem(index);
+  QVariant value = get_user_property_value(item);
+
+  // Item widgets do not survive being taken out of the tree: clear them
+  // first so Qt properly deletes them, and recreate them after the move.
+  ui.user_properties_table->setItemWidget(item, USER_PROPERTY_TYPE_COLUMN, nullptr);
+  ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, nullptr);
+
+  ui.user_properties_table->takeTopLevelItem(index);
   ui.user_properties_table->insertTopLevelItem(index + 1, item);
+  setup_user_property_type_combo_box(item, value);
+  set_user_property_value_widget(item, value);
 
   ui.user_properties_table->setCurrentItem(item);
 }
@@ -307,7 +350,12 @@ void EditEntityDialog::user_property_double_clicked(
     QTreeWidgetItem* item, int column) {
 
   Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
-  if (column == 1) {
+  const bool is_string_value_cell =
+      column == USER_PROPERTY_VALUE_COLUMN &&
+      ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN) == nullptr;
+  if (is_string_value_cell) {
+    // Boolean properties are edited with the checkbox widget in the cell,
+    // only string properties are edited as inline text.
     flags |= Qt::ItemIsEditable;
   }
 
@@ -1926,13 +1974,28 @@ void EditEntityDialog::initialize_user_properties() {
   connect(ui.user_properties_table->selectionModel(), &QItemSelectionModel::selectionChanged,
           this, &EditEntityDialog::update_user_property_buttons);
 
+  // Keep the type column just wide enough for its combo box, and let the
+  // value column use the remaining space (it is the last column, which
+  // QTreeWidget stretches by default).
+  ui.user_properties_table->setColumnWidth(USER_PROPERTY_KEY_COLUMN, USER_PROPERTY_KEY_COLUMN_WIDTH);
+  ui.user_properties_table->header()->setSectionResizeMode(
+        USER_PROPERTY_TYPE_COLUMN, QHeaderView::Fixed);
+  ui.user_properties_table->setColumnWidth(USER_PROPERTY_TYPE_COLUMN, USER_PROPERTY_TYPE_COLUMN_WIDTH);
+
+  // Some entity types have few enough other fields that this dialog would
+  // otherwise shrink narrower than the three columns above, forcing a
+  // horizontal scrollbar on the table.
+  ui.user_properties_table->setMinimumWidth(
+        USER_PROPERTY_KEY_COLUMN_WIDTH + USER_PROPERTY_TYPE_COLUMN_WIDTH +
+        USER_PROPERTY_VALUE_COLUMN_MIN_WIDTH + USER_PROPERTY_TABLE_EXTRA_WIDTH);
+
   int count = entity_before.get_user_property_count();
   for (int i = 0; i < count; i++) {
-    QPair<QString, QString> property = entity_before.get_user_property(i);
-    QTreeWidgetItem* item = new QTreeWidgetItem();
-    item->setData(0, Qt::DisplayRole, property.first);
-    item->setData(1, Qt::DisplayRole, property.second);
+    QPair<QString, QVariant> property = entity_before.get_user_property(i);
+    QTreeWidgetItem* item = create_user_property_item(property.first);
     ui.user_properties_table->addTopLevelItem(item);
+    setup_user_property_type_combo_box(item, property.second);
+    set_user_property_value_widget(item, property.second);
   }
 }
 
@@ -1949,12 +2012,122 @@ void EditEntityDialog::apply_user_properties() {
   int table_count = ui.user_properties_table->topLevelItemCount();
   for (int i = 0; i < table_count; ++i) {
     QTreeWidgetItem* item = ui.user_properties_table->topLevelItem(i);
-    QPair<QString, QString> property = qMakePair(
-      item->data(0, Qt::DisplayRole).toString(),
-      item->data(1, Qt::DisplayRole).toString()
+    QPair<QString, QVariant> property = qMakePair(
+      item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString(),
+      get_user_property_value(item)
     );
     entity_after->add_user_property(property);
   }
+}
+
+/**
+ * @brief Creates a bare user property row with only its key set.
+ *
+ * The item must be added to the tree before setting up its widgets,
+ * @see setup_user_property_type_combo_box(), @see set_user_property_value_widget().
+ *
+ * @param key The key of the property.
+ * @return The new item, not added to the tree yet.
+ */
+QTreeWidgetItem* EditEntityDialog::create_user_property_item(const QString& key) {
+
+  QTreeWidgetItem* item = new QTreeWidgetItem();
+  item->setData(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole, key);
+  item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+  return item;
+}
+
+/**
+ * @brief Creates and embeds the type combo box of a user property row.
+ *
+ * The item must already be added to the tree.
+ *
+ * @param item The row to set up.
+ * @param value The current value of the property, used to select the
+ * initial type.
+ */
+void EditEntityDialog::setup_user_property_type_combo_box(
+    QTreeWidgetItem* item, const QVariant& value) {
+
+  QComboBox* type_combo_box = new QComboBox();
+  type_combo_box->addItem(tr("String"));
+  type_combo_box->addItem(tr("Boolean"));
+  // Never let the combo box ask for more than the (fixed-width) type column:
+  // its natural size hint can otherwise overflow into the value column.
+  type_combo_box->setMaximumWidth(USER_PROPERTY_TYPE_COLUMN_WIDTH);
+
+  const bool is_boolean = value.typeId() == QMetaType::Bool;
+  type_combo_box->setCurrentIndex(
+        is_boolean ? USER_PROPERTY_TYPE_INDEX_BOOLEAN : USER_PROPERTY_TYPE_INDEX_STRING);
+
+  connect(type_combo_box, qOverload<int>(&QComboBox::currentIndexChanged),
+          this, [this, item](int type_index) {
+    user_property_type_changed(item, type_index);
+  });
+
+  ui.user_properties_table->setItemWidget(item, USER_PROPERTY_TYPE_COLUMN, type_combo_box);
+}
+
+/**
+ * @brief Slot called when the user changes the type of a property in the
+ * type combo box of the table.
+ *
+ * The value of the property is reset to the default value of the new type.
+ *
+ * @param item The row whose type changed.
+ * @param type_index The newly selected type.
+ */
+void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int type_index) {
+
+  QVariant value = (type_index == USER_PROPERTY_TYPE_INDEX_BOOLEAN) ?
+        QVariant(false) : QVariant(QString());
+  set_user_property_value_widget(item, value);
+}
+
+/**
+ * @brief Sets the value widget of a user property row according to the
+ * type of the given value.
+ *
+ * A boolean value is shown as a checkbox, a string value is shown as
+ * plain text that becomes editable when double-clicked.
+ *
+ * The item must already be added to the tree.
+ *
+ * @param item The row to update.
+ * @param value The new value.
+ */
+void EditEntityDialog::set_user_property_value_widget(
+    QTreeWidgetItem* item, const QVariant& value) {
+
+  if (value.typeId() == QMetaType::Bool) {
+    QCheckBox* check_box = new QCheckBox();
+    check_box->setChecked(value.toBool());
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, check_box);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else {
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, nullptr);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, value.toString());
+  }
+
+  // The cell starts non-editable again: string values only become editable
+  // text after a new double-click.
+  item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+}
+
+/**
+ * @brief Returns the current value of a user property row.
+ * @param item The row to read.
+ * @return The corresponding value (a QString or a bool).
+ */
+QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const {
+
+  QCheckBox* check_box = qobject_cast<QCheckBox*>(
+        ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
+  if (check_box != nullptr) {
+    return check_box->isChecked();
+  }
+
+  return item->data(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole).toString();
 }
 
 /**
@@ -1981,7 +2154,7 @@ bool EditEntityDialog::user_property_exists(const QString &key) const {
   int count = ui.user_properties_table->topLevelItemCount();
   for (int i = 0; i < count; i++) {
     QTreeWidgetItem* item = ui.user_properties_table->topLevelItem(i);
-    if (item->data(0, Qt::DisplayRole).toString() == key) {
+    if (item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString() == key) {
       return true;
     }
   }

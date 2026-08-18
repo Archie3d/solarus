@@ -133,9 +133,9 @@ public:
   QVariant get_field(const QString& key) const;
   void set_field(const QString& key, const QVariant& value);
   int get_user_property_count() const;
-  QPair<QString, QString> get_user_property(int index) const;
-  bool set_user_property(int index, const QPair<QString, QString>& property);
-  bool add_user_property(const QPair<QString, QString>& property);
+  QPair<QString, QVariant> get_user_property(int index) const;
+  bool set_user_property(int index, const QPair<QString, QVariant>& property);
+  bool add_user_property(const QPair<QString, QVariant>& property);
   bool remove_user_property(int index);
   static bool is_valid_user_property_key(const QString &key);
   bool is_traversable() const;
@@ -257,6 +257,8 @@ private:
   static EntityModelPtr create(
       MapModel& map, const EntityIndex& index, EntityType type);
   void set_entity(const Solarus::EntityData& entity);
+  static QVariant to_qvariant(const Solarus::UserPropertyValue& value);
+  static Solarus::UserPropertyValue to_user_property_value(const QVariant& value);
 
   QPointer<MapModel> map;         /**< The map this entity belongs to
                                    * (could be a reference but we want operator=). */
