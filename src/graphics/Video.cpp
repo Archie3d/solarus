@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/core/Arguments.h"
+#include "solarus/core/AppleInterface.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Logger.h"
@@ -350,6 +351,16 @@ std::string get_rendering_driver_name() {
 void show_window() {
   if (!context.disable_window) {
     SDL_ShowWindow(context.main_window);
+
+    // Make sure the window actually comes to the foreground.
+    // This matters when the game is started as a child process of another
+    // application (the Solarus Launcher or the quest Editor "run" button):
+    // by default the new window can otherwise appear behind the window of
+    // the application that launched it.
+#if defined(SOLARUS_OSX)
+    activate_application();
+#endif
+    SDL_RaiseWindow(context.main_window);
   }
 }
 
