@@ -486,7 +486,7 @@ bool Chest::notify_action_command_pressed(Hero &hero) {
     }
     else if (!get_cannot_open_dialog_id().empty()) {
       if (!cannot_open_sound_id.empty()) {
-        Sound::play_on_map(cannot_open_sound_id);
+        Sound::play_on_game(cannot_open_sound_id);
       }
       get_game().start_dialog(get_cannot_open_dialog_id(), ScopedLuaRef(), ScopedLuaRef());
     }
