@@ -7082,20 +7082,20 @@ int LuaContext::l_shop_treasure_question_dialog_finished(lua_State* l) {
       if (!treasure.is_obtainable(equipment)) {
         // This treasure is not allowed.
         if (!shop_treasure.get_cannot_buy_sound_id().empty()) {
-          Sound::play_on_map(shop_treasure.get_cannot_buy_sound_id());
+          Sound::play_on_game(shop_treasure.get_cannot_buy_sound_id());
         }
       }
       else if (equipment.get_money() < shop_treasure.get_price()) {
         // Not enough money.
         if (!shop_treasure.get_cannot_buy_sound_id().empty()) {
-          Sound::play_on_map(shop_treasure.get_cannot_buy_sound_id());
+          Sound::play_on_game(shop_treasure.get_cannot_buy_sound_id());
         }
         game.start_dialog("_shop.not_enough_money", ScopedLuaRef(), ScopedLuaRef());
       }
       else if (item.has_amount() && item.get_amount() >= item.get_max_amount()) {
         // The player already has the maximum amount of this item.
         if (!shop_treasure.get_cannot_buy_sound_id().empty()) {
-          Sound::play_on_map(shop_treasure.get_cannot_buy_sound_id());
+          Sound::play_on_game(shop_treasure.get_cannot_buy_sound_id());
         }
         game.start_dialog("_shop.amount_full", ScopedLuaRef(), ScopedLuaRef());
       }
