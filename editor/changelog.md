@@ -27,6 +27,10 @@
 * Add German language (#1975).
 * Fix shader editor closing/reopening and preview display on Linux (#1926).
 
+## Solarus Editor 2.0.4 (2026-04-06)
+
+No changes in this version
+
 ## Solarus Editor 2.0.3 (2026-01-21)
 
 * Fix crash on editor startup if the quest was not found (#1962).
