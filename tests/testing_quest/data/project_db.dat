@@ -168,6 +168,7 @@ map{ id = "bugs/1990_spin_attack_ice_ground", description = "#1990: Sword spin a
 map{ id = "bugs/2021_side_teleporter_small_hero/1", description = "#2021: Side teletransporter misclassified for a hero taller than wide" }
 map{ id = "bugs/2021_side_teleporter_small_hero/2", description = "#2021" }
 map{ id = "bugs/2022_custom_state_suspended_update", description = "#2022: custom_state:on_update() must not be called while suspended" }
+map{ id = "bugs/2037_freeze_target_movement_no_smooth", description = "#2037: Freeze when a target movement without smooth reaches its target and its max distance at once" }
 map{ id = "bugs/2048_reset_from_no_game", description = "#2048: sol.main.reset() does not reinitialize Lua when called while no game is running" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
@@ -860,6 +861,8 @@ file{ path = "maps/bugs/2021_side_teleporter_small_hero/2.dat", author = "Metall
 file{ path = "maps/bugs/2021_side_teleporter_small_hero/2.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/2022_custom_state_suspended_update.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/2022_custom_state_suspended_update.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/2037_freeze_target_movement_no_smooth.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/2037_freeze_target_movement_no_smooth.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/2048_reset_from_no_game.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/bugs/2048_reset_from_no_game.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/2048_reset_from_no_game_step2.lua", author = "Metallizer", license = "GPL v3" }
