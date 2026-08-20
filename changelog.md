@@ -1,6 +1,6 @@
 # Changelog
 
-## Solarus 2.1.2 (In progress)
+## Solarus 2.1.2 (2026-08-20)
 
 * Fix throwing objects appeared at hero's feet for one frame (#1925).
 * Fix `sword_knowledge` ability not enabling the super spin attack on legacy (< 2.0 format) quests.
