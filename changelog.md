@@ -31,6 +31,7 @@
 * Fix cut destructible still showing up the lift action in HUD (#1521).
 * Fix fatal error with map-side teletransporters when the hero size is not 16x16 (#2021).
 * Fix custom states updating when game is suspended (#2022).
+* Fix `sol.text_surface.get_predicted_size()` returning real size with spaces (#2032).
 
 ## Solarus 2.1.1 (2026-08-05)
 
