@@ -1,6 +1,6 @@
 # Changelog
 
-## Solarus Launcher 2.1.2 (In progress)
+## Solarus Launcher 2.1.2 (2026-08-20)
 
 * Add a title text if a game thumbnail is missing (#2031).
 

@@ -7,7 +7,7 @@
 * Custom properties can be number values (#2025).
 * Better lua script editor colors and style.
 
-## Solarus Editor 2.1.2 (In progress)
+## Solarus Editor 2.1.2 (2026-08-20)
 
 * Fix checkerboard background in tileset editor (#1951).
 * Fix Ctrl+W closing current tab (#1771).
