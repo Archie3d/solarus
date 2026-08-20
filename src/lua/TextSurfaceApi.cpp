@@ -254,12 +254,10 @@ int LuaContext::text_surface_api_get_predicted_size(lua_State* l) {
       LuaTools::error(l, std::string("No such font: '") + font_id + "'");
     }
     int w=0,h=0;
-    // A string with only whitespaces (or no text at all) never actually
-    // gets a surface built for it (see TextSurface::is_empty()), so its
-    // real size is always (0, 0). Match that here.
-    const std::string whitespaces = " \t\n\r";
-    bool text_is_empty = text.find_first_not_of(whitespaces) == std::string::npos;
-    if (!text_is_empty) {
+    // The empty string never actually gets a surface built for it
+    // (see TextSurface::is_empty()), so its real size is always (0, 0).
+    // Match that here, but still measure whitespace-only strings normally.
+    if (!text.empty()) {
       if(FontResource::is_bitmap_font(font_id)) {
         int utf8len = 0;
         for(char c : text) {
