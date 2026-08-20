@@ -57,7 +57,17 @@ void QuestListItemDelegate::paint(
     // Thumbnail.
     painter->setClipRect(option.rect, Qt::ReplaceClip);
     painter->setClipping(true);
-    painter->drawPixmap(thumbnailX, thumbnailY, thumbnail);
+    if (thumbnail.isNull()) {
+      // No thumbnail available: display the quest title instead, so the quest can still be identified.
+      const auto text = index.data(Qt::DisplayRole).toString();
+      const auto textRect = option.rect.marginsRemoved(QMargins{ 12, 12, 12, 12 });
+      painter->setBrush(Qt::NoBrush);
+      painter->setPen(theme.secondaryColor);
+      painter->setFont(theme.fontBold);
+      painter->drawText(textRect, Qt::AlignCenter | Qt::TextWordWrap, text);
+    } else {
+      painter->drawPixmap(thumbnailX, thumbnailY, thumbnail);
+    }
 
     // Overlay to highlight hovered element.
     const auto hasMouseOver = option.state.testFlag(QStyle::State_MouseOver);
