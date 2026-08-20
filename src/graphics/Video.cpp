@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/core/Arguments.h"
+#include "solarus/core/AppleInterface.h"
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Logger.h"
@@ -350,6 +351,16 @@ std::string get_rendering_driver_name() {
 void show_window() {
   if (!context.disable_window) {
     SDL_ShowWindow(context.main_window);
+
+    // Make sure the window actually comes to the foreground.
+    // This matters when the game is started as a child process of another
+    // application (the Solarus Launcher or the quest Editor "run" button):
+    // by default the new window can otherwise appear behind the window of
+    // the application that launched it.
+#if defined(SOLARUS_OSX)
+    activate_application();
+#endif
+    SDL_RaiseWindow(context.main_window);
   }
 }
 
@@ -1025,6 +1036,32 @@ Point output_to_quest_coordinates(const Point& output_xy) {
   SOLARUS_REQUIRE(!viewport.is_flat(), "Viewport is not initialized");
 
   return {x,y};
+}
+
+/**
+ * \brief Converts quest size coordinates to renderer output coordinates.
+ *
+ * This is the inverse of output_to_quest_coordinates().
+ *
+ * \param quest_xy A position in quest size coordinates.
+ * \return The corresponding position relative to the renderer output, not
+ * including window decorations.
+ */
+Point quest_to_output_coordinates(const Point& quest_xy) {
+
+  Rectangle viewport = get_letter_box(get_output_size());
+  Size qs = get_quest_size();
+
+  SOLARUS_REQUIRE(!qs.is_flat(), "Quest size is not initialized");
+  SOLARUS_REQUIRE(!viewport.is_flat(), "Viewport is not initialized");
+
+  float scale_x = viewport.get_width() / static_cast<float>(qs.width);
+  float scale_y = viewport.get_height() / static_cast<float>(qs.height);
+
+  const int x = static_cast<int>(quest_xy.x * scale_x) + viewport.get_x();
+  const int y = static_cast<int>(quest_xy.y * scale_y) + viewport.get_y();
+
+  return {x, y};
 }
 
 /**

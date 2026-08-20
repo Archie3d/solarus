@@ -622,6 +622,25 @@ bool Equipment::has_ability(Ability ability, int level) const {
  * \return The level of this ability.
  */
 int Equipment::get_ability(Ability ability) const {
+
+  if (ability == Ability::SWORD_SPIN_ATTACK &&
+      is_set(Savegame::KEY_ABILITY_SWORD_KNOWLEDGE)) {
+    // This savegame still carries the deprecated sword_knowledge ability,
+    // typically because it comes from a quest with a format below 2.0.
+    // It is kept as-is in the savegame (not migrated), and considered here
+    // instead. sword_knowledge only ever meant "normal" or "super" spin
+    // attack: it has no way to represent the spin attack being fully
+    // disabled (level 0), a more recent feature. So it takes precedence
+    // over sword_spin_attack (which set_ability() below always keeps in
+    // sync with it) except when sword_spin_attack was explicitly set to 0.
+    const int spin_attack_level = get_integer(Savegame::KEY_ABILITY_SWORD_SPIN_ATTACK);
+    if (spin_attack_level != 0) {
+      const int sword_knowledge_level = get_integer(Savegame::KEY_ABILITY_SWORD_KNOWLEDGE);
+      return (sword_knowledge_level == 1) ? 2 : 1;
+    }
+    return spin_attack_level;
+  }
+
   return get_integer(get_ability_savegame_variable(ability));
 }
 
@@ -633,6 +652,14 @@ int Equipment::get_ability(Ability ability) const {
 void Equipment::set_ability(Ability ability, int level) {
 
   set_integer(get_ability_savegame_variable(ability), level);
+
+  if (ability == Ability::SWORD_SPIN_ATTACK &&
+      is_set(Savegame::KEY_ABILITY_SWORD_KNOWLEDGE)) {
+    // Keep the deprecated sword_knowledge value in sync rather than erasing
+    // it, so that a quest with a format below 2.0 that still reads it
+    // directly from the savegame keeps seeing an up-to-date value.
+    set_integer(Savegame::KEY_ABILITY_SWORD_KNOWLEDGE, (level >= 2) ? 1 : 0);
+  }
 
   Hero* hero = get_hero();
   if (hero != nullptr) {
@@ -676,6 +703,15 @@ int Equipment::get_integer(const std::string& key) const {
  */
 void Equipment::set_integer(const std::string& key, int value) {
   savegame->set_integer(prefix+key, value);
+}
+
+/**
+ * @brief Helper to know if a value is set, with the equipment prefix
+ * @param key prefix-less key
+ * @return \c true if the value is set
+ */
+bool Equipment::is_set(const std::string& key) const {
+  return savegame->is_set(prefix+key);
 }
 
 /**

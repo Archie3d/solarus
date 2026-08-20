@@ -28,6 +28,7 @@ Stairs::Stairs(MapModel& map, const EntityIndex& index) :
   EntityModel(map, index, EntityType::STAIRS) {
 
   set_num_directions(4);
+  set_allowed_directions({ 1, 3 });  // Up and down: the engine does not support left/right stairs.
 
   SubtypeList subtypes = {
     { "0", MapModel::tr("Spiral staircase (going upstairs)") },

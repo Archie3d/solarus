@@ -1,5 +1,12 @@
 # Changelog
 
+## Solarus Editor 2.1.2 (2026-08-20)
+
+* Fix checkerboard background in tileset editor (#1951).
+* Fix Ctrl+W closing current tab (#1771).
+* Fix conflict between shift selection and brush tool (#2018).
+* Limit stairs directions to top and bottom (#1103).
+
 ## Solarus Editor 2.1.1 (2026-08-05)
 
 * Fix crash when pasting entities on hidden layers (#1988).
@@ -12,6 +19,10 @@
 * Add menu actions and keyboard shortcuts to zoom in and zoom out (#1844).
 * Add German language (#1975).
 * Fix shader editor closing/reopening and preview display on Linux (#1926).
+
+## Solarus Editor 2.0.4 (2026-04-06)
+
+No changes in this version
 
 ## Solarus Editor 2.0.3 (2026-01-21)
 

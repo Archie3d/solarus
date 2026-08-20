@@ -1,0 +1,82 @@
+properties{
+  x = 0,
+  y = 0,
+  width = 320,
+  height = 240,
+  min_layer = 0,
+  max_layer = 2,
+  tileset = "overworld",
+}
+
+tile{
+  layer = 0,
+  x = 0,
+  y = 0,
+  width = 320,
+  height = 240,
+  pattern = "2",
+}
+
+tile{
+  layer = 0,
+  x = 48,
+  y = 0,
+  width = 96,
+  height = 48,
+  pattern = "4",
+}
+
+tile{
+  layer = 0,
+  x = 160,
+  y = 0,
+  width = 64,
+  height = 48,
+  pattern = "43",
+}
+
+destination{
+  name = "destination",
+  layer = 0,
+  x = 24,
+  y = 29,
+  direction = 0,
+}
+
+sensor{
+  name = "shallow_water_zone",
+  layer = 0,
+  x = 80,
+  y = 29,
+  width = 16,
+  height = 16,
+}
+
+sensor{
+  name = "grass_zone",
+  layer = 0,
+  x = 184,
+  y = 29,
+  width = 16,
+  height = 16,
+}
+
+sensor{
+  name = "ladder_zone",
+  layer = 0,
+  x = 248,
+  y = 29,
+  width = 16,
+  height = 16,
+}
+
+custom_entity{
+  name = "ladder_ground",
+  layer = 0,
+  x = 240,
+  y = 13,
+  width = 32,
+  height = 32,
+  direction = 0,
+}
+

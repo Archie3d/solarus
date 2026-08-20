@@ -250,11 +250,17 @@ void Savegame::post_process_existing_savegame() {
     set_integer(Savegame::KEY_ABILITY_PULL, 1);
   }
 
-  // Sword knowledge is replaced by the more general spin attack starting with Solarus 2.0.
+  // The (normal) spin attack was always available before Solarus 2.0, with no
+  // ability check at all. Savegames older than that (or converted from the
+  // ancient v1 format) may not define sword_spin_attack at all: give them the
+  // default level they always implicitly had.
+  // Note: we deliberately do NOT migrate or erase the deprecated
+  // sword_knowledge ability here. It is kept as-is in the savegame, and
+  // Equipment::get_ability()/set_ability() consider and maintain it live,
+  // so that quests with a format below 2.0 that still rely on it directly
+  // keep working, on savegames old and new alike.
   if (!is_set(Savegame::KEY_ABILITY_SWORD_SPIN_ATTACK)) {
-    const int super_spin_attack_ability = get_integer(Savegame::KEY_ABILITY_SWORD_KNOWLEDGE);
-    set_integer(Savegame::KEY_ABILITY_SWORD_SPIN_ATTACK, super_spin_attack_ability == 1 ? 2 : 1);
-    unset(Savegame::KEY_ABILITY_SWORD_KNOWLEDGE);
+    set_integer(Savegame::KEY_ABILITY_SWORD_SPIN_ATTACK, 1);
   }
 }
 

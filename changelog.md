@@ -1,5 +1,27 @@
 # Changelog
 
+## Solarus 2.1.2 (2026-08-20)
+
+* Fix throwing objects appeared at hero's feet for one frame (#1925).
+* Fix `sword_knowledge` ability not enabling the super spin attack on legacy (< 2.0 format) quests.
+* Fix camera surface `set_transformation_origin()` ignored  (#2016).
+* Fix `set_scale()` applied twice when using smooth scrolling outside of letterboxing geometry mode (#2016).
+* Fix shallow water and tall grass sound effects not played during custom states (#1558).
+* Fix hero landing when using a "same point" teletransporter (#1566).
+* Fix sensor not activating when overlapping a separator (#1541).
+* Fix `menu:on_mouse_released` called twice (#1490).
+* Fix brandish animation stuck in frame 1 (#1767).
+* Fix plunging and falling states don't trigger `hero:on_taking_damage` (#1514).
+* Fix `state:on_finished()` is never called on game finishing (#1510).
+* Fix `hero:set_walking_speed()` does not take effect in reduced speed grounds (#1559).
+* Fix picking up destructibles with regeneration always plays destroy animation and sound (#1480).
+* Fix changing movement speed changed the max distance (#1463).
+* Fix changing movement speed multiple times makes the entity not moving (#1350).
+* Fix cut destructible still showing up the lift action in HUD (#1521).
+* Fix fatal error with map-side teletransporters when the hero size is not 16x16 (#2021).
+* Fix custom states updating when game is suspended (#2022).
+* Fix `sol.text_surface.get_predicted_size()` returning real size with spaces (#2032).
+
 ## Solarus 2.1.1 (2026-08-05)
 
 * Fix legacy games (< 2.0) control bindings.

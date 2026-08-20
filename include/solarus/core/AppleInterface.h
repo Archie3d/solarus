@@ -26,6 +26,17 @@
 // to invoke a specific Objective-C method from C++.
 std::string get_user_application_support_directory();
 
+#if defined(SOLARUS_OSX)
+
+// Brings the application (and its windows) to the foreground.
+// This is needed because a plain executable launched by another
+// application (e.g. the Solarus Launcher or Editor running a quest)
+// is not automatically made the active application on macOS:
+// without this, its window can appear behind the launching one.
+void activate_application();
+
+#endif
+
 #endif
 
 #endif

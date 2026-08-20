@@ -58,11 +58,12 @@ void Hero::TreasureState::start(const State* previous_state) {
   // Show the animation.
   get_sprites().save_animation_direction();
   get_sprites().set_animation_brandish();
+  get_sprites().set_ignore_suspend(true);
 
   // Play the sound.
   const std::string& sound_id = treasure.get_item(get_entity().get_equipment()).get_sound_when_brandished();
   if (!sound_id.empty()) {
-    Sound::play_on_map(sound_id);
+    Sound::play_on_game(sound_id);
   }
 
   // Give the treasure.
@@ -83,6 +84,7 @@ void Hero::TreasureState::stop(const State* next_state) {
   HeroState::stop(next_state);
 
   // Restore the sprite's direction.
+  get_sprites().set_ignore_suspend(false);
   get_sprites().restore_animation_direction();
   callback_ref.clear();
 }

@@ -431,8 +431,13 @@ bool Destructible::notify_action_command_pressed(Hero &hero) {
         remove_from_map();
       }
       else {
-        // The item can actually regenerate.
-        play_destroy_animation();
+        // The item can actually regenerate: schedule regeneration without
+        // playing the destroy animation or sound (this is a pickup, not a cut).
+        regeneration_date = System::now_ms() + 10000;
+        set_visible(false);
+        if (is_ground_modifier()) {
+          update_ground_observers();
+        }
       }
 
       // Notify Lua.
@@ -479,6 +484,16 @@ void Destructible::play_destroy_animation() {
  */
 bool Destructible::is_waiting_for_regeneration() const {
   return regeneration_date != 0 && !is_regenerating;
+}
+
+/**
+ * \copydoc Entity::can_be_lifted
+ */
+bool Destructible::can_be_lifted(Hero& hero) const {
+  return !is_being_cut &&
+      !is_waiting_for_regeneration() &&
+      !is_regenerating &&
+      Entity::can_be_lifted(hero);
 }
 
 /**
@@ -566,6 +581,7 @@ void Destructible::update() {
         return hero->overlaps(*this);
       })) {
 
+    set_visible(true);
     if (sprite != nullptr) {
       sprite->set_current_animation("regenerating");
     }

@@ -128,10 +128,10 @@ void StraightMovement::set_dim_speed(uint64_t& delay,
       move = -1;
     }
 
+    to_go = std::clamp(to_go, -static_cast<int64_t>(delay), static_cast<int64_t>(delay));
     set_next_move_date(next_move_date, now + delay - to_go); //Substract the already waited time
   }
   angle = Geometry::get_angle(0.0, 0.0, x_speed * 100.0, y_speed * 100.0);
-  initial_xy = get_xy();
   finished = false;
 
   notify_movement_changed();

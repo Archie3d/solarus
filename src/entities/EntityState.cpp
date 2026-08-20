@@ -223,13 +223,9 @@ void Entity::State::stop(const State* next_state) {
   SOLARUS_REQUIRE(!is_stopping(),
       std::string("This state is already stopping: ") + get_name());
 
-  // Notify Lua.
-  if (entity->is_on_map()) {
-    std::string next_state_name;
-    if (next_state != nullptr) {
-      next_state_name = next_state->get_name();
-    }
-    get_lua_context().entity_on_state_changing(*entity, get_name(), next_state_name);
+  // Notify Lua (only when transitioning to an actual next state, not when the game is ending).
+  if (next_state != nullptr && entity->is_on_map()) {
+    get_lua_context().entity_on_state_changing(*entity, get_name(), next_state->get_name());
   }
 
   this->stopping = true;

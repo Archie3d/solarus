@@ -25,14 +25,16 @@
     </screenshot>
   </screenshots>
   <url type="homepage">@PROJECT_HOMEPAGE_URL@</url>
-  <url type="bugtracker">@LINKS_BUGTRACKER@</url>
-  <url type="help">@LINKS_HELP@</url>
-  <url type="donation">@LINKS_DONATION@</url>
-  <url type="contact">@LINKS_CONTACT@</url>
+  <url type="bugtracker">https://gitlab.com/solarus-games/solarus/-/work_items</url>
+  <url type="help">https://docs.solarus-games.org</url>
+  <url type="donation">https://www.solarus-games.org/about/donate/</url>
+  <url type="contact">https://www.solarus-games.org/about/contact/</url>
   <update_contact>@SOLARUSLAUNCHER_EMAIL@</update_contact>
   <launchable type="desktop-id">@SOLARUSLAUNCHER_APP_IDENTIFIER@.desktop</launchable>
   <project_group>Solarus</project_group>
-  <developer>@SOLARUSLAUNCHER_ORGANISATION@</developer>
+  <developer id="org.solarus-games">
+    <name>@SOLARUSLAUNCHER_ORGANISATION@</name>
+  </developer>
   <provides>
     <id>@SOLARUSLAUNCHER_APP_IDENTIFIER@.desktop</id>
   </provides>
@@ -42,12 +44,19 @@
   <supports>
     <control>pointing</control>
     <control>keyboard</control>
-  </supports>
-  <supports>
     <internet>offline-only</internet>
   </supports>
   <branding>
     <color type="primary" scheme_preference="light">#ffab00</color>
     <color type="primary" scheme_preference="dark">#ffab00</color>
   </branding>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">moderate</content_attribute>
+    <content_attribute id="violence-bloodshed">mild</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="2.1.1" date="2026-08-05">
+      <url>https://www.solarus-games.org/news/2026-08-05-solarus-2-1-1-release/</url>
+    </release>
+  </releases>
 </component>

@@ -371,7 +371,7 @@ class SOLARUS_API Entity: public ExportableToLua {
         bool killed);
 
     // Interactions.
-    bool can_be_lifted(Hero &hero) const;
+    virtual bool can_be_lifted(Hero &hero) const;
     int get_weight() const;
     void set_weight(int weight);
     virtual bool notify_action_command_pressed(Hero &hero);

@@ -343,7 +343,13 @@ void Hero::update_ground_effects() {
         // TODO replace the dynamic_pointer_cast by a virtual method get_speed() in Movement.
         double speed = movement->get_speed();
         next_ground_date = now + std::max(150, (int) (20000 / speed));
-        if (sprites->is_walking() && get_state()->is_touching_ground()) {
+        // Note: we intentionally don't use sprites->is_walking() here:
+        // it is only kept up to date by a few built-in states
+        // (FreeState, CarryingState, SwimmingState, etc.) and is never
+        // updated by custom states, which would silently mute the ground
+        // sound. get_wanted_movement_direction8() is implemented by every
+        // state and reflects whether the hero is actually trying to move.
+        if (get_wanted_movement_direction8() != -1 && get_state()->is_touching_ground()) {
           sprites->play_ground_sound();
         }
       }
@@ -1278,6 +1284,22 @@ void Hero::set_normal_walking_speed(int normal_walking_speed) {
   this->normal_walking_speed = normal_walking_speed;
   if (was_normal) {
     set_walking_speed(normal_walking_speed);
+  }
+  else {
+    // Hero is on ground that reduces speed; recalculate with the new normal.
+    switch (get_ground_below()) {
+    case Ground::GRASS:
+    case Ground::SHALLOW_WATER:
+      set_walking_speed(normal_walking_speed * 4 / 5);
+      break;
+    case Ground::LADDER:
+      if (get_state()->is_affected_by_ladder()) {
+        set_walking_speed(normal_walking_speed * 3 / 5);
+      }
+      break;
+    default:
+      break;
+    }
   }
 }
 
