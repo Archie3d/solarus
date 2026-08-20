@@ -72,6 +72,7 @@ private:
   QProcess _process;
   QString _questFullOutput;
   QTimer _timer;
+  bool _pendingCrashCheck{ false };
   int _lastCommandId{ -1 };
   QString _questFilePath;
   bool _audioEnabled{ true };
