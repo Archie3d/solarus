@@ -132,6 +132,18 @@ void StraightMovement::set_dim_speed(uint64_t& delay,
     set_next_move_date(next_move_date, now + delay - to_go); //Substract the already waited time
   }
   angle = Geometry::get_angle(0.0, 0.0, x_speed * 100.0, y_speed * 100.0);
+  // Note: this runs on every speed change, including the two calls to
+  // set_x/y_speed(0) made by stop() (and therefore by set_finished()).
+  // Do NOT reset initial_xy here: it must only move when set_max_distance()
+  // is explicitly called (see the comment there). Doing it here used to
+  // shift the max_distance reference point on every speed change (fixed by
+  // "Fix changing movement speed changed the max distance"), but it also
+  // masked a bug in update(): stop() flips `finished` back to false, and if
+  // update()'s catch-up loop calls stop() again on an already-stopped
+  // movement without initial_xy having moved, the max_distance check can
+  // re-trigger endlessly without ever refreshing x_move_now/y_move_now,
+  // spinning forever. See update() and update_non_smooth_xy() for the
+  // other half of this invariant.
   finished = false;
 
   notify_movement_changed();
@@ -274,6 +286,12 @@ int StraightMovement::get_max_distance() const {
  */
 void StraightMovement::set_max_distance(int max_distance) {
   this->max_distance = max_distance;
+  // initial_xy is the reference point the max_distance check in update()
+  // measures from. This is the only place that should touch it: it must
+  // stay fixed across ordinary speed changes and stop() calls, or the
+  // distance check in update() can end up comparing against a moving
+  // target and never converge. See the note in set_dim_speed() for the
+  // regression this caused when that invariant was briefly broken.
   initial_xy = get_xy();
 }
 
@@ -653,7 +671,16 @@ void StraightMovement::update_non_smooth_xy() {
 
     }
   }
-  else {
+  else if (y_move != 0) {
+    // it's time to make a y move (and there is no x move to make).
+    // The y_move != 0 guard matters: without it, this branch used to run
+    // even when the movement was already fully stopped (x_move == y_move
+    // == 0), calling translate_y(0). That no-op translate still fires
+    // notify_position_changed(), which for TargetMovement can re-trigger
+    // check_target_reached() -> stop() on every single catch-up iteration
+    // of update()'s while loop below, repeatedly flipping `finished` back
+    // to false (see set_dim_speed()) and never letting that loop refresh
+    // x_move_now/y_move_now -> infinite loop. Keep this guard.
     next_move_date_y += y_delay;
     if (!test_collision_with_obstacles(0, y_move)) {
       translate_y(y_move);
@@ -700,6 +727,16 @@ void StraightMovement::update() {
 
       now = System::now_ns();
 
+      // Note: x_move_now/y_move_now are only refreshed in the else branch
+      // below. If this if-branch keeps being taken on every iteration
+      // (which happens if `finished` keeps flipping back to false - see
+      // set_dim_speed() - while initial_xy stays put at max_distance),
+      // those flags stay stuck at their last (possibly stale-true) value
+      // forever and this loop never exits. update_smooth_xy() and
+      // update_non_smooth_xy() must never call translate_x/y/xy (and
+      // thus notify_position_changed()) when the corresponding move is
+      // actually 0, or a harmless repeated stop() can trigger exactly
+      // that.
       if (!finished &&
           max_distance != 0 &&
           Geometry::get_distance(initial_xy, get_xy()) >= max_distance) {
