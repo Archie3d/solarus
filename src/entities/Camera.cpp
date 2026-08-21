@@ -1080,71 +1080,111 @@ void Camera::track_position(const Point& center, const EntityPtr& tracked_entity
  */
 void Camera::draw(const SurfacePtr& dst_surface, const SurfacePtr &screen_surface) const {
   const auto& surf = get_surface();
-  if (transition) {
+  if (CurrentQuest::get_properties().is_subpixel_camera() && screen_surface) {
+    const ShaderPtr shader = surf->get_shader();
+    const ShaderPtr video_shader = Video::get_shader();
+
+    const DrawProxy& terminal_proxy = [&]() -> const DrawProxy&{
+      if(shader) {
+        return reinterpret_cast<const DrawProxy&>(*shader);
+      }
+      if(video_shader){
+        return reinterpret_cast<const DrawProxy&>(*video_shader);
+      }
+      return Video::get_renderer().default_terminal();
+    }();
+
+    // If a transition is running on this camera, chain it in front of the
+    // terminal proxy chosen above, so that it still goes through the exact
+    // same pixel_scale/margin/scale/origin-aware compositing below instead
+    // of falling back to the plain draw_with_transition()-on-dst_surface
+    // path that used to run here. That other path ignored pixel_scale,
+    // the surface margin and the subpixel scrolling offset entirely, which
+    // made the camera visibly jump by a few pixels at the exact moment a
+    // transition finished and drawing switched from one path to the
+    // other.
+    // transition_proxies is a named local (not a temporary bound straight
+    // into the chain constructor) because DrawProxyChain only stores a
+    // reference to it: a temporary here would dangle as soon as the
+    // constructor call ended. Its first element is only ever read through
+    // transition_chain, which itself is only used when transition is set,
+    // so the terminal_proxy filler used otherwise (to avoid dereferencing
+    // a null transition) is never actually reached.
+    const DrawProxyChain<2>::Proxies transition_proxies{{
+        transition ? static_cast<const DrawProxy&>(*transition) : terminal_proxy,
+        terminal_proxy
+    }};
+    const DrawProxyChain<2> transition_chain(transition_proxies);
+    const DrawProxy& proxy = transition ?
+          static_cast<const DrawProxy&>(transition_chain) : terminal_proxy;
+
+    //context.screen_surface->clear();
+    //auto camera_size = camera_surface->get_size();
+    // The camera surface's local-pixel-to-output-pixel ratio. This must
+    // be based on surf->get_size(), NOT Video::get_quest_size(): outside
+    // of LETTER_BOXING mode (e.g. DYNAMIC_QUEST_SIZE/DYNAMIC_ABSOLUTE)
+    // the camera surface is rendered at native window resolution and is
+    // not quest-sized, so the two differ. Using get_quest_size() here
+    // used to introduce a spurious extra scaling factor on top of the
+    // camera surface's own Drawable scale (camera:get_surface():set_scale()
+    // ended up applied twice).
+    auto pixel_scale = Video::get_output_size_no_bars()/surf->get_size();
+
+    // Combine it with the camera surface's own Drawable scale, so that
+    // camera:get_surface():set_scale() keeps working when smooth
+    // (subpixel) camera scrolling is enabled.
+    auto scale = pixel_scale * surf->get_scale();
+
+    // Also take the camera surface's own Drawable xy offset into account,
+    // so that camera:get_surface():set_xy() keeps working here too.
+    Point dst_position = get_position_on_screen(pixel_scale) + surf->get_xy() * pixel_scale
+        - Point(Camera::margin, Camera::margin)*pixel_scale;
+
+    // And its transformation origin, so that
+    // camera:get_surface():set_transformation_origin() keeps working
+    // (it used to be ignored and always treated as (0, 0), so scaling
+    // and rotation always pivoted around the top-left corner).
+    //
+    // The pivot itself (transformation_origin below) must stay expressed
+    // in the camera surface's local pixel space, i.e. NOT multiplied by
+    // pixel_scale: the renderer's transform (see Transform::get_glm_transform())
+    // computes position + origin + scale * (p - origin), where p (the
+    // drawn quad) is in that same local space and scale already embeds
+    // pixel_scale. Pre-multiplying origin by pixel_scale here would make
+    // that formula apply pixel_scale to the origin twice (once directly,
+    // once through the scale * (p - origin) term), offsetting the result
+    // by an amount that grows with pixel_scale - i.e. with the window
+    // size, which matched the reported symptom.
+    //
+    // Instead, dst_position is the one that must absorb pixel_scale's
+    // effect on the pivot: since dst_position is otherwise in output-pixel
+    // space (already multiplied by pixel_scale above) while the pivot is
+    // in local space, we add origin * (pixel_scale - 1) so the pivot
+    // point (local coordinate = transformation_origin) still lands at the
+    // same output position regardless of pixel_scale.
+    Point transformation_origin = surf->get_full_origin();
+    dst_position = dst_position + transformation_origin * pixel_scale - transformation_origin;
+
+    proxy.draw(
+          *screen_surface,
+          *surf,
+          DrawInfos(
+            Rectangle(Point(-Camera::margin,-Camera::margin), surf->get_size() + Size(Camera::margin*2, Camera::margin*2)),
+            dst_position,
+            transformation_origin,
+            BlendMode::BLEND,
+            surf->get_opacity(),
+            surf->get_rotation(),
+            scale,
+            null_proxy));
+  } else if (transition) {
     surf->draw_with_transition(
           Rectangle(surf->get_size()),
           dst_surface,
           get_position_on_screen(),
           *transition);
   } else {
-    if (CurrentQuest::get_properties().is_subpixel_camera() && screen_surface) {
-      const ShaderPtr shader = surf->get_shader();
-      const ShaderPtr video_shader = Video::get_shader();
-
-      const DrawProxy& proxy = [&]() -> const DrawProxy&{
-        if(shader) {
-          return reinterpret_cast<const DrawProxy&>(*shader);
-        }
-        if(video_shader){
-          return reinterpret_cast<const DrawProxy&>(*video_shader);
-        }
-        return Video::get_renderer().default_terminal();
-      }();
-
-      //context.screen_surface->clear();
-      //auto camera_size = camera_surface->get_size();
-      // The camera surface's local-pixel-to-output-pixel ratio. This must
-      // be based on surf->get_size(), NOT Video::get_quest_size(): outside
-      // of LETTER_BOXING mode (e.g. DYNAMIC_QUEST_SIZE/DYNAMIC_ABSOLUTE)
-      // the camera surface is rendered at native window resolution and is
-      // not quest-sized, so the two differ. Using get_quest_size() here
-      // used to introduce a spurious extra scaling factor on top of the
-      // camera surface's own Drawable scale (camera:get_surface():set_scale()
-      // ended up applied twice).
-      auto pixel_scale = Video::get_output_size_no_bars()/surf->get_size();
-
-      // Combine it with the camera surface's own Drawable scale, so that
-      // camera:get_surface():set_scale() keeps working when smooth
-      // (subpixel) camera scrolling is enabled.
-      auto scale = pixel_scale * surf->get_scale();
-
-      // Also take the camera surface's own Drawable xy offset into account,
-      // so that camera:get_surface():set_xy() keeps working here too.
-      Point dst_position = get_position_on_screen(pixel_scale) + surf->get_xy() * pixel_scale
-          - Point(Camera::margin, Camera::margin)*pixel_scale;
-
-      // And its transformation origin, expressed in the same output-pixel
-      // space as dst_position above, so that
-      // camera:get_surface():set_transformation_origin() keeps working
-      // (it used to be ignored and always treated as (0, 0), so scaling
-      // and rotation always pivoted around the top-left corner).
-      Point transformation_origin = surf->get_full_origin() * pixel_scale;
-
-      proxy.draw(
-            *screen_surface,
-            *surf,
-            DrawInfos(
-              Rectangle(Point(-Camera::margin,-Camera::margin), surf->get_size() + Size(Camera::margin*2, Camera::margin*2)),
-              dst_position,
-              transformation_origin,
-              BlendMode::BLEND,
-              surf->get_opacity(),
-              surf->get_rotation(),
-              scale,
-              null_proxy));
-    } else {
-      surf->draw(dst_surface, get_position_on_screen());
-    }
+    surf->draw(dst_surface, get_position_on_screen());
   }
 }
 
