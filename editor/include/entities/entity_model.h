@@ -32,6 +32,34 @@ class TilesetModel;
 using SubtypeList = QList<QPair<QString, QString>>;
 
 /**
+ * @brief Value of a "direction4" user property (an integer between 0 and 3),
+ * wrapped in its own type so that it can be told apart from a plain number
+ * once stored in a QVariant.
+ */
+struct UserPropertyDirection4Value {
+
+  int value = 0;
+
+  bool operator==(const UserPropertyDirection4Value& other) const {
+    return value == other.value;
+  }
+};
+
+/**
+ * @brief Value of a "direction8" user property (an integer between 0 and 7),
+ * wrapped in its own type so that it can be told apart from a plain number
+ * once stored in a QVariant.
+ */
+struct UserPropertyDirection8Value {
+
+  int value = 0;
+
+  bool operator==(const UserPropertyDirection8Value& other) const {
+    return value == other.value;
+  }
+};
+
+/**
  * @brief Model of a map entity.
  *
  * This class wraps an entity from the Solarus library and
@@ -300,5 +328,8 @@ private:
 };
 
 }
+
+Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection4Value)
+Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection8Value)
 
 #endif

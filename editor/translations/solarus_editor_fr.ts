@@ -1831,67 +1831,67 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>Actif au démarrage</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="581"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="627"/>
         <source>Default</source>
         <translation>Défaut</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="581"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="627"/>
         <source>Set as the default destination</source>
         <translation>Destination par défaut</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="628"/>
         <source>Cutting the object</source>
         <translation>Couper l&apos;objet</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="628"/>
         <source>Can be cut</source>
         <translation>Peut être coupé</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="629"/>
         <source>Exploding</source>
         <translation>Explosion</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="629"/>
         <source>Can explode</source>
         <translation>Peut exploser</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="630"/>
         <source>Regeneration</source>
         <translation>Régénération</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="630"/>
         <source>Can regenerate</source>
         <translation>Peut se régénérer</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="585"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="631"/>
         <source>Interactions</source>
         <translation>Interactions</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="585"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="631"/>
         <source>Can be pushed</source>
         <translation>Peut être poussé</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="586"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="632"/>
         <source>Can be pulled</source>
         <translation>Peut être tiré</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="587"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="633"/>
         <source>Activation</source>
         <translation>Activation</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="587"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="633"/>
         <source>Requires a block to be activated</source>
         <translation>Nécessite un bloc pour être activé</translation>
     </message>
@@ -1904,252 +1904,319 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation type="vanished">Désactiver si le héros s&apos;éloigne</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="230"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="270"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="315"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/>
         <source>The property &apos;%1&apos; already exists</source>
         <translation>La propriété &apos;%1&apos; existe déjà</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="255"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="300"/>
         <source>Change user property key</source>
         <translation>Changer la clé d&apos;une propriété utilisateur</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="256"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="301"/>
         <source>Change the key of the property &apos;%1&apos;:</source>
         <translation>Changer la clé de la propriété &apos;%1&apos; :</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="264"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="309"/>
         <source>The property key cannot be empty</source>
         <translation>La clé de propriété ne peut pas être vide</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="276"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="321"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2436"/>
         <source>The key &apos;%1&apos; is invalid</source>
         <translation>Clé &apos;%1&apos; invalide</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="588"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="634"/>
         <source>Leaving the switch</source>
         <translation>Quitter l&apos;interrupteur</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="588"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="634"/>
         <source>Deactivate when leaving</source>
         <translation>Désactiver si le héros s&apos;éloigne</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="589"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="635"/>
         <source>Hero</source>
         <translation>Héros</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="589"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="635"/>
         <source>Obstacle for the hero</source>
         <translation>Obstacle pour le héros</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="590"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="636"/>
         <source>Enemies</source>
         <translation>Ennemis</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="590"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="636"/>
         <source>Obstacle for enemies</source>
         <translation>Obstacle pour les ennemis</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="591"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="637"/>
         <source>NPCs</source>
         <translation>PNJ</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="591"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="637"/>
         <source>Obstacle for NPCs</source>
         <translation>Obstacle pour les PNJ</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="592"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="638"/>
         <source>Blocks</source>
         <translation>Blocs</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="592"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="638"/>
         <source>Obstacle for blocks</source>
         <translation>Obstacle pour les blocs</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="593"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="639"/>
         <source>Projectiles</source>
         <translation>Projectiles</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="593"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="639"/>
         <source>Obstacle for projectiles</source>
         <translation>Obstacle pour les projectiles</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="594"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="640"/>
         <source>Movements</source>
         <translation>Mouvements</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="594"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="640"/>
         <source>Allow to move</source>
         <translation>Autoriser les mouvements</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="595"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="641"/>
         <source>Sword</source>
         <translation>Épée</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="595"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="641"/>
         <source>Allow to use the sword</source>
         <translation>Autoriser l&apos;épée</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="596"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="642"/>
         <source>Items</source>
         <translation>Items</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="596"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="642"/>
         <source>Allow to use equipment items</source>
         <translation>Autoriser les items d&apos;équipement</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="643"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="689"/>
         <source>Price</source>
         <translation>Prix</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="644"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="690"/>
         <source>Jump length</source>
         <translation>Distance de saut</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="645"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="691"/>
         <source>Speed</source>
         <translation>Vitesse</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="694"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="740"/>
         <source>Show a dialog if fails to open</source>
         <translation>Dialogue si l&apos;ouverture échoue</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="695"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="741"/>
         <source>Description dialog id</source>
         <translation>Dialogue de description</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="913"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="959"/>
         <source>(Default destination)</source>
         <translation>(Destination par défaut)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="914"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="960"/>
         <source>(Same point)</source>
         <translation>(Même point)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="915"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="961"/>
         <source>(Side of the map)</source>
         <translation>(Bord de la map)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="979"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="987"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1025"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1033"/>
         <source>Right</source>
         <translation>Droite</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="980"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="989"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1026"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1035"/>
         <source>Up</source>
         <translation>Haut</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="981"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="991"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1027"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1037"/>
         <source>Left</source>
         <translation>Gauche</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="982"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="993"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1028"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1039"/>
         <source>Down</source>
         <translation>Bas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="988"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1034"/>
         <source>Right-up</source>
         <translation>Haut-droite</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="990"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1036"/>
         <source>Left-up</source>
         <translation>Haut-gauche</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="992"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1038"/>
         <source>Left-down</source>
         <translation>Bas-gauche</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="994"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1040"/>
         <source>Right-down</source>
         <translation>Bas-droite</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1060"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1106"/>
         <source>(Default)</source>
         <translation>(Défaut)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1477"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1527"/>
         <source>Rotation</source>
         <translation>Rotation</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1479"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1529"/>
         <source>0°</source>
         <translation>0°</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1480"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1530"/>
         <source>90°</source>
         <translation>90°</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1481"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1531"/>
         <source>180°</source>
         <translation>180°</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1482"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1532"/>
         <source>270°</source>
         <translation>270°</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2101"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2169"/>
         <source>String</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2102"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2170"/>
         <source>Boolean</source>
-        <translation type="unfinished"></translation>
+        <translation>Booléen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2103"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2171"/>
         <source>Number</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2250"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2172"/>
+        <source>Direction4</source>
+        <translation>Direction4</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2173"/>
+        <source>Direction8</source>
+        <translation>Direction8</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2248"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2259"/>
+        <source>Right (0)</source>
+        <translation>Droite (0)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2248"/>
+        <source>Up (1)</source>
+        <translation>Haut (1)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2248"/>
+        <source>Left (2)</source>
+        <translation>Gauche (2)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2248"/>
+        <source>Down (3)</source>
+        <translation>Bas (3)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2259"/>
+        <source>Right-up (1)</source>
+        <translation>Haut droite (1)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2259"/>
+        <source>Up (2)</source>
+        <translation>Haut (2)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2259"/>
+        <source>Left-up (3)</source>
+        <translation>Haut gauche (3)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2260"/>
+        <source>Left (4)</source>
+        <translation>Gauche (4)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2260"/>
+        <source>Left-down (5)</source>
+        <translation>Bas gauche (5)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2260"/>
+        <source>Down (6)</source>
+        <translation>Bas (6)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2260"/>
+        <source>Right-down (7)</source>
+        <translation>Bas droite (7)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2366"/>
         <source>Invalid number value</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2190,37 +2257,37 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation type="vanished">Boss</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1521"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1575"/>
         <source>Save the enemy state</source>
         <translation>Sauver l&apos;état de l&apos;ennemi</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1522"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1576"/>
         <source>Save the door state</source>
         <translation>Sauver l&apos;état de la porte</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1613"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1667"/>
         <source>Play a sound when destroyed</source>
         <translation>Son à la destruction</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1890"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1944"/>
         <source>(None)</source>
         <translation>(Aucun)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="597"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="643"/>
         <source>Flip</source>
         <translation>Retourner</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="597"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="643"/>
         <source>Horizontally</source>
         <translation>Horizontalement</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="598"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="644"/>
         <source>Vertically</source>
         <translation>Verticalement</translation>
     </message>
@@ -4298,39 +4365,16 @@ Veuillez les corriger dans le tileset.</translation>
 <context>
     <name>SolarusEditor::NewEntityUserPropertyDialog</name>
     <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="14"/>
         <source>New user property</source>
-        <translation>Nouvelle propriété utilisateur</translation>
+        <translation type="vanished">Nouvelle propriété utilisateur</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="48"/>
         <source>Key:</source>
-        <translation>Clé :</translation>
+        <translation type="vanished">Clé :</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="58"/>
-        <source>Type:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="66"/>
-        <source>String</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="71"/>
-        <source>Boolean</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="76"/>
-        <source>Number</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="84"/>
         <source>Value:</source>
-        <translation>Valeur :</translation>
+        <translation type="vanished">Valeur :</translation>
     </message>
     <message>
         <source>New property key:</source>
@@ -4339,11 +4383,6 @@ Veuillez les corriger dans le tileset.</translation>
     <message>
         <source>New property value:</source>
         <translation type="vanished">Valeur :</translation>
-    </message>
-    <message>
-        <location filename="../src/widgets/new_entity_user_property_dialog.cpp" line="123"/>
-        <source>Invalid number value</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

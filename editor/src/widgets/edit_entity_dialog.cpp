@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "entities/destination.h"
+#include "entities/entity_model.h"
 #include "widgets/edit_entity_dialog.h"
 #include "widgets/gui_tools.h"
 #include "editor_style.h"
@@ -71,10 +72,12 @@ constexpr int USER_PROPERTY_VALUE_COLUMN = 2;
 constexpr int USER_PROPERTY_TYPE_INDEX_STRING = 0;
 constexpr int USER_PROPERTY_TYPE_INDEX_BOOLEAN = 1;
 constexpr int USER_PROPERTY_TYPE_INDEX_NUMBER = 2;
+constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION4 = 3;
+constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION8 = 4;
 
 // Width of the type column, just enough for its combo box
-// ("Boolean" plus the dropdown arrow).
-constexpr int USER_PROPERTY_TYPE_COLUMN_WIDTH = 90;
+// ("Direction8" plus the dropdown arrow).
+constexpr int USER_PROPERTY_TYPE_COLUMN_WIDTH = 110;
 // Default width of the key column.
 constexpr int USER_PROPERTY_KEY_COLUMN_WIDTH = 110;
 // Minimum width of the value column, so it stays usable to type text in.
@@ -2166,6 +2169,8 @@ void EditEntityDialog::setup_user_property_type_combo_box(
   type_combo_box->addItem(tr("String"));
   type_combo_box->addItem(tr("Boolean"));
   type_combo_box->addItem(tr("Number"));
+  type_combo_box->addItem(tr("Direction4"));
+  type_combo_box->addItem(tr("Direction8"));
   // Never let the combo box ask for more than the (fixed-width) type column:
   // its natural size hint can otherwise overflow into the value column.
   type_combo_box->setMaximumWidth(USER_PROPERTY_TYPE_COLUMN_WIDTH);
@@ -2175,6 +2180,10 @@ void EditEntityDialog::setup_user_property_type_combo_box(
     type_index = USER_PROPERTY_TYPE_INDEX_BOOLEAN;
   } else if (value.typeId() == QMetaType::Double) {
     type_index = USER_PROPERTY_TYPE_INDEX_NUMBER;
+  } else if (value.canConvert<UserPropertyDirection4Value>()) {
+    type_index = USER_PROPERTY_TYPE_INDEX_DIRECTION4;
+  } else if (value.canConvert<UserPropertyDirection8Value>()) {
+    type_index = USER_PROPERTY_TYPE_INDEX_DIRECTION8;
   }
   type_combo_box->setCurrentIndex(type_index);
 
@@ -2202,6 +2211,10 @@ void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int typ
     value = false;
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_NUMBER) {
     value = 0.0;
+  } else if (type_index == USER_PROPERTY_TYPE_INDEX_DIRECTION4) {
+    value = QVariant::fromValue(UserPropertyDirection4Value());
+  } else if (type_index == USER_PROPERTY_TYPE_INDEX_DIRECTION8) {
+    value = QVariant::fromValue(UserPropertyDirection8Value());
   } else {
     value = QString();
   }
@@ -2212,8 +2225,10 @@ void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int typ
  * @brief Sets the value widget of a user property row according to the
  * type of the given value.
  *
- * A boolean value is shown as a checkbox, a string or number value is
- * shown as plain text that becomes editable when double-clicked.
+ * A boolean value is shown as a checkbox, a direction4 or direction8 value
+ * is shown as a combo box of the possible directions, and a string or
+ * number value is shown as plain text that becomes editable when
+ * double-clicked.
  *
  * The item must already be added to the tree.
  *
@@ -2227,6 +2242,29 @@ void EditEntityDialog::set_user_property_value_widget(
     QCheckBox* check_box = new QCheckBox();
     check_box->setChecked(value.toBool());
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, check_box);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else if (value.canConvert<UserPropertyDirection4Value>()) {
+    const QStringList labels = {
+      tr("Right (0)"), tr("Up (1)"), tr("Left (2)"), tr("Down (3)")
+    };
+    QComboBox* combo_box = new QComboBox();
+    combo_box->addItems(labels);
+    combo_box->setCurrentIndex(value.value<UserPropertyDirection4Value>().value);
+    combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    combo_box->setMaximumWidth(combo_box->sizeHint().width());
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else if (value.canConvert<UserPropertyDirection8Value>()) {
+    const QStringList labels = {
+      tr("Right (0)"), tr("Right-up (1)"), tr("Up (2)"), tr("Left-up (3)"),
+      tr("Left (4)"), tr("Left-down (5)"), tr("Down (6)"), tr("Right-down (7)")
+    };
+    QComboBox* combo_box = new QComboBox();
+    combo_box->addItems(labels);
+    combo_box->setCurrentIndex(value.value<UserPropertyDirection8Value>().value);
+    combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    combo_box->setMaximumWidth(combo_box->sizeHint().width());
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.typeId() == QMetaType::Double) {
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, nullptr);
@@ -2249,7 +2287,8 @@ void EditEntityDialog::set_user_property_value_widget(
 /**
  * @brief Returns the current value of a user property row.
  * @param item The row to read.
- * @return The corresponding value (a QString, a bool or a double).
+ * @return The corresponding value (a QString, a bool, a double, a
+ * UserPropertyDirection4Value or a UserPropertyDirection8Value).
  */
 QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const {
 
@@ -2259,12 +2298,24 @@ QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const 
     return check_box->isChecked();
   }
 
-  const QString text = item->data(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole).toString();
-
   const QComboBox* type_combo_box = qobject_cast<const QComboBox*>(
         ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN));
-  if (type_combo_box != nullptr &&
-      type_combo_box->currentIndex() == USER_PROPERTY_TYPE_INDEX_NUMBER) {
+  const int type_index = type_combo_box != nullptr ?
+        type_combo_box->currentIndex() : USER_PROPERTY_TYPE_INDEX_STRING;
+
+  if (type_index == USER_PROPERTY_TYPE_INDEX_DIRECTION4 ||
+      type_index == USER_PROPERTY_TYPE_INDEX_DIRECTION8) {
+    const QComboBox* value_combo_box = qobject_cast<const QComboBox*>(
+          ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
+    const int direction = value_combo_box != nullptr ? value_combo_box->currentIndex() : 0;
+    if (type_index == USER_PROPERTY_TYPE_INDEX_DIRECTION4) {
+      return QVariant::fromValue(UserPropertyDirection4Value{ direction });
+    }
+    return QVariant::fromValue(UserPropertyDirection8Value{ direction });
+  }
+
+  const QString text = item->data(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole).toString();
+  if (type_index == USER_PROPERTY_TYPE_INDEX_NUMBER) {
     return text.toDouble();
   }
 
