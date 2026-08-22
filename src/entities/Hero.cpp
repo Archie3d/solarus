@@ -120,6 +120,7 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   normal_walking_speed(88),
   walking_speed(normal_walking_speed),
   carry_height(18),
+  brandish_height(24),
   delayed_teletransporter(nullptr),
   on_raised_blocks(false),
   falling_sound_id("hero_falls"),
@@ -1379,7 +1380,23 @@ void Hero::set_carry_height(int carry_height) {
     carried->update_relative_movement();
   }
 }
-	
+
+/**
+* \brief Returns the height at which brandished treasures are displayed.
+* \return The height in pixels.
+*/
+int Hero::get_brandish_height() const {
+  return brandish_height;
+}
+
+/**
+* \brief Sets the height at which brandished treasures are displayed.
+* \param brandish_height The height in pixels.
+*/
+void Hero::set_brandish_height(int brandish_height) {
+  this->brandish_height = brandish_height;
+}
+
 /**
 * \brief Returns the delay between the moment the hero start pushing on an obstacle, and the moment he actually enters the push state.
 */

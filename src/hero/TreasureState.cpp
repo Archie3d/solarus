@@ -112,7 +112,7 @@ void Hero::TreasureState::draw_on_map(Camera &camera) {
 
   treasure_sprite->draw(camera.get_surface(),
       x,// - camera.get_top_left_x(),
-      y - 24);// - camera.get_top_left_y());
+      y - hero.get_brandish_height());// - camera.get_top_left_y());
 }
 
 /**

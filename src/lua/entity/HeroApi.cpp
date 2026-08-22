@@ -185,6 +185,20 @@ static void set_carry_height(Hero& hero, int carry_height) {
 }
 
 /**
+ * \brief Implementation of hero:get_brandish_height().
+ */
+static int get_brandish_height(Hero& hero) {
+  return hero.get_brandish_height();
+}
+
+/**
+ * \brief Implementation of hero:set_brandish_height().
+ */
+static void set_brandish_height(Hero& hero, int brandish_height) {
+  hero.set_brandish_height(brandish_height);
+}
+
+/**
  * \brief Implementation of hero:save_solid_ground().
  */
 static void save_solid_ground(lua_State* l, Hero& hero) {
@@ -1401,6 +1415,13 @@ void LuaContext::register_hero_entity(
     // Avoid GCC 5.1+ false positive warnings when inserting a big initializer list.
     hero_methods.reserve(hero_methods.size() + hero_2_0_methods.size());
     hero_methods.insert(hero_methods.end(), hero_2_0_methods.begin(), hero_2_0_methods.end());
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    hero_methods.insert(hero_methods.end(), {
+      { "get_brandish_height", LUA_TO_C_BIND(get_brandish_height) },
+      { "set_brandish_height", LUA_TO_C_BIND(set_brandish_height) },
+    });
   }
 
   hero_methods.insert(hero_methods.end(), common_methods.begin(), common_methods.end());
