@@ -15,6 +15,14 @@ We give below the author or each image used in the editor.
   - `icon_add.svg`
   - `icon_animation_separation_horizontal.svg`
   - `icon_animation_separation_vertical.svg`
+  - `icon_arrow_down_left.svg`
+  - `icon_arrow_down_rightsvg`
+  - `icon_arrow_down.svg`
+  - `icon_arrow_left.svg`
+  - `icon_arrow_right.svg`
+  - `icon_arrow_up_left.svg`
+  - `icon_arrow_up_right.svg`
+  - `icon_arrow_up.svg`
   - `icon_author.svg`
   - `icon_border_set.svg`
   - `icon_book.svg`

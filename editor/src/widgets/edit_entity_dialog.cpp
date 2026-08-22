@@ -22,10 +22,13 @@
 #include "map_model.h"
 #include "quest.h"
 #include "tileset_model.h"
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QHeaderView>
+#include <QIcon>
 #include <QInputDialog>
+#include <QPair>
 #include <QStyledItemDelegate>
 #include <functional>
 
@@ -118,6 +121,28 @@ private:
 
   std::function<void(const QModelIndex&)> on_committed;
 };
+
+/**
+ * @brief Creates an icon from an svg file, colorized to match the current
+ * editor theme.
+ *
+ * The direction icons are plain black shapes, so they need to be recolored
+ * to stay visible in both the light and the dark theme.
+ *
+ * @param svg_path Resource path of the icon.
+ * @return The colorized icon.
+ */
+QIcon make_direction_icon(const QString& svg_path) {
+
+  QColor color(Qt::black);
+  QSize size(16, 16);
+  if (const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style())) {
+    // Same color as normal (unselected) text in a combo box popup list.
+    color = style->theme().secondaryColor;
+    size = style->theme().iconSize;
+  }
+  return oclero::qlementine::makeIconFromSvg(svg_path, oclero::qlementine::IconTheme(color), size);
+}
 
 }  // Anonymous namespace.
 
@@ -2244,23 +2269,36 @@ void EditEntityDialog::set_user_property_value_widget(
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, check_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.canConvert<UserPropertyDirection4Value>()) {
-    const QStringList labels = {
-      tr("Right (0)"), tr("Up (1)"), tr("Left (2)"), tr("Down (3)")
+    const QList<QPair<QIcon, QString>> items = {
+      { make_direction_icon(":/images/icon_arrow_right.svg"), tr("Right (0)") },
+      { make_direction_icon(":/images/icon_arrow_up.svg"), tr("Up (1)") },
+      { make_direction_icon(":/images/icon_arrow_left.svg"), tr("Left (2)") },
+      { make_direction_icon(":/images/icon_arrow_down.svg"), tr("Down (3)") }
     };
     QComboBox* combo_box = new QComboBox();
-    combo_box->addItems(labels);
+    for (const auto& [icon, text] : items) {
+      combo_box->addItem(icon, text);
+    }
     combo_box->setCurrentIndex(value.value<UserPropertyDirection4Value>().value);
     combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     combo_box->setMaximumWidth(combo_box->sizeHint().width());
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.canConvert<UserPropertyDirection8Value>()) {
-    const QStringList labels = {
-      tr("Right (0)"), tr("Right-up (1)"), tr("Up (2)"), tr("Left-up (3)"),
-      tr("Left (4)"), tr("Left-down (5)"), tr("Down (6)"), tr("Right-down (7)")
+    const QList<QPair<QIcon, QString>> items = {
+      { make_direction_icon(":/images/icon_arrow_right.svg"), tr("Right (0)") },
+      { make_direction_icon(":/images/icon_arrow_up_right.svg"), tr("Right-up (1)") },
+      { make_direction_icon(":/images/icon_arrow_up.svg"), tr("Up (2)") },
+      { make_direction_icon(":/images/icon_arrow_up_left.svg"), tr("Left-up (3)") },
+      { make_direction_icon(":/images/icon_arrow_left.svg"), tr("Left (4)") },
+      { make_direction_icon(":/images/icon_arrow_down_left.svg"), tr("Left-down (5)") },
+      { make_direction_icon(":/images/icon_arrow_down.svg"), tr("Down (6)") },
+      { make_direction_icon(":/images/icon_arrow_down_right.svg"), tr("Right-down (7)") }
     };
     QComboBox* combo_box = new QComboBox();
-    combo_box->addItems(labels);
+    for (const auto& [icon, text] : items) {
+      combo_box->addItem(icon, text);
+    }
     combo_box->setCurrentIndex(value.value<UserPropertyDirection8Value>().value);
     combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     combo_box->setMaximumWidth(combo_box->sizeHint().width());
