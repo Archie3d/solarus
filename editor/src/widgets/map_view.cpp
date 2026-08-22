@@ -628,7 +628,7 @@ void MapView::build_context_menu_actions() {
   addAction(change_pattern_action);
 
   flip_horizontal_action = new QAction(
-        QIcon(":/images/icon_resize_horizontal.svg"),
+        QIcon(":/images/icon_flip_horizontal.svg"),
         tr("Flip horizontally"), this);
   flip_horizontal_action->setShortcut(tr("Shift+H"));
   flip_horizontal_action->setShortcutContext(Qt::WindowShortcut);
@@ -637,7 +637,7 @@ void MapView::build_context_menu_actions() {
   addAction(flip_horizontal_action);
 
   flip_vertical_action = new QAction(
-        QIcon(":/images/icon_resize_vertical.svg"),
+        QIcon(":/images/icon_flip_vertical.svg"),
         tr("Flip vertically"), this);
   flip_vertical_action->setShortcut(tr("Shift+V"));
   flip_vertical_action->setShortcutContext(Qt::WindowShortcut);

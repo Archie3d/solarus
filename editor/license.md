@@ -38,6 +38,8 @@ We give below the author or each image used in the editor.
   - `icon_error.svg`
   - `icon_external_link.svg`
   - `icon_first.svg`
+  - `icon_flip_horizontal.svg`
+  - `icon_flip_vertical.svg`
   - `icon_folder.svg`
   - `icon_gitlab.svg`
   - `icon_glasses.svg`

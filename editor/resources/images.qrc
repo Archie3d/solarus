@@ -84,6 +84,8 @@
         <file>images/icon_file_unknown.svg</file>
         <file>images/icon_file.svg</file>
         <file>images/icon_first.svg</file>
+        <file>images/icon_flip_horizontal.svg</file>
+        <file>images/icon_flip_vertical.svg</file>
         <file>images/icon_folder.svg</file>
         <file>images/icon_folder_open_enemy.svg</file>
         <file>images/icon_folder_open_entity.svg</file>
