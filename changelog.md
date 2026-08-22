@@ -11,8 +11,9 @@
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).
 
-## Solarus 2.1.3 (In progress)
+## Solarus 2.1.3 (2026-08-22)
 
+* Fix crash with target movements when smooth was disabled (#2037).
 * Fix camera surface `set_transformation_origin()` combined with `set_scale()` now placed correctly (#2036).
 
 ## Solarus 2.1.2 (2026-08-20)
