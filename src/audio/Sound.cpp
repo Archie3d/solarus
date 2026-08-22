@@ -765,6 +765,20 @@ void Sound::update_paused() {
 }
 
 /**
+ * \brief Sets whether sounds are currently paused by the main loop.
+ *
+ * This is used for example when the window loses focus.
+ * This only updates the flag: callers are responsible for calling
+ * update_paused() on every sound currently playing so that the change
+ * actually takes effect (see AudioContext::update_sounds_paused_state()).
+ *
+ * \param paused \c true if sounds should be paused by the system.
+ */
+void Sound::set_paused_by_system(bool paused) {
+  paused_by_system = paused;
+}
+
+/**
  * \brief Returns the name identifying this type in Lua.
  * \return The name identifying this type in Lua.
  */

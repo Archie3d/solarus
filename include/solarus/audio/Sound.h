@@ -55,6 +55,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     void set_paused(bool paused);
     bool is_paused_by_script() const;
     void set_paused_by_script(bool paused_by_script);
+    static void set_paused_by_system(bool paused);
     bool update_playing();
     void update_paused();
     bool is_looped() const;

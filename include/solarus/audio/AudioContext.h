@@ -69,6 +69,7 @@ class SOLARUS_API AudioContext {
     void play_sound(SoundPtr sound);
     void stop_sound(SoundPtr sound);
     void stop_all_sounds();
+    void update_sounds_paused_state();
 
     // Musics
     MusicPtr get_common_music() const;

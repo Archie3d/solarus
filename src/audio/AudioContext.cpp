@@ -117,6 +117,14 @@ void AudioContext::notify_suspended(bool is_suspended) {
   audio_contexts[MAIN]->set_pause_to_all_musics(is_suspended);
   audio_contexts[GAME]->set_pause_to_all_musics(is_suspended);
   audio_contexts[MAP]->set_pause_to_all_musics(is_suspended);
+
+  // Sounds share a single system-wide pause flag (as opposed to musics,
+  // which are paused individually per context): update it once, then
+  // apply it to every sound currently playing in every context.
+  Sound::set_paused_by_system(is_suspended);
+  audio_contexts[MAIN]->update_sounds_paused_state();
+  audio_contexts[GAME]->update_sounds_paused_state();
+  audio_contexts[MAP]->update_sounds_paused_state();
 }
 
 /**
@@ -257,6 +265,20 @@ void AudioContext::stop_all_sounds() {
     sound->stop();
   }
   current_sounds.clear();
+}
+
+/**
+ * \brief Applies the current system/script pause state to all sounds
+ * currently playing in this context.
+ *
+ * This must be called after Sound::set_paused_by_system() to actually
+ * apply the new pause state to sounds already playing (that function only
+ * updates the flag, since Sound has no static registry of instances).
+ */
+void AudioContext::update_sounds_paused_state() {
+  for (const auto& sound : current_sounds) {
+    sound->update_paused();
+  }
 }
 
 /**

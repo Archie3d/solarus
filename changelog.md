@@ -11,6 +11,7 @@
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).
 * Add direction4 and direction8 types for custom entity properties (#2040).
+* Fix looped sounds still playing when game is inactive.
 
 ## Solarus 2.1.3 (2026-08-22)
 
