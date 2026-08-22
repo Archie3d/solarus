@@ -10,6 +10,7 @@
 * Add `teletransporter:get/set_scrolling_speed` methods (#2015).
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).
+* Add direction4 and direction8 types for custom entity properties (#2040).
 
 ## Solarus 2.1.3 (2026-08-22)
 

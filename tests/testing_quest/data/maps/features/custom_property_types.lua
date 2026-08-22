@@ -1,9 +1,10 @@
 local map = ...
 local game = map:get_game()
 
-local function check_property(actual_key, actual_value, expected_key, expected_value)
-  assert_equal(actual_key, expected_key)
-  assert_equal(actual_value, expected_value)
+local function check_typed_property(property, expected_key, expected_value, expected_type)
+  assert_equal(property.key, expected_key)
+  assert_equal(property.value, expected_value)
+  assert_equal(property.type, expected_type)
 end
 
 local function check_string_type()
@@ -40,6 +41,107 @@ local function check_number_type()
   -- Restore the original value so later checks see a stable set of properties.
   sensor_1:set_property("number_prop", 3.5)
   assert_equal(sensor_1:get_property("number_prop"), 3.5)
+end
+
+local function check_direction4_type()
+
+  -- Properties with an explicit direction4 type are plain Lua numbers.
+  assert_equal(sensor_1:get_property("direction4_prop"), 2)
+
+  -- Updating an existing direction4 property with a bare number keeps it
+  -- a direction4 (sticky typing): no cast argument needed.
+  sensor_1:set_property("direction4_prop", 0)
+  assert_equal(sensor_1:get_property("direction4_prop"), 0)
+  sensor_1:set_property("direction4_prop", 3)
+  assert_equal(sensor_1:get_property("direction4_prop"), 3)
+
+  -- Out-of-range values are rejected and the property is left unchanged.
+  local success = pcall(function()
+    sensor_1:set_property("direction4_prop", 4)
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("direction4_prop"), 3)
+
+  success = pcall(function()
+    sensor_1:set_property("direction4_prop", -1)
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("direction4_prop"), 3)
+
+  -- Restore the original value so later checks see a stable set of properties.
+  sensor_1:set_property("direction4_prop", 2)
+  assert_equal(sensor_1:get_property("direction4_prop"), 2)
+end
+
+local function check_direction8_type()
+
+  -- Properties with an explicit direction8 type are plain Lua numbers.
+  assert_equal(sensor_1:get_property("direction8_prop"), 5)
+
+  -- Updating an existing direction8 property with a bare number keeps it
+  -- a direction8 (sticky typing): no cast argument needed.
+  sensor_1:set_property("direction8_prop", 0)
+  assert_equal(sensor_1:get_property("direction8_prop"), 0)
+  sensor_1:set_property("direction8_prop", 7)
+  assert_equal(sensor_1:get_property("direction8_prop"), 7)
+
+  -- Out-of-range values are rejected and the property is left unchanged.
+  local success = pcall(function()
+    sensor_1:set_property("direction8_prop", 8)
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("direction8_prop"), 7)
+
+  success = pcall(function()
+    sensor_1:set_property("direction8_prop", -1)
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("direction8_prop"), 7)
+
+  -- Restore the original value so later checks see a stable set of properties.
+  sensor_1:set_property("direction8_prop", 5)
+  assert_equal(sensor_1:get_property("direction8_prop"), 5)
+end
+
+local function check_new_direction_properties()
+
+  -- A new property can be created as a direction4/direction8 by passing
+  -- the explicit type as a third argument.
+  assert_equal(sensor_1:get_property("brand_new_direction4"), nil)
+  sensor_1:set_property("brand_new_direction4", 1, "direction4")
+  assert_equal(sensor_1:get_property("brand_new_direction4"), 1)
+
+  -- Without the cast argument, a brand new property is a plain number.
+  sensor_1:set_property("brand_new_number_not_direction", 1)
+  assert_equal(sensor_1:get_property("brand_new_number_not_direction"), 1)
+  -- It stays a plain number afterwards too (no sticky typing without
+  -- an existing direction property).
+  sensor_1:set_property("brand_new_number_not_direction", 4)
+  assert_equal(sensor_1:get_property("brand_new_number_not_direction"), 4)
+
+  -- An invalid type name is rejected.
+  local success = pcall(function()
+    sensor_1:set_property("brand_new_direction4", 1, "direction5")
+  end)
+  assert_equal(success, false)
+
+  -- An out-of-range value with an explicit type is rejected.
+  success = pcall(function()
+    sensor_1:set_property("brand_new_direction8", 8, "direction8")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("brand_new_direction8"), nil)
+
+  -- A direction property can be explicitly retyped back to a plain
+  -- string/boolean/number by passing a non-number value (no cast needed).
+  sensor_1:set_property("brand_new_direction4", "now a string")
+  assert_equal(sensor_1:get_property("brand_new_direction4"), "now a string")
+
+  -- Clean up so later checks see a stable set of properties.
+  sensor_1:set_property("brand_new_direction4", nil)
+  sensor_1:set_property("brand_new_number_not_direction", nil)
+  assert_equal(sensor_1:get_property("brand_new_direction4"), nil)
+  assert_equal(sensor_1:get_property("brand_new_number_not_direction"), nil)
 end
 
 local function check_new_properties()
@@ -87,30 +189,58 @@ end
 
 local function check_get_properties()
 
-  -- get_properties() reports each value with its own type.
+  -- get_properties() reports each value with its own type, including a
+  -- "type" field that also distinguishes direction4/direction8 from a
+  -- plain number.
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 4)
-  check_property(properties[1].key, properties[1].value, "default_type_prop", "a string")
-  check_property(properties[2].key, properties[2].value, "true_prop", true)
-  check_property(properties[3].key, properties[3].value, "false_prop", false)
-  check_property(properties[4].key, properties[4].value, "number_prop", 3.5)
+  assert_equal(#properties, 6)
+  check_typed_property(properties[1], "default_type_prop", "a string", "string")
+  check_typed_property(properties[2], "true_prop", true, "boolean")
+  check_typed_property(properties[3], "false_prop", false, "boolean")
+  check_typed_property(properties[4], "number_prop", 3.5, "number")
+  check_typed_property(properties[5], "direction4_prop", 2, "direction4")
+  check_typed_property(properties[6], "direction8_prop", 5, "direction8")
 end
 
 local function check_set_properties()
 
-  -- set_properties() accepts a mix of string, boolean and number values.
+  -- set_properties() accepts a mix of string, boolean, number and
+  -- direction4/direction8 values (the latter need an explicit "type" field
+  -- since a bare number is ambiguous).
   sensor_1:set_properties({
     { key = "prop_a", value = "some text" },
     { key = "prop_b", value = true },
     { key = "prop_c", value = false },
     { key = "prop_d", value = -8.5 },
+    { key = "prop_e", value = 1, type = "direction4" },
+    { key = "prop_f", value = 6, type = "direction8" },
   })
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 4)
-  check_property(properties[1].key, properties[1].value, "prop_a", "some text")
-  check_property(properties[2].key, properties[2].value, "prop_b", true)
-  check_property(properties[3].key, properties[3].value, "prop_c", false)
-  check_property(properties[4].key, properties[4].value, "prop_d", -8.5)
+  assert_equal(#properties, 6)
+  check_typed_property(properties[1], "prop_a", "some text", "string")
+  check_typed_property(properties[2], "prop_b", true, "boolean")
+  check_typed_property(properties[3], "prop_c", false, "boolean")
+  check_typed_property(properties[4], "prop_d", -8.5, "number")
+  check_typed_property(properties[5], "prop_e", 1, "direction4")
+  check_typed_property(properties[6], "prop_f", 6, "direction8")
+
+  -- An out-of-range direction value in set_properties() is rejected.
+  local success = pcall(function()
+    sensor_1:set_properties({
+      { key = "prop_g", value = 9, type = "direction8" },
+    })
+  end)
+  assert_equal(success, false)
+
+  -- Restore the properties used by later checks.
+  sensor_1:set_properties({
+    { key = "default_type_prop", value = "a string" },
+    { key = "true_prop", value = true, type = "boolean" },
+    { key = "false_prop", value = false, type = "boolean" },
+    { key = "number_prop", value = 3.5, type = "number" },
+    { key = "direction4_prop", value = 2, type = "direction4" },
+    { key = "direction8_prop", value = 5, type = "direction8" },
+  })
 end
 
 function map:on_started()
@@ -118,6 +248,9 @@ function map:on_started()
   check_string_type()
   check_boolean_type()
   check_number_type()
+  check_direction4_type()
+  check_direction8_type()
+  check_new_direction_properties()
   check_new_properties()
   check_invalid_types()
   check_get_properties()

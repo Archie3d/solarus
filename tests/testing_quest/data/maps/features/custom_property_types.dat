@@ -50,6 +50,16 @@ sensor{
       value = 3.5,
       type = "number",
     },
+    {
+      key = "direction4_prop",
+      value = 2,
+      type = "direction4",
+    },
+    {
+      key = "direction8_prop",
+      value = 5,
+      type = "direction8",
+    },
   },
   width = 16,
   height = 16,
