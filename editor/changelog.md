@@ -6,6 +6,8 @@
 * Tiles can be rotated by 90 degree steps (#1881).
 * Custom properties can be strings or boolean values (#2024).
 * Custom properties can be number values (#2025).
+* Custom properties can be direction4 or direction8 values (#2040).
+* Simplify creating custom properties: no more dialog, just add a row and fill it in.
 * Better lua script editor colors and style.
 
 ## Solarus Editor 2.1.3 (2026-08-22)

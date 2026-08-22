@@ -17,7 +17,6 @@ set(SOLARUSEDITOR_FORMS
   src/widgets/input_dialog_with_check_box.ui
   src/widgets/main_window.ui
   src/widgets/map_editor.ui
-  src/widgets/new_entity_user_property_dialog.ui
   src/widgets/new_quest_dialog.ui
   src/widgets/new_quest_dialog_contents_page.ui
   src/widgets/new_quest_dialog_directory_page.ui

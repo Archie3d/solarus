@@ -25,7 +25,9 @@ namespace Solarus {
 /**
  * \brief Value of a user-defined custom property of a map entity.
  *
- * User properties can currently hold a string, a boolean or a number value.
+ * User properties can currently hold a string, a boolean, a number,
+ * a direction4 (an integer between 0 and 3) or a direction8
+ * (an integer between 0 and 7) value.
  * A property with no explicit type is a string.
  *
  * This type is intentionally lightweight and independent from both
@@ -42,7 +44,9 @@ class SOLARUS_API UserPropertyValue {
     enum class Type {
         STRING,
         BOOLEAN,
-        NUMBER
+        NUMBER,
+        DIRECTION4,
+        DIRECTION8
     };
 
     UserPropertyValue();
@@ -51,6 +55,11 @@ class SOLARUS_API UserPropertyValue {
     UserPropertyValue(bool value);
     UserPropertyValue(double value);
 
+    static UserPropertyValue make_direction4(int direction);
+    static UserPropertyValue make_direction8(int direction);
+    static bool is_valid_direction4(int direction);
+    static bool is_valid_direction8(int direction);
+
     Type get_type() const;
     bool is_string() const;
     const std::string& get_string() const;
@@ -58,11 +67,17 @@ class SOLARUS_API UserPropertyValue {
     bool get_boolean() const;
     bool is_number() const;
     double get_number() const;
+    bool is_direction4() const;
+    int get_direction4() const;
+    bool is_direction8() const;
+    int get_direction8() const;
 
     bool operator==(const UserPropertyValue& other) const;
     bool operator!=(const UserPropertyValue& other) const;
 
   private:
+
+    UserPropertyValue(Type type, int direction);
 
     Type type;
     std::string string_value;

@@ -1105,7 +1105,40 @@ static void push_user_property_value(lua_State* l, const UserPropertyValue& valu
     case UserPropertyValue::Type::NUMBER:
       lua_pushnumber(l, value.get_number());
       break;
+
+    case UserPropertyValue::Type::DIRECTION4:
+      lua_pushinteger(l, value.get_direction4());
+      break;
+
+    case UserPropertyValue::Type::DIRECTION8:
+      lua_pushinteger(l, value.get_direction8());
+      break;
   }
+}
+
+/**
+ * \brief Returns the name of a user property value type, as used by the
+ * Lua API (\c "string", \c "boolean", \c "number", \c "direction4" or
+ * \c "direction8").
+ * \param type The type.
+ * \return Its Lua-facing name.
+ */
+static std::string get_user_property_type_name(UserPropertyValue::Type type) {
+
+  switch (type) {
+    case UserPropertyValue::Type::STRING:
+      return "string";
+    case UserPropertyValue::Type::BOOLEAN:
+      return "boolean";
+    case UserPropertyValue::Type::NUMBER:
+      return "number";
+    case UserPropertyValue::Type::DIRECTION4:
+      return "direction4";
+    case UserPropertyValue::Type::DIRECTION8:
+      return "direction8";
+  }
+
+  return "string";  // Unreachable.
 }
 
 /**
@@ -1134,6 +1167,127 @@ static UserPropertyValue check_user_property_value(lua_State* l, int index) {
       LuaTools::type_error(l, index, "string, boolean or number");
       return UserPropertyValue();  // Unreachable.
   }
+}
+
+/**
+ * \brief Reads a user property value from the Lua stack for
+ * entity:set_property().
+ *
+ * Accepts a string, a boolean or a number for the value argument at
+ * \c value_index.
+ *
+ * If the optional \c type_index argument is present, it must be the
+ * string \c "direction4" or \c "direction8": in this case, the value at
+ * \c value_index must be a plain integer in the corresponding range
+ * (0 to 3, or 0 to 7).
+ *
+ * Otherwise, if \c entity already has a property \c key of type
+ * direction4 or direction8, and the value at \c value_index is a plain
+ * number, then the existing direction type is preserved ("sticky" typing)
+ * instead of downgrading the property to a plain number.
+ *
+ * \param l The Lua state.
+ * \param value_index Index of the value in the Lua stack.
+ * \param type_index Index of the optional type name in the Lua stack.
+ * \param entity The entity that owns this property.
+ * \param key Key of the property being set.
+ * \return The corresponding value.
+ */
+static UserPropertyValue check_property_value_for_set(
+    lua_State* l,
+    int value_index,
+    int type_index,
+    const Entity& entity,
+    const std::string& key
+) {
+  if (!lua_isnoneornil(l, type_index)) {
+    const std::string& type_name = LuaTools::check_string(l, type_index);
+    int direction = LuaTools::check_int(l, value_index);
+
+    if (type_name == "direction4") {
+      if (!UserPropertyValue::is_valid_direction4(direction)) {
+        LuaTools::arg_error(l, value_index, "Invalid direction4 value: '" + std::to_string(direction) + "'");
+      }
+      return UserPropertyValue::make_direction4(direction);
+    }
+
+    if (type_name == "direction8") {
+      if (!UserPropertyValue::is_valid_direction8(direction)) {
+        LuaTools::arg_error(l, value_index, "Invalid direction8 value: '" + std::to_string(direction) + "'");
+      }
+      return UserPropertyValue::make_direction8(direction);
+    }
+
+    LuaTools::arg_error(l, type_index,
+        "Invalid property type: '" + type_name + "' (should be 'direction4' or 'direction8')");
+  }
+
+  if (lua_type(l, value_index) == LUA_TNUMBER && entity.has_user_property(key)) {
+    // No explicit type given: preserve an existing direction4/direction8
+    // type instead of silently turning the property into a plain number.
+    const UserPropertyValue& existing = entity.get_user_property_value(key);
+    if (existing.is_direction4() || existing.is_direction8()) {
+      int direction = LuaTools::check_int(l, value_index);
+      const bool valid = existing.is_direction4() ?
+          UserPropertyValue::is_valid_direction4(direction) :
+          UserPropertyValue::is_valid_direction8(direction);
+      if (!valid) {
+        LuaTools::arg_error(l, value_index, "Invalid " + get_user_property_type_name(existing.get_type()) +
+            " value: '" + std::to_string(direction) + "'");
+      }
+      return existing.is_direction4() ?
+          UserPropertyValue::make_direction4(direction) :
+          UserPropertyValue::make_direction8(direction);
+    }
+  }
+
+  return check_user_property_value(l, value_index);
+}
+
+/**
+ * \brief Reads a user property value from a <tt>{ key, value, type }</tt>
+ * Lua table, for entity:set_properties().
+ *
+ * If the table has no \c type field, the type is inferred from the
+ * \c value field's Lua type (string, boolean or number), like
+ * entity:set_property() without an explicit type. If \c type is present
+ * and is \c "direction4" or \c "direction8", \c value must be a plain
+ * integer in the corresponding range (0 to 3, or 0 to 7). An explicit
+ * \c type of \c "string", \c "boolean" or \c "number" is also accepted
+ * and simply matches the inferred type.
+ *
+ * \param l The Lua state.
+ * \param table_index Index of the <tt>{ key, value, type }</tt> table.
+ * \return The corresponding value.
+ */
+static UserPropertyValue check_user_properties_table_value(lua_State* l, int table_index) {
+
+  const std::string& type_name = LuaTools::opt_string_field(l, table_index, "type", "");
+
+  if (type_name == "direction4" || type_name == "direction8") {
+    int direction = LuaTools::check_int_field(l, table_index, "value");
+    if (type_name == "direction4") {
+      if (!UserPropertyValue::is_valid_direction4(direction)) {
+        LuaTools::field_error(l, table_index, "value",
+            "Invalid direction4 value: '" + std::to_string(direction) + "'");
+      }
+      return UserPropertyValue::make_direction4(direction);
+    }
+    if (!UserPropertyValue::is_valid_direction8(direction)) {
+      LuaTools::field_error(l, table_index, "value",
+          "Invalid direction8 value: '" + std::to_string(direction) + "'");
+    }
+    return UserPropertyValue::make_direction8(direction);
+  }
+
+  if (!type_name.empty() && type_name != "string" && type_name != "boolean" && type_name != "number") {
+    LuaTools::field_error(l, table_index, "type", "Invalid property type: '" + type_name + "'");
+  }
+
+  lua_getfield(l, table_index, "value");
+  const UserPropertyValue& value = check_user_property_value(l, -1);
+  lua_pop(l, 1);
+  return value;
 }
 
 /**
@@ -1171,7 +1325,7 @@ static void set_property(lua_State* l, Entity& entity, const std::string& key) {
     LuaTools::arg_error(l, 2, "Invalid property key: '" + key + "'");
   }
 
-  const UserPropertyValue& value = check_user_property_value(l, 3);
+  const UserPropertyValue& value = check_property_value_for_set(l, 3, 4, entity, key);
   entity.set_user_property_value(key, value);
 }
 
@@ -1187,11 +1341,13 @@ static LuaBind::OnStack get_properties(lua_State* l, Entity& entity) {
   lua_createtable(l, static_cast<int>(properties.size()), 0);
   int i = 1;
   for (const Entity::UserProperty& property : properties) {
-    lua_createtable(l, 0, 2);
+    lua_createtable(l, 0, 3);
     LuaContext::push_string(l, property.first);
     lua_setfield(l, -2, "key");
     push_user_property_value(l, property.second);
     lua_setfield(l, -2, "value");
+    LuaContext::push_string(l, get_user_property_type_name(property.second.get_type()));
+    lua_setfield(l, -2, "type");
     lua_rawseti(l, -2, i);
     ++i;
   }
@@ -1213,9 +1369,7 @@ static LuaBind::OnStack set_properties(lua_State* l, Entity& entity) {
   while (lua_next(l, 2) != 0) {
     LuaTools::check_type(l, -1, LUA_TTABLE);
     const std::string& key = LuaTools::check_string_field(l, -1, "key");
-    lua_getfield(l, -1, "value");
-    const UserPropertyValue& value = check_user_property_value(l, -1);
-    lua_pop(l, 1);
+    const UserPropertyValue& value = check_user_properties_table_value(l, -1);
     if (entity.has_user_property(key)) {
       LuaTools::error(l, "Duplicate property '" + key + "'");
     }

@@ -569,8 +569,9 @@ bool EntityData::is_user_property_key_valid(const std::string& key) {
  * \brief Reads a user property from the Lua table at the specified index.
  *
  * The table must have a \c key field, a \c value field, and an optional
- * \c type field (\c "string", \c "boolean" or \c "number", \c "string"
- * being the default). The type of the \c value field must match this type.
+ * \c type field (\c "string", \c "boolean", \c "number", \c "direction4"
+ * or \c "direction8", \c "string" being the default). The type of the
+ * \c value field must match this type.
  *
  * \param l A Lua state.
  * \param index Index of the table in the Lua stack.
@@ -595,6 +596,22 @@ EntityData::UserProperty EntityData::check_user_property(lua_State* l, int index
   if (type == "number") {
     double value = LuaTools::check_number_field(l, index, "value");
     return std::make_pair(key, UserPropertyValue(value));
+  }
+
+  if (type == "direction4") {
+    int value = LuaTools::check_int_field(l, index, "value");
+    if (!UserPropertyValue::is_valid_direction4(value)) {
+      LuaTools::error(l, "Invalid direction4 value: '" + std::to_string(value) + "'");
+    }
+    return std::make_pair(key, UserPropertyValue::make_direction4(value));
+  }
+
+  if (type == "direction8") {
+    int value = LuaTools::check_int_field(l, index, "value");
+    if (!UserPropertyValue::is_valid_direction8(value)) {
+      LuaTools::error(l, "Invalid direction8 value: '" + std::to_string(value) + "'");
+    }
+    return std::make_pair(key, UserPropertyValue::make_direction8(value));
   }
 
   LuaTools::error(l, "Invalid property type: '" + type + "'");
@@ -632,6 +649,16 @@ void EntityData::export_user_property(std::ostream& out, const UserProperty& use
       out << "      type = \"number\",\n";
       break;
     }
+
+    case UserPropertyValue::Type::DIRECTION4:
+      out << "      value = " << value.get_direction4() << ",\n";
+      out << "      type = \"direction4\",\n";
+      break;
+
+    case UserPropertyValue::Type::DIRECTION8:
+      out << "      value = " << value.get_direction8() << ",\n";
+      out << "      type = \"direction8\",\n";
+      break;
   }
   out << "    },\n";
 }

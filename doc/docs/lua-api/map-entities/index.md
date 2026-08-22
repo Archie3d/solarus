@@ -724,13 +724,15 @@ Returns the value of a user-defined property of this entity.
 
 User-defined properties are arbitrary key-value pairs that you can set to any entity. The engine does nothing special with them, but you can use them in your scripts to store extra information.
 
+A property can have one of the following types: string, boolean, number, `direction4` (an integer between `0` and `3`) or `direction8` (an integer between `0` and `7`). See [`entity:set_property()`](#entityset_propertykey-value-type) for how the type of a property is defined. Whatever its type, `direction4` and `direction8` properties are always returned as plain numbers, just like a `number` property.
+
 `key` (string)
 : Name of the property to get.
 
 Return value (string, boolean, number or `nil`)
 : The corresponding value, or `nil` if there is no such property.
 
-### `entity:set_property(key, value)`
+### `entity:set_property(key, value, [type])`
 
 Sets a user-defined property for this entity.
 
@@ -742,20 +744,28 @@ User-defined properties are arbitrary key-value pairs that you can set to any en
 : Name of the property to set. It must be a valid identifier (only alphanumeric ASCII characters or `'_'`).
 
 `value` (string, boolean, number or `nil`)
-: The value to set, or `nil` to remove the property.
+: The value to set, or `nil` to remove the property. When `type` is `"direction4"` or `"direction8"`, this must be a plain integer in the corresponding range (`0` to `3`, or `0` to `7`).
+
+`type` (string, optional)
+: When present, must be `"direction4"` or `"direction8"`: this tags `value` as a direction rather than a plain number (there is no way to tell them apart from the Lua value alone). There is no need to pass `type` for a string, a boolean or a plain number: their Lua type is always unambiguous.
+
+    If `type` is omitted and this property already exists as a `direction4` or `direction8`, setting it to a plain number keeps its existing direction type instead of turning it into a plain `number` property. Passing a non-number value (or an explicit `type`) still changes the property's type as usual.
 
 ### `entity:get_properties()`
 
 Returns the user-defined properties of this entity.
 
 Return value (table)
-: An array of properties. Each property is a table with two fields:
+: An array of properties. Each property is a table with three fields:
 
 `key` (string)
 : Name of the property.
 
 `value` (string, boolean or number)
-: Value of the property.
+: Value of the property. `direction4` and `direction8` properties are returned as plain numbers.
+
+`type` (string)
+: Type of the property: `"string"`, `"boolean"`, `"number"`, `"direction4"` or `"direction8"`.
 
 ### `entity:set_properties(properties)`
 
@@ -764,13 +774,16 @@ Sets the user-defined properties of this entity.
 Existing properties if any are removed.
 
 `properties` (table)
-: An array of properties. Each property is a table with two fields:
+: An array of properties. Each property is a table with the following fields:
 
 `key` (string)
 : Name of the property. It must be a valid identifier (only alphanumeric ASCII characters or `'_'`).
 
 `value` (string, boolean or number)
-: Value of the property.
+: Value of the property. When `type` is `"direction4"` or `"direction8"`, this must be a plain integer in the corresponding range (`0` to `3`, or `0` to `7`).
+
+`type` (string, optional)
+: Type of the property: `"string"`, `"boolean"`, `"number"`, `"direction4"` or `"direction8"`. May be omitted for a string, a boolean or a plain number, whose type is inferred from `value`. Required to set a `direction4` or `direction8` property, since a plain integer would otherwise be treated as a `number`.
 
 ## Events of all entity types
 

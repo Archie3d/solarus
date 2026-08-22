@@ -1231,7 +1231,8 @@ int EntityModel::get_user_property_count() const {
 /**
  * @brief Converts a Solarus user property value to a QVariant.
  * @param value The value to convert.
- * @return The corresponding QVariant (a QString, a bool or a double).
+ * @return The corresponding QVariant (a QString, a bool, a double, or a
+ * UserPropertyDirection4Value / UserPropertyDirection8Value).
  */
 QVariant EntityModel::to_qvariant(const Solarus::UserPropertyValue& value) {
 
@@ -1241,12 +1242,19 @@ QVariant EntityModel::to_qvariant(const Solarus::UserPropertyValue& value) {
   if (value.is_number()) {
     return value.get_number();
   }
+  if (value.is_direction4()) {
+    return QVariant::fromValue(UserPropertyDirection4Value{ value.get_direction4() });
+  }
+  if (value.is_direction8()) {
+    return QVariant::fromValue(UserPropertyDirection8Value{ value.get_direction8() });
+  }
   return QString::fromStdString(value.get_string());
 }
 
 /**
  * @brief Converts a QVariant to a Solarus user property value.
- * @param value The value to convert. It must be a QString, a bool or a double.
+ * @param value The value to convert. It must be a QString, a bool, a double,
+ * a UserPropertyDirection4Value or a UserPropertyDirection8Value.
  * @return The corresponding user property value.
  */
 Solarus::UserPropertyValue EntityModel::to_user_property_value(const QVariant& value) {
@@ -1256,6 +1264,12 @@ Solarus::UserPropertyValue EntityModel::to_user_property_value(const QVariant& v
   }
   if (value.typeId() == QMetaType::Double) {
     return Solarus::UserPropertyValue(value.toDouble());
+  }
+  if (value.canConvert<UserPropertyDirection4Value>()) {
+    return Solarus::UserPropertyValue::make_direction4(value.value<UserPropertyDirection4Value>().value);
+  }
+  if (value.canConvert<UserPropertyDirection8Value>()) {
+    return Solarus::UserPropertyValue::make_direction8(value.value<UserPropertyDirection8Value>().value);
   }
   return Solarus::UserPropertyValue(value.toString().toStdString());
 }

@@ -75,6 +75,58 @@ UserPropertyValue::UserPropertyValue(double value):
 }
 
 /**
+ * \brief Creates a value of type direction4 or direction8.
+ * \param type Type::DIRECTION4 or Type::DIRECTION8.
+ * \param direction The direction value.
+ */
+UserPropertyValue::UserPropertyValue(Type type, int direction):
+    type(type),
+    string_value(),
+    boolean_value(false),
+    number_value(direction) {
+}
+
+/**
+ * \brief Creates a value of type direction4.
+ * \param direction The direction, between 0 (East) and 3 (South).
+ * \return The corresponding value.
+ */
+UserPropertyValue UserPropertyValue::make_direction4(int direction) {
+
+  SOLARUS_REQUIRE(is_valid_direction4(direction), "Invalid direction4 value");
+  return UserPropertyValue(Type::DIRECTION4, direction);
+}
+
+/**
+ * \brief Creates a value of type direction8.
+ * \param direction The direction, between 0 (East) and 7 (South-East).
+ * \return The corresponding value.
+ */
+UserPropertyValue UserPropertyValue::make_direction8(int direction) {
+
+  SOLARUS_REQUIRE(is_valid_direction8(direction), "Invalid direction8 value");
+  return UserPropertyValue(Type::DIRECTION8, direction);
+}
+
+/**
+ * \brief Returns whether a value is a valid direction4.
+ * \param direction The value to check.
+ * \return \c true if it is between 0 and 3.
+ */
+bool UserPropertyValue::is_valid_direction4(int direction) {
+  return direction >= 0 && direction <= 3;
+}
+
+/**
+ * \brief Returns whether a value is a valid direction8.
+ * \param direction The value to check.
+ * \return \c true if it is between 0 and 7.
+ */
+bool UserPropertyValue::is_valid_direction8(int direction) {
+  return direction >= 0 && direction <= 7;
+}
+
+/**
  * \brief Returns the type of this value.
  * \return The value type.
  */
@@ -146,6 +198,48 @@ double UserPropertyValue::get_number() const {
 }
 
 /**
+ * \brief Returns whether this value is a direction4.
+ * \return \c true if this value is a direction4.
+ */
+bool UserPropertyValue::is_direction4() const {
+  return type == Type::DIRECTION4;
+}
+
+/**
+ * \brief Returns the direction4 value.
+ *
+ * This value must be a direction4.
+ *
+ * \return The direction, between 0 (East) and 3 (South).
+ */
+int UserPropertyValue::get_direction4() const {
+
+  SOLARUS_REQUIRE(is_direction4(), "This user property value is not a direction4");
+  return static_cast<int>(number_value);
+}
+
+/**
+ * \brief Returns whether this value is a direction8.
+ * \return \c true if this value is a direction8.
+ */
+bool UserPropertyValue::is_direction8() const {
+  return type == Type::DIRECTION8;
+}
+
+/**
+ * \brief Returns the direction8 value.
+ *
+ * This value must be a direction8.
+ *
+ * \return The direction, between 0 (East) and 7 (South-East).
+ */
+int UserPropertyValue::get_direction8() const {
+
+  SOLARUS_REQUIRE(is_direction8(), "This user property value is not a direction8");
+  return static_cast<int>(number_value);
+}
+
+/**
  * \brief Returns whether two values are equal.
  * \param other The value to compare.
  * \return \c true if both values are equal.
@@ -162,6 +256,9 @@ bool UserPropertyValue::operator==(const UserPropertyValue& other) const {
     case Type::BOOLEAN:
       return boolean_value == other.boolean_value;
     case Type::NUMBER:
+      return number_value == other.number_value;
+    case Type::DIRECTION4:
+    case Type::DIRECTION8:
       return number_value == other.number_value;
   }
 
