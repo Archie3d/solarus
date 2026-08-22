@@ -75,6 +75,8 @@ We give below the author or each image used in the editor.
   - `icon_resize_horizontal.svg`
   - `icon_resize_none.svg`
   - `icon_resize_vertical.svg`
+  - `icon_rotate_anticlockwise.svg`
+  - `icon_rotate_clockwise.svg`
   - `icon_save.svg`
   - `icon_select_all.svg`
   - `icon_select.svg`

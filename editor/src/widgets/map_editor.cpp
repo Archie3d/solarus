@@ -731,6 +731,62 @@ private:
 };
 
 /**
+ * @brief Rotating tiles by 90 degree steps on the map.
+ *
+ * Unlike FlipTilesCommand, this is additive rather than a toggle: each
+ * selected tile's rotation is advanced by the same delta from wherever it
+ * currently is, so a mixed-rotation selection keeps its relative
+ * differences. A 90/270 <-> 0/180 crossing swaps the tile's width and
+ * height so the collision box always matches what is drawn.
+ */
+class RotateTilesCommand : public MapEditorCommand {
+
+public:
+  RotateTilesCommand(
+      MapEditor& editor,
+      const EntityIndexes& indexes,
+      int delta_degrees
+  ) :
+    MapEditorCommand(editor, delta_degrees > 0 ?
+                     MapEditor::tr("Rotate 90°") : MapEditor::tr("Rotate -90°")),
+    indexes(indexes),
+    delta_degrees(delta_degrees) {
+  }
+
+  void undo() override {
+    apply(-delta_degrees);
+  }
+
+  void redo() override {
+    apply(delta_degrees);
+  }
+
+private:
+  void apply(int delta) {
+    MapModel& map = get_map();
+    for (const EntityIndex& index : std::as_const(indexes)) {
+      const int rotation_before = map.get_entity_field(index, "rotation").toInt();
+      const int rotation_after = ((rotation_before + delta) % 360 + 360) % 360;
+      const bool was_swapped = (rotation_before % 180) == 90;
+      const bool is_swapped = (rotation_after % 180) == 90;
+      map.set_entity_field(index, "rotation", rotation_after);
+      if (was_swapped != is_swapped) {
+        const QSize& size = map.get_entity_size(index);
+        const QSize swapped_size(size.height(), size.width());
+        if (map.is_entity_size_valid(index, swapped_size)) {
+          map.set_entity_size(index, swapped_size);
+        }
+      }
+    }
+    get_map_view().set_selected_entities(indexes);
+    get_map_view().get_scene()->redraw_entities(indexes);
+  }
+
+  EntityIndexes indexes;
+  int delta_degrees = 0;    // Rotation step to apply on redo (undo applies the opposite).
+};
+
+/**
  * @brief Changing the direction of entities on the map.
  *
  * For some entities, the size is also changed if it becomes invalid.
@@ -1461,6 +1517,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::change_tiles_pattern_requested);
   connect(ui.map_view, &MapView::flip_tiles_requested,
           this, &MapEditor::flip_tiles_requested);
+  connect(ui.map_view, &MapView::rotate_tiles_requested,
+          this, &MapEditor::rotate_tiles_requested);
   connect(ui.map_view, &MapView::set_entities_direction_requested,
           this, &MapEditor::set_entities_direction_requested);
   connect(ui.map_view, &MapView::set_entities_layer_requested,
@@ -2579,6 +2637,29 @@ void MapEditor::flip_tiles_requested(const EntityIndexes& indexes, bool flip_x, 
   }
 
   try_command(new FlipTilesCommand(*this, tile_indexes, flip_x, flip_y));
+}
+
+/**
+ * @brief Slot called when the user wants to rotate some tiles.
+ * @param indexes Indexes of the entities to rotate.
+ * @param delta_degrees Rotation step to apply, in degrees clockwise
+ * (typically +90 or -90).
+ */
+void MapEditor::rotate_tiles_requested(const EntityIndexes& indexes, int delta_degrees) {
+
+  EntityIndexes tile_indexes;
+  for (const EntityIndex& index : indexes) {
+    EntityType type = map->get_entity_type(index);
+    if (type == EntityType::TILE || type == EntityType::DYNAMIC_TILE) {
+      tile_indexes << index;
+    }
+  }
+
+  if (tile_indexes.isEmpty()) {
+    return;
+  }
+
+  try_command(new RotateTilesCommand(*this, tile_indexes, delta_degrees));
 }
 
 /**

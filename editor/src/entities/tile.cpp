@@ -20,6 +20,7 @@
 #include "quest.h"
 #include "tileset_model.h"
 #include <QPainter>
+#include <QTransform>
 
 namespace SolarusEditor {
 
@@ -61,6 +62,7 @@ EntityModelPtr Tile::create_from_dynamic_tile(MapModel& map, const EntityIndex& 
   tile->set_field("tileset", map.get_entity_field(dynamic_tile_index, "tileset"));
   tile->set_field("flip_x", map.get_entity_field(dynamic_tile_index, "flip_x"));
   tile->set_field("flip_y", map.get_entity_field(dynamic_tile_index, "flip_y"));
+  tile->set_field("rotation", map.get_entity_field(dynamic_tile_index, "rotation"));
   tile->set_xy(map.get_entity_xy(dynamic_tile_index));
   tile->set_size(map.get_entity_size(dynamic_tile_index));
   return tile;
@@ -114,13 +116,21 @@ bool Tile::is_flipped_y() const {
 }
 
 /**
+ * @brief Returns the rotation applied to the pattern of this tile.
+ * @return The rotation in degrees, clockwise: 0, 90, 180 or 270.
+ */
+int Tile::get_rotation() const {
+  return get_field("rotation").toInt();
+}
+
+/**
  * @copydoc EntityModel::notify_field_changed
  */
 void Tile::notify_field_changed(const QString& key, const QVariant& value) {
 
   EntityModel::notify_field_changed(key, value);
 
-  if (key == "pattern" || key == "tileset" || key == "flip_x" || key == "flip_y") {
+  if (key == "pattern" || key == "tileset" || key == "flip_x" || key == "flip_y" || key == "rotation") {
     update_pattern();
   }
 }
@@ -137,7 +147,14 @@ void Tile::update_pattern() {
     int pattern_index = tileset->id_to_index(get_pattern_id());
     if (pattern_index != -1) {
       // Update the resizing rules.
-      set_base_size(tileset->get_pattern_frame(pattern_index).size());
+      // A 90/270 degree rotation swaps the pattern's effective width and
+      // height, so the resize step (and, below, which axis is allowed to
+      // repeat) must swap too.
+      QSize base_size = tileset->get_pattern_frame(pattern_index).size();
+      if (get_rotation() % 180 == 90) {
+        base_size.transpose();
+      }
+      set_base_size(base_size);
       set_resize_mode(get_pattern_resize_mode());
 
       // Update the preferred initial layer.
@@ -169,16 +186,20 @@ ResizeMode Tile::get_pattern_resize_mode() const {
     return ResizeMode::MULTI_DIMENSION_ALL;
   }
 
+  // A 90/270 degree rotation swaps which screen axis the pattern's own
+  // horizontal/vertical repeat direction corresponds to.
+  const bool swapped = get_rotation() % 180 == 90;
+
   switch (tileset->get_pattern_repeat_mode(pattern_index)) {
 
   case PatternRepeatMode::ALL:
     return ResizeMode::MULTI_DIMENSION_ALL;
 
   case PatternRepeatMode::HORIZONTAL:
-    return ResizeMode::HORIZONTAL_ONLY;
+    return swapped ? ResizeMode::VERTICAL_ONLY : ResizeMode::HORIZONTAL_ONLY;
 
   case PatternRepeatMode::VERTICAL:
-    return ResizeMode::VERTICAL_ONLY;
+    return swapped ? ResizeMode::HORIZONTAL_ONLY : ResizeMode::VERTICAL_ONLY;
 
   case PatternRepeatMode::NONE:
     return ResizeMode::NONE;
@@ -206,13 +227,22 @@ void Tile::draw(QPainter& painter) const {
       int pattern_width = tileset->get_pattern_frame(pattern_index).width();
       pattern_image = tileset->get_pattern_image(pattern_index).scaledToWidth(pattern_width);
 
-      // Flipping must be baked into the single-cell pattern image, before
-      // drawTiledPixmap() repeats it below: flipping the tiled painter
-      // output as a whole would mirror the repeat layout of a resized
-      // tile instead of mirroring each repeated cell in place.
+      // Flipping and rotation must be baked into the single-cell pattern
+      // image, before drawTiledPixmap() repeats it below: transforming the
+      // tiled painter output as a whole would mirror/rotate the repeat
+      // layout of a resized tile instead of transforming each repeated
+      // cell in place.
       if (is_flipped_x() || is_flipped_y()) {
         pattern_image = QPixmap::fromImage(
             pattern_image.toImage().mirrored(is_flipped_x(), is_flipped_y()));
+      }
+      if (get_rotation() != 0) {
+        // A 90/270 degree rotation changes the pixmap's own width/height,
+        // which is exactly what makes the swapped entity size (see
+        // update_pattern()) tile correctly below.
+        QTransform transform;
+        transform.rotate(get_rotation());
+        pattern_image = pattern_image.transformed(transform);
       }
     }
   }

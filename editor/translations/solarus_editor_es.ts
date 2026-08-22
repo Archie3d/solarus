@@ -4,32 +4,32 @@
 <context>
     <name>NewQuestDialog</name>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="58"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="61"/>
         <source>The parent directory does not exist.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="60"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="63"/>
         <source>This path is not a directory.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="62"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="65"/>
         <source>A quest already exists in this directory.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="64"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="67"/>
         <source>The path must be absolute.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="66"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="69"/>
         <source>The path is empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="68"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="71"/>
         <source>The path contains invalid chars.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -307,13 +307,13 @@
         <translation type="vanished">No se encuentra el archivo o directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="121"/>
-        <location filename="../src/widgets/import_dialog.cpp" line="375"/>
+        <location filename="../src/file_tools.cpp" line="130"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="380"/>
         <source>Source file cannot be read: &apos;%1&apos;</source>
         <translation>No puede leerse el archivo de origen: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="125"/>
+        <location filename="../src/file_tools.cpp" line="134"/>
         <source>Destination already exists: &apos;%1&apos;</source>
         <translation>El destino ya existe: &apos;%1&apos;</translation>
     </message>
@@ -322,53 +322,53 @@
         <translation type="vanished">No se encuentra el directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="110"/>
+        <location filename="../src/file_tools.cpp" line="119"/>
         <source>Source and destination are the same: &apos;%1&apos;</source>
         <translation>El origen y el destino son idénticos: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="117"/>
+        <location filename="../src/file_tools.cpp" line="126"/>
         <source>No such file or folder: &apos;%1&apos;</source>
         <translation>No se encuentra el archivo o directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="134"/>
+        <location filename="../src/file_tools.cpp" line="143"/>
         <source>No such folder: &apos;%1&apos;</source>
         <translation>No se encuentra el directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="141"/>
+        <location filename="../src/file_tools.cpp" line="150"/>
         <source>Cannot copy folder &apos;%1&apos; to one of its own subfolders: &apos;%2&apos;</source>
         <translation>No se puede copiar el directorio &apos;%1&apos; a uno de sus propios subdirectorios &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="145"/>
-        <location filename="../src/file_tools.cpp" line="221"/>
+        <location filename="../src/file_tools.cpp" line="154"/>
+        <location filename="../src/file_tools.cpp" line="230"/>
         <source>Cannot create folder &apos;%1&apos;</source>
         <translation>No se puede crear la carpeta &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="159"/>
+        <location filename="../src/file_tools.cpp" line="168"/>
         <source>Cannot copy file &apos;%1&apos; to &apos;%2&apos;</source>
         <translation>No se puede copiar el archivo &apos;%1&apos; a &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="190"/>
+        <location filename="../src/file_tools.cpp" line="199"/>
         <source>Failed to delete file &apos;%1&apos;</source>
         <translation>No se pudo eliminar el archivo &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="204"/>
+        <location filename="../src/file_tools.cpp" line="213"/>
         <source>Failed to delete folder &apos;%1&apos;</source>
         <translation>No se pudo eliminar la carpeta &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="244"/>
+        <location filename="../src/file_tools.cpp" line="253"/>
         <source>Cannot open file &apos;%1&apos;</source>
         <translation>No se puede abrir el archivo &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="267"/>
+        <location filename="../src/file_tools.cpp" line="276"/>
         <source>Cannot open file &apos;%1&apos; for writing</source>
         <translation>No se puede abrir el archivo &apos;%1&apos; para escritura</translation>
     </message>
@@ -707,32 +707,32 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>Herramienta deslizante</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="363"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="368"/>
         <source>Source file does not exist: &apos;%1&apos;</source>
         <translation>El archivo de origen no existe: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="367"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="372"/>
         <source>Source path is a folder: &apos;%1&apos;</source>
         <translation>La ruta de origen es un directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="371"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="376"/>
         <source>Source file is a symbolic link: &apos;%1&apos;</source>
         <translation>El archivo de origen es un enlace simbólico: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="456"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="461"/>
         <source>Source folder does not exist: &apos;%1&apos;</source>
         <translation>El directorio de origen no existe: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="460"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="465"/>
         <source>Source path is not a folder: &apos;%1&apos;</source>
         <translation>La ruta de origen no es un directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="464"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="469"/>
         <source>Source folder cannot be read: &apos;%1&apos;</source>
         <translation>El directorio de origen no se puede leer: &apos;%1&apos;</translation>
     </message>
@@ -758,7 +758,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
 <context>
     <name>SolarusEditor::AboutDialog</name>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1365"/>
+        <location filename="../src/widgets/main_window.cpp" line="1535"/>
         <source>Integrated development environment for Solarus, a free and open-source ARPG 2D game engine.</source>
         <translation>Entorno de desarrollo integrado para Solarus, un motor libre y de código abierto para juegos ARPG 2D.</translation>
     </message>
@@ -771,7 +771,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;Este programa utiliza la licencia: &lt;/span&gt;&lt;a href=&quot;http://www.gnu.org/licenses/gpl-3.0.html&quot;&gt;&lt;span style=&quot; font-size:9pt; text-decoration: underline; &quot;&gt;GNU Public License, version 3&lt;/span&gt;&lt;/a&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1362"/>
+        <location filename="../src/widgets/main_window.cpp" line="1532"/>
         <source>About %0</source>
         <translation>Acerca de %0</translation>
     </message>
@@ -1022,22 +1022,22 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="264"/>
+        <location filename="../src/widgets/console.cpp" line="276"/>
         <source>The quest process failed to start.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="267"/>
+        <location filename="../src/widgets/console.cpp" line="279"/>
         <source>The quest process crashed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="270"/>
+        <location filename="../src/widgets/console.cpp" line="282"/>
         <source>The quest process timed out.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="278"/>
+        <location filename="../src/widgets/console.cpp" line="290"/>
         <source>An unknown error occurred to the quest process.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1136,7 +1136,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.ui" line="270"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="135"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="136"/>
         <source>Change dialog id</source>
         <translation>Cambiar id de diálogo</translation>
     </message>
@@ -1147,7 +1147,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.ui" line="310"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="206"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="207"/>
         <source>Delete dialog</source>
         <translation>Eliminar diálogo</translation>
     </message>
@@ -1176,88 +1176,88 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation type="vanished">Mostrar margen derecho en la columna:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="465"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="459"/>
         <source>Translation:</source>
         <translation>Traducción:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="494"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="482"/>
         <source>Properties :</source>
         <translation>Propiedades:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="536"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="524"/>
         <source>Value</source>
         <translation>Valor</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="541"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="529"/>
         <source>Translation</source>
         <translation>Traducción</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="569"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="557"/>
         <source>Add property</source>
         <translation>Añadir propiedad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="589"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="577"/>
         <source>Change property key</source>
         <translation>Cambiar clave de la propiedad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="609"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="597"/>
         <source>Delete property</source>
         <translation>Eliminar propiedad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="71"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="72"/>
         <source>Create dialog</source>
         <translation>Crear diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="104"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="105"/>
         <source>Duplicate dialogs</source>
         <translation>Duplicar diálogos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="168"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="169"/>
         <source>Change dialog id prefix</source>
         <translation>Cambiar prefijo de id de diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="238"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="239"/>
         <source>Delete dialogs</source>
         <translation>Eliminar diálogos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="272"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="273"/>
         <source>Change dialog text</source>
         <translation>Cambiar texto de diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="307"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="326"/>
         <source>Create dialog property</source>
         <translation>Crear propiedad de diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="341"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="360"/>
         <source>Delete dialog property</source>
         <translation>Eliminar propiedad de diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="376"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="988"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="395"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1028"/>
         <source>Change dialog property key</source>
         <translation>Cambiar clave de propiedad de diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="415"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="434"/>
         <source>Change dialog property</source>
         <translation>Cambiar propiedad de diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="465"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="484"/>
         <source>Dialogs %1</source>
         <translation>Diálogos %1</translation>
     </message>
@@ -1266,84 +1266,84 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation type="vanished">Los diálogos &apos;%1&apos; han sido modificados. ¿Guardar cambios?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="468"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="487"/>
         <source>Dialogs &apos;%1&apos; have been modified. Save changes?</source>
         <translation>Los diálogos &apos;%1&apos; han sido modificados. ¿Guardar cambios?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="477"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="496"/>
         <source>&lt;No language&gt;</source>
         <translation>&lt;Ningún idioma&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="643"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="682"/>
         <source>Invalid description</source>
         <translation>Descripción inválida</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="688"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="727"/>
         <source>New dialog</source>
         <translation>Nuevo diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="688"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="727"/>
         <source>New dialog id:</source>
         <translation>Nueva id de diálogo:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="696"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="735"/>
         <source>Invalid dialog id: %1</source>
         <translation>Id de diálogo inválida: %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="701"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="718"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="740"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="757"/>
         <source>Dialog &apos;%1&apos; already exists</source>
         <translation>El diálogo &apos;%1&apos; ya existe</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="714"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="753"/>
         <source>_copy</source>
         <translation>_copy</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="792"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="831"/>
         <source>Delete confirmation</source>
         <translation>Confirmar la eliminación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="793"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="832"/>
         <source>Do you really want to delete all dialogs prefixed by &apos;%1&apos;?</source>
         <translation>¿De verdad quieres eliminar todos los diálogos con prefijo &apos;%1&apos;?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="925"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="965"/>
         <source>New dialog property</source>
         <translation>Nueva propiedad de diálogo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="926"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="966"/>
         <source>New property key:</source>
         <translation>Nueva clave de propiedad:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="945"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="985"/>
         <source>The property &apos;%1&apos; already exists in the dialog &apos;%2&apos;</source>
         <translation>La propiedad &apos;%1&apos; ya existe en el diálogo &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="989"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1029"/>
         <source>Change the key of the property &apos;%1&apos;:</source>
         <translation>Cambiar clave de la propiedad &apos;%1&apos;:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="1114"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1154"/>
         <source>Invalid property key: it should be a valid Lua identifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="934"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="997"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="974"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1037"/>
         <source>The property key cannot be empty</source>
         <translation>La clave de la propiedad no puede estar vacía</translation>
     </message>
@@ -1442,6 +1442,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="43"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1171"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
@@ -1710,32 +1711,32 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>Clave</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1171"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1176"/>
         <source>Value</source>
         <translation>Valor</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1199"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1204"/>
         <source>Add property</source>
         <translation>Añadir propiedad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1222"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1227"/>
         <source>Change property key</source>
         <translation>Cambiar clave de la propiedad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1245"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1250"/>
         <source>Delete property</source>
         <translation>Eliminar propiedad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1268"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1273"/>
         <source>Move up</source>
         <translation>Mover arriba</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1291"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1296"/>
         <source>Move down</source>
         <translation>Mover abajo</translation>
     </message>
@@ -1750,274 +1751,319 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>Activado al principio</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="198"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="238"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="230"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="270"/>
         <source>The property &apos;%1&apos; already exists</source>
         <translation>La propiedad &apos;%1&apos; ya existe</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="223"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="255"/>
         <source>Change user property key</source>
         <translation>Cambiar clave de propiedad de usuario</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="224"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="256"/>
         <source>Change the key of the property &apos;%1&apos;:</source>
         <translation>Cambiar clave de la propiedad &apos;%1&apos;:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="232"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="264"/>
         <source>The property key cannot be empty</source>
         <translation>La clave de la propiedad no puede estar vacía</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="244"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="276"/>
         <source>The key &apos;%1&apos; is invalid</source>
         <translation>La clave &apos;%1&apos; es inválida</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="522"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="581"/>
         <source>Default</source>
         <translation>Predeterminado</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="522"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="581"/>
         <source>Set as the default destination</source>
         <translation>Poner como destino por defecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="523"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
         <source>Cutting the object</source>
         <translation>Cortar el objeto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="523"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
         <source>Can be cut</source>
         <translation>Se puede cortar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="524"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
         <source>Exploding</source>
         <translation>Explotar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="524"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
         <source>Can explode</source>
         <translation>Puede explotar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="525"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
         <source>Regeneration</source>
         <translation>Regeneración</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="525"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
         <source>Can regenerate</source>
         <translation>Puede regenerarse</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="526"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="585"/>
         <source>Interactions</source>
         <translation>Interacciones</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="526"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="585"/>
         <source>Can be pushed</source>
         <translation>Se puede empujar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="527"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="586"/>
         <source>Can be pulled</source>
         <translation>Se puede tirar de él</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="528"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="587"/>
         <source>Activation</source>
         <translation>Activación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="528"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="587"/>
         <source>Requires a block to be activated</source>
         <translation>Requiere un bloque para activarse</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="529"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="588"/>
         <source>Leaving the switch</source>
         <translation>Alejarse del interruptor</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="529"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="588"/>
         <source>Deactivate when leaving</source>
         <translation>Desactivar al apartarse</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="530"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="589"/>
         <source>Hero</source>
         <translation>Héroe</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="530"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="589"/>
         <source>Obstacle for the hero</source>
         <translation>Obstáculo para el héroe</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="531"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="590"/>
         <source>Enemies</source>
         <translation>Enemigos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="531"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="590"/>
         <source>Obstacle for enemies</source>
         <translation>Obstáculo para enemigos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="532"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="591"/>
         <source>NPCs</source>
         <translation>PNJs</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="532"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="591"/>
         <source>Obstacle for NPCs</source>
         <translation>Obstáculo para PNJs</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="533"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="592"/>
         <source>Blocks</source>
         <translation>Bloques</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="533"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="592"/>
         <source>Obstacle for blocks</source>
         <translation>Obstáculo para bloques</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="534"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="593"/>
         <source>Projectiles</source>
         <translation>Proyectiles</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="534"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="593"/>
         <source>Obstacle for projectiles</source>
         <translation>Obstáculo para proyectiles</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="535"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="594"/>
         <source>Movements</source>
         <translation>Movimientos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="535"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="594"/>
         <source>Allow to move</source>
         <translation>Permitir movimiento</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="536"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="595"/>
         <source>Sword</source>
         <translation>Espada</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="536"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="595"/>
         <source>Allow to use the sword</source>
         <translation>Permitir la espada</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="537"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="596"/>
         <source>Items</source>
         <translation>Ítems</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="537"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="596"/>
         <source>Allow to use equipment items</source>
         <translation>Permitir los ítems de equipamiento</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="643"/>
         <source>Price</source>
         <translation>Precio</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="644"/>
         <source>Jump length</source>
         <translation>Longitud del salto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="645"/>
         <source>Speed</source>
         <translation>Velocidad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="633"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="694"/>
         <source>Show a dialog if fails to open</source>
         <translation>Mostrar un diálogo si falla al abrir</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="634"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="695"/>
         <source>Description dialog id</source>
         <translation>Diálogo de descripción</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="852"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="913"/>
         <source>(Default destination)</source>
         <translation>(Destino por defecto)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="853"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="914"/>
         <source>(Same point)</source>
         <translation>(Mismo punto)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="854"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="915"/>
         <source>(Side of the map)</source>
         <translation>(Lado del mapa)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="918"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="926"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="979"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="987"/>
         <source>Right</source>
         <translation>Derecha</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="919"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="928"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="980"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="989"/>
         <source>Up</source>
         <translation>Arriba</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="920"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="930"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="981"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="991"/>
         <source>Left</source>
         <translation>Izquierda</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="921"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="932"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="982"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="993"/>
         <source>Down</source>
         <translation>Abajo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="927"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="988"/>
         <source>Right-up</source>
         <translation>Derecha-arriba</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="929"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="990"/>
         <source>Left-up</source>
         <translation>Izquierda-arriba</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="931"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="992"/>
         <source>Left-down</source>
         <translation>Izquierda-abajo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="933"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="994"/>
         <source>Right-down</source>
         <translation>Derecha-abajo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1002"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1060"/>
         <source>(Default)</source>
         <translation>(Predeterminado)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1477"/>
+        <source>Rotation</source>
+        <translation>Rotación</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1479"/>
+        <source>0°</source>
+        <translation>0°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1480"/>
+        <source>90°</source>
+        <translation>90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1481"/>
+        <source>180°</source>
+        <translation>180°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1482"/>
+        <source>270°</source>
+        <translation>270°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2101"/>
+        <source>String</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2102"/>
+        <source>Boolean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2103"/>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2250"/>
+        <source>Invalid number value</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Cannot move</source>
@@ -2032,37 +2078,37 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation type="vanished">Ilimitado</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1418"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1521"/>
         <source>Save the enemy state</source>
         <translation>Guardar estado del enemigo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1419"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1522"/>
         <source>Save the door state</source>
         <translation>Guardar estado de la puerta</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1510"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1613"/>
         <source>Play a sound when destroyed</source>
         <translation>Reproducir un sonido al destruirse</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1787"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1890"/>
         <source>(None)</source>
         <translation>(Ninguno)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="597"/>
         <source>Flip</source>
         <translation>Voltear</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="597"/>
         <source>Horizontally</source>
         <translation>Horizontalmente</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="546"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="598"/>
         <source>Vertically</source>
         <translation>Verticalmente</translation>
     </message>
@@ -2075,7 +2121,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>El archivo &apos;%1&apos; ha sido modificado. ¿Guardar cambios?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/editor.cpp" line="452"/>
+        <location filename="../src/widgets/editor.cpp" line="450"/>
         <source>Save changes</source>
         <translation>Guardar cambios</translation>
     </message>
@@ -2083,7 +2129,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
 <context>
     <name>SolarusEditor::EditorTabs</name>
     <message>
-        <location filename="../src/widgets/editor_tabs.cpp" line="939"/>
+        <location filename="../src/widgets/editor_tabs.cpp" line="1027"/>
         <source>Close</source>
         <translation type="unfinished">Cerrar</translation>
     </message>
@@ -2122,12 +2168,12 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>No se puede abrir el archivo &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/external_script_dialog.cpp" line="244"/>
+        <location filename="../src/widgets/external_script_dialog.cpp" line="246"/>
         <source>Successful!</source>
         <translation>¡Éxito!</translation>
     </message>
     <message>
-        <location filename="../src/widgets/external_script_dialog.cpp" line="248"/>
+        <location filename="../src/widgets/external_script_dialog.cpp" line="250"/>
         <source>Failure</source>
         <translation>Error</translation>
     </message>
@@ -2230,122 +2276,122 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>No se encontraron archivos que falten</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="57"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="61"/>
         <source>Import files</source>
         <translation>Importar archivos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="120"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="125"/>
         <source>Select a quest where to import from</source>
         <translation>Seleccionar un proyecto del que importar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="136"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="141"/>
         <source>Source and destination quest are the same</source>
         <translation>Los proyectos fuente y de destino son el mismo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="143"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="148"/>
         <source>No source quest was not found in folder &apos;%1&apos;</source>
         <translation>No se ha encontrado el proyecto fuente en el directorio &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="209"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="214"/>
         <source>No candidates found</source>
         <translation>No se encontraron candidatos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="210"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="215"/>
         <source>%1 candidates found</source>
         <translation>%1 candidato encontrado</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="272"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="277"/>
         <source>Import 1 item</source>
         <translation>Importar 1 ítem</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="275"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="280"/>
         <source>Import %1 items</source>
         <translation>Importar %1 ítems</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="309"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="314"/>
         <source>Import confirmation</source>
         <translation>Confirmación de importado</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="310"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="315"/>
         <source>%1 items will be imported to your quest.</source>
         <translation>%1 ítems serán importados a tu proyecto.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="344"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="349"/>
         <source>Cannot import symbolic link &apos;%1&apos;</source>
         <translation>No se puede importar el enlace simbólico &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="382"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="387"/>
         <source>Destination path already exists and is a folder: &apos;%1&apos;</source>
         <translation>La ruta de destino ya existe y es un directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="391"/>
-        <location filename="../src/widgets/import_dialog.cpp" line="482"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="396"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="487"/>
         <source>Destination already exists</source>
         <translation>El destino ya existe</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="392"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="397"/>
         <source>The destination file &apos;%1&apos; already exists.
 Do you want to overwrite it?</source>
         <translation>El archivo de destino &apos;%1&apos; ya existe.
 ¿Quieres sobreescribirlo?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="393"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="398"/>
         <source>Apply this choice for remaining files</source>
         <translation>Aplicar esta elección al resto de archivos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="420"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="425"/>
         <source>Failed to remove existing file &apos;%1&apos;</source>
         <translation>No se pudo eliminar el archivo existente &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="436"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="441"/>
         <source>Failed to copy file &apos;%1&apos; to &apos;%2&apos;</source>
         <translation>No se pudo copiar el archivo &apos;%1&apos; a &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="471"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="476"/>
         <source>Destination path already exists and is not a directory: &apos;%1&apos;</source>
         <translation>La ruta de destino ya existe y no es un directorio: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="483"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="488"/>
         <source>The destination directory &apos;%1&apos; already exists.
 Do you want to overwrite its content?</source>
         <translation>El directorio de destino &apos;%1&apos; ya existe.
 ¿Quieres sobreescribir su contenido?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="484"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="489"/>
         <source>Apply this choice for remaining directories</source>
         <translation>Aplicar esta elección al resto de directorios</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="601"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="606"/>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="604"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="609"/>
         <source>Overwrite</source>
         <translation>Sobreescribir</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="606"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="611"/>
         <source>Skip</source>
         <translation>Saltar</translation>
     </message>
@@ -2386,210 +2432,240 @@ Do you want to overwrite its content?</source>
         <translation>Ver</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="173"/>
+        <location filename="../src/widgets/main_window.ui" line="174"/>
         <source>Help</source>
         <translation>Ayuda</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="185"/>
+        <location filename="../src/widgets/main_window.ui" line="187"/>
         <source>Tools</source>
         <translation>Herramientas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="195"/>
+        <location filename="../src/widgets/main_window.ui" line="197"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="248"/>
+        <location filename="../src/widgets/main_window.ui" line="253"/>
         <source>New quest...</source>
         <translation>Nuevo proyecto...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="253"/>
+        <location filename="../src/widgets/main_window.ui" line="258"/>
         <source>Load quest...</source>
         <translation>Cargar proyecto...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="256"/>
+        <location filename="../src/widgets/main_window.ui" line="261"/>
         <source>Ctrl+L</source>
         <translation>Ctrl+L</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="261"/>
+        <location filename="../src/widgets/main_window.ui" line="266"/>
         <source>Exit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="270"/>
-        <location filename="../src/widgets/main_window.cpp" line="1831"/>
+        <location filename="../src/widgets/main_window.ui" line="275"/>
+        <location filename="../src/widgets/main_window.cpp" line="2006"/>
         <source>Run quest</source>
         <translation>Ejecutar proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="273"/>
+        <location filename="../src/widgets/main_window.ui" line="278"/>
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="282"/>
+        <location filename="../src/widgets/main_window.ui" line="287"/>
         <source>Cut</source>
         <translation>Cortar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="291"/>
+        <location filename="../src/widgets/main_window.ui" line="296"/>
         <source>Copy</source>
         <translation>Copiar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="300"/>
+        <location filename="../src/widgets/main_window.ui" line="305"/>
         <source>Paste</source>
         <translation>Pegar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="305"/>
+        <location filename="../src/widgets/main_window.ui" line="310"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="314"/>
+        <location filename="../src/widgets/main_window.ui" line="319"/>
         <source>Save</source>
         <translation>Guardar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="326"/>
+        <location filename="../src/widgets/main_window.ui" line="331"/>
         <source>Show grid</source>
         <translation>Mostrar grid</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="329"/>
+        <location filename="../src/widgets/main_window.ui" line="334"/>
         <source>Ctrl+G</source>
         <translation>Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="344"/>
-        <location filename="../src/widgets/main_window.ui" line="347"/>
+        <location filename="../src/widgets/main_window.ui" line="349"/>
+        <location filename="../src/widgets/main_window.ui" line="352"/>
         <source>Show layer 0</source>
         <translation>Mostrar capa 0</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="350"/>
+        <location filename="../src/widgets/main_window.ui" line="355"/>
         <source>0</source>
         <translation>0</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="365"/>
-        <location filename="../src/widgets/main_window.ui" line="368"/>
+        <location filename="../src/widgets/main_window.ui" line="370"/>
+        <location filename="../src/widgets/main_window.ui" line="373"/>
         <source>Show layer 1</source>
         <translation>Mostrar capa 1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="371"/>
+        <location filename="../src/widgets/main_window.ui" line="376"/>
         <source>1</source>
         <translation>1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="386"/>
-        <location filename="../src/widgets/main_window.ui" line="389"/>
+        <location filename="../src/widgets/main_window.ui" line="391"/>
+        <location filename="../src/widgets/main_window.ui" line="394"/>
         <source>Show layer 2</source>
         <translation>Mostrar capa 2</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="392"/>
+        <location filename="../src/widgets/main_window.ui" line="397"/>
         <source>2</source>
         <translation>2</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="401"/>
+        <location filename="../src/widgets/main_window.ui" line="406"/>
         <source>Documentation</source>
         <translation>Documentación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="404"/>
+        <location filename="../src/widgets/main_window.ui" line="409"/>
         <source>F1</source>
         <translation>F1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="413"/>
+        <location filename="../src/widgets/main_window.ui" line="418"/>
         <source>Website</source>
         <translation>Sitio web</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="418"/>
+        <location filename="../src/widgets/main_window.ui" line="423"/>
         <source>Find / Replace</source>
         <translation>Encontrar / Reemplazar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="527"/>
+        <location filename="../src/widgets/main_window.ui" line="464"/>
+        <source>F6</source>
+        <translation type="unfinished">F6</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="546"/>
         <source>Import from a quest...</source>
         <translation>Importar desde un proyecto...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="530"/>
+        <location filename="../src/widgets/main_window.ui" line="549"/>
         <source>Ctrl+I</source>
         <translation>Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="535"/>
+        <location filename="../src/widgets/main_window.ui" line="554"/>
         <source>Build quest package...</source>
         <translation>Crear paquete de proyecto...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="544"/>
+        <location filename="../src/widgets/main_window.ui" line="563"/>
         <source>Export to image...</source>
         <translation>Exportar a imagen...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="547"/>
+        <location filename="../src/widgets/main_window.ui" line="566"/>
         <source>F10</source>
         <translation>F10</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="552"/>
+        <location filename="../src/widgets/main_window.ui" line="575"/>
         <source>About</source>
         <translation>Acerca de</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="561"/>
-        <location filename="../src/widgets/main_window.ui" line="564"/>
+        <location filename="../src/widgets/main_window.ui" line="584"/>
+        <location filename="../src/widgets/main_window.ui" line="587"/>
         <source>Run current map</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="567"/>
+        <location filename="../src/widgets/main_window.ui" line="590"/>
         <source>Shift+F5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="572"/>
+        <location filename="../src/widgets/main_window.ui" line="595"/>
         <source>Re-open closed tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="575"/>
+        <location filename="../src/widgets/main_window.ui" line="598"/>
         <source>Ctrl+Shift+T</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="584"/>
-        <location filename="../src/widgets/main_window.ui" line="587"/>
+        <location filename="../src/widgets/main_window.ui" line="607"/>
+        <location filename="../src/widgets/main_window.ui" line="610"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="590"/>
+        <location filename="../src/widgets/main_window.ui" line="613"/>
         <source>G</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="602"/>
-        <location filename="../src/widgets/main_window.ui" line="605"/>
+        <location filename="../src/widgets/main_window.ui" line="625"/>
+        <location filename="../src/widgets/main_window.ui" line="628"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="608"/>
+        <location filename="../src/widgets/main_window.ui" line="631"/>
         <source>Shift+G</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="643"/>
+        <source>Welcome</source>
+        <translation type="unfinished">Bienvenido</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="655"/>
+        <source>Selection Tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="658"/>
+        <source>Rectangle Tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="673"/>
+        <source>Brush Tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="676"/>
+        <source>Brush Tool (Shift)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2597,122 +2673,122 @@ Do you want to overwrite its content?</source>
         <translation type="vanished">Buscar...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="423"/>
+        <location filename="../src/widgets/main_window.ui" line="428"/>
         <source>Options</source>
         <translation>Opciones</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="432"/>
+        <location filename="../src/widgets/main_window.ui" line="437"/>
         <source>Select all</source>
         <translation>Seleccionar todo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="437"/>
+        <location filename="../src/widgets/main_window.ui" line="442"/>
         <source>Save all</source>
         <translation>Guardar todo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="440"/>
+        <location filename="../src/widgets/main_window.ui" line="445"/>
         <source>Ctrl+Shift+S</source>
         <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="445"/>
+        <location filename="../src/widgets/main_window.ui" line="450"/>
         <source>Close all</source>
         <translation>Cerrar todo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="448"/>
+        <location filename="../src/widgets/main_window.ui" line="453"/>
         <source>Ctrl+Shift+W</source>
         <translation>Ctrl+Shift+W</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="456"/>
+        <location filename="../src/widgets/main_window.ui" line="461"/>
         <source>Show quest files</source>
         <translation>Mostrar archivos del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="456"/>
+        <location filename="../src/widgets/main_window.ui" line="475"/>
         <source>Show console</source>
         <translation>Mostrar consola</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="459"/>
+        <location filename="../src/widgets/main_window.ui" line="478"/>
         <source>F12</source>
         <translation>F12</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="467"/>
+        <location filename="../src/widgets/main_window.ui" line="486"/>
         <source>Unselect all</source>
         <translation>Deseleccionar todo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="472"/>
+        <location filename="../src/widgets/main_window.ui" line="491"/>
         <source>Close quest</source>
         <translation>Cerrar proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="481"/>
-        <location filename="../src/widgets/main_window.cpp" line="1882"/>
-        <location filename="../src/widgets/main_window.cpp" line="1889"/>
+        <location filename="../src/widgets/main_window.ui" line="500"/>
+        <location filename="../src/widgets/main_window.cpp" line="2057"/>
+        <location filename="../src/widgets/main_window.cpp" line="2064"/>
         <source>Pause music</source>
         <translation>Pausar música</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="490"/>
-        <location filename="../src/widgets/main_window.cpp" line="1878"/>
+        <location filename="../src/widgets/main_window.ui" line="509"/>
+        <location filename="../src/widgets/main_window.cpp" line="2053"/>
         <source>Stop music</source>
         <translation>Detener música</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="502"/>
+        <location filename="../src/widgets/main_window.ui" line="521"/>
         <source>Show traversable entities</source>
         <translation>Mostrar entidades atravesables</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="514"/>
+        <location filename="../src/widgets/main_window.ui" line="533"/>
         <source>Show obstacle entities</source>
         <translation>Mostrar entidades obstáculo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="519"/>
+        <location filename="../src/widgets/main_window.ui" line="538"/>
         <source>Quest properties</source>
         <translation>Propiedades del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="522"/>
+        <location filename="../src/widgets/main_window.ui" line="541"/>
         <source>Ctrl+P</source>
         <translation>Ctrl+P</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="97"/>
+        <location filename="../src/widgets/main_window.cpp" line="112"/>
         <source>Recent quests</source>
         <translation>Proyectos recientes</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="124"/>
-        <location filename="../src/widgets/main_window.cpp" line="356"/>
+        <location filename="../src/widgets/main_window.cpp" line="144"/>
+        <location filename="../src/widgets/main_window.cpp" line="449"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="144"/>
+        <location filename="../src/widgets/main_window.cpp" line="165"/>
         <source>Show/hide more layers</source>
         <translation>Mostrar/ocultar más capas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="148"/>
+        <location filename="../src/widgets/main_window.cpp" line="169"/>
         <source>Lock/unlock layers</source>
         <translation>Bloquear/desbloquear capas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="156"/>
-        <location filename="../src/widgets/main_window.cpp" line="510"/>
+        <location filename="../src/widgets/main_window.cpp" line="178"/>
+        <location filename="../src/widgets/main_window.cpp" line="624"/>
         <source>Show/hide entity types</source>
         <translation>Mostrar/ocultar tipos de entidades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="263"/>
+        <location filename="../src/widgets/main_window.cpp" line="313"/>
         <source>Could not locate the assets directory.
 Some features like creating a new quest will not be available.
 Please make sure that Solarus Editor is correctly installed.</source>
@@ -2721,103 +2797,118 @@ Algunas características como crear un nuevo proyecto no estarán disponibles.
 Por favor, asegúrate de que Solarus Editor está bien instalado.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="358"/>
+        <location filename="../src/widgets/main_window.cpp" line="453"/>
+        <source>Ctrl++</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="464"/>
+        <source>Ctrl+-</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="474"/>
         <source>25 %</source>
         <translation>25 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="359"/>
+        <location filename="../src/widgets/main_window.cpp" line="475"/>
         <source>50 %</source>
         <translation>50 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="360"/>
+        <location filename="../src/widgets/main_window.cpp" line="476"/>
         <source>100 %</source>
         <translation>100 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="361"/>
+        <location filename="../src/widgets/main_window.cpp" line="477"/>
         <source>200 %</source>
         <translation>200 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="362"/>
+        <location filename="../src/widgets/main_window.cpp" line="478"/>
         <source>400 %</source>
         <translation>400 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="398"/>
+        <location filename="../src/widgets/main_window.cpp" line="512"/>
         <source>Show all layers</source>
         <translation>Mostrar todas capas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="408"/>
+        <location filename="../src/widgets/main_window.cpp" line="522"/>
         <source>Hide all layers</source>
         <translation>Ocultar todas capas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="427"/>
+        <location filename="../src/widgets/main_window.cpp" line="541"/>
         <source>Show layer %1</source>
         <translation>Mostrar capa %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="480"/>
+        <location filename="../src/widgets/main_window.cpp" line="594"/>
         <source>Lock layer %1</source>
         <translation>Bloquear capa %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="485"/>
+        <location filename="../src/widgets/main_window.cpp" line="599"/>
         <source>Ctrl+%1</source>
         <translation>Ctrl+%1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="540"/>
+        <location filename="../src/widgets/main_window.cpp" line="654"/>
         <source>Show all entities</source>
         <translation>Mostrar todas entidades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="551"/>
+        <location filename="../src/widgets/main_window.cpp" line="665"/>
         <source>Hide all entities</source>
         <translation>Ocultar todas entidades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="654"/>
+        <location filename="../src/widgets/main_window.cpp" line="768"/>
         <source>No quest was found in directory
 &apos;%1&apos;</source>
         <translation>No se encontraron proyectos en el directorio
 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="727"/>
+        <location filename="../src/widgets/main_window.cpp" line="841"/>
         <source>Obsolete quest</source>
         <translation>Proyecto obsoleto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="728"/>
+        <location filename="../src/widgets/main_window.cpp" line="842"/>
         <source>The format of this quest (%1) is outdated.
 Your data files will be automatically updated to Solarus %2.
 Would you like to update this quest?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="735"/>
+        <location filename="../src/widgets/main_window.cpp" line="849"/>
         <source>Update</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="776"/>
+        <location filename="../src/widgets/main_window.cpp" line="890"/>
         <source>An error occurred while upgrading the quest.
 Your quest was kept unchanged in format %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1368"/>
+        <location filename="../src/widgets/main_window.cpp" line="1538"/>
         <source>All rights reserved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1391"/>
+        <location filename="../src/widgets/main_window.cpp" line="1561"/>
         <source>Local documentation not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1562"/>
+        <source>The local copy of Solarus Documentation could not be found. Would you like to try going online to find the documentation?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2827,7 +2918,7 @@ Your data files will be automatically updated to Solarus %2.</source>
 Tus archivos de datos serán actualizados automáticamente a Solarus %2.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="759"/>
+        <location filename="../src/widgets/main_window.cpp" line="873"/>
         <source>Upgrading quest data files</source>
         <translation>Actualizar archivos del proyecto</translation>
     </message>
@@ -2838,24 +2929,24 @@ Your quest was kept unchanged in format %1.</source>
 Tu proyecto se ha guardado sin cambios en formato %1.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="824"/>
+        <location filename="../src/widgets/main_window.cpp" line="938"/>
         <source>Could not find the assets directory.
 Make sure that Solarus Editor is properly installed.</source>
         <translation>No se pudo encontrar el directorio &quot;assets&quot;.
 Asegúrate de que Solarus Editor está bien instalado.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="882"/>
+        <location filename="../src/widgets/main_window.cpp" line="1005"/>
         <source>Select quest directory</source>
         <translation>Seleccionar directorio del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1141"/>
+        <location filename="../src/widgets/main_window.cpp" line="1263"/>
         <source>Files are modified</source>
         <translation>Modificaciones sin guardar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1142"/>
+        <location filename="../src/widgets/main_window.cpp" line="1264"/>
         <source>Do you want to save modifications before running the quest?</source>
         <translation>¿Quieres guardar las modificaciones antes de ejecutar el proyecto?</translation>
     </message>
@@ -2864,22 +2955,21 @@ Asegúrate de que Solarus Editor está bien instalado.</translation>
         <translation type="vanished">Documentación Local No Encontrada</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1392"/>
         <source>The local copy of Solarus Documentation could not be found. Would you like to try going on line to find the documentaion?</source>
-        <translation>No se pudo encontrar la copia local de la Documentación Solarus. ¿Te gustaría intentar buscar la documentación en línea?</translation>
+        <translation type="vanished">No se pudo encontrar la copia local de la Documentación Solarus. ¿Te gustaría intentar buscar la documentación en línea?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1792"/>
+        <location filename="../src/widgets/main_window.cpp" line="1967"/>
         <source>Missing show entity type action</source>
         <translation>No se encuentra la acción de mostrar el tipo de entidad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1827"/>
+        <location filename="../src/widgets/main_window.cpp" line="2002"/>
         <source>Stop quest</source>
         <translation>Detener proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1886"/>
+        <location filename="../src/widgets/main_window.cpp" line="2061"/>
         <source>Play selected music</source>
         <translation>Reproducir música seleccionada</translation>
     </message>
@@ -2888,41 +2978,41 @@ Asegúrate de que Solarus Editor está bien instalado.</translation>
         <translation type="vanished">Solarus Editor %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2017"/>
+        <location filename="../src/widgets/main_window.cpp" line="2227"/>
         <source>File modified</source>
         <translation>Archivo modificado</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2018"/>
+        <location filename="../src/widgets/main_window.cpp" line="2228"/>
         <source>This file is open and has unsaved changes.
 Please save it or close it before renaming.</source>
         <translation>Este archivo está abierto y tiene cambios sin guardar.
 Por favor, guárdalo o ciérralo antes de renombrarlo.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2082"/>
-        <location filename="../src/widgets/main_window.cpp" line="2108"/>
+        <location filename="../src/widgets/main_window.cpp" line="2292"/>
+        <location filename="../src/widgets/main_window.cpp" line="2318"/>
         <source>Rename file</source>
         <translation>Renombrar archivo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2083"/>
-        <location filename="../src/widgets/main_window.cpp" line="2109"/>
+        <location filename="../src/widgets/main_window.cpp" line="2293"/>
+        <location filename="../src/widgets/main_window.cpp" line="2319"/>
         <source>New name for file &apos;%1&apos;:</source>
         <translation>Nuevo nombre para el archivo &apos;%1&apos;:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2084"/>
+        <location filename="../src/widgets/main_window.cpp" line="2294"/>
         <source>Update existing sprites using this image</source>
         <translation>Actualizar sprites existentes usando esta imagen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2151"/>
+        <location filename="../src/widgets/main_window.cpp" line="2361"/>
         <source>Unsaved changes</source>
         <translation>Cambios sin guardar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2152"/>
+        <location filename="../src/widgets/main_window.cpp" line="2362"/>
         <source>All files must be saved before this operation.
 Do you want to save them now?</source>
         <translation>Todos los archivos deben ser guardados antes de esta operación.
@@ -2937,12 +3027,12 @@ Do you want to save them now?</source>
         <translation>Editor de mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="106"/>
+        <location filename="../src/widgets/map_editor.ui" line="109"/>
         <source>Map id</source>
         <translation>Id del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="133"/>
+        <location filename="../src/widgets/map_editor.ui" line="136"/>
         <source>Filename of the map (without extension)</source>
         <translation>Nombre de archivo del mapa (sin extensión)</translation>
     </message>
@@ -2951,127 +3041,127 @@ Do you want to save them now?</source>
         <translation type="vanished">Abrir script del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="146"/>
+        <location filename="../src/widgets/map_editor.ui" line="149"/>
         <source>Open map script (F4)</source>
         <translation>Abrir script de mapa (F4)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="149"/>
-        <location filename="../src/widgets/map_editor.ui" line="429"/>
-        <location filename="../src/widgets/map_editor.ui" line="513"/>
-        <location filename="../src/widgets/map_editor.ui" line="625"/>
+        <location filename="../src/widgets/map_editor.ui" line="152"/>
+        <location filename="../src/widgets/map_editor.ui" line="432"/>
+        <location filename="../src/widgets/map_editor.ui" line="516"/>
+        <location filename="../src/widgets/map_editor.ui" line="628"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="165"/>
-        <location filename="../src/widgets/map_editor.ui" line="181"/>
+        <location filename="../src/widgets/map_editor.ui" line="168"/>
+        <location filename="../src/widgets/map_editor.ui" line="184"/>
         <source>Description</source>
         <translation>Descripción</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="178"/>
+        <location filename="../src/widgets/map_editor.ui" line="181"/>
         <source>User-friendly description to show in the editor</source>
         <translation>Descripción intuitiva para mostrar en el editor</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="191"/>
+        <location filename="../src/widgets/map_editor.ui" line="194"/>
         <source>Size</source>
         <translation>Tamaño</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="201"/>
+        <location filename="../src/widgets/map_editor.ui" line="204"/>
         <source>Layers</source>
         <translation>Capas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="244"/>
+        <location filename="../src/widgets/map_editor.ui" line="247"/>
         <source>to</source>
         <translation>a</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="291"/>
+        <location filename="../src/widgets/map_editor.ui" line="294"/>
         <source>Set a world</source>
         <translation>Mundo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="298"/>
+        <location filename="../src/widgets/map_editor.ui" line="301"/>
         <source>A name to group maps together</source>
         <translation>Nombre que permite agrupar los mapas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="301"/>
+        <location filename="../src/widgets/map_editor.ui" line="304"/>
         <source>World</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="317"/>
+        <location filename="../src/widgets/map_editor.ui" line="320"/>
         <source>Set a floor</source>
         <translation>Piso</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="350"/>
+        <location filename="../src/widgets/map_editor.ui" line="353"/>
         <source>Floor number of the map</source>
         <translation>Número de piso del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="378"/>
+        <location filename="../src/widgets/map_editor.ui" line="381"/>
         <source>Location in its world</source>
         <translation>Posición en su mundo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="401"/>
-        <location filename="../src/widgets/map_editor.ui" line="594"/>
-        <location filename="../src/widgets/map_editor.cpp" line="243"/>
+        <location filename="../src/widgets/map_editor.ui" line="404"/>
+        <location filename="../src/widgets/map_editor.ui" line="597"/>
+        <location filename="../src/widgets/map_editor.cpp" line="244"/>
         <source>Tileset</source>
         <translation>Tileset</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="422"/>
-        <location filename="../src/widgets/map_editor.ui" line="503"/>
-        <location filename="../src/widgets/map_editor.ui" line="615"/>
+        <location filename="../src/widgets/map_editor.ui" line="425"/>
+        <location filename="../src/widgets/map_editor.ui" line="506"/>
+        <location filename="../src/widgets/map_editor.ui" line="618"/>
         <source>Tileset of the map</source>
         <translation>Tileset del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="471"/>
+        <location filename="../src/widgets/map_editor.ui" line="474"/>
         <source>Patterns</source>
         <translation>Patrones</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="510"/>
-        <location filename="../src/widgets/map_editor.ui" line="622"/>
+        <location filename="../src/widgets/map_editor.ui" line="513"/>
+        <location filename="../src/widgets/map_editor.ui" line="625"/>
         <source>Edit tileset (Ctrl-T)</source>
         <translation>Editar tileset (Ctrl-T)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="520"/>
-        <location filename="../src/widgets/map_editor.ui" line="632"/>
+        <location filename="../src/widgets/map_editor.ui" line="523"/>
+        <location filename="../src/widgets/map_editor.ui" line="635"/>
         <source>Ctrl+T</source>
         <translation>Ctrl+T</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="544"/>
+        <location filename="../src/widgets/map_editor.ui" line="547"/>
         <source>Contour generator</source>
         <translation>Generador de contorno</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="562"/>
+        <location filename="../src/widgets/map_editor.ui" line="565"/>
         <source>Generate contour tiles around the selection</source>
         <translation>Generar tiles de contorno alrededor de la selección</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="641"/>
+        <location filename="../src/widgets/map_editor.ui" line="644"/>
         <source>Contour</source>
         <translation>Contorno</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="687"/>
+        <location filename="../src/widgets/map_editor.ui" line="690"/>
         <source>Generate contour tiles around the selection (Ctrl+B)</source>
         <translation>Generar tiles de contorno alrededor de la selección (Ctrl+B)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="690"/>
+        <location filename="../src/widgets/map_editor.ui" line="693"/>
         <source>Generate tiles</source>
         <translation>Generar tiles</translation>
     </message>
@@ -3084,322 +3174,332 @@ Do you want to save them now?</source>
         <translation type="vanished">Editar tileset</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="391"/>
-        <location filename="../src/widgets/map_editor.cpp" line="261"/>
+        <location filename="../src/widgets/map_editor.ui" line="394"/>
+        <location filename="../src/widgets/map_editor.cpp" line="262"/>
         <source>Music</source>
         <translation>Música</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="115"/>
+        <location filename="../src/widgets/map_editor.cpp" line="116"/>
         <source>Map size</source>
         <translation>Tamaño del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="133"/>
+        <location filename="../src/widgets/map_editor.cpp" line="134"/>
         <source>Lowest layer</source>
         <translation>Capa más baja</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="161"/>
+        <location filename="../src/widgets/map_editor.cpp" line="162"/>
         <source>Highest layer</source>
         <translation>Capa más alta</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="189"/>
+        <location filename="../src/widgets/map_editor.cpp" line="190"/>
         <source>Map world</source>
         <translation>Mundo del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="207"/>
+        <location filename="../src/widgets/map_editor.cpp" line="208"/>
         <source>Map floor</source>
         <translation>Piso del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="225"/>
+        <location filename="../src/widgets/map_editor.cpp" line="226"/>
         <source>Map location</source>
         <translation>Posición del mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="279"/>
+        <location filename="../src/widgets/map_editor.cpp" line="280"/>
         <source>Edit entity</source>
         <translation>Editar entidad</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="366"/>
+        <location filename="../src/widgets/map_editor.cpp" line="367"/>
         <source>Move entities</source>
         <translation>Mover entidades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="418"/>
+        <location filename="../src/widgets/map_editor.cpp" line="419"/>
         <source>Resize entities</source>
         <translation>Redimensionar entidades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="500"/>
-        <location filename="../src/widgets/map_editor.cpp" line="557"/>
+        <location filename="../src/widgets/map_editor.cpp" line="501"/>
+        <location filename="../src/widgets/map_editor.cpp" line="558"/>
         <source>Convert tiles</source>
         <translation>Convertir tiles</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="619"/>
+        <location filename="../src/widgets/map_editor.cpp" line="620"/>
         <source>Change pattern</source>
         <translation>Cambiar patrón</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="673"/>
+        <location filename="../src/widgets/map_editor.cpp" line="751"/>
+        <source>Rotate 90°</source>
+        <translation>Girar 90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="751"/>
+        <source>Rotate -90°</source>
+        <translation>Girar -90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="798"/>
         <source>Set direction</source>
         <translation>Dirección</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="735"/>
+        <location filename="../src/widgets/map_editor.cpp" line="860"/>
         <source>Set layer</source>
         <translation>Capa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="779"/>
+        <location filename="../src/widgets/map_editor.cpp" line="904"/>
         <source>Increment layer</source>
         <translation>Incrementar capa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="824"/>
+        <location filename="../src/widgets/map_editor.cpp" line="949"/>
         <source>Decrement layer</source>
         <translation>Disminuir capa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="869"/>
+        <location filename="../src/widgets/map_editor.cpp" line="994"/>
         <source>Bring to front</source>
         <translation>Traer al frente</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="927"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1052"/>
         <source>Bring to back</source>
         <translation>Poner al fondo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="987"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="987"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Unlock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1026"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1151"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1064"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1189"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1101"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1226"/>
         <source>Add entities</source>
         <translation>Añadir entidades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1148"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1298"/>
         <source>Delete entities</source>
         <translation>Eliminar entidades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1203"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1349"/>
         <source>File &apos;%1&apos; is not a map</source>
         <translation>El archivo &apos;%1&apos; no es un mapa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1208"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1354"/>
         <source>Map %1</source>
         <translation>Mapa %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1211"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1357"/>
         <source>Map &apos;%1&apos; has been modified. Save changes?</source>
         <translation>El mapa &apos;%1&apos; ha sido modificado. ¿Guardar cambios?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1224"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1372"/>
         <source>F4</source>
         <translation>F4</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1240"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1395"/>
         <source>&lt;No music&gt;</source>
         <translation>&lt;Sin música&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1241"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1396"/>
         <source>&lt;Same as before&gt;</source>
         <translation>&lt;Igual que antes&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1246"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1250"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1401"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1405"/>
         <source>(Tileset of the map)</source>
         <translation>(Tileset del mapa)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1259"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1414"/>
         <source>Width of the map in pixels</source>
         <translation>Anchura del mapa en píxeles</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1260"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1415"/>
         <source>Height of the map in pixels</source>
         <translation>Altura del mapa en píxeles</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1264"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1265"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1419"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1420"/>
         <source>Coordinates of the map in its world (useful to make adjacent scrolling maps)</source>
         <translation>Coordenadas del mapa en su mundo (útil para hacer scrolling entre mapas adyacentes)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1445"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1613"/>
         <source>Add tile</source>
         <translation>Añadir tile</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1446"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1614"/>
         <source>Add destination</source>
         <translation>Añadir destino</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1447"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1615"/>
         <source>Add teletransporter</source>
         <translation>Añadir teletransportador</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1448"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1616"/>
         <source>Add pickable</source>
         <translation>Añadir recogible</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1449"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1617"/>
         <source>Add destructible</source>
         <translation>Añadir destructible</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1450"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1618"/>
         <source>Add chest</source>
         <translation>Añadir cofre</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1451"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1619"/>
         <source>Add jumper</source>
         <translation>Añadir saltador</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1452"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1620"/>
         <source>Add enemy</source>
         <translation>Añadir enemigo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1453"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1621"/>
         <source>Add non-playing character</source>
         <translation>Añadir personaje no-jugador</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1454"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1622"/>
         <source>Add block</source>
         <translation>Añadir bloque</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1455"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1623"/>
         <source>Add switch</source>
         <translation>Añadir botón</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1456"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1624"/>
         <source>Add wall</source>
         <translation>Añadir pared</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1457"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1625"/>
         <source>Add sensor</source>
         <translation>Añadir sensor</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1458"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1626"/>
         <source>Add crystal</source>
         <translation>Añadir cristal</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1459"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1627"/>
         <source>Add crystal block</source>
         <translation>Añadir bloque de cristal</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1460"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1628"/>
         <source>Add shop treasure</source>
         <translation>Añadir artículo de tienda</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1461"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1629"/>
         <source>Add stream</source>
         <translation>Añadir flujo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1462"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1630"/>
         <source>Add door</source>
         <translation>Añadir puerta</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1463"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1631"/>
         <source>Add stairs</source>
         <translation>Añadir escaleras</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1464"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1632"/>
         <source>Add separator</source>
         <translation>Añadir separador</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1465"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1633"/>
         <source>Add custom entity</source>
         <translation>Añadir entidad custom</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1518"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1687"/>
         <source>Save map as PNG file</source>
         <translation>Guardar mapa como archivo PNG</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1520"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1689"/>
         <source>PNG image (*.png)</source>
         <translation>Imagen PNG (*.png)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1717"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1892"/>
         <source>Invalid description</source>
         <translation>Descripción inválida</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1788"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1859"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1963"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2034"/>
         <source>Layer not empty</source>
         <translation>Capa no vacía</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1789"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1860"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1964"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2035"/>
         <source>This layer is not empty: %1 entities will be destroyed.</source>
         <translation>Esta capa no está vacía: %1 entidades serán destruídas.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2336"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2511"/>
         <source>%1,%2,%3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1,%2  {1,%2,%3?}</translation>
     </message>
     <message>
         <source>%1,%2,%3 </source>
         <translation type="vanished">%1,%2,%3 </translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2676"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2901"/>
         <source>Cannot generate tiles: some patterns of the contour &apos;%1&apos; are missing.
 Please fix it in the tileset.</source>
         <translation type="unfinished"></translation>
@@ -3409,12 +3509,12 @@ Please fix it in the tileset.</source>
         <translation type="vanished">%1,%2 </translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2323"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2498"/>
         <source> - %1</source>
         <translation> - %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2325"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2500"/>
         <source>: %1</source>
         <translation>: %1</translation>
     </message>
@@ -3473,27 +3573,27 @@ Please fix it in the tileset.</source>
         <translation>PNJ normal (alguien)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="33"/>
+        <location filename="../src/entities/stairs.cpp" line="34"/>
         <source>Spiral staircase (going upstairs)</source>
         <translation>Escalera espiral (subida)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="34"/>
+        <location filename="../src/entities/stairs.cpp" line="35"/>
         <source>Spiral staircase (going downstairs)</source>
         <translation>Escalera espiral (bajada)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="35"/>
+        <location filename="../src/entities/stairs.cpp" line="36"/>
         <source>Straight staircase (going upstairs)</source>
         <translation>Escalera recta (subida)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="36"/>
+        <location filename="../src/entities/stairs.cpp" line="37"/>
         <source>Straight staircase (going downstairs)</source>
         <translation>Escalera recta (bajada)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="37"/>
+        <location filename="../src/entities/stairs.cpp" line="38"/>
         <source>Platform stairs (same map)</source>
         <translation>Escalera de plataforma (mismo mapa)</translation>
     </message>
@@ -3526,172 +3626,201 @@ Please fix it in the tileset.</source>
 <context>
     <name>SolarusEditor::MapView</name>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="542"/>
+        <location filename="../src/widgets/map_view.cpp" line="583"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="551"/>
+        <location filename="../src/widgets/map_view.cpp" line="592"/>
         <source>Resize</source>
         <translation>Redimensionar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="552"/>
+        <location filename="../src/widgets/map_view.cpp" line="593"/>
         <source>R</source>
         <translation>R</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="560"/>
-        <location filename="../src/widgets/map_view.cpp" line="742"/>
+        <location filename="../src/widgets/map_view.cpp" line="601"/>
+        <source>Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="602"/>
+        <source>Shift+R</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="610"/>
+        <location filename="../src/widgets/map_view.cpp" line="825"/>
         <source>Convert to dynamic tile</source>
         <translation>Convertir en tile dinámica</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="567"/>
+        <location filename="../src/widgets/map_view.cpp" line="617"/>
         <source>Change pattern...</source>
         <translation>Cambiar patrón...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="575"/>
+        <location filename="../src/widgets/map_view.cpp" line="625"/>
         <source>Change pattern of similar tiles...</source>
         <translation>Cambiar patrón de tiles similares...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="582"/>
         <source>Generate borders around selection</source>
-        <translation>Generar bordes alrededor de la selección</translation>
+        <translation type="vanished">Generar bordes alrededor de la selección</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="583"/>
+        <location filename="../src/widgets/map_view.cpp" line="650"/>
+        <source>Rotate 90°</source>
+        <translation>Girar 90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="657"/>
+        <source>Rotate -90°</source>
+        <translation>Girar -90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="664"/>
+        <source>Generate contours around selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="665"/>
         <source>Ctrl+B</source>
         <translation>Ctrl+B</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="593"/>
+        <location filename="../src/widgets/map_view.cpp" line="675"/>
         <source>One layer up</source>
         <translation>Subir una capa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="594"/>
+        <location filename="../src/widgets/map_view.cpp" line="676"/>
         <source>+</source>
         <translation>+</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="604"/>
+        <location filename="../src/widgets/map_view.cpp" line="686"/>
         <source>One layer down</source>
         <translation>Bajar una capa</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="605"/>
+        <location filename="../src/widgets/map_view.cpp" line="687"/>
         <source>-</source>
         <translation>-</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="615"/>
+        <location filename="../src/widgets/map_view.cpp" line="697"/>
         <source>Bring to front</source>
         <translation>Traer al frente</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="616"/>
+        <location filename="../src/widgets/map_view.cpp" line="698"/>
         <source>T</source>
         <translation>T</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="626"/>
+        <location filename="../src/widgets/map_view.cpp" line="708"/>
         <source>Bring to back</source>
         <translation>Llevar al fondo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="627"/>
+        <location filename="../src/widgets/map_view.cpp" line="709"/>
         <source>B</source>
         <translation>B</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="636"/>
+        <location filename="../src/widgets/map_view.cpp" line="718"/>
         <source>Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="643"/>
+        <location filename="../src/widgets/map_view.cpp" line="725"/>
         <source>Unlock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="650"/>
+        <location filename="../src/widgets/map_view.cpp" line="732"/>
         <source>Delete</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="657"/>
+        <location filename="../src/widgets/map_view.cpp" line="739"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="687"/>
+        <location filename="../src/widgets/map_view.cpp" line="769"/>
         <source>Layer %1</source>
         <translation>Capa %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="742"/>
+        <location filename="../src/widgets/map_view.cpp" line="825"/>
         <source>Convert to dynamic tiles</source>
         <translation>Convertir en tiles dinámicas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="745"/>
+        <location filename="../src/widgets/map_view.cpp" line="828"/>
         <source>Convert to static tile</source>
         <translation>Convertir en tile estática</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="745"/>
+        <location filename="../src/widgets/map_view.cpp" line="828"/>
         <source>Convert to static tiles</source>
         <translation>Convertir en tiles estáticas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="870"/>
+        <location filename="../src/widgets/map_view.cpp" line="866"/>
+        <source>Transform</source>
+        <translation>Transformar</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="964"/>
         <source>Direction</source>
         <translation>Dirección</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="890"/>
-        <location filename="../src/widgets/map_view.cpp" line="898"/>
+        <location filename="../src/widgets/map_view.cpp" line="985"/>
+        <location filename="../src/widgets/map_view.cpp" line="993"/>
         <source>Right</source>
         <translation>Derecha</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="891"/>
-        <location filename="../src/widgets/map_view.cpp" line="900"/>
+        <location filename="../src/widgets/map_view.cpp" line="986"/>
+        <location filename="../src/widgets/map_view.cpp" line="995"/>
         <source>Up</source>
         <translation>Arriba</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="892"/>
-        <location filename="../src/widgets/map_view.cpp" line="902"/>
+        <location filename="../src/widgets/map_view.cpp" line="987"/>
+        <location filename="../src/widgets/map_view.cpp" line="997"/>
         <source>Left</source>
         <translation>Izquierda</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="893"/>
-        <location filename="../src/widgets/map_view.cpp" line="904"/>
+        <location filename="../src/widgets/map_view.cpp" line="988"/>
+        <location filename="../src/widgets/map_view.cpp" line="999"/>
         <source>Down</source>
         <translation>Abajo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="899"/>
+        <location filename="../src/widgets/map_view.cpp" line="994"/>
         <source>Right-up</source>
         <translation>Derecha-arriba</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="901"/>
+        <location filename="../src/widgets/map_view.cpp" line="996"/>
         <source>Left-up</source>
         <translation>Izquierda-arriba</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="903"/>
+        <location filename="../src/widgets/map_view.cpp" line="998"/>
         <source>Left-down</source>
         <translation>Izquierda-abajo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="905"/>
+        <location filename="../src/widgets/map_view.cpp" line="1000"/>
         <source>Right-down</source>
         <translation>Derecha-abajo</translation>
     </message>
@@ -3757,18 +3886,18 @@ Please fix it in the tileset.</source>
         <translation type="unfinished">Autoría</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
+        <location filename="../src/widgets/new_element_dialog.ui" line="72"/>
         <source>License:</source>
         <translation type="unfinished">Licencia:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_element_dialog.ui" line="51"/>
+        <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <location filename="../src/widgets/new_element_dialog.cpp" line="57"/>
         <source>Script name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_element_dialog.ui" line="58"/>
+        <location filename="../src/widgets/new_element_dialog.ui" line="62"/>
         <source>Author:</source>
         <translation type="unfinished">Autor:</translation>
     </message>
@@ -3812,8 +3941,33 @@ Please fix it in the tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="58"/>
+        <source>Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="66"/>
+        <source>String</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="71"/>
+        <source>Boolean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="76"/>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="84"/>
         <source>Value:</source>
         <translation>Valor:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.cpp" line="123"/>
+        <source>Invalid number value</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3855,67 +4009,67 @@ Please fix it in the tileset.</source>
         <translation type="unfinished">Navegar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="317"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="341"/>
         <source>Initial Quest Contents</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="327"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="351"/>
         <source>Choose the initial set of files for your quest.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="376"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="400"/>
         <source>Community Resources</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="392"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="420"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start with default free resources and scripts.&lt;br/&gt;Uses GPL and Creative Commons licenses.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="443"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="471"/>
         <source>Empty Quest</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="456"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="488"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start from no quest data.&lt;br/&gt;You will have to create data files from scratch.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="519"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="551"/>
         <source>Cancel</source>
         <translation type="unfinished">Cancelar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="549"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="581"/>
         <source>Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="237"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="237"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>Next</source>
         <translation type="unfinished">Siguiente</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="378"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="386"/>
         <source>Select quest directory</source>
         <translation type="unfinished">Seleccionar directorio del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="399"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="407"/>
         <source>Directory not empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="400"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="408"/>
         <source>The quest directory is not empty, are you sure you wish to continue?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4027,7 +4181,7 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="86"/>
         <source>Ownership</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Autoría</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="95"/>
@@ -4906,7 +5060,7 @@ Debe identificar tu proyecto para evitar confusión con otros proyectos.</transl
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="384"/>
         <source>0.0.1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0.0.1</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="391"/>
@@ -5072,37 +5226,37 @@ Debe identificar tu proyecto para evitar confusión con otros proyectos.</transl
         <translation type="vanished">Tamaño del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1008"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1087"/>
         <source>Normal quest size</source>
         <translation>Tamaño normal del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1065"/>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1181"/>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1293"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1144"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1260"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1372"/>
         <source>x</source>
         <translation>x</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1106"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1185"/>
         <source>Size of the logical game area (before any scaling).
 This will be the visible space of the current map.</source>
         <translation>Tamaño del área de proyecto (antes de cualquier aumento).
 Esto será el espacio visible del mapa actual.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1124"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1203"/>
         <source>Minimum quest size</source>
         <translation>Tamaño mínimo del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1222"/>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1334"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1301"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1413"/>
         <source>Only useful to support a range of logical sizes.</source>
         <translation>Útil únicamente para permitir varios tamaños.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1236"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1315"/>
         <source>Maximum quest size</source>
         <translation>Tamaño máximo del proyecto</translation>
     </message>
@@ -5172,58 +5326,58 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1003"/>
         <source>Target FPS</source>
         <translation>FPS objetivo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1048"/>
         <source>Unlimited</source>
         <translation>Ilimitado</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1070"/>
         <source>Ignored when update rate is synchronized with video.</source>
         <translation>Se ignora cuando la tasa de actualización está sincronizada con el vídeo.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
         <source>Set target FPS</source>
         <translation>Cambiar FPS objetivo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="479"/>
         <source>Change initial release date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="480"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="507"/>
         <source>Change license</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="510"/>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="540"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="537"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="567"/>
         <source>Change maximum players</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="570"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="597"/>
         <source>Change languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="600"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="627"/>
         <source>Change genres</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="665"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="692"/>
         <source>Quest properties</source>
         <translation>Propiedades del proyecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="668"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="695"/>
         <source>Quest properties have been modified. Save changes?</source>
         <translation>Las propiedades del proyecto han sido modificadas. ¿Guardar cambios?</translation>
     </message>
@@ -5424,100 +5578,100 @@ Esto será el espacio visible del mapa actual.</translation>
 <context>
     <name>SolarusEditor::QuestTreeView</name>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="61"/>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="509"/>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="517"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="62"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="513"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="521"/>
         <source>Play</source>
         <translation>Reproducir</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="67"/>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="550"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="68"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="554"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="74"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="75"/>
         <source>Rename...</source>
         <translation>Renombrar...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="75"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="76"/>
         <source>F2</source>
         <translation>F2</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="82"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="83"/>
         <source>Delete...</source>
         <translation>Eliminar...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="90"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="91"/>
         <source>Author and license...</source>
         <translation>Autor y licencia...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="91"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="92"/>
         <source>F6</source>
         <translation>F6</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="411"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="415"/>
         <source>Add to quest as %1...</source>
         <translation>Añadir al proyecto como %1...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="435"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="439"/>
         <source>New sprite from image...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="449"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="453"/>
         <source>New GLSL file...</source>
         <translation>Nuevo archivo GLSL...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="464"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="468"/>
         <source>New folder...</source>
         <translation>Nueva carpeta...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="472"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="476"/>
         <source>New script...</source>
         <translation>Nuevo script...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="505"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="509"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="571"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="575"/>
         <source>Open Script</source>
         <translation>Abrir Script</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="582"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="586"/>
         <source>Open Dialogs</source>
         <translation>Abrir Diálogos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="588"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="592"/>
         <source>Open Strings</source>
         <translation>Abrir los Textos</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="633"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="637"/>
         <source>Open Properties</source>
         <translation>Abrir Propiedades</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="641"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="645"/>
         <source>Explore folder</source>
         <translation>Explorar directorio</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="692"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="696"/>
         <source>Change description...</source>
         <translation>Cambiar descripción...</translation>
     </message>
@@ -5542,37 +5696,37 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation type="vanished">Nuevo archivo GLSL</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1113"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1126"/>
         <source>Change description</source>
         <translation>Cambiar descripción</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1114"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1127"/>
         <source>New description for %1 &apos;%2&apos;:</source>
         <translation>Nueva descripción para %1 &apos;%2&apos;:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1151"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1164"/>
         <source>File information for &apos;%1&apos;</source>
         <translation>Información de archivo para &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1153"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1166"/>
         <source>File information for %1 selected items</source>
         <translation>Información de archivo para &apos;%1&apos; ítems seleccionados</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1234"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1247"/>
         <source>Do you really want to delete &apos;%1&apos;?</source>
         <translation>¿De verdad quieres eliminar &apos;%1&apos;?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1235"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1248"/>
         <source>Do you really want to delete these %1 items?</source>
         <translation>¿De verdad quieres eliminar estos &apos;%1&apos; ítems?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1237"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1250"/>
         <source>Delete confirmation</source>
         <translation>Confirmar eliminación</translation>
     </message>
@@ -5593,7 +5747,7 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation type="vanished">¿De verdad quieres eliminar el archivo &apos;%1&apos;?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="794" />
+        <location filename="../src/widgets/quest_tree_view.cpp" line="798"/>
         <source>No tileset present. Create a tileset before creating a new map.</source>
         <translation>No hay ningún tileset. Crees un tileset antes de crear un mapa.</translation>
     </message>
@@ -5865,42 +6019,42 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation>Seleccionar editor externo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="191"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="195"/>
         <source>Restore default settings</source>
         <translation>Restablecer configuración predeterminada</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="192"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="196"/>
         <source>Do you really want to restore default settings?</source>
         <translation>¿De verdad quieres restaurar la configuración predeterminada?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="360"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="364"/>
         <source>Working directory</source>
         <translation>Directorio de trabajo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1000"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1004"/>
         <source>25 %</source>
         <translation>25 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1001"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1005"/>
         <source>50 %</source>
         <translation>50 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1002"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1006"/>
         <source>100 %</source>
         <translation>100 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1003"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1007"/>
         <source>200 %</source>
         <translation>200 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1004"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1008"/>
         <source>400 %</source>
         <translation>400 %</translation>
     </message>
@@ -6049,42 +6203,42 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation>El shader &apos;%1&apos; ha sido modificado. ¿Guardar cambios?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="440"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="458"/>
         <source>Invalid description</source>
         <translation>Descripción inválida</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="661"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="679"/>
         <source>New GLSL file</source>
         <translation>Nuevo archivo GLSL</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="662"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="680"/>
         <source>File name:</source>
         <translation>Nombre de archivo:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="702"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="720"/>
         <source>Open a GLSL file</source>
         <translation>Abrir archivo GLSL</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="704"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="722"/>
         <source>GLSL shader file (*.glsl)</source>
         <translation>Archivo de shader GLSL (*.glsl)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="716"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="734"/>
         <source>Shader GLSL files must be in the shaders directory</source>
         <translation>Los archivos shader GLSL deben estar en el directorio de shaders</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="850"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="869"/>
         <source>Open a PNG picture</source>
         <translation>Abrir imagen PNG</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="852"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="871"/>
         <source>PNG file (*.png)</source>
         <translation>Archivo PNG (*.png)</translation>
     </message>
@@ -6178,57 +6332,57 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation>Propiedades de animación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="381"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="398"/>
         <source>Source image</source>
         <translation>Imagen fuente</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="429"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="446"/>
         <source>Source image of the animation</source>
         <translation>Imagen fuente de la animación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="445"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="462"/>
         <source>Tileset of the animation</source>
         <translation>Tileset de la animación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="452"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="469"/>
         <source>Refresh image</source>
         <translation>Recargar imagen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="455"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="472"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="466"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="483"/>
         <source>Change</source>
         <translation>Cambiar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="495"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="512"/>
         <source>Delay in milliseconds between two frames of the animation</source>
         <translation>Demora en milisegundos entre dos frames de la animación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="498"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="515"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="488"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="505"/>
         <source>Frame delay</source>
         <translation>Demora entre frames</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="511"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="528"/>
         <source>Loop on frame</source>
         <translation>Bucle en el frame</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="521"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="538"/>
         <source>Index of the frame where you want the animation to come back when the last frame finishes</source>
         <translation>Índice del frame donde quieres que la animación vuelva cuando el último frame acaba</translation>
     </message>
@@ -6238,63 +6392,63 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation>Animación por defecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="368"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="370"/>
         <source>Default animation of the sprite</source>
         <translation>Animación por defecto del sprite</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="371"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="373"/>
         <source>Set as default</source>
         <translation>Definir por defecto</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="540"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="557"/>
         <source>Direction properties</source>
         <translation>Propiedades de dirección</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="561"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="578"/>
         <source>Position</source>
         <translation>Posición</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="568"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="585"/>
         <source>Origin</source>
         <translation>Origen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="575"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="592"/>
         <source>Number of frames</source>
         <translation>Número de frames</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="582"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="599"/>
         <source>Number of columns</source>
         <translation>Número de columnas</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="589"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="606"/>
         <source>Number of frames of this direction</source>
         <translation>Número de frames en esta dirección</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="602"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="619"/>
         <source>Number of columns of the grid containing the frames of this direction in the image</source>
         <translation>Número de columnas del grid que contienen los frames de esta dirección en la imagen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="615"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="632"/>
         <source>Size</source>
         <translation>Tamaño</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="685"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="702"/>
         <source>Direction preview</source>
         <translation>Previsualización de la dirección</translation>
     </message>
     <message>
         <location filename="../src/widgets/sprite_editor.cpp" line="71"/>
-        <location filename="../src/widgets/sprite_editor.cpp" line="802"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="809"/>
         <source>Create animation</source>
         <translation>Crear animación</translation>
     </message>
@@ -6413,42 +6567,42 @@ Esto será el espacio visible del mapa actual.</translation>
         <translation>El sprite &apos;%1&apos; ha sido modificado. ¿Guardar cambios?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="781"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="788"/>
         <source>Width of each frame in the image</source>
         <translation>Anchura de cada frame en la imagen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="782"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="789"/>
         <source>Height of each frame in the image</source>
         <translation>Altura de cada frame en la imagen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="786"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="793"/>
         <source>X coordinate of the top-left corner of area containing the frames in the image</source>
         <translation>Coordenada X de la esquina superior-izquierda del área que contiene los frames de la imagen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="787"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="794"/>
         <source>Y coordinate of the top-left corner of area containing the frames in the image</source>
         <translation>Coordenada Y de la esquina superior-izquierda del área que contiene los frames de la imagen</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="791"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="798"/>
         <source>X coordinate of the origin point of the sprite</source>
         <translation>Coordenada X del punto de origen del sprite</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="792"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="799"/>
         <source>Y coordinate of the origin point of the sprite</source>
         <translation>Coordenada Y del punto de origen del sprite</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="803"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="810"/>
         <source>Create direction</source>
         <translation>Crear dirección</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="1013"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="1025"/>
         <source>Invalid description</source>
         <translation>Descripción inválida</translation>
     </message>
@@ -6977,17 +7131,17 @@ Por favor, selecciona otro tileset.</translation>
 <context>
     <name>SolarusEditor::TextEditor</name>
     <message>
-        <location filename="../src/widgets/text_editor.cpp" line="77"/>
+        <location filename="../src/widgets/text_editor.cpp" line="82"/>
         <source>F4</source>
         <translation>F4</translation>
     </message>
     <message>
-        <location filename="../src/widgets/text_editor.cpp" line="119"/>
+        <location filename="../src/widgets/text_editor.cpp" line="124"/>
         <source>Cannot open file &apos;%1&apos;</source>
         <translation>No se puede abrir el archivo &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/text_editor.cpp" line="146"/>
+        <location filename="../src/widgets/text_editor.cpp" line="151"/>
         <source>Cannot open file &apos;%1&apos; for writing</source>
         <translation>No se puede abrir el archivo &apos;%1&apos; para escritura</translation>
     </message>
@@ -7309,67 +7463,67 @@ Por favor, selecciona otro tileset.</translation>
         <translation>El tileset &apos;%1&apos; ha sido modificado.¿Guardar cambios?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1271"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1278"/>
         <source>Invalid description</source>
         <translation>Descripción inválida</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1367"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1374"/>
         <source>Rename tile pattern</source>
         <translation>Renombrar patrón de tile</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1368"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1375"/>
         <source>New pattern id:</source>
         <translation>Nuevo id de patrón:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1369"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1376"/>
         <source>Update existing maps using this pattern</source>
         <translation>Actualizar mapas existentes usando este patrón</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1452"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1459"/>
         <source>Cannot open map file &apos;%1&apos;</source>
         <translation>No se puede abrir el archivo del mapa &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1460"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1467"/>
         <source>Invalid map file: &apos;%1&apos;</source>
         <translation>Archivo de mapa inválido: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1485"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1492"/>
         <source>Failed to export map after changing pattern id: &apos;%1&apos;</source>
         <translation>No se pudo exportar mapa tras cambiar el id de patrón: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1493"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1500"/>
         <source>Cannot open map file &apos;%1&apos; for writing</source>
         <translation>No se puede abrir el archivo del mapa &apos;%1&apos; para escritura</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1906"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1913"/>
         <source>Do you really want to delete pattern &apos;%1&apos;?</source>
         <translation>¿De verdad quieres eliminar el patrón &apos;%1&apos;?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1910"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1917"/>
         <source>Do you really want to delete these %1 patterns?</source>
         <translation>¿De verdad quieres eliminar estos %1 patrones?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1916"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1923"/>
         <source>Delete confirmation</source>
         <translation>Confirmar eliminación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1953"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1960"/>
         <source>Border set name</source>
         <translation>Nombre de conjunto de bordes</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1954"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1961"/>
         <source>Border set name:</source>
         <translation>Nombre de conjunto de bordes:</translation>
     </message>
@@ -7397,70 +7551,75 @@ Do you want to refresh the tileset?</source>
         <translation>No se puede guardar el archivo del tileset &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="184"/>
+        <location filename="../src/tileset_model.cpp" line="168"/>
+        <source>Cannot open tileset data file &apos;%1&apos; for writing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/tileset_model.cpp" line="187"/>
         <source>Failed to refresh tileset: %1</source>
         <translation>No se pudo recargar el tileset: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="432"/>
-        <location filename="../src/tileset_model.cpp" line="638"/>
+        <location filename="../src/tileset_model.cpp" line="435"/>
+        <location filename="../src/tileset_model.cpp" line="641"/>
         <source>Invalid tile pattern id: &apos;%1&apos;</source>
         <translation>Id de patrón de tile inválido: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="436"/>
-        <location filename="../src/tileset_model.cpp" line="642"/>
+        <location filename="../src/tileset_model.cpp" line="439"/>
+        <location filename="../src/tileset_model.cpp" line="645"/>
         <source>Tile pattern &apos;%1&apos; already exists</source>
         <translation>El patrón del tile &apos;%1&apos; ya existe</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="502"/>
-        <location filename="../src/tileset_model.cpp" line="567"/>
-        <location filename="../src/tileset_model.cpp" line="634"/>
+        <location filename="../src/tileset_model.cpp" line="505"/>
+        <location filename="../src/tileset_model.cpp" line="570"/>
+        <location filename="../src/tileset_model.cpp" line="637"/>
         <source>Invalid tile pattern index: %1</source>
         <translation>Índice de patrón de tile inválido: %1</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1796"/>
+        <location filename="../src/tileset_model.cpp" line="1799"/>
         <source>Contour already exists: &apos;%1&apos;</source>
         <translation>El contorno ya existe: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1800"/>
-        <location filename="../src/tileset_model.cpp" line="1851"/>
+        <location filename="../src/tileset_model.cpp" line="1803"/>
+        <location filename="../src/tileset_model.cpp" line="1854"/>
         <source>Invalid contour id: &apos;%1&apos;</source>
         <translation>Id de contorno inválido: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1806"/>
+        <location filename="../src/tileset_model.cpp" line="1809"/>
         <source>Failed to create contour &apos;%1&apos;</source>
         <translation>No se pudo crear el contorno: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1823"/>
-        <location filename="../src/tileset_model.cpp" line="1847"/>
-        <location filename="../src/tileset_model.cpp" line="1878"/>
-        <location filename="../src/tileset_model.cpp" line="1899"/>
-        <location filename="../src/tileset_model.cpp" line="1923"/>
-        <location filename="../src/tileset_model.cpp" line="1938"/>
-        <location filename="../src/tileset_model.cpp" line="1966"/>
-        <location filename="../src/tileset_model.cpp" line="1987"/>
-        <location filename="../src/tileset_model.cpp" line="2005"/>
+        <location filename="../src/tileset_model.cpp" line="1826"/>
+        <location filename="../src/tileset_model.cpp" line="1850"/>
+        <location filename="../src/tileset_model.cpp" line="1881"/>
+        <location filename="../src/tileset_model.cpp" line="1902"/>
+        <location filename="../src/tileset_model.cpp" line="1926"/>
+        <location filename="../src/tileset_model.cpp" line="1941"/>
+        <location filename="../src/tileset_model.cpp" line="1969"/>
+        <location filename="../src/tileset_model.cpp" line="1990"/>
+        <location filename="../src/tileset_model.cpp" line="2008"/>
         <source>No such contour: &apos;%1&apos;</source>
         <translation>No existe el contorno: &apos;%1</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1829"/>
+        <location filename="../src/tileset_model.cpp" line="1832"/>
         <source>Failed to delete contour &apos;%1&apos;</source>
         <translation>No se pudo borrar el contorno: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1855"/>
+        <location filename="../src/tileset_model.cpp" line="1858"/>
         <source>Contour id already in use: &apos;%1&apos;</source>
         <translation>La id de contorno ya está en uso: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1861"/>
+        <location filename="../src/tileset_model.cpp" line="1864"/>
         <source>Failed to rename contour &apos;%1&apos;</source>
         <translation>No se pudo renombrar el contorno: &apos;%1&apos;</translation>
     </message>
@@ -7481,7 +7640,7 @@ Do you want to refresh the tileset?</source>
         <translation>No se encuentra la imagen del tileset &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_scene.cpp" line="454"/>
+        <location filename="../src/widgets/tileset_scene.cpp" line="455"/>
         <source>No such pattern index: %1</source>
         <translation>No existe el índice de patrón: %1</translation>
     </message>
@@ -7489,82 +7648,82 @@ Do you want to refresh the tileset?</source>
 <context>
     <name>SolarusEditor::TilesetView</name>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="184"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="205"/>
         <source>Change id...</source>
         <translation>Cambiar id...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="185"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="206"/>
         <source>F2</source>
         <translation>F2</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="192"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="213"/>
         <source>Delete...</source>
         <translation>Eliminar...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="162"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="183"/>
         <source>R</source>
         <translation>R</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="159"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="180"/>
         <source>Resize</source>
         <translation type="unfinished">Redimensionar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="170"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="191"/>
         <source>Create contour...</source>
         <translation>Crear contorno...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="173"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="194"/>
         <source>Ctrl+B</source>
         <translation>Ctrl+B</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="206"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="227"/>
         <source>A</source>
         <translation>A</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="207"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="228"/>
         <source>H</source>
         <translation>H</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="208"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="229"/>
         <source>V</source>
         <translation>V</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="209"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="230"/>
         <source>N</source>
         <translation>N</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="670"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="698"/>
         <source>Ground</source>
         <translation type="unfinished">Suelo</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="676"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="704"/>
         <source>Default layer</source>
         <translation>Capa predeterminada</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="682"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="710"/>
         <source>Repeatable</source>
         <translation>Repetible</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="688"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="716"/>
         <source>Scrolling</source>
         <translation>Desplazamiento</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1507"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1544"/>
         <source>Duplicate here</source>
         <translation>Duplicar aquí</translation>
     </message>
@@ -7573,28 +7732,28 @@ Do you want to refresh the tileset?</source>
         <translation type="vanished">Animación</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="764"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="792"/>
         <source>Layer %1</source>
         <translation>Capa %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1363"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1399"/>
         <source>New pattern (more options)</source>
         <translation>Nuevo patrón (más opciones)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1369"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1405"/>
         <source>New pattern (%1)</source>
         <translation>Nuevo patrón (%1)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1379"/>
-        <location filename="../src/widgets/tileset_view.cpp" line="1515"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1415"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1552"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1501"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1538"/>
         <source>Move here</source>
         <translation>Mover aquí</translation>
     </message>

@@ -645,6 +645,20 @@ void MapView::build_context_menu_actions() {
           this, &MapView::flip_selected_tiles_vertically);
   addAction(flip_vertical_action);
 
+  rotate_90_action = new QAction(
+        QIcon(":/images/icon_rotate_clockwise.svg"),
+        tr("Rotate 90°"), this);
+  connect(rotate_90_action, &QAction::triggered,
+          this, &MapView::rotate_selected_tiles_90);
+  addAction(rotate_90_action);
+
+  rotate_minus_90_action = new QAction(
+        QIcon(":/images/icon_rotate_anticlockwise.svg"),
+        tr("Rotate -90°"), this);
+  connect(rotate_minus_90_action, &QAction::triggered,
+          this, &MapView::rotate_selected_tiles_minus_90);
+  addAction(rotate_minus_90_action);
+
   add_border_action = new QAction(
         QIcon(":/images/icon_border_set.svg"),
         tr("Generate contours around selection"), this);
@@ -770,7 +784,7 @@ QMenu* MapView::create_context_menu() {
   // Layout of the context menu (line breaks are separators):
   //
   // Edit, Resize, Brush, Direction
-  // Change pattern, Change pattern of all, Convert to dynamic/static tile(s)
+  // Change pattern, Change pattern of all, Convert to dynamic/static tile(s), Transform
   // Cut, Copy, Paste
   // Borders
   // Layers, One layer up, One layer down
@@ -848,9 +862,15 @@ QMenu* MapView::create_context_menu() {
         }
       }
 
-      // Flip.
-      menu->addAction(flip_horizontal_action);
-      menu->addAction(flip_vertical_action);
+      // Flip/rotate.
+      QMenu* transform_menu = new QMenu(tr("Transform"), menu);
+      EditorStyle::setAutoIconColor(transform_menu, EditorStyle::AutoIconColor::ForegroundColor);
+      transform_menu->addAction(flip_horizontal_action);
+      transform_menu->addAction(flip_vertical_action);
+      transform_menu->addAction(rotate_90_action);
+      transform_menu->addAction(rotate_minus_90_action);
+      connect(transform_menu, &QMenu::aboutToHide, menu, &QMenu::close);
+      menu->addMenu(transform_menu);
       tile_action_added = true;
     }
 
@@ -1747,6 +1767,22 @@ void MapView::flip_selected_tiles_horizontally() {
 void MapView::flip_selected_tiles_vertically() {
 
   emit flip_tiles_requested(get_selected_entities(), false, true);
+}
+
+/**
+ * @brief Rotates the selected tiles 90° clockwise.
+ */
+void MapView::rotate_selected_tiles_90() {
+
+  emit rotate_tiles_requested(get_selected_entities(), 90);
+}
+
+/**
+ * @brief Rotates the selected tiles 90° counter-clockwise.
+ */
+void MapView::rotate_selected_tiles_minus_90() {
+
+  emit rotate_tiles_requested(get_selected_entities(), -90);
 }
 
 /**

@@ -38,6 +38,7 @@ public:
 
   bool is_flipped_x() const;
   bool is_flipped_y() const;
+  int get_rotation() const;
 
   void draw(QPainter& painter) const override;
   void notify_tileset_changed(const QString& tileset_id) override;

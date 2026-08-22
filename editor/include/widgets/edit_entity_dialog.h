@@ -99,6 +99,8 @@ private:
   void apply_origin();
   void initialize_pattern();
   void apply_pattern();
+  void initialize_rotation();
+  void apply_rotation();
   void initialize_savegame_variable();
   void apply_savegame_variable();
   void initialize_size();
@@ -244,6 +246,10 @@ private:
   QList<SimpleBooleanField> simple_boolean_fields;
   QList<SimpleIntegerField> simple_integer_fields;
   QList<SimpleStringField> simple_string_fields;
+
+  QComboBox* rotation_field = nullptr;  /**< Dynamically created combo box for the
+                                         * "rotation" field, or nullptr if the entity
+                                         * has no such field. */
 
 };
 

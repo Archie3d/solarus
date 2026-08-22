@@ -142,6 +142,8 @@ public slots:
   void change_pattern_of_similar_tiles();
   void flip_selected_tiles_horizontally();
   void flip_selected_tiles_vertically();
+  void rotate_selected_tiles_90();
+  void rotate_selected_tiles_minus_90();
   void remove_selected_entities();
   void mouse_coordinates_changed(const QPoint& xy);
   void map_selection_changed();
@@ -169,6 +171,8 @@ signals:
       const EntityIndexes& indexes);
   void flip_tiles_requested(
       const EntityIndexes& indexes, bool flip_x, bool flip_y);
+  void rotate_tiles_requested(
+      const EntityIndexes& indexes, int delta_degrees);
   void set_entities_direction_requested(
       const EntityIndexes& indexes,
       int direction);
@@ -237,6 +241,10 @@ private:
       flip_horizontal_action = nullptr;      /**< Action of flipping selected tiles horizontally. */
   QAction*
       flip_vertical_action = nullptr;        /**< Action of flipping selected tiles vertically. */
+  QAction*
+      rotate_90_action = nullptr;            /**< Action of rotating selected tiles 90° clockwise. */
+  QAction*
+      rotate_minus_90_action = nullptr;      /**< Action of rotating selected tiles 90° counter-clockwise. */
   QAction* add_border_action = nullptr;      /**< Action of adding border tiles to the selection. */
   QList<QAction*>
       set_layer_actions;                     /**< Actions of changing the layer of the selected entities. */

@@ -3,6 +3,7 @@
 ## Solarus Editor 2.2.0 (In progress)
 
 * Tiles can be flipped horizontaly or verticaly (#1881).
+* Tiles can be rotated by 90 degree steps (#1881).
 * Custom properties can be strings or boolean values (#2024).
 * Custom properties can be number values (#2025).
 * Better lua script editor colors and style.

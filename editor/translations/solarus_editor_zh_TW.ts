@@ -4,32 +4,32 @@
 <context>
     <name>NewQuestDialog</name>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="58"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="61"/>
         <source>The parent directory does not exist.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="60"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="63"/>
         <source>This path is not a directory.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="62"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="65"/>
         <source>A quest already exists in this directory.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="64"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="67"/>
         <source>The path must be absolute.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="66"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="69"/>
         <source>The path is empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="68"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="71"/>
         <source>The path contains invalid chars.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -425,64 +425,64 @@
         <translation>垂直</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="110"/>
+        <location filename="../src/file_tools.cpp" line="119"/>
         <source>Source and destination are the same: &apos;%1&apos;</source>
         <translation>來源和目的地相同: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="121"/>
-        <location filename="../src/widgets/import_dialog.cpp" line="375"/>
+        <location filename="../src/file_tools.cpp" line="130"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="380"/>
         <source>Source file cannot be read: &apos;%1&apos;</source>
         <translation>無法讀取原始檔: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="125"/>
+        <location filename="../src/file_tools.cpp" line="134"/>
         <source>Destination already exists: &apos;%1&apos;</source>
         <translation>目的地已存在: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="117"/>
+        <location filename="../src/file_tools.cpp" line="126"/>
         <source>No such file or folder: &apos;%1&apos;</source>
         <translation>無此文件或資料夾: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="134"/>
+        <location filename="../src/file_tools.cpp" line="143"/>
         <source>No such folder: &apos;%1&apos;</source>
         <translation>無此資料夾: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="141"/>
+        <location filename="../src/file_tools.cpp" line="150"/>
         <source>Cannot copy folder &apos;%1&apos; to one of its own subfolders: &apos;%2&apos;</source>
         <translation>無法將資料夾 &apos;%1&apos; 複製到自己的子資料夾: &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="145"/>
-        <location filename="../src/file_tools.cpp" line="221"/>
+        <location filename="../src/file_tools.cpp" line="154"/>
+        <location filename="../src/file_tools.cpp" line="230"/>
         <source>Cannot create folder &apos;%1&apos;</source>
         <translation>無法建立資料夾 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="190"/>
+        <location filename="../src/file_tools.cpp" line="199"/>
         <source>Failed to delete file &apos;%1&apos;</source>
         <translation>刪除檔案 &apos;%1&apos;失敗</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="204"/>
+        <location filename="../src/file_tools.cpp" line="213"/>
         <source>Failed to delete folder &apos;%1&apos;</source>
         <translation>刪除資料夾 &apos;%1&apos;失敗</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="244"/>
+        <location filename="../src/file_tools.cpp" line="253"/>
         <source>Cannot open file &apos;%1&apos;</source>
         <translation>無法開啟檔案 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="267"/>
+        <location filename="../src/file_tools.cpp" line="276"/>
         <source>Cannot open file &apos;%1&apos; for writing</source>
         <translation>無法開啟檔案 &apos;%1&apos; 並寫入</translation>
     </message>
     <message>
-        <location filename="../src/file_tools.cpp" line="159"/>
+        <location filename="../src/file_tools.cpp" line="168"/>
         <source>Cannot copy file &apos;%1&apos; to &apos;%2&apos;</source>
         <translation>無法從 &apos;%1&apos; 到 &apos;%2&apos;複製檔案</translation>
     </message>
@@ -658,32 +658,32 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>右下角(凹陷)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="363"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="368"/>
         <source>Source file does not exist: &apos;%1&apos;</source>
         <translation>來源檔案不存在: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="367"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="372"/>
         <source>Source path is a folder: &apos;%1&apos;</source>
         <translation>來源路徑是資料夾: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="456"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="461"/>
         <source>Source folder does not exist: &apos;%1&apos;</source>
         <translation>來源資料夾不存在: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="460"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="465"/>
         <source>Source path is not a folder: &apos;%1&apos;</source>
         <translation>來源路徑不是資料夾: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="464"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="469"/>
         <source>Source folder cannot be read: &apos;%1&apos;</source>
         <translation>來源資料夾無法被讀取: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="371"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="376"/>
         <source>Source file is a symbolic link: &apos;%1&apos;</source>
         <translation>來源檔案為符號連結: &apos;%1</translation>
     </message>
@@ -729,7 +729,7 @@ Make sure that Solarus Editor is properly installed.</source>
 <context>
     <name>SolarusEditor::AboutDialog</name>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1365"/>
+        <location filename="../src/widgets/main_window.cpp" line="1535"/>
         <source>Integrated development environment for Solarus, a free and open-source ARPG 2D game engine.</source>
         <translation>Solarus 的整合開發環境，一款免費開源的 ARPG 2D 遊戲引擎。</translation>
     </message>
@@ -742,7 +742,7 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;This program licensed is under the &lt;/span&gt;&lt;a href=&quot;http://www.gnu.org/licenses/gpl-3.0.html&quot;&gt;&lt;span style=&quot; font-size:9pt; text-decoration: underline; &quot;&gt;GNU Public License, version 3&lt;/span&gt;&lt;/a&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1362"/>
+        <location filename="../src/widgets/main_window.cpp" line="1532"/>
         <source>About %0</source>
         <translation>關於 %0</translation>
     </message>
@@ -963,22 +963,22 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="264"/>
+        <location filename="../src/widgets/console.cpp" line="276"/>
         <source>The quest process failed to start.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="267"/>
+        <location filename="../src/widgets/console.cpp" line="279"/>
         <source>The quest process crashed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="270"/>
+        <location filename="../src/widgets/console.cpp" line="282"/>
         <source>The quest process timed out.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/console.cpp" line="278"/>
+        <location filename="../src/widgets/console.cpp" line="290"/>
         <source>An unknown error occurred to the quest process.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1073,7 +1073,7 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.ui" line="270"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="135"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="136"/>
         <source>Change dialog id</source>
         <translation>修改對話 id</translation>
     </message>
@@ -1084,7 +1084,7 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.ui" line="310"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="206"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="207"/>
         <source>Delete dialog</source>
         <translation>刪除對話</translation>
     </message>
@@ -1113,170 +1113,170 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation type="vanished">在列顯示右邊距:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="465"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="459"/>
         <source>Translation:</source>
         <translation>翻譯:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="494"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="482"/>
         <source>Properties :</source>
         <translation>屬性:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="536"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="524"/>
         <source>Value</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="541"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="529"/>
         <source>Translation</source>
         <translation>翻譯</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="569"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="557"/>
         <source>Add property</source>
         <translation>新增屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="589"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="577"/>
         <source>Change property key</source>
         <translation>修改屬性鍵</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.ui" line="609"/>
+        <location filename="../src/widgets/dialogs_editor.ui" line="597"/>
         <source>Delete property</source>
         <translation>刪除屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="71"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="72"/>
         <source>Create dialog</source>
         <translation>新增對話</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="104"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="105"/>
         <source>Duplicate dialogs</source>
         <translation>複製對話</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="168"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="169"/>
         <source>Change dialog id prefix</source>
         <translation>更改對話 ID 前綴</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="238"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="239"/>
         <source>Delete dialogs</source>
         <translation>刪除對話</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="272"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="273"/>
         <source>Change dialog text</source>
         <translation>更改對話文本</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="307"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="326"/>
         <source>Create dialog property</source>
         <translation>建立對話屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="341"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="360"/>
         <source>Delete dialog property</source>
         <translation>刪除對話框屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="376"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="988"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="395"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1028"/>
         <source>Change dialog property key</source>
         <translation>更改對話屬性鍵</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="415"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="434"/>
         <source>Change dialog property</source>
         <translation>更改對話屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="465"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="484"/>
         <source>Dialogs %1</source>
         <translation>對話 %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="468"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="487"/>
         <source>Dialogs &apos;%1&apos; have been modified. Save changes?</source>
         <translation>對話 %1 被修改了，是否繼續?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="477"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="496"/>
         <source>&lt;No language&gt;</source>
         <translation>&lt;沒有語言&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="643"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="682"/>
         <source>Invalid description</source>
         <translation>描述無效</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="688"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="727"/>
         <source>New dialog</source>
         <translation>新對話</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="688"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="727"/>
         <source>New dialog id:</source>
         <translation>新對話 id:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="696"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="735"/>
         <source>Invalid dialog id: %1</source>
         <translation>無效對話 id: %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="701"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="718"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="740"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="757"/>
         <source>Dialog &apos;%1&apos; already exists</source>
         <translation>對話 &apos;%1&apos; 已存在</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="714"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="753"/>
         <source>_copy</source>
         <translation>_copy</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="792"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="831"/>
         <source>Delete confirmation</source>
         <translation>刪除確認</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="793"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="832"/>
         <source>Do you really want to delete all dialogs prefixed by &apos;%1&apos;?</source>
         <translation>您確實要刪除所有以&apos;%1&apos;為前綴的對話框嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="925"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="965"/>
         <source>New dialog property</source>
         <translation>新對話屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="926"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="966"/>
         <source>New property key:</source>
         <translation>新屬性鍵:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="945"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="985"/>
         <source>The property &apos;%1&apos; already exists in the dialog &apos;%2&apos;</source>
         <translation>對話&apos;%2&apos;中已存在屬性&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="989"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1029"/>
         <source>Change the key of the property &apos;%1&apos;:</source>
         <translation>更改屬性&apos;%1&apos;的鍵:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="1114"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1154"/>
         <source>Invalid property key: it should be a valid Lua identifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="934"/>
-        <location filename="../src/widgets/dialogs_editor.cpp" line="997"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="974"/>
+        <location filename="../src/widgets/dialogs_editor.cpp" line="1037"/>
         <source>The property key cannot be empty</source>
         <translation>屬性鍵不能為空</translation>
     </message>
@@ -1371,6 +1371,7 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="43"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1171"/>
         <source>Type</source>
         <translation>類型</translation>
     </message>
@@ -1544,32 +1545,32 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>鍵</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1171"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1176"/>
         <source>Value</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1199"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1204"/>
         <source>Add property</source>
         <translation>新增屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1222"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1227"/>
         <source>Change property key</source>
         <translation>修改屬性鍵</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1245"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1250"/>
         <source>Delete property</source>
         <translation>刪除屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1268"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1273"/>
         <source>Move up</source>
         <translation>上移</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.ui" line="1291"/>
+        <location filename="../src/widgets/edit_entity_dialog.ui" line="1296"/>
         <source>Move down</source>
         <translation>下移</translation>
     </message>
@@ -1675,307 +1676,352 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>開始時啟用</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="522"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="581"/>
         <source>Default</source>
         <translation>預設</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="522"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="581"/>
         <source>Set as the default destination</source>
         <translation>設定為預設目的地</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="523"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
         <source>Cutting the object</source>
         <translation>切割物體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="523"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
         <source>Can be cut</source>
         <translation>可切割</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="524"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
         <source>Exploding</source>
         <translation>爆炸</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="524"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
         <source>Can explode</source>
         <translation>會爆炸</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="525"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
         <source>Regeneration</source>
         <translation>再生</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="525"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
         <source>Can regenerate</source>
         <translation>可以再生</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="526"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="585"/>
         <source>Interactions</source>
         <translation>互動</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="526"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="585"/>
         <source>Can be pushed</source>
         <translation>可以被推</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="527"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="586"/>
         <source>Can be pulled</source>
         <translation>可被拉動</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="528"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="587"/>
         <source>Activation</source>
         <translation>啟動</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="528"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="587"/>
         <source>Requires a block to be activated</source>
         <translation>需要一個方塊以啟動</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="198"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="238"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="230"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="270"/>
         <source>The property &apos;%1&apos; already exists</source>
         <translation>屬性&apos;%1&apos;已存在</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="223"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="255"/>
         <source>Change user property key</source>
         <translation>更改使用者屬性鍵</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="224"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="256"/>
         <source>Change the key of the property &apos;%1&apos;:</source>
         <translation>更改屬性&apos;%1&apos;的鍵:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="232"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="264"/>
         <source>The property key cannot be empty</source>
         <translation>屬性鍵不能為空</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="244"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="276"/>
         <source>The key &apos;%1&apos; is invalid</source>
         <translation>鍵&apos;%1&apos;無效</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="529"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="588"/>
         <source>Leaving the switch</source>
         <translation>離開開關</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="529"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="588"/>
         <source>Deactivate when leaving</source>
         <translation>離開時停用</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="530"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="589"/>
         <source>Hero</source>
         <translation>英雄</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="530"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="589"/>
         <source>Obstacle for the hero</source>
         <translation>英雄的障礙</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="531"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="590"/>
         <source>Enemies</source>
         <translation>敵人</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="531"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="590"/>
         <source>Obstacle for enemies</source>
         <translation>敵人的障礙</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="532"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="591"/>
         <source>NPCs</source>
         <translation>NPC</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="532"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="591"/>
         <source>Obstacle for NPCs</source>
         <translation>NPC的障礙</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="533"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="592"/>
         <source>Blocks</source>
         <translation>方塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="533"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="592"/>
         <source>Obstacle for blocks</source>
         <translation>方塊的障礙</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="534"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="593"/>
         <source>Projectiles</source>
         <translation>發射物</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="534"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="593"/>
         <source>Obstacle for projectiles</source>
         <translation>發射物的障礙</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="535"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="594"/>
         <source>Movements</source>
         <translation>移動</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="535"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="594"/>
         <source>Allow to move</source>
         <translation>可以移動</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="536"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="595"/>
         <source>Sword</source>
         <translation>劍</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="536"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="595"/>
         <source>Allow to use the sword</source>
         <translation>允許使用劍</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="537"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="596"/>
         <source>Items</source>
         <translation>物品</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="537"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="596"/>
         <source>Allow to use equipment items</source>
         <translation>允許使用裝備物品</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="582"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="643"/>
         <source>Price</source>
         <translation>價格</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="583"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="644"/>
         <source>Jump length</source>
         <translation>跳躍長度</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="584"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="645"/>
         <source>Speed</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="633"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="694"/>
         <source>Show a dialog if fails to open</source>
         <translation>如果無法開啟則顯示對話框</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="634"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="695"/>
         <source>Description dialog id</source>
         <translation>描述對話框 ID</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="852"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="913"/>
         <source>(Default destination)</source>
         <translation>(預設目的地)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="853"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="914"/>
         <source>(Same point)</source>
         <translation>(同一點)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="854"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="915"/>
         <source>(Side of the map)</source>
         <translation>(地圖的一側)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="918"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="926"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="979"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="987"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="919"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="928"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="980"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="989"/>
         <source>Up</source>
         <translation>上</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="920"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="930"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="981"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="991"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="921"/>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="932"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="982"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="993"/>
         <source>Down</source>
         <translation>下</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="927"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="988"/>
         <source>Right-up</source>
         <translation>右上</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="929"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="990"/>
         <source>Left-up</source>
         <translation>左上</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="931"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="992"/>
         <source>Left-down</source>
         <translation>左下</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="933"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="994"/>
         <source>Right-down</source>
         <translation>右下</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1002"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1060"/>
         <source>(Default)</source>
         <translation>(預設)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1418"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1477"/>
+        <source>Rotation</source>
+        <translation>旋轉</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1479"/>
+        <source>0°</source>
+        <translation>0°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1480"/>
+        <source>90°</source>
+        <translation>90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1481"/>
+        <source>180°</source>
+        <translation>180°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1482"/>
+        <source>270°</source>
+        <translation>270°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1521"/>
         <source>Save the enemy state</source>
         <translation>保存敵人狀態</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1419"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1522"/>
         <source>Save the door state</source>
         <translation>保存門狀態</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1510"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1613"/>
         <source>Play a sound when destroyed</source>
         <translation>被破壞時播放聲音</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1787"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1890"/>
         <source>(None)</source>
         <translation>(無)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2101"/>
+        <source>String</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2102"/>
+        <source>Boolean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2103"/>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2250"/>
+        <source>Invalid number value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="597"/>
         <source>Flip</source>
         <translation>翻轉</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="545"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="597"/>
         <source>Horizontally</source>
         <translation>水平的</translation>
     </message>
     <message>
-        <location filename="../src/widgets/edit_entity_dialog.cpp" line="546"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="598"/>
         <source>Vertically</source>
         <translation>垂直的</translation>
     </message>
@@ -1988,7 +2034,7 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>文件&apos;%1&apos;已被修改。 儲存變更?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/editor.cpp" line="452"/>
+        <location filename="../src/widgets/editor.cpp" line="450"/>
         <source>Save changes</source>
         <translation>儲存變更</translation>
     </message>
@@ -1996,7 +2042,7 @@ Make sure that Solarus Editor is properly installed.</source>
 <context>
     <name>SolarusEditor::EditorTabs</name>
     <message>
-        <location filename="../src/widgets/editor_tabs.cpp" line="939"/>
+        <location filename="../src/widgets/editor_tabs.cpp" line="1027"/>
         <source>Close</source>
         <translation type="unfinished">關閉</translation>
     </message>
@@ -2035,12 +2081,12 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>無法開啟檔案&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/external_script_dialog.cpp" line="244"/>
+        <location filename="../src/widgets/external_script_dialog.cpp" line="246"/>
         <source>Successful!</source>
         <translation>成功!</translation>
     </message>
     <message>
-        <location filename="../src/widgets/external_script_dialog.cpp" line="248"/>
+        <location filename="../src/widgets/external_script_dialog.cpp" line="250"/>
         <source>Failure</source>
         <translation>失敗</translation>
     </message>
@@ -2143,84 +2189,84 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>目標任務</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="57"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="61"/>
         <source>Import files</source>
         <translation>導入文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="120"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="125"/>
         <source>Select a quest where to import from</source>
         <translation>選擇從哪裡匯入的任務</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="136"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="141"/>
         <source>Source and destination quest are the same</source>
         <translation>來源和目的地任務相同</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="209"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="214"/>
         <source>No candidates found</source>
         <translation>沒有發現候選</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="210"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="215"/>
         <source>%1 candidates found</source>
         <translation>發現候選%1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="272"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="277"/>
         <source>Import 1 item</source>
         <translation>導入 1 件物品</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="275"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="280"/>
         <source>Import %1 items</source>
         <translation>導入 %1 件物品</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="309"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="314"/>
         <source>Import confirmation</source>
         <translation>導入確認</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="310"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="315"/>
         <source>%1 items will be imported to your quest.</source>
         <translation>%1 個物品將會導入您的任務。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="344"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="349"/>
         <source>Cannot import symbolic link &apos;%1&apos;</source>
         <translation>無法導入符號連結&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="382"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="387"/>
         <source>Destination path already exists and is a folder: &apos;%1&apos;</source>
         <translation>目標路徑已存在併且是資料夾:&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="483"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="488"/>
         <source>The destination directory &apos;%1&apos; already exists.
 Do you want to overwrite its content?</source>
         <translation>目標目錄&apos;%1&apos;已存在。
 您想覆蓋其內容嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="484"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="489"/>
         <source>Apply this choice for remaining directories</source>
         <translation>將此選擇套用至其餘目錄</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="601"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="606"/>
         <source>Rename</source>
         <translation>重新命名</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="604"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="609"/>
         <source>Overwrite</source>
         <translation>覆蓋</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="606"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="611"/>
         <source>Skip</source>
         <translation>跳過</translation>
     </message>
@@ -2231,40 +2277,40 @@ Do you want to merge it with the contents from the source folder?</source>
 Voulez-vous le fusionner avec le contenu du dossier source ?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="143"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="148"/>
         <source>No source quest was not found in folder &apos;%1&apos;</source>
         <translation>在資料夾&apos;%1&apos;中未找到來源任務</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="391"/>
-        <location filename="../src/widgets/import_dialog.cpp" line="482"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="396"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="487"/>
         <source>Destination already exists</source>
         <translation>目的地已存在</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="392"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="397"/>
         <source>The destination file &apos;%1&apos; already exists.
 Do you want to overwrite it?</source>
         <translation>目標檔案&apos;%1&apos;已存在。
 您想覆蓋它嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="393"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="398"/>
         <source>Apply this choice for remaining files</source>
         <translation>將此選擇用於剩餘文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="420"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="425"/>
         <source>Failed to remove existing file &apos;%1&apos;</source>
         <translation>無法刪除現有檔案&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="436"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="441"/>
         <source>Failed to copy file &apos;%1&apos; to &apos;%2&apos;</source>
         <translation>無法將檔案&apos;%1&apos;複製到&apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/import_dialog.cpp" line="471"/>
+        <location filename="../src/widgets/import_dialog.cpp" line="476"/>
         <source>Destination path already exists and is not a directory: &apos;%1&apos;</source>
         <translation>目標路徑已存在且不是目錄:&apos;%1&apos;</translation>
     </message>
@@ -2305,302 +2351,332 @@ Do you want to overwrite it?</source>
         <translation>檢視</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="173"/>
+        <location filename="../src/widgets/main_window.ui" line="174"/>
         <source>Help</source>
         <translation>說明</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="185"/>
+        <location filename="../src/widgets/main_window.ui" line="187"/>
         <source>Tools</source>
         <translation>工具</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="195"/>
+        <location filename="../src/widgets/main_window.ui" line="197"/>
         <source>Audio</source>
         <translation>音效</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="248"/>
+        <location filename="../src/widgets/main_window.ui" line="253"/>
         <source>New quest...</source>
         <translation>新任務...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="253"/>
+        <location filename="../src/widgets/main_window.ui" line="258"/>
         <source>Load quest...</source>
         <translation>開啟任務...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="256"/>
+        <location filename="../src/widgets/main_window.ui" line="261"/>
         <source>Ctrl+L</source>
         <translation>Ctrl+L</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="261"/>
+        <location filename="../src/widgets/main_window.ui" line="266"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="270"/>
-        <location filename="../src/widgets/main_window.cpp" line="1831"/>
+        <location filename="../src/widgets/main_window.ui" line="275"/>
+        <location filename="../src/widgets/main_window.cpp" line="2006"/>
         <source>Run quest</source>
         <translation>運行任務</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="273"/>
+        <location filename="../src/widgets/main_window.ui" line="278"/>
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="344"/>
-        <location filename="../src/widgets/main_window.ui" line="347"/>
+        <location filename="../src/widgets/main_window.ui" line="349"/>
+        <location filename="../src/widgets/main_window.ui" line="352"/>
         <source>Show layer 0</source>
         <translation>顯示第 0 層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="350"/>
+        <location filename="../src/widgets/main_window.ui" line="355"/>
         <source>0</source>
         <translation>0</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="365"/>
-        <location filename="../src/widgets/main_window.ui" line="368"/>
+        <location filename="../src/widgets/main_window.ui" line="370"/>
+        <location filename="../src/widgets/main_window.ui" line="373"/>
         <source>Show layer 1</source>
         <translation>顯示第 1 層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="371"/>
+        <location filename="../src/widgets/main_window.ui" line="376"/>
         <source>1</source>
         <translation>1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="386"/>
-        <location filename="../src/widgets/main_window.ui" line="389"/>
+        <location filename="../src/widgets/main_window.ui" line="391"/>
+        <location filename="../src/widgets/main_window.ui" line="394"/>
         <source>Show layer 2</source>
         <translation>顯示第 2 層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="392"/>
+        <location filename="../src/widgets/main_window.ui" line="397"/>
         <source>2</source>
         <translation>2</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="418"/>
+        <location filename="../src/widgets/main_window.ui" line="423"/>
         <source>Find / Replace</source>
         <translation>尋找 / 取代</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="432"/>
+        <location filename="../src/widgets/main_window.ui" line="437"/>
         <source>Select all</source>
         <translation>全選</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="437"/>
+        <location filename="../src/widgets/main_window.ui" line="442"/>
         <source>Save all</source>
         <translation>全部儲存</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="440"/>
+        <location filename="../src/widgets/main_window.ui" line="445"/>
         <source>Ctrl+Shift+S</source>
         <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="445"/>
+        <location filename="../src/widgets/main_window.ui" line="450"/>
         <source>Close all</source>
         <translation>全部關閉</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="448"/>
+        <location filename="../src/widgets/main_window.ui" line="453"/>
         <source>Ctrl+Shift+W</source>
         <translation>Ctrl+Shift+W</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="456"/>
+        <location filename="../src/widgets/main_window.ui" line="461"/>
         <source>Show quest files</source>
         <translation>顯示項目文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="456"/>
+        <location filename="../src/widgets/main_window.ui" line="464"/>
+        <source>F6</source>
+        <translation type="unfinished">F6</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="475"/>
         <source>Show console</source>
         <translation>顯示控制台</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="459"/>
+        <location filename="../src/widgets/main_window.ui" line="478"/>
         <source>F12</source>
         <translation>F12</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="467"/>
+        <location filename="../src/widgets/main_window.ui" line="486"/>
         <source>Unselect all</source>
         <translation>全部取消選擇</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="472"/>
+        <location filename="../src/widgets/main_window.ui" line="491"/>
         <source>Close quest</source>
         <translation>關閉任務</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="481"/>
-        <location filename="../src/widgets/main_window.cpp" line="1882"/>
-        <location filename="../src/widgets/main_window.cpp" line="1889"/>
+        <location filename="../src/widgets/main_window.ui" line="500"/>
+        <location filename="../src/widgets/main_window.cpp" line="2057"/>
+        <location filename="../src/widgets/main_window.cpp" line="2064"/>
         <source>Pause music</source>
         <translation>暫停音樂</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="490"/>
-        <location filename="../src/widgets/main_window.cpp" line="1878"/>
+        <location filename="../src/widgets/main_window.ui" line="509"/>
+        <location filename="../src/widgets/main_window.cpp" line="2053"/>
         <source>Stop music</source>
         <translation>停止音樂</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="502"/>
+        <location filename="../src/widgets/main_window.ui" line="521"/>
         <source>Show traversable entities</source>
         <translation>顯示可遍歷實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="514"/>
+        <location filename="../src/widgets/main_window.ui" line="533"/>
         <source>Show obstacle entities</source>
         <translation>顯示障礙物實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="519"/>
+        <location filename="../src/widgets/main_window.ui" line="538"/>
         <source>Quest properties</source>
         <translation>任務屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="522"/>
+        <location filename="../src/widgets/main_window.ui" line="541"/>
         <source>Ctrl+P</source>
         <translation>Ctrl+P</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="527"/>
+        <location filename="../src/widgets/main_window.ui" line="546"/>
         <source>Import from a quest...</source>
         <translation>從任務導入...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="530"/>
+        <location filename="../src/widgets/main_window.ui" line="549"/>
         <source>Ctrl+I</source>
         <translation>Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="535"/>
+        <location filename="../src/widgets/main_window.ui" line="554"/>
         <source>Build quest package...</source>
         <translation>建置Solarus任務...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="544"/>
+        <location filename="../src/widgets/main_window.ui" line="563"/>
         <source>Export to image...</source>
         <translation>匯出到圖像...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="547"/>
+        <location filename="../src/widgets/main_window.ui" line="566"/>
         <source>F10</source>
         <translation>F10</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="552"/>
+        <location filename="../src/widgets/main_window.ui" line="575"/>
         <source>About</source>
         <translation>關於</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="561"/>
-        <location filename="../src/widgets/main_window.ui" line="564"/>
+        <location filename="../src/widgets/main_window.ui" line="584"/>
+        <location filename="../src/widgets/main_window.ui" line="587"/>
         <source>Run current map</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="567"/>
+        <location filename="../src/widgets/main_window.ui" line="590"/>
         <source>Shift+F5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="572"/>
+        <location filename="../src/widgets/main_window.ui" line="595"/>
         <source>Re-open closed tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="575"/>
+        <location filename="../src/widgets/main_window.ui" line="598"/>
         <source>Ctrl+Shift+T</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="584"/>
-        <location filename="../src/widgets/main_window.ui" line="587"/>
+        <location filename="../src/widgets/main_window.ui" line="607"/>
+        <location filename="../src/widgets/main_window.ui" line="610"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="590"/>
+        <location filename="../src/widgets/main_window.ui" line="613"/>
         <source>G</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="602"/>
-        <location filename="../src/widgets/main_window.ui" line="605"/>
+        <location filename="../src/widgets/main_window.ui" line="625"/>
+        <location filename="../src/widgets/main_window.ui" line="628"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="608"/>
+        <location filename="../src/widgets/main_window.ui" line="631"/>
         <source>Shift+G</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="423"/>
+        <location filename="../src/widgets/main_window.ui" line="643"/>
+        <source>Welcome</source>
+        <translation type="unfinished">歡迎</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="655"/>
+        <source>Selection Tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="658"/>
+        <source>Rectangle Tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="673"/>
+        <source>Brush Tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="676"/>
+        <source>Brush Tool (Shift)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="428"/>
         <source>Options</source>
         <translation>選項</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="282"/>
+        <location filename="../src/widgets/main_window.ui" line="287"/>
         <source>Cut</source>
         <translation>剪下</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="291"/>
+        <location filename="../src/widgets/main_window.ui" line="296"/>
         <source>Copy</source>
         <translation>複製</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="300"/>
+        <location filename="../src/widgets/main_window.ui" line="305"/>
         <source>Paste</source>
         <translation>貼上</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="305"/>
+        <location filename="../src/widgets/main_window.ui" line="310"/>
         <source>Close</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="314"/>
+        <location filename="../src/widgets/main_window.ui" line="319"/>
         <source>Save</source>
         <translation>儲存</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="326"/>
+        <location filename="../src/widgets/main_window.ui" line="331"/>
         <source>Show grid</source>
         <translation>顯示網格</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="329"/>
+        <location filename="../src/widgets/main_window.ui" line="334"/>
         <source>Ctrl+G</source>
         <translation>Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="401"/>
+        <location filename="../src/widgets/main_window.ui" line="406"/>
         <source>Documentation</source>
         <translation>官方文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="404"/>
+        <location filename="../src/widgets/main_window.ui" line="409"/>
         <source>F1</source>
         <translation>F1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.ui" line="413"/>
+        <location filename="../src/widgets/main_window.ui" line="418"/>
         <source>Website</source>
         <translation>官方網站</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="882"/>
+        <location filename="../src/widgets/main_window.cpp" line="1005"/>
         <source>Select quest directory</source>
         <translation>選擇任務目錄</translation>
     </message>
@@ -2614,66 +2690,66 @@ La prochaine étape est de modifier manuellement les propriétés de votre quêt
 (désolé, l&apos;éditeur ne sait pas encore le faire interactivement).</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="654"/>
+        <location filename="../src/widgets/main_window.cpp" line="768"/>
         <source>No quest was found in directory
 &apos;%1&apos;</source>
         <translation>目錄中找不到任務
 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="124"/>
-        <location filename="../src/widgets/main_window.cpp" line="356"/>
+        <location filename="../src/widgets/main_window.cpp" line="144"/>
+        <location filename="../src/widgets/main_window.cpp" line="449"/>
         <source>Zoom</source>
         <translation>放大</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="358"/>
+        <location filename="../src/widgets/main_window.cpp" line="474"/>
         <source>25 %</source>
         <translation>25 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="359"/>
+        <location filename="../src/widgets/main_window.cpp" line="475"/>
         <source>50 %</source>
         <translation>50 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="360"/>
+        <location filename="../src/widgets/main_window.cpp" line="476"/>
         <source>100 %</source>
         <translation>100 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="361"/>
+        <location filename="../src/widgets/main_window.cpp" line="477"/>
         <source>200 %</source>
         <translation>200 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="362"/>
+        <location filename="../src/widgets/main_window.cpp" line="478"/>
         <source>400 %</source>
         <translation>400 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="97"/>
+        <location filename="../src/widgets/main_window.cpp" line="112"/>
         <source>Recent quests</source>
         <translation>最近的任務</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="144"/>
+        <location filename="../src/widgets/main_window.cpp" line="165"/>
         <source>Show/hide more layers</source>
         <translation>顯示/隱藏更多層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="148"/>
+        <location filename="../src/widgets/main_window.cpp" line="169"/>
         <source>Lock/unlock layers</source>
         <translation>鎖定/解鎖圖層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="156"/>
-        <location filename="../src/widgets/main_window.cpp" line="510"/>
+        <location filename="../src/widgets/main_window.cpp" line="178"/>
+        <location filename="../src/widgets/main_window.cpp" line="624"/>
         <source>Show/hide entity types</source>
         <translation>顯示/隱藏實體類型</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="263"/>
+        <location filename="../src/widgets/main_window.cpp" line="313"/>
         <source>Could not locate the assets directory.
 Some features like creating a new quest will not be available.
 Please make sure that Solarus Editor is correctly installed.</source>
@@ -2682,42 +2758,52 @@ Please make sure that Solarus Editor is correctly installed.</source>
 請確保 Solarus 編輯 已正確安裝。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="398"/>
+        <location filename="../src/widgets/main_window.cpp" line="453"/>
+        <source>Ctrl++</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="464"/>
+        <source>Ctrl+-</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="512"/>
         <source>Show all layers</source>
         <translation>顯示所有圖層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="408"/>
+        <location filename="../src/widgets/main_window.cpp" line="522"/>
         <source>Hide all layers</source>
         <translation>隱藏所有圖層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="427"/>
+        <location filename="../src/widgets/main_window.cpp" line="541"/>
         <source>Show layer %1</source>
         <translation>顯示圖層 %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="480"/>
+        <location filename="../src/widgets/main_window.cpp" line="594"/>
         <source>Lock layer %1</source>
         <translation>鎖定圖層 %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="485"/>
+        <location filename="../src/widgets/main_window.cpp" line="599"/>
         <source>Ctrl+%1</source>
         <translation>Ctrl+%1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="540"/>
+        <location filename="../src/widgets/main_window.cpp" line="654"/>
         <source>Show all entities</source>
         <translation>顯示所有實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="551"/>
+        <location filename="../src/widgets/main_window.cpp" line="665"/>
         <source>Hide all entities</source>
         <translation>隱藏所有實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="727"/>
+        <location filename="../src/widgets/main_window.cpp" line="841"/>
         <source>Obsolete quest</source>
         <translation>過時的任務</translation>
     </message>
@@ -2728,7 +2814,7 @@ Your data files will be automatically updated to Solarus %2.</source>
 您的資料檔案將自動更新到 Solarus %2。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="759"/>
+        <location filename="../src/widgets/main_window.cpp" line="873"/>
         <source>Upgrading quest data files</source>
         <translation>升級任務資料檔案</translation>
     </message>
@@ -2739,19 +2825,19 @@ Your quest was kept unchanged in format %1.</source>
 您的任務在格式 %1 中保持不變。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="824"/>
+        <location filename="../src/widgets/main_window.cpp" line="938"/>
         <source>Could not find the assets directory.
 Make sure that Solarus Editor is properly installed.</source>
         <translation>找不到資料目錄。
 請確保 Solarus 編輯 已正確安裝。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1141"/>
+        <location filename="../src/widgets/main_window.cpp" line="1263"/>
         <source>Files are modified</source>
         <translation>文件已修改</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1142"/>
+        <location filename="../src/widgets/main_window.cpp" line="1264"/>
         <source>Do you want to save modifications before running the quest?</source>
         <translation>您想在運行任務之前儲存修改嗎?</translation>
     </message>
@@ -2760,91 +2846,95 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation type="vanished">未找到本地文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1392"/>
         <source>The local copy of Solarus Documentation could not be found. Would you like to try going on line to find the documentaion?</source>
-        <translation>無法找到 Solarus 文件的本機副本。 您想嘗試在線查找文件嗎?</translation>
+        <translation type="vanished">無法找到 Solarus 文件的本機副本。 您想嘗試在線查找文件嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1827"/>
+        <location filename="../src/widgets/main_window.cpp" line="2002"/>
         <source>Stop quest</source>
         <translation>停止任務</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2084"/>
+        <location filename="../src/widgets/main_window.cpp" line="2294"/>
         <source>Update existing sprites using this image</source>
         <translation>使用此圖像更新現有精靈圖</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2151"/>
+        <location filename="../src/widgets/main_window.cpp" line="2361"/>
         <source>Unsaved changes</source>
         <translation>未儲存的更改</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2152"/>
+        <location filename="../src/widgets/main_window.cpp" line="2362"/>
         <source>All files must be saved before this operation.
 Do you want to save them now?</source>
         <translation>執行此操作之前必須儲存所有檔案。
 你現在想儲存他們嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2017"/>
+        <location filename="../src/widgets/main_window.cpp" line="2227"/>
         <source>File modified</source>
         <translation>文件已修改</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="728"/>
+        <location filename="../src/widgets/main_window.cpp" line="842"/>
         <source>The format of this quest (%1) is outdated.
 Your data files will be automatically updated to Solarus %2.
 Would you like to update this quest?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="735"/>
+        <location filename="../src/widgets/main_window.cpp" line="849"/>
         <source>Update</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="776"/>
+        <location filename="../src/widgets/main_window.cpp" line="890"/>
         <source>An error occurred while upgrading the quest.
 Your quest was kept unchanged in format %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1368"/>
+        <location filename="../src/widgets/main_window.cpp" line="1538"/>
         <source>All rights reserved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1391"/>
+        <location filename="../src/widgets/main_window.cpp" line="1561"/>
         <source>Local documentation not found</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2018"/>
+        <location filename="../src/widgets/main_window.cpp" line="1562"/>
+        <source>The local copy of Solarus Documentation could not be found. Would you like to try going online to find the documentation?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="2228"/>
         <source>This file is open and has unsaved changes.
 Please save it or close it before renaming.</source>
         <translation>該文件已開啟並且有未儲存的變更。
 重新命名之前請儲存或關閉它。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2082"/>
-        <location filename="../src/widgets/main_window.cpp" line="2108"/>
+        <location filename="../src/widgets/main_window.cpp" line="2292"/>
+        <location filename="../src/widgets/main_window.cpp" line="2318"/>
         <source>Rename file</source>
         <translation>重新命名文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="2083"/>
-        <location filename="../src/widgets/main_window.cpp" line="2109"/>
+        <location filename="../src/widgets/main_window.cpp" line="2293"/>
+        <location filename="../src/widgets/main_window.cpp" line="2319"/>
         <source>New name for file &apos;%1&apos;:</source>
         <translation>檔案&apos;%1&apos;的新名稱:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1792"/>
+        <location filename="../src/widgets/main_window.cpp" line="1967"/>
         <source>Missing show entity type action</source>
         <translation>缺少顯示實體類型操作</translation>
     </message>
     <message>
-        <location filename="../src/widgets/main_window.cpp" line="1886"/>
+        <location filename="../src/widgets/main_window.cpp" line="2061"/>
         <source>Play selected music</source>
         <translation>播放選定的音樂</translation>
     </message>
@@ -2857,469 +2947,479 @@ Please save it or close it before renaming.</source>
         <translation>地圖編輯器</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="106"/>
+        <location filename="../src/widgets/map_editor.ui" line="109"/>
         <source>Map id</source>
         <translation>地圖ID</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="133"/>
+        <location filename="../src/widgets/map_editor.ui" line="136"/>
         <source>Filename of the map (without extension)</source>
         <translation>地圖的檔案名稱(不含副檔名)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="146"/>
+        <location filename="../src/widgets/map_editor.ui" line="149"/>
         <source>Open map script (F4)</source>
         <translation>開啟地圖腳本(F4)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="165"/>
-        <location filename="../src/widgets/map_editor.ui" line="181"/>
+        <location filename="../src/widgets/map_editor.ui" line="168"/>
+        <location filename="../src/widgets/map_editor.ui" line="184"/>
         <source>Description</source>
         <translation>描述</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="178"/>
+        <location filename="../src/widgets/map_editor.ui" line="181"/>
         <source>User-friendly description to show in the editor</source>
         <translation>在編輯器中顯示對使用者友好的描述</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="191"/>
+        <location filename="../src/widgets/map_editor.ui" line="194"/>
         <source>Size</source>
         <translation>尺寸</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="301"/>
+        <location filename="../src/widgets/map_editor.ui" line="304"/>
         <source>World</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="471"/>
+        <location filename="../src/widgets/map_editor.ui" line="474"/>
         <source>Patterns</source>
         <translation>圖案</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="510"/>
-        <location filename="../src/widgets/map_editor.ui" line="622"/>
+        <location filename="../src/widgets/map_editor.ui" line="513"/>
+        <location filename="../src/widgets/map_editor.ui" line="625"/>
         <source>Edit tileset (Ctrl-T)</source>
         <translation>編輯圖塊集 (Ctrl-T)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="520"/>
-        <location filename="../src/widgets/map_editor.ui" line="632"/>
+        <location filename="../src/widgets/map_editor.ui" line="523"/>
+        <location filename="../src/widgets/map_editor.ui" line="635"/>
         <source>Ctrl+T</source>
         <translation>Ctrl+T</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="544"/>
+        <location filename="../src/widgets/map_editor.ui" line="547"/>
         <source>Contour generator</source>
         <translation>輪廓產生器</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="562"/>
+        <location filename="../src/widgets/map_editor.ui" line="565"/>
         <source>Generate contour tiles around the selection</source>
         <translation>圍繞選擇區域產生輪廓圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="641"/>
+        <location filename="../src/widgets/map_editor.ui" line="644"/>
         <source>Contour</source>
         <translation>輪廓</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="687"/>
+        <location filename="../src/widgets/map_editor.ui" line="690"/>
         <source>Generate contour tiles around the selection (Ctrl+B)</source>
         <translation>圍繞選擇區域產生輪廓圖塊 (Ctrl+B)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="690"/>
+        <location filename="../src/widgets/map_editor.ui" line="693"/>
         <source>Generate tiles</source>
         <translation>產生圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1259"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1414"/>
         <source>Width of the map in pixels</source>
         <translation>地圖的寬度(以像素為單位)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1260"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1415"/>
         <source>Height of the map in pixels</source>
         <translation>地圖的高度(以像素為單位)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="291"/>
+        <location filename="../src/widgets/map_editor.ui" line="294"/>
         <source>Set a world</source>
         <translation>設定世界</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="298"/>
+        <location filename="../src/widgets/map_editor.ui" line="301"/>
         <source>A name to group maps together</source>
         <translation>將地圖分組在一起的名稱</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="317"/>
+        <location filename="../src/widgets/map_editor.ui" line="320"/>
         <source>Set a floor</source>
         <translation>設置樓層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="350"/>
+        <location filename="../src/widgets/map_editor.ui" line="353"/>
         <source>Floor number of the map</source>
         <translation>地圖樓層數</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="378"/>
+        <location filename="../src/widgets/map_editor.ui" line="381"/>
         <source>Location in its world</source>
         <translation>在其世界中的位置</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1264"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1265"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1419"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1420"/>
         <source>Coordinates of the map in its world (useful to make adjacent scrolling maps)</source>
         <translation>地圖在其世界中的座標(用於製作相鄰的滾動地圖)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="401"/>
-        <location filename="../src/widgets/map_editor.ui" line="594"/>
-        <location filename="../src/widgets/map_editor.cpp" line="243"/>
+        <location filename="../src/widgets/map_editor.ui" line="404"/>
+        <location filename="../src/widgets/map_editor.ui" line="597"/>
+        <location filename="../src/widgets/map_editor.cpp" line="244"/>
         <source>Tileset</source>
         <translation>圖塊集</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="422"/>
-        <location filename="../src/widgets/map_editor.ui" line="503"/>
-        <location filename="../src/widgets/map_editor.ui" line="615"/>
+        <location filename="../src/widgets/map_editor.ui" line="425"/>
+        <location filename="../src/widgets/map_editor.ui" line="506"/>
+        <location filename="../src/widgets/map_editor.ui" line="618"/>
         <source>Tileset of the map</source>
         <translation>地圖的圖塊集</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="149"/>
-        <location filename="../src/widgets/map_editor.ui" line="429"/>
-        <location filename="../src/widgets/map_editor.ui" line="513"/>
-        <location filename="../src/widgets/map_editor.ui" line="625"/>
+        <location filename="../src/widgets/map_editor.ui" line="152"/>
+        <location filename="../src/widgets/map_editor.ui" line="432"/>
+        <location filename="../src/widgets/map_editor.ui" line="516"/>
+        <location filename="../src/widgets/map_editor.ui" line="628"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="201"/>
+        <location filename="../src/widgets/map_editor.ui" line="204"/>
         <source>Layers</source>
         <translation>層級</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="244"/>
+        <location filename="../src/widgets/map_editor.ui" line="247"/>
         <source>to</source>
         <translation>至</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.ui" line="391"/>
-        <location filename="../src/widgets/map_editor.cpp" line="261"/>
+        <location filename="../src/widgets/map_editor.ui" line="394"/>
+        <location filename="../src/widgets/map_editor.cpp" line="262"/>
         <source>Music</source>
         <translation>音樂</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="115"/>
+        <location filename="../src/widgets/map_editor.cpp" line="116"/>
         <source>Map size</source>
         <translation>地圖大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="133"/>
+        <location filename="../src/widgets/map_editor.cpp" line="134"/>
         <source>Lowest layer</source>
         <translation>最低層級</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="161"/>
+        <location filename="../src/widgets/map_editor.cpp" line="162"/>
         <source>Highest layer</source>
         <translation>最高層級</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="189"/>
+        <location filename="../src/widgets/map_editor.cpp" line="190"/>
         <source>Map world</source>
         <translation>地圖世界</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="207"/>
+        <location filename="../src/widgets/map_editor.cpp" line="208"/>
         <source>Map floor</source>
         <translation>地圖樓層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="225"/>
+        <location filename="../src/widgets/map_editor.cpp" line="226"/>
         <source>Map location</source>
         <translation>地圖位置</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="279"/>
+        <location filename="../src/widgets/map_editor.cpp" line="280"/>
         <source>Edit entity</source>
         <translation>編輯實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="366"/>
+        <location filename="../src/widgets/map_editor.cpp" line="367"/>
         <source>Move entities</source>
         <translation>移動實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="418"/>
+        <location filename="../src/widgets/map_editor.cpp" line="419"/>
         <source>Resize entities</source>
         <translation>調整實體大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="500"/>
-        <location filename="../src/widgets/map_editor.cpp" line="557"/>
+        <location filename="../src/widgets/map_editor.cpp" line="501"/>
+        <location filename="../src/widgets/map_editor.cpp" line="558"/>
         <source>Convert tiles</source>
         <translation>轉換圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="619"/>
+        <location filename="../src/widgets/map_editor.cpp" line="620"/>
         <source>Change pattern</source>
         <translation>改變圖案</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="673"/>
+        <location filename="../src/widgets/map_editor.cpp" line="751"/>
+        <source>Rotate 90°</source>
+        <translation>旋轉90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="751"/>
+        <source>Rotate -90°</source>
+        <translation>旋轉-90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="798"/>
         <source>Set direction</source>
         <translation>設定方向</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="735"/>
+        <location filename="../src/widgets/map_editor.cpp" line="860"/>
         <source>Set layer</source>
         <translation>設定層級</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="779"/>
+        <location filename="../src/widgets/map_editor.cpp" line="904"/>
         <source>Increment layer</source>
         <translation>遞增圖層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="824"/>
+        <location filename="../src/widgets/map_editor.cpp" line="949"/>
         <source>Decrement layer</source>
         <translation>遞減圖層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="869"/>
+        <location filename="../src/widgets/map_editor.cpp" line="994"/>
         <source>Bring to front</source>
         <translation>移到前面</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="927"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1052"/>
         <source>Bring to back</source>
         <translation>移到後面</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="987"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="987"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Unlock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1026"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1151"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1064"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1189"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1101"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1226"/>
         <source>Add entities</source>
         <translation>增加實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1148"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1298"/>
         <source>Delete entities</source>
         <translation>刪除實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1203"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1349"/>
         <source>File &apos;%1&apos; is not a map</source>
         <translation>文件&apos;%1&apos;不是地圖</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1208"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1354"/>
         <source>Map %1</source>
         <translation>地圖 %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1211"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1357"/>
         <source>Map &apos;%1&apos; has been modified. Save changes?</source>
         <translation>地圖&apos;%1&apos;已被修改。 儲存變更?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1224"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1372"/>
         <source>F4</source>
         <translation>F4</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1240"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1395"/>
         <source>&lt;No music&gt;</source>
         <translation>&lt;無音樂&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1241"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1396"/>
         <source>&lt;Same as before&gt;</source>
         <translation>&lt;與之前相同&gt;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1246"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1250"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1401"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1405"/>
         <source>(Tileset of the map)</source>
         <translation>(地圖的圖塊集)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1445"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1613"/>
         <source>Add tile</source>
         <translation>增加圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1446"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1614"/>
         <source>Add destination</source>
         <translation>增加目的地</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1447"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1615"/>
         <source>Add teletransporter</source>
         <translation>增加傳送門</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1448"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1616"/>
         <source>Add pickable</source>
         <translation>增加可拾取物</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1449"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1617"/>
         <source>Add destructible</source>
         <translation>增加可破壞物件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1450"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1618"/>
         <source>Add chest</source>
         <translation>增加寶箱</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1451"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1619"/>
         <source>Add jumper</source>
         <translation>增加彈跳器</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1452"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1620"/>
         <source>Add enemy</source>
         <translation>增加敵人</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1453"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1621"/>
         <source>Add non-playing character</source>
         <translation>增加NPC</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1454"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1622"/>
         <source>Add block</source>
         <translation>增加方塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1455"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1623"/>
         <source>Add switch</source>
         <translation>增加機關按鈕</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1456"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1624"/>
         <source>Add wall</source>
         <translation>增加牆壁</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1457"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1625"/>
         <source>Add sensor</source>
         <translation>增加感測器</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1458"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1626"/>
         <source>Add crystal</source>
         <translation>增加水晶</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1459"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1627"/>
         <source>Add crystal block</source>
         <translation>增加水晶塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1460"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1628"/>
         <source>Add shop treasure</source>
         <translation>增加商店物品</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1461"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1629"/>
         <source>Add stream</source>
         <translation>增加流體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1462"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1630"/>
         <source>Add door</source>
         <translation>增加門</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1463"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1631"/>
         <source>Add stairs</source>
         <translation>增加階梯</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1464"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1632"/>
         <source>Add separator</source>
         <translation>增加間隔物</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1465"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1633"/>
         <source>Add custom entity</source>
         <translation>增加自訂實體</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1518"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1687"/>
         <source>Save map as PNG file</source>
         <translation>將地圖另存為 PNG 文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1520"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1689"/>
         <source>PNG image (*.png)</source>
         <translation>PNG檔 (*.png)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1788"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1859"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1963"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2034"/>
         <source>Layer not empty</source>
         <translation>圖層不為空</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1789"/>
-        <location filename="../src/widgets/map_editor.cpp" line="1860"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1964"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2035"/>
         <source>This layer is not empty: %1 entities will be destroyed.</source>
         <translation>該層不為空:%1 個實體將被銷毀。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2336"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2511"/>
         <source>%1,%2,%3</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1,%2,%3  {1,%2,%3?}</translation>
     </message>
     <message>
         <source>%1,%2,%3 </source>
         <translation type="vanished">%1,%2,%3 </translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2676"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2901"/>
         <source>Cannot generate tiles: some patterns of the contour &apos;%1&apos; are missing.
 Please fix it in the tileset.</source>
         <translation>無法產生圖塊:輪廓&apos;%1&apos;的某些圖案遺失。
 請在圖塊集中修復它。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2323"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2498"/>
         <source> - %1</source>
         <translation> - %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="2325"/>
+        <location filename="../src/widgets/map_editor.cpp" line="2500"/>
         <source>: %1</source>
         <translation>: %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_editor.cpp" line="1717"/>
+        <location filename="../src/widgets/map_editor.cpp" line="1892"/>
         <source>Invalid description</source>
         <translation>描述無效</translation>
     </message>
@@ -3388,27 +3488,27 @@ Please fix it in the tileset.</source>
         <translation>普通NPC(某人)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="33"/>
+        <location filename="../src/entities/stairs.cpp" line="34"/>
         <source>Spiral staircase (going upstairs)</source>
         <translation>螺旋樓梯(上樓)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="34"/>
+        <location filename="../src/entities/stairs.cpp" line="35"/>
         <source>Spiral staircase (going downstairs)</source>
         <translation>螺旋樓梯(下樓)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="35"/>
+        <location filename="../src/entities/stairs.cpp" line="36"/>
         <source>Straight staircase (going upstairs)</source>
         <translation>直線樓梯(上樓)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="36"/>
+        <location filename="../src/entities/stairs.cpp" line="37"/>
         <source>Straight staircase (going downstairs)</source>
         <translation>直線樓梯(下樓)</translation>
     </message>
     <message>
-        <location filename="../src/entities/stairs.cpp" line="37"/>
+        <location filename="../src/entities/stairs.cpp" line="38"/>
         <source>Platform stairs (same map)</source>
         <translation>平台樓梯(同地圖)</translation>
     </message>
@@ -3431,172 +3531,201 @@ Please fix it in the tileset.</source>
 <context>
     <name>SolarusEditor::MapView</name>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="542"/>
+        <location filename="../src/widgets/map_view.cpp" line="583"/>
         <source>Edit</source>
         <translation>編輯</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="551"/>
+        <location filename="../src/widgets/map_view.cpp" line="592"/>
         <source>Resize</source>
         <translation>調整大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="552"/>
+        <location filename="../src/widgets/map_view.cpp" line="593"/>
         <source>R</source>
         <translation>R</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="560"/>
-        <location filename="../src/widgets/map_view.cpp" line="742"/>
+        <location filename="../src/widgets/map_view.cpp" line="601"/>
+        <source>Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="602"/>
+        <source>Shift+R</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="610"/>
+        <location filename="../src/widgets/map_view.cpp" line="825"/>
         <source>Convert to dynamic tile</source>
         <translation>轉換為動態圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="567"/>
+        <location filename="../src/widgets/map_view.cpp" line="617"/>
         <source>Change pattern...</source>
         <translation>改變模式...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="575"/>
+        <location filename="../src/widgets/map_view.cpp" line="625"/>
         <source>Change pattern of similar tiles...</source>
         <translation>改變類似圖塊的圖案...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="582"/>
         <source>Generate borders around selection</source>
-        <translation>圍繞選擇區域產生邊界</translation>
+        <translation type="vanished">圍繞選擇區域產生邊界</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="583"/>
+        <location filename="../src/widgets/map_view.cpp" line="650"/>
+        <source>Rotate 90°</source>
+        <translation>旋轉90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="657"/>
+        <source>Rotate -90°</source>
+        <translation>旋轉-90°</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="664"/>
+        <source>Generate contours around selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="665"/>
         <source>Ctrl+B</source>
         <translation>Ctrl+B</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="593"/>
+        <location filename="../src/widgets/map_view.cpp" line="675"/>
         <source>One layer up</source>
         <translation>向上一層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="594"/>
+        <location filename="../src/widgets/map_view.cpp" line="676"/>
         <source>+</source>
         <translation>+</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="604"/>
+        <location filename="../src/widgets/map_view.cpp" line="686"/>
         <source>One layer down</source>
         <translation>往下一層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="605"/>
+        <location filename="../src/widgets/map_view.cpp" line="687"/>
         <source>-</source>
         <translation>-</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="615"/>
+        <location filename="../src/widgets/map_view.cpp" line="697"/>
         <source>Bring to front</source>
         <translation>移到前面</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="616"/>
+        <location filename="../src/widgets/map_view.cpp" line="698"/>
         <source>T</source>
         <translation>T</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="626"/>
+        <location filename="../src/widgets/map_view.cpp" line="708"/>
         <source>Bring to back</source>
         <translation>移到後面</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="627"/>
+        <location filename="../src/widgets/map_view.cpp" line="709"/>
         <source>B</source>
         <translation>B</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="636"/>
+        <location filename="../src/widgets/map_view.cpp" line="718"/>
         <source>Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="643"/>
+        <location filename="../src/widgets/map_view.cpp" line="725"/>
         <source>Unlock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="650"/>
+        <location filename="../src/widgets/map_view.cpp" line="732"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="657"/>
+        <location filename="../src/widgets/map_view.cpp" line="739"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="687"/>
+        <location filename="../src/widgets/map_view.cpp" line="769"/>
         <source>Layer %1</source>
         <translation>層級 %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="742"/>
+        <location filename="../src/widgets/map_view.cpp" line="825"/>
         <source>Convert to dynamic tiles</source>
         <translation>轉換為動態圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="745"/>
+        <location filename="../src/widgets/map_view.cpp" line="828"/>
         <source>Convert to static tile</source>
         <translation>轉換為固定圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="745"/>
+        <location filename="../src/widgets/map_view.cpp" line="828"/>
         <source>Convert to static tiles</source>
         <translation>轉換為固定圖塊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="870"/>
+        <location filename="../src/widgets/map_view.cpp" line="866"/>
+        <source>Transform</source>
+        <translation>變換</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_view.cpp" line="964"/>
         <source>Direction</source>
         <translation>方向</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="890"/>
-        <location filename="../src/widgets/map_view.cpp" line="898"/>
+        <location filename="../src/widgets/map_view.cpp" line="985"/>
+        <location filename="../src/widgets/map_view.cpp" line="993"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="891"/>
-        <location filename="../src/widgets/map_view.cpp" line="900"/>
+        <location filename="../src/widgets/map_view.cpp" line="986"/>
+        <location filename="../src/widgets/map_view.cpp" line="995"/>
         <source>Up</source>
         <translation>上</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="892"/>
-        <location filename="../src/widgets/map_view.cpp" line="902"/>
+        <location filename="../src/widgets/map_view.cpp" line="987"/>
+        <location filename="../src/widgets/map_view.cpp" line="997"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="893"/>
-        <location filename="../src/widgets/map_view.cpp" line="904"/>
+        <location filename="../src/widgets/map_view.cpp" line="988"/>
+        <location filename="../src/widgets/map_view.cpp" line="999"/>
         <source>Down</source>
         <translation>下</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="899"/>
+        <location filename="../src/widgets/map_view.cpp" line="994"/>
         <source>Right-up</source>
         <translation>右上</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="901"/>
+        <location filename="../src/widgets/map_view.cpp" line="996"/>
         <source>Left-up</source>
         <translation>左上</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="903"/>
+        <location filename="../src/widgets/map_view.cpp" line="998"/>
         <source>Left-down</source>
         <translation>左下</translation>
     </message>
     <message>
-        <location filename="../src/widgets/map_view.cpp" line="905"/>
+        <location filename="../src/widgets/map_view.cpp" line="1000"/>
         <source>Right-down</source>
         <translation>右下</translation>
     </message>
@@ -3654,18 +3783,18 @@ Please fix it in the tileset.</source>
         <translation type="unfinished">所有權</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
+        <location filename="../src/widgets/new_element_dialog.ui" line="72"/>
         <source>License:</source>
         <translation type="unfinished">授權許可證:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_element_dialog.ui" line="51"/>
+        <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <location filename="../src/widgets/new_element_dialog.cpp" line="57"/>
         <source>Script name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_element_dialog.ui" line="58"/>
+        <location filename="../src/widgets/new_element_dialog.ui" line="62"/>
         <source>Author:</source>
         <translation type="unfinished">作者:</translation>
     </message>
@@ -3709,8 +3838,33 @@ Please fix it in the tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="58"/>
+        <source>Type:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="66"/>
+        <source>String</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="71"/>
+        <source>Boolean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="76"/>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.ui" line="84"/>
         <source>Value:</source>
         <translation>值:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/new_entity_user_property_dialog.cpp" line="123"/>
+        <source>Invalid number value</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3752,67 +3906,67 @@ Please fix it in the tileset.</source>
         <translation type="unfinished">瀏覽</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="317"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="341"/>
         <source>Initial Quest Contents</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="327"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="351"/>
         <source>Choose the initial set of files for your quest.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="376"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="400"/>
         <source>Community Resources</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="392"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="420"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start with default free resources and scripts.&lt;br/&gt;Uses GPL and Creative Commons licenses.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="443"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="471"/>
         <source>Empty Quest</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="456"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="488"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start from no quest data.&lt;br/&gt;You will have to create data files from scratch.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="519"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="551"/>
         <source>Cancel</source>
         <translation type="unfinished">取消</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.ui" line="549"/>
+        <location filename="../src/widgets/new_quest_dialog.ui" line="581"/>
         <source>Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="237"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="237"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>Next</source>
         <translation type="unfinished">下一個</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="378"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="386"/>
         <source>Select quest directory</source>
         <translation type="unfinished">選擇任務目錄</translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="399"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="407"/>
         <source>Directory not empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/new_quest_dialog.cpp" line="400"/>
+        <location filename="../src/widgets/new_quest_dialog.cpp" line="408"/>
         <source>The quest directory is not empty, are you sure you wish to continue?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3924,7 +4078,7 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="86"/>
         <source>Ownership</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">所有權</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="95"/>
@@ -4771,7 +4925,7 @@ Must identify your quest to avoid confusion with other quests.</source>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="384"/>
         <source>0.0.1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0.0.1</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="391"/>
@@ -4937,7 +5091,7 @@ Must identify your quest to avoid confusion with other quests.</source>
         <translation type="vanished">任務大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1106"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1185"/>
         <source>Size of the logical game area (before any scaling).
 This will be the visible space of the current map.</source>
         <translation>遊戲區域的大小(在任何縮放之前)。
@@ -4950,30 +5104,30 @@ Should identify your quest to avoid confusion with other quests.</source>
 Permet d&apos;identifier votre quête pour éviter toute confusion avec d&apos;autres quêtes.</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1008"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1087"/>
         <source>Normal quest size</source>
         <translation>正常任務大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1124"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1203"/>
         <source>Minimum quest size</source>
         <translation>最小任務大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1222"/>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1334"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1301"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1413"/>
         <source>Only useful to support a range of logical sizes.</source>
         <translation>僅適用於支援範圍內的邏輯大小。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1236"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1315"/>
         <source>Maximum quest size</source>
         <translation>最大任務大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1065"/>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1181"/>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="1293"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1144"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1260"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1372"/>
         <source>x</source>
         <translation>x</translation>
     </message>
@@ -5063,58 +5217,58 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1003"/>
         <source>Target FPS</source>
         <translation>目標 FPS</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1048"/>
         <source>Unlimited</source>
         <translation>無限制</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.ui" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.ui" line="1070"/>
         <source>Ignored when update rate is synchronized with video.</source>
         <translation>當更新速率與視訊同步時此設定將被忽略。</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="0"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
         <source>Set target FPS</source>
         <translation>設定目標 FPS</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="452"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="479"/>
         <source>Change initial release date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="480"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="507"/>
         <source>Change license</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="510"/>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="540"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="537"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="567"/>
         <source>Change maximum players</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="570"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="597"/>
         <source>Change languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="600"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="627"/>
         <source>Change genres</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="665"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="692"/>
         <source>Quest properties</source>
         <translation>任務屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_properties_editor.cpp" line="668"/>
+        <location filename="../src/widgets/quest_properties_editor.cpp" line="695"/>
         <source>Quest properties have been modified. Save changes?</source>
         <translation>任務屬性已被修改。 儲存變更?</translation>
     </message>
@@ -5122,100 +5276,100 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
 <context>
     <name>SolarusEditor::QuestTreeView</name>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="464"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="468"/>
         <source>New folder...</source>
         <translation>新的資料夾...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="472"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="476"/>
         <source>New script...</source>
         <translation>新腳本...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="67"/>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="550"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="68"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="554"/>
         <source>Open</source>
         <translation>開啟</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="61"/>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="509"/>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="517"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="62"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="513"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="521"/>
         <source>Play</source>
         <translation>開始</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="571"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="575"/>
         <source>Open Script</source>
         <translation>開啟腳本</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="582"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="586"/>
         <source>Open Dialogs</source>
         <translation>開啟對話框</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="588"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="592"/>
         <source>Open Strings</source>
         <translation>開啟字串</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="74"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="75"/>
         <source>Rename...</source>
         <translation>重新命名...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="692"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="696"/>
         <source>Change description...</source>
         <translation>更改說明...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="82"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="83"/>
         <source>Delete...</source>
         <translation>刪除...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="75"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="76"/>
         <source>F2</source>
         <translation>F2</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="91"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="92"/>
         <source>F6</source>
         <translation>F6</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="411"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="415"/>
         <source>Add to quest as %1...</source>
         <translation>作為 %1 新增到任務...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="435"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="439"/>
         <source>New sprite from image...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="449"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="453"/>
         <source>New GLSL file...</source>
         <translation>新的 GLSL 檔案...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="505"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="509"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="633"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="637"/>
         <source>Open Properties</source>
         <translation>開啟屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="641"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="645"/>
         <source>Explore folder</source>
         <translation>探索資料夾</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="90"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="91"/>
         <source>Author and license...</source>
         <translation>作者和許可證...</translation>
     </message>
@@ -5240,42 +5394,42 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation type="vanished">新的 GLSL 檔案</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1113"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1126"/>
         <source>Change description</source>
         <translation>更改說明</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1114"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1127"/>
         <source>New description for %1 &apos;%2&apos;:</source>
         <translation>%1 &apos;%2&apos; 的新 描述:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1151"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1164"/>
         <source>File information for &apos;%1&apos;</source>
         <translation>&apos;%1&apos;的文件資訊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1153"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1166"/>
         <source>File information for %1 selected items</source>
         <translation>%1 個選定項目的文件資訊</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1234"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1247"/>
         <source>Do you really want to delete &apos;%1&apos;?</source>
         <translation>您確定要刪除&apos;%1&apos;嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1235"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1248"/>
         <source>Do you really want to delete these %1 items?</source>
         <translation>您確定要刪除這些 %1 項嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="1237"/>
+        <location filename="../src/widgets/quest_tree_view.cpp" line="1250"/>
         <source>Delete confirmation</source>
         <translation>刪除確認</translation>
     </message>
     <message>
-        <location filename="../src/widgets/quest_tree_view.cpp" line="794" />
+        <location filename="../src/widgets/quest_tree_view.cpp" line="798"/>
         <source>No tileset present. Create a tileset before creating a new map.</source>
         <translation>目前沒有圖塊集。請先建立圖塊集，然後再建立地圖。</translation>
     </message>
@@ -5543,42 +5697,42 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation>選擇外部編輯器</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="191"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="195"/>
         <source>Restore default settings</source>
         <translation>恢復預設設定</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="192"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="196"/>
         <source>Do you really want to restore default settings?</source>
         <translation>您真的要恢復預設設定嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="360"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="364"/>
         <source>Working directory</source>
         <translation>工作目錄</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1000"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1004"/>
         <source>25 %</source>
         <translation>25 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1001"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1005"/>
         <source>50 %</source>
         <translation>50 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1002"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1006"/>
         <source>100 %</source>
         <translation>100 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1003"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1007"/>
         <source>200 %</source>
         <translation>200 %</translation>
     </message>
     <message>
-        <location filename="../src/widgets/settings_dialog.cpp" line="1004"/>
+        <location filename="../src/widgets/settings_dialog.cpp" line="1008"/>
         <source>400 %</source>
         <translation>400 %</translation>
     </message>
@@ -5727,42 +5881,42 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation>著色器 &apos;%1&apos; 已被修改。 儲存變更?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="440"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="458"/>
         <source>Invalid description</source>
         <translation>描述無效</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="661"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="679"/>
         <source>New GLSL file</source>
         <translation>新的 GLSL 檔案</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="662"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="680"/>
         <source>File name:</source>
         <translation>檔案名稱:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="702"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="720"/>
         <source>Open a GLSL file</source>
         <translation>開啟 GLSL 文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="704"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="722"/>
         <source>GLSL shader file (*.glsl)</source>
         <translation>GLSL 著色器檔案 (*.glsl)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="716"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="734"/>
         <source>Shader GLSL files must be in the shaders directory</source>
         <translation>Shader GLSL 檔案必須位於 Shaders 目錄中</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="850"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="869"/>
         <source>Open a PNG picture</source>
         <translation>開啟 PNG 文件</translation>
     </message>
     <message>
-        <location filename="../src/widgets/shader_editor.cpp" line="852"/>
+        <location filename="../src/widgets/shader_editor.cpp" line="871"/>
         <source>PNG file (*.png)</source>
         <translation>PNG檔 (*.png)</translation>
     </message>
@@ -5846,57 +6000,57 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation>動畫屬性</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="381"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="398"/>
         <source>Source image</source>
         <translation>來源圖像</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="429"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="446"/>
         <source>Source image of the animation</source>
         <translation>來源圖像的動畫</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="445"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="462"/>
         <source>Tileset of the animation</source>
         <translation>圖塊集的動畫</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="452"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="469"/>
         <source>Refresh image</source>
         <translation>更新圖像</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="455"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="472"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="466"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="483"/>
         <source>Change</source>
         <translation>修改</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="495"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="512"/>
         <source>Delay in milliseconds between two frames of the animation</source>
         <translation>動畫兩幀之間的延遲(以毫秒為單位)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="498"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="515"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="488"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="505"/>
         <source>Frame delay</source>
         <translation>幀延遲</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="511"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="528"/>
         <source>Loop on frame</source>
         <translation>幀循環</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="521"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="538"/>
         <source>Index of the frame where you want the animation to come back when the last frame finishes</source>
         <translation>最後一幀結束時，您希望動畫返回幀的索引</translation>
     </message>
@@ -5906,22 +6060,22 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation>預設動畫</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="368"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="370"/>
         <source>Default animation of the sprite</source>
         <translation>精靈圖的預設動畫</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="371"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="373"/>
         <source>Set as default</source>
         <translation>設定為預設</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="685"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="702"/>
         <source>Direction preview</source>
         <translation>預覽方位</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="540"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="557"/>
         <source>Direction properties</source>
         <translation>方位屬性</translation>
     </message>
@@ -5936,73 +6090,73 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="561"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="578"/>
         <source>Position</source>
         <translation>位置</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="786"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="793"/>
         <source>X coordinate of the top-left corner of area containing the frames in the image</source>
         <translation>影像中包含畫面的區域左上角的 X 座標</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="787"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="794"/>
         <source>Y coordinate of the top-left corner of area containing the frames in the image</source>
         <translation>影像中包含畫面的區域左上角的 Y 座標</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="568"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="585"/>
         <source>Origin</source>
         <translation>來源</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="575"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="592"/>
         <source>Number of frames</source>
         <translation>幀數</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="582"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="599"/>
         <source>Number of columns</source>
         <translation>列數</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="791"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="798"/>
         <source>X coordinate of the origin point of the sprite</source>
         <translation>精靈圖原點的 X 座標</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="792"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="799"/>
         <source>Y coordinate of the origin point of the sprite</source>
         <translation>精靈圖原點的 Y 座標</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="589"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="606"/>
         <source>Number of frames of this direction</source>
         <translation>此方向的幀數</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="602"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="619"/>
         <source>Number of columns of the grid containing the frames of this direction in the image</source>
         <translation>影像中包含該方向幀的網格的列數</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.ui" line="615"/>
+        <location filename="../src/widgets/sprite_editor.ui" line="632"/>
         <source>Size</source>
         <translation>尺寸</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="781"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="788"/>
         <source>Width of each frame in the image</source>
         <translation>影像中每格的寬度</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="782"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="789"/>
         <source>Height of each frame in the image</source>
         <translation>影像中每格的高度</translation>
     </message>
     <message>
         <location filename="../src/widgets/sprite_editor.cpp" line="71"/>
-        <location filename="../src/widgets/sprite_editor.cpp" line="802"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="809"/>
         <source>Create animation</source>
         <translation>建立動畫</translation>
     </message>
@@ -6117,12 +6271,12 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <translation>精靈圖 &apos;%1&apos; 已被修改。 儲存變更?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="803"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="810"/>
         <source>Create direction</source>
         <translation>創建方向</translation>
     </message>
     <message>
-        <location filename="../src/widgets/sprite_editor.cpp" line="1013"/>
+        <location filename="../src/widgets/sprite_editor.cpp" line="1025"/>
         <source>Invalid description</source>
         <translation>描述無效</translation>
     </message>
@@ -6627,17 +6781,17 @@ Please select another tileset.</source>
 <context>
     <name>SolarusEditor::TextEditor</name>
     <message>
-        <location filename="../src/widgets/text_editor.cpp" line="77"/>
+        <location filename="../src/widgets/text_editor.cpp" line="82"/>
         <source>F4</source>
         <translation>F4</translation>
     </message>
     <message>
-        <location filename="../src/widgets/text_editor.cpp" line="119"/>
+        <location filename="../src/widgets/text_editor.cpp" line="124"/>
         <source>Cannot open file &apos;%1&apos;</source>
         <translation>無法開啟檔案 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/text_editor.cpp" line="146"/>
+        <location filename="../src/widgets/text_editor.cpp" line="151"/>
         <source>Cannot open file &apos;%1&apos; for writing</source>
         <translation>無法開啟檔案 &apos;%1&apos; 並寫入</translation>
     </message>
@@ -6905,17 +7059,17 @@ Please select another tileset.</source>
         <translation>刪除輪廓圖案</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1367"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1374"/>
         <source>Rename tile pattern</source>
         <translation>重新命名圖塊圖案</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1368"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1375"/>
         <source>New pattern id:</source>
         <translation>新圖案ID:</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1369"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1376"/>
         <source>Update existing maps using this pattern</source>
         <translation>使用此圖案更新現有地圖</translation>
     </message>
@@ -6945,7 +7099,7 @@ Please select another tileset.</source>
         <translation>圖塊集 &apos;%1&apos; 已被修改。 儲存變更?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1271"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1278"/>
         <source>Invalid description</source>
         <translation>描述無效</translation>
     </message>
@@ -6975,47 +7129,47 @@ Please select another tileset.</source>
         <translation>邊界設定圖案</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1452"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1459"/>
         <source>Cannot open map file &apos;%1&apos;</source>
         <translation>無法開啟地圖檔案 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1460"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1467"/>
         <source>Invalid map file: &apos;%1&apos;</source>
         <translation>無效的地圖檔:%1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1485"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1492"/>
         <source>Failed to export map after changing pattern id: &apos;%1&apos;</source>
         <translation>更改模式 ID 後匯出地圖失敗:&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1493"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1500"/>
         <source>Cannot open map file &apos;%1&apos; for writing</source>
         <translation>無法開啟地圖檔&apos;%1&apos;進行寫入</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1906"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1913"/>
         <source>Do you really want to delete pattern &apos;%1&apos;?</source>
         <translation>您確實要刪除圖案&apos;%1&apos;嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1910"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1917"/>
         <source>Do you really want to delete these %1 patterns?</source>
         <translation>您確實要刪除這些 %1 圖案嗎?</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1916"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1923"/>
         <source>Delete confirmation</source>
         <translation>刪除確認</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1953"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1960"/>
         <source>Border set name</source>
         <translation>邊界名稱</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_editor.cpp" line="1954"/>
+        <location filename="../src/widgets/tileset_editor.cpp" line="1961"/>
         <source>Border set name:</source>
         <translation>邊界名稱:</translation>
     </message>
@@ -7039,70 +7193,75 @@ Voulez-vous recharger l&apos;image ?</translation>
         <translation>無法儲存圖塊集資料檔&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="184"/>
+        <location filename="../src/tileset_model.cpp" line="168"/>
+        <source>Cannot open tileset data file &apos;%1&apos; for writing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/tileset_model.cpp" line="187"/>
         <source>Failed to refresh tileset: %1</source>
         <translation>無法刷新圖塊集:%1</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="502"/>
-        <location filename="../src/tileset_model.cpp" line="567"/>
-        <location filename="../src/tileset_model.cpp" line="634"/>
+        <location filename="../src/tileset_model.cpp" line="505"/>
+        <location filename="../src/tileset_model.cpp" line="570"/>
+        <location filename="../src/tileset_model.cpp" line="637"/>
         <source>Invalid tile pattern index: %1</source>
         <translation>無效的圖塊圖案索引:%1</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1796"/>
+        <location filename="../src/tileset_model.cpp" line="1799"/>
         <source>Contour already exists: &apos;%1&apos;</source>
         <translation>輪廓已存在:&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1800"/>
-        <location filename="../src/tileset_model.cpp" line="1851"/>
+        <location filename="../src/tileset_model.cpp" line="1803"/>
+        <location filename="../src/tileset_model.cpp" line="1854"/>
         <source>Invalid contour id: &apos;%1&apos;</source>
         <translation>無效輪廓 ID:&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1806"/>
+        <location filename="../src/tileset_model.cpp" line="1809"/>
         <source>Failed to create contour &apos;%1&apos;</source>
         <translation>無法建立輪廓&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1823"/>
-        <location filename="../src/tileset_model.cpp" line="1847"/>
-        <location filename="../src/tileset_model.cpp" line="1878"/>
-        <location filename="../src/tileset_model.cpp" line="1899"/>
-        <location filename="../src/tileset_model.cpp" line="1923"/>
-        <location filename="../src/tileset_model.cpp" line="1938"/>
-        <location filename="../src/tileset_model.cpp" line="1966"/>
-        <location filename="../src/tileset_model.cpp" line="1987"/>
-        <location filename="../src/tileset_model.cpp" line="2005"/>
+        <location filename="../src/tileset_model.cpp" line="1826"/>
+        <location filename="../src/tileset_model.cpp" line="1850"/>
+        <location filename="../src/tileset_model.cpp" line="1881"/>
+        <location filename="../src/tileset_model.cpp" line="1902"/>
+        <location filename="../src/tileset_model.cpp" line="1926"/>
+        <location filename="../src/tileset_model.cpp" line="1941"/>
+        <location filename="../src/tileset_model.cpp" line="1969"/>
+        <location filename="../src/tileset_model.cpp" line="1990"/>
+        <location filename="../src/tileset_model.cpp" line="2008"/>
         <source>No such contour: &apos;%1&apos;</source>
         <translation>沒有這樣的輪廓:&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1829"/>
+        <location filename="../src/tileset_model.cpp" line="1832"/>
         <source>Failed to delete contour &apos;%1&apos;</source>
         <translation>無法刪除輪廓&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1855"/>
+        <location filename="../src/tileset_model.cpp" line="1858"/>
         <source>Contour id already in use: &apos;%1&apos;</source>
         <translation>輪廓 ID 已在使用:&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="1861"/>
+        <location filename="../src/tileset_model.cpp" line="1864"/>
         <source>Failed to rename contour &apos;%1&apos;</source>
         <translation>無法重命名輪廓&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="432"/>
-        <location filename="../src/tileset_model.cpp" line="638"/>
+        <location filename="../src/tileset_model.cpp" line="435"/>
+        <location filename="../src/tileset_model.cpp" line="641"/>
         <source>Invalid tile pattern id: &apos;%1&apos;</source>
         <translation>無效的圖塊圖案 ID:&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/tileset_model.cpp" line="436"/>
-        <location filename="../src/tileset_model.cpp" line="642"/>
+        <location filename="../src/tileset_model.cpp" line="439"/>
+        <location filename="../src/tileset_model.cpp" line="645"/>
         <source>Tile pattern &apos;%1&apos; already exists</source>
         <translation>圖塊圖案&apos;%1&apos;已存在</translation>
     </message>
@@ -7115,7 +7274,7 @@ Voulez-vous recharger l&apos;image ?</translation>
         <translation>缺少圖塊集影像&apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_scene.cpp" line="454"/>
+        <location filename="../src/widgets/tileset_scene.cpp" line="455"/>
         <source>No such pattern index: %1</source>
         <translation>無此圖案索引:%1</translation>
     </message>
@@ -7123,108 +7282,108 @@ Voulez-vous recharger l&apos;image ?</translation>
 <context>
     <name>SolarusEditor::TilesetView</name>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="184"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="205"/>
         <source>Change id...</source>
         <translation>更改ID...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="185"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="206"/>
         <source>F2</source>
         <translation>F2</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="192"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="213"/>
         <source>Delete...</source>
         <translation>刪除...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="170"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="191"/>
         <source>Create contour...</source>
         <translation>建立輪廓...</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="159"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="180"/>
         <source>Resize</source>
         <translation type="unfinished">調整大小</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="162"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="183"/>
         <source>R</source>
         <translation type="unfinished">R</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="173"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="194"/>
         <source>Ctrl+B</source>
         <translation>Ctrl+B</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="206"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="227"/>
         <source>A</source>
         <translation>A</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="207"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="228"/>
         <source>H</source>
         <translation>H</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="208"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="229"/>
         <source>V</source>
         <translation>V</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="209"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="230"/>
         <source>N</source>
         <translation>N</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="670"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="698"/>
         <source>Ground</source>
         <translation type="unfinished">地面</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="676"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="704"/>
         <source>Default layer</source>
         <translation>預設圖層</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="682"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="710"/>
         <source>Repeatable</source>
         <translation>可重複</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="688"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="716"/>
         <source>Scrolling</source>
         <translation>捲動</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="764"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="792"/>
         <source>Layer %1</source>
         <translation>層級 %1</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1363"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1399"/>
         <source>New pattern (more options)</source>
         <translation>新圖案(更多選項)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1369"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1405"/>
         <source>New pattern (%1)</source>
         <translation>新圖案 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1379"/>
-        <location filename="../src/widgets/tileset_view.cpp" line="1515"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1415"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1552"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1501"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1538"/>
         <source>Move here</source>
         <translation>移動到這</translation>
     </message>
     <message>
-        <location filename="../src/widgets/tileset_view.cpp" line="1507"/>
+        <location filename="../src/widgets/tileset_view.cpp" line="1544"/>
         <source>Duplicate here</source>
         <translation>複製到這</translation>
     </message>

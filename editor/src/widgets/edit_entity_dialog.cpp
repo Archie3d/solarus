@@ -48,6 +48,7 @@ const QString opening_method_field_name = "opening_method";
 const QString opening_condition_field_name = "opening_condition";
 const QString opening_condition_consumed_field_name = "opening_condition_consumed";
 const QString pattern_field_name = "pattern";
+const QString rotation_field_name = "rotation";
 const QString savegame_variable_field_name = "savegame_variable";
 const QString sound_field_name = "sound";
 const QString sprite_field_name = "sprite";
@@ -440,6 +441,7 @@ void EditEntityDialog::initialize() {
   initialize_opening_method();
   initialize_origin();
   initialize_pattern();
+  initialize_rotation();
   initialize_savegame_variable();
   initialize_size();
   initialize_sound();
@@ -483,6 +485,7 @@ void EditEntityDialog::apply() {
   apply_opening_method();
   apply_origin();
   apply_pattern();  // Before applying the size.
+  apply_rotation();
   apply_savegame_variable();
   apply_size();
   apply_sound();
@@ -1456,6 +1459,59 @@ void EditEntityDialog::apply_pattern() {
 
   QString value = ui.pattern_field->get_pattern_id();
   entity_after->set_field(pattern_field_name, value);
+}
+
+/**
+ * @brief Initializes the rotation field.
+ *
+ * Placed right after the flip checkboxes (initialize_simple_booleans()),
+ * so the field order in the dialog matches the order flip and rotation are
+ * actually applied when drawing (flip first, then rotate).
+ *
+ * Unlike the "Rotate 90°"/"Rotate -90°" context menu actions, changing this
+ * combo box does not automatically swap the width/height fields: like the
+ * pattern field above, adjust the size field yourself if needed.
+ */
+void EditEntityDialog::initialize_rotation() {
+
+  if (!entity_before.has_field(rotation_field_name)) {
+    return;
+  }
+
+  QLabel* label = new QLabel(tr("Rotation"), this);
+  QComboBox* combo_box = new QComboBox(this);
+  combo_box->addItem(tr("0°"), 0);
+  combo_box->addItem(tr("90°"), 90);
+  combo_box->addItem(tr("180°"), 180);
+  combo_box->addItem(tr("270°"), 270);
+  int index = combo_box->findData(entity_before.get_field(rotation_field_name).toInt());
+  combo_box->setCurrentIndex(qMax(index, 0));
+  rotation_field = combo_box;
+
+  // Same insertion point as the flip checkboxes (initialize_simple_booleans()
+  // with no explicit before_widget): right before the custom properties
+  // block. Since flip_x/flip_y are initialized first and land there too,
+  // this places rotation directly after them.
+  int row = 0;
+  QFormLayout::ItemRole role;
+  ui.form_layout->getLayoutPosition(ui.custom_properties_layout, &row, &role);
+  if (row != -1) {
+    ui.form_layout->insertRow(row, label, combo_box);
+  }
+  else {
+    // Widget not found.
+    ui.form_layout->addRow(label, combo_box);
+  }
+}
+
+/**
+ * @brief Updates the entity from the rotation field.
+ */
+void EditEntityDialog::apply_rotation() {
+
+  if (entity_after->has_field(rotation_field_name) && rotation_field != nullptr) {
+    entity_after->set_field(rotation_field_name, rotation_field->currentData().toInt());
+  }
 }
 
 /**
