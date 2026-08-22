@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus Editor 2.1.3 (2026-08-22)
+
+No changes in this version
+
 ## Solarus Editor 2.1.2 (2026-08-20)
 
 * Fix checkerboard background in tileset editor (#1951).
