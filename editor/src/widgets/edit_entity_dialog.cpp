@@ -17,7 +17,6 @@
 #include "entities/destination.h"
 #include "widgets/edit_entity_dialog.h"
 #include "widgets/gui_tools.h"
-#include "widgets/new_entity_user_property_dialog.h"
 #include "editor_style.h"
 #include "map_model.h"
 #include "quest.h"
@@ -26,6 +25,8 @@
 #include <QComboBox>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QStyledItemDelegate>
+#include <functional>
 
 namespace SolarusEditor {
 
@@ -81,6 +82,39 @@ constexpr int USER_PROPERTY_VALUE_COLUMN_MIN_WIDTH = 120;
 // Extra room for the tree indentation, frame and a possible vertical
 // scrollbar, so the three columns above never need a horizontal scrollbar.
 constexpr int USER_PROPERTY_TABLE_EXTRA_WIDTH = 30;
+
+/**
+ * @brief Item delegate for the key column of the user properties table.
+ *
+ * Behaves exactly like the default delegate, except that it calls back
+ * right after a key edit is committed to the model, i.e. exactly once,
+ * when the cell editor is validated by Qt itself (Enter/Tab pressed, or
+ * focus lost). This is what lets the key be validated right when the
+ * user leaves the field.
+ *
+ * This is more reliable than QTreeWidget::itemChanged() for that purpose:
+ * itemChanged() also fires for the many programmatic setData() calls done
+ * elsewhere in this dialog (setting up a new row, changing its type...),
+ * which are unrelated to the user actually finishing editing the key and
+ * must not be validated as if they were.
+ */
+class UserPropertyKeyDelegate : public QStyledItemDelegate {
+public:
+
+  UserPropertyKeyDelegate(std::function<void(const QModelIndex&)> on_committed, QObject* parent) :
+    QStyledItemDelegate(parent),
+    on_committed(std::move(on_committed)) {
+  }
+
+  void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const override {
+    QStyledItemDelegate::setModelData(editor, model, index);
+    on_committed(index);
+  }
+
+private:
+
+  std::function<void(const QModelIndex&)> on_committed;
+};
 
 }  // Anonymous namespace.
 
@@ -152,6 +186,19 @@ EntityModelPtr EditEntityDialog::get_entity_after() {
 }
 
 /**
+ * @brief Closes the dialog unless some user properties have an invalid key.
+ * @param result Result code of the dialog.
+ */
+void EditEntityDialog::done(int result) {
+
+  if (result == QDialog::Accepted && !validate_user_properties()) {
+    return;
+  }
+
+  QDialog::done(result);
+}
+
+/**
  * @brief Slot called when the user changes the width value.
  * @param width The new width value.
  */
@@ -207,36 +254,31 @@ void EditEntityDialog::direction_changed() {
 
 /**
  * @brief Slot called when the user wants add a new user property.
+ *
+ * A new row is added directly to the table, with an empty key, the
+ * default "String" type and an empty value. The user then fills the key
+ * in place: it is checked for validity as soon as it loses focus,
+ * @see user_property_key_committed(), and again when the entity dialog is
+ * saved, @see validate_user_properties().
+ *
+ * Adding a new row is refused as long as an existing one still has an
+ * invalid key, so that a key left untouched (and therefore never
+ * committed) cannot be skipped this way.
  */
 void EditEntityDialog::add_user_property_requested() {
 
-  QTreeWidgetItem* selected = ui.user_properties_table->currentItem();
-  QString selected_key =
-      selected != nullptr ? selected->data(USER_PROPERTY_KEY_COLUMN, 0).toString() : "";
-  QVariant selected_value =
-      selected != nullptr ? get_user_property_value(selected) : QVariant(QString());
-
-  NewEntityUserPropertyDialog dialog(selected_key, selected_value, this);
-
-  int result = dialog.exec();
-  if (result != QDialog::Accepted) {
+  if (!validate_user_properties()) {
     return;
   }
 
-  QPair<QString, QVariant> property = dialog.get_property();
-
-  if (user_property_exists(property.first)) {
-    GuiTools::error_dialog(
-      tr("The property '%1' already exists").arg(property.first));
-    return;
-  }
-
-  QTreeWidgetItem* item = create_user_property_item(property.first);
+  QTreeWidgetItem* item = create_user_property_item(QString());
   ui.user_properties_table->addTopLevelItem(item);
-  setup_user_property_type_combo_box(item, property.second);
-  set_user_property_value_widget(item, property.second);
+  setup_user_property_type_combo_box(item, QString());
+  set_user_property_value_widget(item, QString());
 
-  ui.user_properties_table->setCurrentItem(item);
+  // Let the user type the key right away instead of requiring an extra
+  // click or a double-click to start editing it.
+  edit_user_property_key(item);
 }
 
 /**
@@ -355,9 +397,10 @@ void EditEntityDialog::user_property_double_clicked(
   const bool is_text_value_cell =
       column == USER_PROPERTY_VALUE_COLUMN &&
       ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN) == nullptr;
-  if (is_text_value_cell) {
+  if (is_text_value_cell || column == USER_PROPERTY_KEY_COLUMN) {
     // Boolean properties are edited with the checkbox widget in the cell,
     // only string and number properties are edited as inline text.
+    // The key is always plain inline text.
     flags |= Qt::ItemIsEditable;
   }
 
@@ -2027,6 +2070,20 @@ void EditEntityDialog::initialize_user_properties() {
   connect(ui.user_properties_table, &QTreeWidget::itemChanged,
           this, &EditEntityDialog::user_property_value_changed);
 
+  // Validate the key exactly when Qt considers its inline edit finished
+  // (Enter/Tab pressed, or the cell losing focus), rather than reacting to
+  // itemChanged() which also fires for unrelated programmatic changes.
+  ui.user_properties_table->setItemDelegateForColumn(
+        USER_PROPERTY_KEY_COLUMN,
+        new UserPropertyKeyDelegate(
+          [this](const QModelIndex& index) {
+            QTreeWidgetItem* item = ui.user_properties_table->itemFromIndex(index);
+            if (item != nullptr) {
+              user_property_key_committed(item);
+            }
+          },
+          ui.user_properties_table));
+
   connect(ui.user_properties_table->selectionModel(), &QItemSelectionModel::selectionChanged,
           this, &EditEntityDialog::update_user_property_buttons);
 
@@ -2260,6 +2317,29 @@ void EditEntityDialog::user_property_value_changed(QTreeWidgetItem* item, int co
 }
 
 /**
+ * @brief Called by the key column delegate right after a key edit is
+ * committed to the model, i.e. when the user is done editing it (Enter or
+ * Tab pressed, or the cell losing focus).
+ *
+ * An empty, invalid or already used key is rejected with an error dialog;
+ * the row is only selected, not put back into edit mode, since this runs
+ * from within Qt's own editor-closing sequence and reopening an editor
+ * from there would re-trigger the same commit endlessly.
+ *
+ * @param item The row whose key was just edited.
+ */
+void EditEntityDialog::user_property_key_committed(QTreeWidgetItem* item) {
+
+  const QString error = get_user_property_key_error(item);
+  if (error.isEmpty()) {
+    return;
+  }
+
+  ui.user_properties_table->setCurrentItem(item);
+  GuiTools::error_dialog(error);
+}
+
+/**
  * @brief Updates the size constraints with the current resize mode.
  */
 void EditEntityDialog::update_size_constraints() {
@@ -2289,6 +2369,67 @@ bool EditEntityDialog::user_property_exists(const QString &key) const {
   }
 
   return false;
+}
+
+/**
+ * @brief Returns the error message for a user property key, if invalid.
+ * @param item The row whose key to check.
+ * @return The error message, or an empty string if the key is valid and
+ * not already used by another property in the table.
+ */
+QString EditEntityDialog::get_user_property_key_error(QTreeWidgetItem* item) const {
+
+  const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+
+  if (!EntityModel::is_valid_user_property_key(key)) {
+    return tr("The key '%1' is invalid").arg(key);
+  }
+
+  int count = ui.user_properties_table->topLevelItemCount();
+  for (int i = 0; i < count; i++) {
+    QTreeWidgetItem* other = ui.user_properties_table->topLevelItem(i);
+    if (other != item &&
+        other->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString() == key) {
+      return tr("The property '%1' already exists").arg(key);
+    }
+  }
+
+  return QString();
+}
+
+/**
+ * @brief Selects a user property row and opens its key cell for editing.
+ * @param item The row to edit.
+ */
+void EditEntityDialog::edit_user_property_key(QTreeWidgetItem* item) {
+
+  ui.user_properties_table->setCurrentItem(item);
+  item->setFlags(item->flags() | Qt::ItemIsEditable);
+  ui.user_properties_table->editItem(item, USER_PROPERTY_KEY_COLUMN);
+}
+
+/**
+ * @brief Checks that every user property in the table has a valid,
+ * unique key.
+ *
+ * The offending row is selected and an error dialog is shown if not.
+ *
+ * @return @c true if all user properties have a valid, unique key.
+ */
+bool EditEntityDialog::validate_user_properties() {
+
+  int count = ui.user_properties_table->topLevelItemCount();
+  for (int i = 0; i < count; i++) {
+    QTreeWidgetItem* item = ui.user_properties_table->topLevelItem(i);
+    const QString error = get_user_property_key_error(item);
+    if (!error.isEmpty()) {
+      GuiTools::error_dialog(error);
+      edit_user_property_key(item);
+      return false;
+    }
+  }
+
+  return true;
 }
 
 }

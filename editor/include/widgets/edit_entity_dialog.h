@@ -38,6 +38,10 @@ public:
   EntityModel& get_entity_before() const;
   EntityModelPtr get_entity_after();
 
+public slots:
+
+  virtual void done(int result) override;
+
 private slots:
 
   void width_changed(int width);
@@ -154,6 +158,10 @@ private:
   void update_size_constraints();
 
   bool user_property_exists(const QString &key) const;
+  QString get_user_property_key_error(QTreeWidgetItem* item) const;
+  void edit_user_property_key(QTreeWidgetItem* item);
+  void user_property_key_committed(QTreeWidgetItem* item);
+  bool validate_user_properties();
 
   Ui::EditEntityDialog ui;             /**< The widgets. */
   EntityModel& entity_before;          /**< The entity to edit (remains unchanged). */
