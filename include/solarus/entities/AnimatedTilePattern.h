@@ -51,7 +51,8 @@ class AnimatedTilePattern: public TilePattern {
         const Tileset& tileset,
         const Point& viewport,
         bool flip_x,
-        bool flip_y
+        bool flip_y,
+        int rotation
     ) const override;
     bool is_drawn_at_its_position() const override;
 

@@ -39,7 +39,25 @@ struct TileInfo {
   const Tileset* tileset = nullptr;      /**< nullptr means the tileset of the map. */
   bool flip_x = false;                   /**< Whether the pattern is flipped horizontally. */
   bool flip_y = false;                   /**< Whether the pattern is flipped vertically. */
+  int rotation = 0;                      /**< Rotation of the pattern in degrees, clockwise.
+                                           * Always one of 0, 90, 180, 270. */
 };
+
+/**
+ * \brief Normalizes a tile rotation value expressed in degrees.
+ *
+ * Any multiple of 90 in the inclusive range [-360, 360] is mapped to the
+ * canonical range {0, 90, 180, 270}: 360 and -360 both collapse to 0,
+ * -90 becomes 270, and so on.
+ *
+ * \param rotation A rotation in degrees, assumed to already be a multiple
+ * of 90 in [-360, 360] (callers parsing untrusted input should validate
+ * this first).
+ * \return The normalized rotation, in {0, 90, 180, 270}.
+ */
+inline int normalize_tile_rotation(int rotation) {
+  return ((rotation % 360) + 360) % 360;
+}
 
 }
 

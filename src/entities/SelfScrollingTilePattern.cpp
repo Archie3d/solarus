@@ -45,20 +45,22 @@ void SelfScrollingTilePattern::draw(
     const Tileset& tileset,
     const Point& viewport,
     bool flip_x,
-    bool flip_y) const {
+    bool flip_y,
+    int rotation) const {
 
-  if (!flip_x && !flip_y) {
+  if (!flip_x && !flip_y && rotation == 0) {
     draw_unflipped(dst_surface, dst_position, tileset, viewport);
     return;
   }
 
   // The pattern is drawn as four separate blits (see draw_unflipped()), so
-  // flipping cannot be done blit by blit: it would flip each quadrant in
-  // place instead of mirroring their arrangement. Instead, compose the
-  // unflipped pattern into a small pattern-sized scratch surface, then draw
-  // that single image flipped. The scratch surface's content only depends
-  // on the pattern and the viewport (not on the flip flags), so it is safe
-  // to reuse across tile instances sharing this pattern.
+  // flipping/rotating cannot be done blit by blit: it would transform each
+  // quadrant in place instead of mirroring/rotating their arrangement.
+  // Instead, compose the unflipped, unrotated pattern into a small
+  // pattern-sized scratch surface, then draw that single image transformed.
+  // The scratch surface's content only depends on the pattern and the
+  // viewport (not on the flip flags or the rotation), so it is safe to
+  // reuse across tile instances sharing this pattern.
   if (flip_scratch_surface == nullptr) {
     flip_scratch_surface = Surface::create(get_size(), true);
   }
@@ -66,7 +68,10 @@ void SelfScrollingTilePattern::draw(
   draw_unflipped(flip_scratch_surface, Point(0, 0), tileset, viewport);
 
   const Rectangle full_pattern(Point(0, 0), get_size());
-  draw_region_flipped(flip_scratch_surface, full_pattern, dst_surface, dst_position, flip_x, flip_y);
+  const bool rotation_swaps_size = (rotation % 180) == 90;
+  const Size dst_size = rotation_swaps_size ?
+      Size(get_height(), get_width()) : Size(get_width(), get_height());
+  draw_region_transformed(flip_scratch_surface, full_pattern, dst_surface, dst_position, dst_size, flip_x, flip_y, rotation);
 }
 
 /**

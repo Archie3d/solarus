@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/core/Debug.h"
+#include "solarus/core/Geometry.h"
 #include "solarus/entities/AnimatedTilePattern.h"
 #include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/TilePattern.h"
@@ -140,60 +141,98 @@ void TilePattern::fill_surface(
     const Tileset& tileset,
     const Point& viewport,
     bool flip_x,
-    bool flip_y
+    bool flip_y,
+    int rotation
     ) const {
   Point dst;
+
+  // A 90/270 degree rotation swaps the effective width/height of each
+  // repeated cell. The caller is responsible for sizing dst_position as a
+  // multiple of this effective cell size (see Tile/DynamicTile).
+  const bool rotation_swaps_size = (rotation % 180) == 90;
+  const int cell_width = rotation_swaps_size ? get_height() : get_width();
+  const int cell_height = rotation_swaps_size ? get_width() : get_height();
 
   int limit_x = dst_position.get_x() + dst_position.get_width();
   int limit_y = dst_position.get_y() + dst_position.get_height();
 
-  // Each repeated cell is flipped independently: this is what makes a
-  // resized tile (whose pattern is tiled several times) look right, as
-  // opposed to mirroring the whole filled rectangle as a single block.
+  // Each repeated cell is flipped/rotated independently: this is what
+  // makes a resized tile (whose pattern is tiled several times) look
+  // right, as opposed to transforming the whole filled rectangle as a
+  // single block.
   for (int y = dst_position.get_y();
        y < limit_y;
-       y += get_height()) {
+       y += cell_height) {
     dst.y = y;
     for (int x = dst_position.get_x();
          x < limit_x;
-         x += get_width()) {
+         x += cell_width) {
       dst.x = x;
-      draw(dst_surface, dst, tileset, viewport, flip_x, flip_y);
+      draw(dst_surface, dst, tileset, viewport, flip_x, flip_y, rotation);
     }
   }
 }
 
 /**
- * \brief Draws a region of a surface onto another one, optionally flipped.
+ * \brief Draws a region of a surface onto another one, optionally flipped
+ * and/or rotated.
  *
- * When neither flip flag is set, this is equivalent to a plain
- * Drawable::draw_region() call. Otherwise, the image is mirrored in place:
+ * When there is neither flip nor rotation, this is equivalent to a plain
+ * Drawable::draw_region() call. A pure flip mirrors the image in place:
  * the destination rectangle (top-left position and size) is unchanged,
- * only its content is flipped.
+ * only its content is flipped. A rotation is applied around the center of
+ * the destination cell: for 90/270 degree rotations, this naturally swaps
+ * the on-screen bounding box, which is why \c dst_size (rather than
+ * \c src_region's size) gives the destination cell's size.
  *
  * \param src_surface The surface to draw a region of (e.g. a tileset image).
- * \param src_region The region of \c src_surface to draw.
+ * \param src_region The region of \c src_surface to draw, in its native
+ * (unrotated) orientation.
  * \param dst_surface The destination surface.
- * \param dst_position Where to draw \c src_region on \c dst_surface.
+ * \param dst_position Top-left corner of the destination cell on
+ * \c dst_surface.
+ * \param dst_size Size of the destination cell (swapped relative to
+ * \c src_region's size when \c rotation is 90 or 270).
  * \param flip_x \c true to flip the image horizontally.
  * \param flip_y \c true to flip the image vertically.
+ * \param rotation Rotation to apply, in degrees clockwise: one of
+ * 0, 90, 180, 270.
  */
-void TilePattern::draw_region_flipped(
+void TilePattern::draw_region_transformed(
     const SurfacePtr& src_surface,
     const Rectangle& src_region,
     const SurfacePtr& dst_surface,
     const Point& dst_position,
+    const Size& dst_size,
     bool flip_x,
-    bool flip_y
+    bool flip_y,
+    int rotation
 ) {
-  if (!flip_x && !flip_y) {
+  if (!flip_x && !flip_y && rotation == 0) {
     src_surface->draw_region(src_region, dst_surface, dst_position);
     return;
   }
 
   const Scale scale(flip_x ? -1.0f : 1.0f, flip_y ? -1.0f : 1.0f);
   const Point origin(src_region.get_width() / 2, src_region.get_height() / 2);
-  src_surface->draw_region(src_region, dst_surface, dst_position, scale, origin);
+
+  if (rotation == 0) {
+    // Mirroring only: the destination rectangle is unchanged, only its
+    // content is flipped.
+    src_surface->draw_region(src_region, dst_surface, dst_position, scale, origin);
+    return;
+  }
+
+  // Rotation (with optional flip): the source region keeps its native
+  // orientation and is rotated as a whole around its own center, which
+  // naturally swaps the on-screen bounding box for 90/270 degree steps.
+  const Point cell_center = dst_position + Point(dst_size.width / 2, dst_size.height / 2);
+  const Point unrotated_top_left = cell_center - origin;
+  // Drawable::draw_region() expects radians, counter-clockwise (the
+  // engine-wide Drawable::rotation convention), whereas tile rotation is
+  // stored as degrees, clockwise.
+  const double rotation_radians = -Geometry::degrees_to_radians(rotation);
+  src_surface->draw_region(src_region, dst_surface, unrotated_top_left, scale, origin, rotation_radians);
 }
 
 }

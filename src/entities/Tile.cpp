@@ -37,7 +37,8 @@ Tile::Tile(
   tile_pattern(tile_info.pattern),
   tileset(tile_info.tileset),
   flip_x(tile_info.flip_x),
-  flip_y(tile_info.flip_y) {
+  flip_y(tile_info.flip_y),
+  rotation(tile_info.rotation) {
 
   set_tiled(true);
 }
@@ -102,7 +103,8 @@ void Tile::draw_on_surface(const SurfacePtr& dst_surface, const Point& viewport)
       *tileset,
       viewport,
       flip_x,
-      flip_y
+      flip_y,
+      rotation
   );
 }
 
@@ -154,6 +156,14 @@ bool Tile::is_flipped_x() const {
  */
 bool Tile::is_flipped_y() const {
   return flip_y;
+}
+
+/**
+ * \brief Returns the rotation of the pattern of this tile.
+ * \return The rotation in degrees, clockwise: one of 0, 90, 180, 270.
+ */
+int Tile::get_rotation() const {
+  return rotation;
 }
 
 /**

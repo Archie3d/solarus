@@ -36,6 +36,7 @@ struct SOLARUS_API GroundInfo : EnumInfo<Ground> {
 
 static bool is_ground_diagonal(Ground ground);
 static Ground get_flipped_ground(Ground ground, bool flip_x, bool flip_y);
+static Ground get_rotated_ground(Ground ground, int rotation);
 
 };
 

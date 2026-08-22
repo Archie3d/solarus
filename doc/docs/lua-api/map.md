@@ -1129,6 +1129,9 @@ Creates an entity of type [dynamic tile](./map-entities/dynamic-tile.md) on the 
     `flip_y` (boolean, optional, default: `false`)
     : Whether the tile pattern should be drawn flipped vertically.
 
+    `rotation` (number, optional, default: `0`)
+    : Rotation to apply to the tile pattern, in degrees clockwise. Must be a multiple of 90 between `-360` and `360`; the value is normalized so that e.g. `360`, `-360` and `0` are all equivalent. A 90 or 270 degree rotation swaps the effective width and height, so `width` and `height` above should already describe the rotated footprint.
+
     `enabled_at_start` (boolean, optional, default: `true`)
     : Whether the entity should be initially enabled.
 

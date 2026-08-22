@@ -41,7 +41,8 @@ class SimpleTilePattern: public TilePattern {
         const Tileset& tileset,
         const Point& viewport,
         bool flip_x,
-        bool flip_y
+        bool flip_y,
+        int rotation
     ) const override;
 
     virtual bool is_animated() const override;

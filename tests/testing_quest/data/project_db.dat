@@ -262,6 +262,7 @@ map{ id = "features/custom_property_types", description = "Typed custom properti
 map{ id = "features/separator/scrolling_speed", description = "separator:get_scrolling_speed() and separator:set_scrolling_speed()" }
 map{ id = "features/teletransporter/scrolling_speed", description = "teletransporter:get_scrolling_speed() and teletransporter:set_scrolling_speed()" }
 map{ id = "features/tile_flip", description = "Tile and dynamic tile flip_x/flip_y" }
+map{ id = "features/tile_rotation", description = "Tile and dynamic tile rotation" }
 map{ id = "jumper_tests", description = "Jumper tests" }
 map{ id = "lua_interface", description = "Lua Interface" }
 map{ id = "multiplayer/cameras", description = "Test multi cameras" }
@@ -1052,6 +1053,8 @@ file{ path = "maps/features/teletransporter/scrolling_speed.dat", author = "Meta
 file{ path = "maps/features/teletransporter/scrolling_speed.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/tile_flip.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/tile_flip.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/tile_rotation.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/tile_rotation.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/jumper_tests.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/jumper_tests.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/lua_interface.dat", author = "Cluedrew Kenfar Ink", license = "CC BY-SA 4.0" }

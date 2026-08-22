@@ -47,10 +47,14 @@ void SimpleTilePattern::draw(
     const Tileset& tileset,
     const Point& /* viewport */,
     bool flip_x,
-    bool flip_y
+    bool flip_y,
+    int rotation
 ) const {
   const SurfacePtr& tileset_image = tileset.get_tiles_image();
-  draw_region_flipped(tileset_image, position_in_tileset, dst_surface, dst_position, flip_x, flip_y);
+  const bool rotation_swaps_size = (rotation % 180) == 90;
+  const Size dst_size = rotation_swaps_size ?
+      Size(get_height(), get_width()) : Size(get_width(), get_height());
+  draw_region_transformed(tileset_image, position_in_tileset, dst_surface, dst_position, dst_size, flip_x, flip_y, rotation);
 }
 
 /**

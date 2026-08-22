@@ -1036,18 +1036,24 @@ int LuaContext::l_create_tile(lua_State* l) {
 
     TileInfo tile_info;
     tile_info.layer = layer;
-    tile_info.box = { Point(), pattern_size };
     tile_info.pattern_id = tile_pattern_id;
     tile_info.pattern = pattern;
     tile_info.flip_x = data.get_boolean("flip_x");
     tile_info.flip_y = data.get_boolean("flip_y");
+    tile_info.rotation = data.get_integer("rotation");
+
+    // A 90/270 degree rotation swaps the pattern's effective width/height.
+    const bool rotation_swaps_size = (tile_info.rotation % 180) == 90;
+    const Size effective_pattern_size = rotation_swaps_size ?
+        Size(pattern_size.height, pattern_size.width) : pattern_size;
+    tile_info.box = { Point(), effective_pattern_size };
 
     if (!use_map_tileset) {
       tile_info.tileset = &tileset;
     }
 
-    for (int current_y = y; current_y < y + size.height; current_y += pattern->get_height()) {
-      for (int current_x = x; current_x < x + size.width; current_x += pattern->get_width()) {
+    for (int current_y = y; current_y < y + size.height; current_y += effective_pattern_size.height) {
+      for (int current_x = x; current_x < x + size.width; current_x += effective_pattern_size.width) {
         tile_info.box.set_xy(current_x, current_y);
         // The tile will actually be created only if it cannot be optimized away.
         entities.add_tile_info(
@@ -1519,7 +1525,8 @@ int LuaContext::l_create_dynamic_tile(lua_State* l) {
         pattern,
         tileset,
         data.get_boolean("flip_x"),
-        data.get_boolean("flip_y")
+        data.get_boolean("flip_y"),
+        data.get_integer("rotation")
     );
     entity->set_user_properties(data.get_user_properties());
     entity->set_enabled(data.is_enabled_at_start());

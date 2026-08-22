@@ -13,6 +13,7 @@ list(APPEND TEST_SOURCES
   src/tests/TilesetData.cpp
   src/tests/ShaderData.cpp
   src/tests/TileFlip.cpp
+  src/tests/TileRotation.cpp
   src/tests/LuaMap.cpp
 )
 

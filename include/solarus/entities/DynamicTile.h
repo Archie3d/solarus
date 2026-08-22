@@ -51,7 +51,8 @@ class DynamicTile: public Entity {
         const std::shared_ptr<TilePattern>& tile_pattern,
         const Tileset* tileset,
         bool flip_x = false,
-        bool flip_y = false
+        bool flip_y = false,
+        int rotation = 0
     );
 
     virtual EntityType get_type() const override;
@@ -68,6 +69,8 @@ class DynamicTile: public Entity {
     void set_flipped_x(bool flip_x);
     bool is_flipped_y() const;
     void set_flipped_y(bool flip_y);
+    int get_rotation() const;
+    void set_rotation(int rotation);
 
   private:
 
@@ -77,6 +80,8 @@ class DynamicTile: public Entity {
     const Tileset* tileset;            /**< Tileset of the pattern (nullptr means the one of the map). */
     bool flip_x;                       /**< Whether the pattern is drawn flipped horizontally. */
     bool flip_y;                       /**< Whether the pattern is drawn flipped vertically. */
+    int rotation;                      /**< Rotation of the pattern in degrees, clockwise,
+                                         * one of 0, 90, 180, 270. */
 
 };
 

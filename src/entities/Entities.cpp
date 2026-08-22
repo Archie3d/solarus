@@ -861,18 +861,24 @@ void Entities::add_tile_info(const TileInfo& tile_info) {
 
   // The size of a runtime tile should be the size of its pattern
   // for performance reasons, to optimize away more tiles.
+  // A 90/270 degree rotation swaps the effective width and height.
+  const bool rotation_swaps_size = (tile_info.rotation % 180) == 90;
+  const int expected_width = rotation_swaps_size ? pattern.get_height() : pattern.get_width();
+  const int expected_height = rotation_swaps_size ? pattern.get_width() : pattern.get_height();
   SOLARUS_REQUIRE(
-      box.get_width() == pattern.get_width() &&
-      box.get_height() == pattern.get_height(),
+      box.get_width() == expected_width &&
+      box.get_height() == expected_height,
       "Static tile size must match tile pattern size");
 
   // Update the animated regions manager.
   non_animated_regions[tile_info.layer]->add_tile(tile_info);
 
   // Update the ground list.
-  // Diagonal grounds are mirrored to match the tile's flip flags.
-  const Ground ground = GroundInfo::get_flipped_ground(
+  // Diagonal grounds are mirrored and rotated to match the tile's flip
+  // flags and rotation.
+  Ground ground = GroundInfo::get_flipped_ground(
       pattern.get_ground(), tile_info.flip_x, tile_info.flip_y);
+  ground = GroundInfo::get_rotated_ground(ground, tile_info.rotation);
 
   const int tile_x8 = box.get_x() / 8;
   const int tile_y8 = box.get_y() / 8;

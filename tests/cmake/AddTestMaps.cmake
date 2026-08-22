@@ -247,6 +247,7 @@ list(APPEND LUA_TEST_MAPS
   "features/separator/scrolling_speed"
   "features/teletransporter/scrolling_speed"
   "features/tile_flip"
+  "features/tile_rotation"
   "features/custom_property_types"
 )
 

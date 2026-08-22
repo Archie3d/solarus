@@ -326,28 +326,32 @@ void Drawable::draw_region(const Rectangle& region,
 }
 
 /**
- * @brief Draws a subrectangle of this object with an explicit scale and
- * transformation origin, ignoring this object's own scale/rotation/origin.
+ * @brief Draws a subrectangle of this object with an explicit scale,
+ * transformation origin and rotation, ignoring this object's own
+ * scale/rotation/origin.
  *
  * This is meant for callers that need a one-off transformed draw (typically
- * a mirrored draw obtained with a negative scale component) without
- * mutating this object's persistent state, which would not be safe when
- * the same Drawable (e.g. a shared tileset image) is drawn many times per
- * frame with different transforms.
+ * a mirrored and/or rotated draw obtained with a negative scale component
+ * and/or a nonzero rotation) without mutating this object's persistent
+ * state, which would not be safe when the same Drawable (e.g. a shared
+ * tileset image) is drawn many times per frame with different transforms.
  *
  * \param region The rectangle to draw in this object.
  * \param dst_surface The destination surface.
  * \param dst_position Position on this surface
  * (will be added to the position obtained by previous movements).
  * \param scale The scale to apply (a negative component flips the image).
- * \param transformation_origin The origin of the scale, relative to the
- * top-left corner of \c region.
+ * \param transformation_origin The origin of the scale and rotation,
+ * relative to the top-left corner of \c region.
+ * \param rotation The rotation to apply in radians, counter-clockwise
+ * (same convention as \ref get_rotation), around \c transformation_origin.
  */
 void Drawable::draw_region(const Rectangle& region,
     const SurfacePtr& dst_surface,
     const Point& dst_position,
     const Scale& scale,
-    const Point& transformation_origin) const {
+    const Point& transformation_origin,
+    double rotation) const {
   Point off_dst = dst_position + xy;
   raw_draw_region(*dst_surface,
                   DrawInfos(region,
@@ -355,7 +359,7 @@ void Drawable::draw_region(const Rectangle& region,
                             transformation_origin,
                             get_blend_mode(),
                             get_opacity(),
-                            0.0,
+                            rotation,
                             scale,
                             color_mod,
                             terminal()));

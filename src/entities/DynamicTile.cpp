@@ -23,6 +23,7 @@
 #include "solarus/entities/DynamicTile.h"
 #include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/Hero.h"
+#include "solarus/entities/TileInfo.h"
 #include "solarus/entities/Tileset.h"
 #include "solarus/entities/TilePattern.h"
 
@@ -47,14 +48,16 @@ DynamicTile::DynamicTile(
     const std::shared_ptr<TilePattern>& tile_pattern,
     const Tileset* tileset,
     bool flip_x,
-    bool flip_y
+    bool flip_y,
+    int rotation
 ) :
   Entity(name, 0, layer, xy, size),
   tile_pattern_id(tile_pattern_id),
   tile_pattern(tile_pattern),
   tileset(tileset),
   flip_x(flip_x),
-  flip_y(flip_y) {
+  flip_y(flip_y),
+  rotation(normalize_tile_rotation(rotation)) {
 
   set_tiled(true);
 }
@@ -85,7 +88,8 @@ Ground DynamicTile::get_modified_ground() const {
   if (tile_pattern == nullptr) {
     return Ground::EMPTY;
   }
-  return GroundInfo::get_flipped_ground(tile_pattern->get_ground(), flip_x, flip_y);
+  const Ground ground = GroundInfo::get_flipped_ground(tile_pattern->get_ground(), flip_x, flip_y);
+  return GroundInfo::get_rotated_ground(ground, rotation);
 }
 
 /**
@@ -140,7 +144,8 @@ void DynamicTile::built_in_draw(Camera& camera) {
         *tileset,
         camera.get_top_left_xy(),
         flip_x,
-        flip_y
+        flip_y,
+        rotation
     );
   }
 
@@ -189,6 +194,40 @@ bool DynamicTile::is_flipped_y() const {
  */
 void DynamicTile::set_flipped_y(bool flip_y) {
   this->flip_y = flip_y;
+}
+
+/**
+ * \brief Returns the rotation of the pattern of this tile.
+ * \return The rotation in degrees, clockwise: one of 0, 90, 180, 270.
+ */
+int DynamicTile::get_rotation() const {
+  return rotation;
+}
+
+/**
+ * \brief Sets the rotation of the pattern of this tile.
+ *
+ * A 90 or 270 degree rotation swaps the effective width and height of the
+ * pattern: when this change crosses that boundary, this entity's own size
+ * is swapped too so that the collision box always matches what is drawn.
+ *
+ * \param rotation The rotation in degrees, clockwise: any multiple of 90
+ * in [-360, 360].
+ */
+void DynamicTile::set_rotation(int rotation) {
+
+  const int normalized = normalize_tile_rotation(rotation);
+  if (normalized == this->rotation) {
+    return;
+  }
+
+  const bool was_swapped = (this->rotation % 180) == 90;
+  const bool is_swapped = (normalized % 180) == 90;
+  this->rotation = normalized;
+
+  if (was_swapped != is_swapped) {
+    set_size(get_height(), get_width());
+  }
 }
 
 }

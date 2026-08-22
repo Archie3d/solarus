@@ -143,6 +143,30 @@ static void set_flip_y(DynamicTile& dynamic_tile, std::optional<bool> flip_y_arg
 }
 
 /**
+ * \brief Implementation of dynamic_tile:get_rotation().
+ * \param dynamic_tile The dynamic tile to query.
+ * \return The rotation of the pattern in degrees, clockwise: one of
+ * 0, 90, 180, 270.
+ */
+static int get_rotation(DynamicTile& dynamic_tile) {
+  return dynamic_tile.get_rotation();
+}
+
+/**
+ * \brief Implementation of dynamic_tile:set_rotation().
+ * \param l The Lua context that is calling this function.
+ * \param dynamic_tile The dynamic tile to update.
+ * \param rotation The rotation to apply, in degrees clockwise: any
+ * multiple of 90 in [-360, 360].
+ */
+static void set_rotation(lua_State* l, DynamicTile& dynamic_tile, int rotation) {
+  if (rotation < -360 || rotation > 360 || rotation % 90 != 0) {
+    LuaTools::error(l, "Invalid rotation: should be a multiple of 90 between -360 and 360");
+  }
+  dynamic_tile.set_rotation(rotation);
+}
+
+/**
  * \brief Registers the dynamic tile entity type to Lua.
  */
 void LuaContext::register_dynamic_tile_entity(
@@ -164,6 +188,8 @@ void LuaContext::register_dynamic_tile_entity(
       { "set_flip_x", LUA_TO_C_BIND(set_flip_x) },
       { "get_flip_y", LUA_TO_C_BIND(get_flip_y) },
       { "set_flip_y", LUA_TO_C_BIND(set_flip_y) },
+      { "get_rotation", LUA_TO_C_BIND(get_rotation) },
+      { "set_rotation", LUA_TO_C_BIND(set_rotation) },
     });
   }
 

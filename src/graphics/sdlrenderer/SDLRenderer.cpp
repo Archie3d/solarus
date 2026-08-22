@@ -20,6 +20,7 @@
 #include <solarus/graphics/Video.h>
 #include <solarus/graphics/Surface.h>
 #include <solarus/core/Debug.h>
+#include <solarus/core/Geometry.h>
 #include <solarus/graphics/Shader.h>
 
 #include <SDL_render.h>
@@ -153,7 +154,10 @@ void SDLRenderer::draw(SurfaceImpl& dst, const SurfaceImpl& src, const DrawInfos
   SOLARUS_CHECK_SDL(SDL_SetTextureAlphaMod(ssrc.get_texture(),infos.opacity));
   if(infos.should_use_ex()) {
     SDL_Point origin= infos.sdl_origin();
-    SOLARUS_CHECK_SDL(SDL_RenderCopyEx(renderer,ssrc.get_texture(),infos.region,dst_rect,infos.rotation,&origin,infos.flips()));
+    // infos.rotation is in radians, counter-clockwise (the Drawable
+    // convention), but SDL_RenderCopyEx() expects degrees, clockwise.
+    const double angle_degrees = -infos.rotation * 180.0 / Geometry::PI;
+    SOLARUS_CHECK_SDL(SDL_RenderCopyEx(renderer,ssrc.get_texture(),infos.region,dst_rect,angle_degrees,&origin,infos.flips()));
   } else {
     SOLARUS_CHECK_SDL(SDL_RenderCopy(renderer,ssrc.get_texture(),infos.region,dst_rect));
   }

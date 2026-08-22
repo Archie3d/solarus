@@ -52,7 +52,7 @@ Returns the ground defined by this dynamic tile on the map.
 The presence of a dynamic tile can modify the ground of the map. This is determined by the ground property of the tile pattern.
 
 Return value (string)
-: The ground defined by this dynamic tile. `"empty"` means that this dynamic tile does not modify the ground of the map. See [`map:get_ground()`](../map.md#mapget_groundx-y-layer) for the list of possible grounds. If the tile is flipped and its pattern has a diagonal ground (like `"wall_top_right"`), the returned ground is the one obtained after mirroring, to match what is actually drawn.
+: The ground defined by this dynamic tile. `"empty"` means that this dynamic tile does not modify the ground of the map. See [`map:get_ground()`](../map.md#mapget_groundx-y-layer) for the list of possible grounds. If the tile is flipped and/or rotated and its pattern has a diagonal ground (like `"wall_top_right"`), the returned ground is the one obtained after mirroring and rotating (in that order), to match what is actually drawn.
 
 ### `dynamic_tile:get_flip_x()`
 
@@ -81,6 +81,22 @@ Sets whether this dynamic tile should be drawn flipped vertically.
 
 `flip_y` (boolean, optional, default: `true`)
 : `true` to flip this dynamic tile vertically.
+
+### `dynamic_tile:get_rotation()`
+
+Returns the rotation applied to the pattern of this dynamic tile.
+
+Return value (number)
+: The rotation in degrees, clockwise: `0`, `90`, `180` or `270`.
+
+### `dynamic_tile:set_rotation(rotation)`
+
+Sets the rotation applied to the pattern of this dynamic tile.
+
+A 90 or 270 degree rotation swaps the effective width and height of the pattern. When this change crosses that boundary, the size of this dynamic tile is swapped too, so that its collision box always matches what is drawn.
+
+`rotation` (number)
+: The rotation to apply, in degrees clockwise. Must be a multiple of 90 between `-360` and `360`. The value is normalized so that e.g. `360`, `-360` and `0` are all equivalent, and `-90` is equivalent to `270`.
 
 ## Events Inherited from `entity`
 

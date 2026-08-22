@@ -61,6 +61,7 @@ class Tile: public Entity {
     bool is_animated() const;
     bool is_flipped_x() const;
     bool is_flipped_y() const;
+    int get_rotation() const;
 
   private:
 
@@ -70,6 +71,8 @@ class Tile: public Entity {
     const Tileset* tileset;                  /**< Tileset of the pattern (nullptr means the one of the map). */
     const bool flip_x;                       /**< Whether the pattern is drawn flipped horizontally. */
     const bool flip_y;                       /**< Whether the pattern is drawn flipped vertically. */
+    const int rotation;                      /**< Rotation of the pattern in degrees, clockwise,
+                                               * one of 0, 90, 180, 270. */
 
 };
 

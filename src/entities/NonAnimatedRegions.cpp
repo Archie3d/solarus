@@ -297,7 +297,8 @@ void NonAnimatedRegions::build_cell(int cell_index) {
         *tileset,
         cell_xy,
         tile.flip_x,
-        tile.flip_y
+        tile.flip_y,
+        tile.rotation
     );
   }
 

@@ -17,6 +17,7 @@
 #include "solarus/core/Debug.h"
 #include "solarus/entities/EntityData.h"
 #include "solarus/entities/EntityTypeInfo.h"
+#include "solarus/entities/TileInfo.h"
 #include "solarus/lua/LuaTools.h"
 #include <iomanip>
 #include <limits>
@@ -43,7 +44,8 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "pattern", OptionalFlag::MANDATORY, FieldValue("") },
             { "tileset", OptionalFlag::OPTIONAL, FieldValue("") },
             { "flip_x", OptionalFlag::OPTIONAL, FieldValue(false) },
-            { "flip_y", OptionalFlag::OPTIONAL, FieldValue(false) }
+            { "flip_y", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "rotation", OptionalFlag::OPTIONAL, FieldValue(0) }
         }
     },
 
@@ -54,7 +56,8 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "pattern", OptionalFlag::MANDATORY, FieldValue("") },
             { "tileset", OptionalFlag::OPTIONAL, FieldValue("") },
             { "flip_x", OptionalFlag::OPTIONAL, FieldValue(false) },
-            { "flip_y", OptionalFlag::OPTIONAL, FieldValue(false) }
+            { "flip_y", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "rotation", OptionalFlag::OPTIONAL, FieldValue(0) }
         }
     },
 
@@ -1107,6 +1110,18 @@ EntityData EntityData::check_entity_data(lua_State* l, int index, EntityType typ
         Debug::die("Nil entity field");
         break;
     }
+  }
+
+  // The "rotation" field (currently only used by tiles) accepts any
+  // multiple of 90 degrees in [-360, 360], normalized so that e.g. 360,
+  // -360 and 0 are all equivalent.
+  if (entity.has_specific_property("rotation")) {
+    const int rotation = entity.get_integer("rotation");
+    if (rotation < -360 || rotation > 360 || rotation % 90 != 0) {
+      LuaTools::error(l, "Invalid value '" + std::to_string(rotation) +
+          "' for property 'rotation': should be a multiple of 90 between -360 and 360");
+    }
+    entity.set_integer("rotation", normalize_tile_rotation(rotation));
   }
 
   return entity;

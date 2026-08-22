@@ -83,7 +83,8 @@ class Drawable: public ExportableToLua {
                      const SurfacePtr& dst_surface, const Point& dst_position, const DrawProxy& proxy) const;
     void draw_region(const Rectangle& region,
                      const SurfacePtr& dst_surface, const Point& dst_position,
-                     const Scale& scale, const Point& transformation_origin = Point(0, 0)) const;
+                     const Scale& scale, const Point& transformation_origin = Point(0, 0),
+                     double rotation = 0.0) const;
 
     void draw_with_transition(const Rectangle& region, const SurfacePtr& dst_surface, const Point& dst_position, const Transition &trans) const;
 
