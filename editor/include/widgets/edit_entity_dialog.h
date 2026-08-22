@@ -59,6 +59,7 @@ private slots:
   void user_property_value_changed(QTreeWidgetItem* item, int column);
 
   void update_user_property_buttons();
+  void update_user_property_direction_icon_colors();
 
 private:
 

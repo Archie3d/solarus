@@ -5,6 +5,7 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QComboBox>
+#include <QItemSelectionModel>
 #include <QStyleHints>
 #include <QStyleOptionComboBox>
 #include <QWidget>
@@ -61,6 +62,23 @@ const std::map<Mode, ModeInfo> mode_info = {
         },
     },
 };
+
+/**
+ * @brief Returns the item view a cell editor widget is embedded in, if any.
+ *
+ * This assumes @a w is parented the way QAbstractItemView::setItemWidget()
+ * parents its widgets, i.e. directly to the view's viewport.
+ *
+ * @param w The candidate cell editor widget.
+ * @return The owning item view, or @c nullptr if @a w is not such a widget.
+ */
+const QAbstractItemView* find_item_view_cell_editor_parent(const QWidget* w) {
+  const QWidget* parent_widget = w != nullptr ? w->parentWidget() : nullptr;
+  if (parent_widget == nullptr) {
+    return nullptr;
+  }
+  return qobject_cast<const QAbstractItemView*>(parent_widget->parentWidget());
+}
 
 }  // Anonymous namespace.
 
@@ -243,11 +261,9 @@ QColor const& EditorStyle::textFieldBackgroundColor(MouseState const mouse, Stat
 QColor const& EditorStyle::buttonBackgroundColor(
     MouseState const mouse, ColorRole const role, const QWidget* w) const {
 
-  const QWidget* parent_widget = w != nullptr ? w->parentWidget() : nullptr;
   const bool is_item_view_cell_editor =
       qobject_cast<const QComboBox*>(w) != nullptr &&
-      parent_widget != nullptr &&
-      qobject_cast<const QAbstractItemView*>(parent_widget->parentWidget()) != nullptr;
+      find_item_view_cell_editor_parent(w) != nullptr;
 
   if (is_item_view_cell_editor) {
     static const QColor transparent_color = Qt::transparent;
@@ -255,6 +271,49 @@ QColor const& EditorStyle::buttonBackgroundColor(
   }
 
   return QlementineStyle::buttonBackgroundColor(mouse, role, w);
+}
+
+/**
+ * @brief Makes the text of combo boxes used as tree/table cell editors turn
+ * the same color as the rest of the row when the row gets selected.
+ *
+ * Such combo boxes are real child widgets sitting on top of the row
+ * (see buttonBackgroundColor()), so unlike the row's own text, they are not
+ * aware of the selection and normally keep painting their text with the
+ * regular (unselected) color, which is hard to read once the row background
+ * turns into the selection color.
+ *
+ * This must only happen while the selection is the "active" one (purple
+ * background): Qlementine also shows a plain grey "inactive" selection when
+ * the tree/table itself does not have keyboard focus (e.g. because focus
+ * moved to this very combo box), and on that grey background white text
+ * would be just as hard to read as the original bug. See how
+ * QlementineStyle::CE_ItemViewItem decides the row text color: it stays
+ * white only when the view has focus, based on QWidget::hasFocus(), not on
+ * whether the window itself is active.
+ *
+ * @param mouse The state of the widget.
+ * @param status The status of the widget.
+ * @param w The widget, if any.
+ * @return The combo box text color.
+ */
+QColor const& EditorStyle::comboBoxTextColor(
+    MouseState const mouse, Status const status, const QWidget* w) const {
+
+  const QAbstractItemView* view = find_item_view_cell_editor_parent(w);
+  if (view != nullptr && mouse != MouseState::Disabled) {
+    const QModelIndex index = view->indexAt(w->geometry().center());
+    const QItemSelectionModel* selection_model = view->selectionModel();
+    const bool is_selected =
+        index.isValid() &&
+        selection_model != nullptr &&
+        selection_model->isSelected(index);
+    if (is_selected && view->hasFocus()) {
+      return theme().primaryColorForeground;
+    }
+  }
+
+  return QlementineStyle::comboBoxTextColor(mouse, status, w);
 }
 
 /**

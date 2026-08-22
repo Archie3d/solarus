@@ -22,6 +22,7 @@
 #include "map_model.h"
 #include "quest.h"
 #include "tileset_model.h"
+#include <oclero/qlementine/style/Delegates.hpp>
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -123,25 +124,134 @@ private:
 };
 
 /**
- * @brief Creates an icon from an svg file, colorized to match the current
- * editor theme.
+ * @brief Creates an icon from an svg file, colorized with the given color.
  *
  * The direction icons are plain black shapes, so they need to be recolored
  * to stay visible in both the light and the dark theme.
  *
  * @param svg_path Resource path of the icon.
+ * @param color Color to apply to the icon.
  * @return The colorized icon.
  */
-QIcon make_direction_icon(const QString& svg_path) {
+QIcon make_direction_icon(const QString& svg_path, const QColor& color) {
 
-  QColor color(Qt::black);
   QSize size(16, 16);
   if (const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style())) {
-    // Same color as normal (unselected) text in a combo box popup list.
-    color = style->theme().secondaryColor;
     size = style->theme().iconSize;
   }
   return oclero::qlementine::makeIconFromSvg(svg_path, oclero::qlementine::IconTheme(color), size);
+}
+
+/**
+ * @brief Resource paths of the direction icons of a direction4 value combo
+ * box, in index order.
+ */
+QStringList direction4_icon_paths() {
+  return {
+    ":/images/icon_arrow_right.svg",
+    ":/images/icon_arrow_up.svg",
+    ":/images/icon_arrow_left.svg",
+    ":/images/icon_arrow_down.svg"
+  };
+}
+
+/**
+ * @brief Resource paths of the direction icons of a direction8 value combo
+ * box, in index order.
+ */
+QStringList direction8_icon_paths() {
+  return {
+    ":/images/icon_arrow_right.svg",
+    ":/images/icon_arrow_up_right.svg",
+    ":/images/icon_arrow_up.svg",
+    ":/images/icon_arrow_up_left.svg",
+    ":/images/icon_arrow_left.svg",
+    ":/images/icon_arrow_down_left.svg",
+    ":/images/icon_arrow_down.svg",
+    ":/images/icon_arrow_down_right.svg"
+  };
+}
+
+/**
+ * @brief Returns the color that direction icons should currently use in a
+ * user property row of the given table.
+ *
+ * A direction4/direction8 value is shown as a combo box, which is a real
+ * widget sitting on top of the row (see EditorStyle::buttonBackgroundColor())
+ * rather than text painted by the row itself. Its icons must therefore be
+ * recolored by hand to follow the selection, the same way
+ * EditorStyle::comboBoxTextColor() recolors that combo box's text: white
+ * while the row is the "active" selection (selected and the table has
+ * focus), and the normal (unselected) color otherwise.
+ *
+ * @param table The user properties table.
+ * @param item The row to get the icon color for.
+ * @return The color to use for that row's direction icons.
+ */
+QColor get_user_property_row_icon_color(const QTreeWidget* table, const QTreeWidgetItem* item) {
+
+  QColor color(Qt::black);
+  const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style());
+  if (style == nullptr) {
+    return color;
+  }
+
+  // Same color as normal (unselected) text in a combo box.
+  color = style->theme().secondaryColor;
+  if (item != nullptr && item->isSelected() && table->hasFocus()) {
+    // Same color as the combo box text when the row is actively selected.
+    color = style->theme().primaryColorForeground;
+  }
+  return color;
+}
+
+/**
+ * @brief Makes sure a direction4/direction8 value combo box's popup list
+ * recolors its icons like it already recolors its text (e.g. white on a
+ * hovered/highlighted option), instead of leaving them in whatever fixed
+ * color they were baked with.
+ *
+ * Qlementine's popup delegate only does this when the AutoIconColor
+ * property of the *combo box itself* is set, but that property is also
+ * consulted for the closed combo box's own icon (see
+ * EditorStyle::buttonBackgroundColor()), which we already color by hand to
+ * match the selected row (see get_user_property_row_icon_color()). Setting
+ * it on the combo box would fight with that, so instead this installs a
+ * popup delegate bound to the popup view (combo_box->view()) instead, with
+ * the property set there only.
+ *
+ * This has to be (re)tried on more than just creation: EditorStyle::polish()
+ * (inherited from Qlementine) unconditionally installs its own default
+ * popup delegate on every QComboBox, but only the first time Qt actually
+ * polishes the widget -- normally lazily, right before it is first shown --
+ * which happens after this combo box is created and would silently
+ * overwrite a delegate installed any earlier. So this only takes effect
+ * once Qt has polished the widget (QWidget::WA_WState_Polished), which is
+ * guaranteed whenever it is called in reaction to the user having actually
+ * interacted with this (necessarily visible) combo box, and does nothing
+ * otherwise so a later call can retry.
+ *
+ * @param combo_box The value combo box to fix up.
+ */
+void ensure_direction_combo_box_popup_delegate(QComboBox* combo_box) {
+
+  static const char* const installed_property = "solarus_direction_popup_delegate_installed";
+  if (combo_box->property(installed_property).toBool()) {
+    return;
+  }
+  if (!combo_box->testAttribute(Qt::WA_WState_Polished)) {
+    return;
+  }
+
+  EditorStyle* style = qobject_cast<EditorStyle*>(qApp->style());
+  if (style == nullptr) {
+    return;
+  }
+
+  QAbstractItemView* popup_view = combo_box->view();
+  EditorStyle::setAutoIconColor(popup_view, EditorStyle::AutoIconColor::TextColor);
+  combo_box->setItemDelegate(new oclero::qlementine::ComboBoxDelegate(popup_view, *style));
+  combo_box->setProperty(installed_property, true);
 }
 
 }  // Anonymous namespace.
@@ -2114,6 +2224,16 @@ void EditEntityDialog::initialize_user_properties() {
 
   connect(ui.user_properties_table->selectionModel(), &QItemSelectionModel::selectionChanged,
           this, &EditEntityDialog::update_user_property_buttons);
+  connect(ui.user_properties_table->selectionModel(), &QItemSelectionModel::selectionChanged,
+          this, &EditEntityDialog::update_user_property_direction_icon_colors);
+
+  // Direction icons are recolored to match the row selection (see
+  // get_user_property_row_icon_color()), which also depends on whether the
+  // table itself has focus (e.g. it loses it when a value combo box is
+  // opened). There is no per-widget focus signal, so watch focus changes
+  // application-wide.
+  connect(qApp, &QApplication::focusChanged,
+          this, &EditEntityDialog::update_user_property_direction_icon_colors);
 
   // Keep the type column just wide enough for its combo box, and let the
   // value column use the remaining space (it is the last column, which
@@ -2269,39 +2389,40 @@ void EditEntityDialog::set_user_property_value_widget(
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, check_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.canConvert<UserPropertyDirection4Value>()) {
-    const QList<QPair<QIcon, QString>> items = {
-      { make_direction_icon(":/images/icon_arrow_right.svg"), tr("Right (0)") },
-      { make_direction_icon(":/images/icon_arrow_up.svg"), tr("Up (1)") },
-      { make_direction_icon(":/images/icon_arrow_left.svg"), tr("Left (2)") },
-      { make_direction_icon(":/images/icon_arrow_down.svg"), tr("Down (3)") }
+    const QStringList svg_paths = direction4_icon_paths();
+    const QList<QString> texts = {
+      tr("Right (0)"), tr("Up (1)"), tr("Left (2)"), tr("Down (3)")
     };
+    const QColor icon_color = get_user_property_row_icon_color(ui.user_properties_table, item);
     QComboBox* combo_box = new QComboBox();
-    for (const auto& [icon, text] : items) {
-      combo_box->addItem(icon, text);
+    for (int i = 0; i < svg_paths.size(); ++i) {
+      combo_box->addItem(make_direction_icon(svg_paths[i], icon_color), texts[i]);
     }
     combo_box->setCurrentIndex(value.value<UserPropertyDirection4Value>().value);
     combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     combo_box->setMaximumWidth(combo_box->sizeHint().width());
+    // Usually a no-op this early (see the function's doc), retried from
+    // update_user_property_direction_icon_colors() once it can take effect.
+    ensure_direction_combo_box_popup_delegate(combo_box);
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.canConvert<UserPropertyDirection8Value>()) {
-    const QList<QPair<QIcon, QString>> items = {
-      { make_direction_icon(":/images/icon_arrow_right.svg"), tr("Right (0)") },
-      { make_direction_icon(":/images/icon_arrow_up_right.svg"), tr("Right-up (1)") },
-      { make_direction_icon(":/images/icon_arrow_up.svg"), tr("Up (2)") },
-      { make_direction_icon(":/images/icon_arrow_up_left.svg"), tr("Left-up (3)") },
-      { make_direction_icon(":/images/icon_arrow_left.svg"), tr("Left (4)") },
-      { make_direction_icon(":/images/icon_arrow_down_left.svg"), tr("Left-down (5)") },
-      { make_direction_icon(":/images/icon_arrow_down.svg"), tr("Down (6)") },
-      { make_direction_icon(":/images/icon_arrow_down_right.svg"), tr("Right-down (7)") }
+    const QStringList svg_paths = direction8_icon_paths();
+    const QList<QString> texts = {
+      tr("Right (0)"), tr("Right-up (1)"), tr("Up (2)"), tr("Left-up (3)"),
+      tr("Left (4)"), tr("Left-down (5)"), tr("Down (6)"), tr("Right-down (7)")
     };
+    const QColor icon_color = get_user_property_row_icon_color(ui.user_properties_table, item);
     QComboBox* combo_box = new QComboBox();
-    for (const auto& [icon, text] : items) {
-      combo_box->addItem(icon, text);
+    for (int i = 0; i < svg_paths.size(); ++i) {
+      combo_box->addItem(make_direction_icon(svg_paths[i], icon_color), texts[i]);
     }
     combo_box->setCurrentIndex(value.value<UserPropertyDirection8Value>().value);
     combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     combo_box->setMaximumWidth(combo_box->sizeHint().width());
+    // Usually a no-op this early (see the function's doc), retried from
+    // update_user_property_direction_icon_colors() once it can take effect.
+    ensure_direction_combo_box_popup_delegate(combo_box);
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.typeId() == QMetaType::Double) {
@@ -2320,6 +2441,54 @@ void EditEntityDialog::set_user_property_value_widget(
   // The cell starts non-editable again: string and number values only
   // become editable text after a new double-click.
   item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+}
+
+/**
+ * @brief Refreshes the color of direction icons in the user properties
+ * table so it keeps following the row selection.
+ *
+ * Direction4/direction8 value combo boxes are real widgets sitting on top
+ * of their row, so unlike the row's own content, they do not get repainted
+ * automatically when the selection changes. Their text already reacts to
+ * this through EditorStyle::comboBoxTextColor(); their icons, which are
+ * plain baked-color pixmaps, have to be regenerated by hand here to match.
+ *
+ * Called whenever the row selection or the table's focus may have changed,
+ * since both affect whether a row counts as "actively" selected (see
+ * get_user_property_row_icon_color()).
+ */
+void EditEntityDialog::update_user_property_direction_icon_colors() {
+
+  const int count = ui.user_properties_table->topLevelItemCount();
+  for (int i = 0; i < count; ++i) {
+    QTreeWidgetItem* item = ui.user_properties_table->topLevelItem(i);
+    QComboBox* value_combo_box = qobject_cast<QComboBox*>(
+          ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
+    const QComboBox* type_combo_box = qobject_cast<const QComboBox*>(
+          ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN));
+    if (value_combo_box == nullptr || type_combo_box == nullptr) {
+      continue;
+    }
+
+    QStringList svg_paths;
+    if (type_combo_box->currentIndex() == USER_PROPERTY_TYPE_INDEX_DIRECTION4) {
+      svg_paths = direction4_icon_paths();
+    } else if (type_combo_box->currentIndex() == USER_PROPERTY_TYPE_INDEX_DIRECTION8) {
+      svg_paths = direction8_icon_paths();
+    } else {
+      continue;
+    }
+
+    // Retried here (rather than only once at creation) because it can only
+    // take effect once the combo box has actually been shown; see the
+    // function's doc.
+    ensure_direction_combo_box_popup_delegate(value_combo_box);
+
+    const QColor icon_color = get_user_property_row_icon_color(ui.user_properties_table, item);
+    for (int j = 0; j < svg_paths.size(); ++j) {
+      value_combo_box->setItemIcon(j, make_direction_icon(svg_paths[j], icon_color));
+    }
+  }
 }
 
 /**
