@@ -185,6 +185,50 @@ Sets the height at which a brandished treasure is displayed, i.e. the treasure's
 `height` (number)
 : The new height.
 
+### `hero:get_hitbox_size()`
+
+Returns the size of the hero's damage hitbox, i.e. the rectangle used to detect when an enemy hurts him. This is distinct from the hero's bounding box (see [entity:get_size()](./index.md#entityget_size)), used for obstacle collisions.
+
+By default, i.e. unless [hero:set_hitbox_size()](#herosethitbox_sizewidth-height) was called, the damage hitbox is the same size as the bounding box.
+
+Return value 1 (number)
+: Width of the damage hitbox in pixels.
+
+Return value 2 (number)
+: Height of the damage hitbox in pixels.
+
+### `hero:set_hitbox_size(width, height)`
+
+Sets the size of the hero's damage hitbox, i.e. the rectangle used to detect when an enemy hurts him. This is distinct from the hero's bounding box (see [entity:set_size()](./index.md#entityset_sizewidth-height)), used for obstacle collisions. Making it smaller than the bounding box is a common way to make the game a bit easier without changing anything else.
+
+Unless overridden with [hero:set_hitbox_offset()](#herosethitbox_offsetdx-dy), the damage hitbox stays centered on the bounding box, so calling this function alone is enough to shrink (or grow) it symmetrically.
+
+`width` (number)
+: The new width of the damage hitbox in pixels. Must be positive.
+
+`height` (number)
+: The new height of the damage hitbox in pixels. Must be positive.
+
+### `hero:get_hitbox_offset()`
+
+Returns the offset of the hero's damage hitbox (see [hero:get_hitbox_size()](#herogethitbox_size)) relative to its default, centered position, i.e. relative to the center of the bounding box. It is `0, 0` by default.
+
+Return value 1 (number)
+: X offset of the damage hitbox in pixels.
+
+Return value 2 (number)
+: Y offset of the damage hitbox in pixels.
+
+### `hero:set_hitbox_offset(dx, dy)`
+
+Sets the offset of the hero's damage hitbox (see [hero:set_hitbox_size()](#herosethitbox_sizewidth-height)) relative to its default, centered position, i.e. relative to the center of the bounding box.
+
+`dx` (number)
+: X offset of the damage hitbox in pixels.
+
+`dy` (number)
+: Y offset of the damage hitbox in pixels.
+
 ### `hero:save_solid_ground([x, y, layer])`
 
 Sets a position to go back to if the hero falls into a hole or other bad ground.

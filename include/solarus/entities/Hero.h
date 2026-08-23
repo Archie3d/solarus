@@ -26,6 +26,7 @@
 #include "solarus/core/Equipment.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace Solarus {
@@ -117,6 +118,22 @@ class Hero: public Entity {
     Point get_facing_point() const override;
     void notify_facing_entity_changed(Entity* facing_entity) override;
     bool is_facing_obstacle();
+    Rectangle get_max_bounding_box() const override;
+
+    /**
+     * \name Damage hitbox.
+     *
+     * The hitbox used to detect when an enemy hurts the hero.
+     * It is distinct from the entity's bounding box (used for obstacle
+     * collisions) and defaults to it: by default, it is centered on the
+     * bounding box and has the same size, so behavior is unchanged until
+     * the game customizes it.
+     */
+    Size get_hitbox_size() const;
+    void set_hitbox_size(const Size& size);
+    const Point& get_hitbox_offset() const;
+    void set_hitbox_offset(const Point& offset);
+    Rectangle get_hitbox() const;
     bool is_facing_point_on_obstacle();
     bool is_facing_direction4(int direction4) const;
     bool is_facing_direction8(int direction8) const;
@@ -445,6 +462,13 @@ class Hero: public Entity {
 
     // brandishing treasures
     int brandish_height;                   /**< height at which brandished treasures are displayed */
+
+    // damage hitbox
+    std::optional<Size>
+        hitbox_size;                       /**< Size of the hitbox used to detect enemy attacks,
+                                            * or nullopt to keep following the size of the bounding box. */
+    Point hitbox_offset;                   /**< Offset of the hitbox relative to its default position,
+                                            * i.e. relative to the center of the bounding box. */
 
     // state specific
     std::shared_ptr<Teletransporter>

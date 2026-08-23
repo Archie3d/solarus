@@ -199,6 +199,48 @@ static void set_brandish_height(Hero& hero, int brandish_height) {
 }
 
 /**
+ * \brief Implementation of hero:get_hitbox_size().
+ */
+static std::tuple<int, int> get_hitbox_size(Hero& hero) {
+  const Size& size = hero.get_hitbox_size();
+  return { size.width, size.height };
+}
+
+/**
+ * \brief Implementation of hero:set_hitbox_size().
+ */
+static void set_hitbox_size(lua_State* l, Hero& hero, int width, int height) {
+
+  if (width <= 0) {
+    std::ostringstream oss;
+    oss << "Invalid width: " << width << ": should be positive";
+    LuaTools::arg_error(l, 2, oss.str());
+  }
+  if (height <= 0) {
+    std::ostringstream oss;
+    oss << "Invalid height: " << height << ": should be positive";
+    LuaTools::arg_error(l, 3, oss.str());
+  }
+
+  hero.set_hitbox_size(Size(width, height));
+}
+
+/**
+ * \brief Implementation of hero:get_hitbox_offset().
+ */
+static std::tuple<int, int> get_hitbox_offset(Hero& hero) {
+  const Point& offset = hero.get_hitbox_offset();
+  return { offset.x, offset.y };
+}
+
+/**
+ * \brief Implementation of hero:set_hitbox_offset().
+ */
+static void set_hitbox_offset(Hero& hero, int dx, int dy) {
+  hero.set_hitbox_offset(Point(dx, dy));
+}
+
+/**
  * \brief Implementation of hero:save_solid_ground().
  */
 static void save_solid_ground(lua_State* l, Hero& hero) {
@@ -1421,6 +1463,10 @@ void LuaContext::register_hero_entity(
     hero_methods.insert(hero_methods.end(), {
       { "get_brandish_height", LUA_TO_C_BIND(get_brandish_height) },
       { "set_brandish_height", LUA_TO_C_BIND(set_brandish_height) },
+      { "get_hitbox_size", LUA_TO_C_BIND(get_hitbox_size) },
+      { "set_hitbox_size", LUA_TO_C_BIND(set_hitbox_size) },
+      { "get_hitbox_offset", LUA_TO_C_BIND(get_hitbox_offset) },
+      { "set_hitbox_offset", LUA_TO_C_BIND(set_hitbox_offset) },
     });
   }
 

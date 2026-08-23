@@ -121,6 +121,8 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   walking_speed(normal_walking_speed),
   carry_height(18),
   brandish_height(24),
+  hitbox_size(std::nullopt),
+  hitbox_offset(0, 0),
   delayed_teletransporter(nullptr),
   on_raised_blocks(false),
   falling_sound_id("hero_falls"),
@@ -1398,6 +1400,85 @@ void Hero::set_brandish_height(int brandish_height) {
 }
 
 /**
+ * \brief Returns the size of the hitbox used to detect enemy attacks.
+ *
+ * By default (if set_hitbox_size() was never called), this is the same
+ * as the size of the bounding box (see entity:get_size()).
+ *
+ * \return The width and height of the damage hitbox.
+ */
+Size Hero::get_hitbox_size() const {
+  return hitbox_size.value_or(get_size());
+}
+
+/**
+ * \brief Sets the size of the hitbox used to detect enemy attacks.
+ *
+ * The hitbox remains centered on the bounding box (plus the offset set
+ * with set_hitbox_offset()) regardless of its size.
+ *
+ * \param size The new width and height of the damage hitbox.
+ */
+void Hero::set_hitbox_size(const Size& size) {
+  hitbox_size = size;
+}
+
+/**
+ * \brief Returns the offset of the hitbox used to detect enemy attacks.
+ *
+ * This offset is relative to the default position of the hitbox, i.e.
+ * relative to the center of the bounding box. It is (0,0) by default.
+ *
+ * \return The offset of the damage hitbox.
+ */
+const Point& Hero::get_hitbox_offset() const {
+  return hitbox_offset;
+}
+
+/**
+ * \brief Sets the offset of the hitbox used to detect enemy attacks.
+ * \param offset The new offset, relative to the center of the bounding box.
+ */
+void Hero::set_hitbox_offset(const Point& offset) {
+  hitbox_offset = offset;
+}
+
+/**
+ * \brief Returns the current rectangle of the hitbox used to detect
+ * enemy attacks.
+ *
+ * This is computed from the current bounding box, the hitbox size and
+ * the hitbox offset, so it always follows the hero's position.
+ *
+ * \return The damage hitbox.
+ */
+Rectangle Hero::get_hitbox() const {
+
+  const Size& size = get_hitbox_size();
+  const Point& center = get_bounding_box().get_center();
+  return Rectangle(
+      center.x - size.width / 2 + hitbox_offset.x,
+      center.y - size.height / 2 + hitbox_offset.y,
+      size.width,
+      size.height
+  );
+}
+
+/**
+ * \copydoc Entity::get_max_bounding_box
+ *
+ * Overridden to also take the damage hitbox into account, in case it is
+ * bigger than the bounding box and the sprites: this makes sure nearby
+ * enemies are still found by the spatial search that detects collisions.
+ */
+Rectangle Hero::get_max_bounding_box() const {
+
+  Rectangle result = Entity::get_max_bounding_box();
+  result = result.get_union(get_hitbox());
+  return result;
+}
+
+/**
 * \brief Returns the delay between the moment the hero start pushing on an obstacle, and the moment he actually enters the push state.
 */
 int Hero::get_push_delay() const {
@@ -2119,6 +2200,13 @@ void Hero::notify_collision_with_enemy(Enemy& enemy, CollisionMode collision_mod
     // Not the collision mode used to attack the hero.
     return;
   }
+
+  if (!get_hitbox().overlaps(enemy.get_bounding_box())) {
+    // The enemy overlaps the hero's obstacle bounding box, but not
+    // his damage hitbox.
+    return;
+  }
+
   enemy.attack_hero(*this, nullptr);
 }
 
@@ -2141,7 +2229,7 @@ void Hero::notify_collision_with_enemy(
     }
 
     // The hero's body sprite overlaps the enemy.
-    // Check that the 16x16 rectangle of the hero also overlaps the enemy.
+    // Check that the hero's damage hitbox also overlaps the enemy.
     const Size& enemy_sprite_size = enemy_sprite.get_size();
     const Point& enemy_sprite_origin = enemy_sprite.get_origin();
     const Point& enemy_sprite_offset = enemy_sprite.get_xy();
@@ -2152,7 +2240,7 @@ void Hero::notify_collision_with_enemy(
         enemy_sprite_size.height
     );
 
-    if (overlaps(enemy_sprite_rectangle)) {
+    if (get_hitbox().overlaps(enemy_sprite_rectangle)) {
       enemy.attack_hero(*this, &enemy_sprite);
     }
   }

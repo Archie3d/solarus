@@ -258,6 +258,7 @@ map{ id = "dynamic_tile_tests", description = "Dynamic tile tests" }
 map{ id = "event_order", description = "Checks event ordering" }
 map{ id = "features/1457_destructible_cut", description = "#1457: Should call cut on destructible entity" }
 map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()" }
+map{ id = "features/1952_hero_damage_hitbox", description = "#1952: hero:get/set_hitbox_size() and hero:get/set_hitbox_offset()" }
 map{ id = "features/audio/audio_api_tests", description = "sol.audio: full API coverage" }
 map{ id = "features/custom_property_types", description = "Typed custom properties (string and boolean)" }
 map{ id = "features/separator/scrolling_speed", description = "separator:get_scrolling_speed() and separator:set_scrolling_speed()" }
@@ -1046,6 +1047,8 @@ file{ path = "maps/features/1457_destructible_cut.dat", author = "Metallizer", l
 file{ path = "maps/features/1457_destructible_cut.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/1544_enemy_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1544_enemy_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1952_hero_damage_hitbox.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1952_hero_damage_hitbox.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/audio/audio_api_tests.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/features/audio/audio_api_tests.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/custom_property_types.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
