@@ -109,10 +109,11 @@ void Hero::TreasureState::draw_on_map(Camera &camera) {
   const Hero& hero = get_entity();
   int x = hero.get_x();
   int y = hero.get_y();
+  const Point& offset = hero.get_brandish_offset();
 
   treasure_sprite->draw(camera.get_surface(),
-      x,// - camera.get_top_left_x(),
-      y - hero.get_brandish_height());// - camera.get_top_left_y());
+      x + offset.x,// - camera.get_top_left_x(),
+      y + offset.y);// - camera.get_top_left_y());
 }
 
 /**

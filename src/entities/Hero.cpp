@@ -120,7 +120,7 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   normal_walking_speed(88),
   walking_speed(normal_walking_speed),
   carry_height(18),
-  brandish_height(24),
+  brandish_offset(0, -24),
   hitbox_size(std::nullopt),
   hitbox_offset(0, 0),
   delayed_teletransporter(nullptr),
@@ -1384,19 +1384,19 @@ void Hero::set_carry_height(int carry_height) {
 }
 
 /**
-* \brief Returns the height at which brandished treasures are displayed.
-* \return The height in pixels.
+* \brief Returns the offset at which brandished treasures are displayed.
+* \return The offset in pixels, relative to the hero's position.
 */
-int Hero::get_brandish_height() const {
-  return brandish_height;
+const Point& Hero::get_brandish_offset() const {
+  return brandish_offset;
 }
 
 /**
-* \brief Sets the height at which brandished treasures are displayed.
-* \param brandish_height The height in pixels.
+* \brief Sets the offset at which brandished treasures are displayed.
+* \param brandish_offset The offset in pixels, relative to the hero's position.
 */
-void Hero::set_brandish_height(int brandish_height) {
-  this->brandish_height = brandish_height;
+void Hero::set_brandish_offset(const Point& brandish_offset) {
+  this->brandish_offset = brandish_offset;
 }
 
 /**

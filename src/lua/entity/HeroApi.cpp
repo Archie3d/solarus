@@ -185,17 +185,18 @@ static void set_carry_height(Hero& hero, int carry_height) {
 }
 
 /**
- * \brief Implementation of hero:get_brandish_height().
+ * \brief Implementation of hero:get_brandish_offset().
  */
-static int get_brandish_height(Hero& hero) {
-  return hero.get_brandish_height();
+static std::tuple<int, int> get_brandish_offset(Hero& hero) {
+  const Point& offset = hero.get_brandish_offset();
+  return { offset.x, offset.y };
 }
 
 /**
- * \brief Implementation of hero:set_brandish_height().
+ * \brief Implementation of hero:set_brandish_offset().
  */
-static void set_brandish_height(Hero& hero, int brandish_height) {
-  hero.set_brandish_height(brandish_height);
+static void set_brandish_offset(Hero& hero, int x, int y) {
+  hero.set_brandish_offset(Point(x, y));
 }
 
 /**
@@ -1461,8 +1462,8 @@ void LuaContext::register_hero_entity(
 
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
     hero_methods.insert(hero_methods.end(), {
-      { "get_brandish_height", LUA_TO_C_BIND(get_brandish_height) },
-      { "set_brandish_height", LUA_TO_C_BIND(set_brandish_height) },
+      { "get_brandish_offset", LUA_TO_C_BIND(get_brandish_offset) },
+      { "set_brandish_offset", LUA_TO_C_BIND(set_brandish_offset) },
       { "get_hitbox_size", LUA_TO_C_BIND(get_hitbox_size) },
       { "set_hitbox_size", LUA_TO_C_BIND(set_hitbox_size) },
       { "get_hitbox_offset", LUA_TO_C_BIND(get_hitbox_offset) },

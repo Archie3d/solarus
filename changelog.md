@@ -8,7 +8,7 @@
 * Add `surface:draw_circle()` method.
 * Add `separator:get/set_scrolling_speed` methods (#2014).
 * Add `teletransporter:get/set_scrolling_speed` methods (#2015).
-* Add `hero:get/set_brandish_height()` methods (#2033).
+* Add `hero:get/set_brandish_offset()` methods (#2033).
 * Add methods to customize hero hitbox size and offset (#1952).
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).

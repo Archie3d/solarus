@@ -171,19 +171,25 @@ Sets the height carried objects will be displayed at, i.e. carried objects will 
 `height` (number)
 : The new height.
 
-### `hero:get_brandish_height()`
+### `hero:get_brandish_offset()`
 
-Returns the height at which a brandished treasure is displayed, i.e. the treasure's sprite is displayed this many pixels above the hero's origin on screen. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback).
+Returns the offset at which a brandished treasure is displayed, i.e. the treasure's sprite is displayed at the hero's origin on screen shifted by this offset. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback).
 
-Return value (number)
-: The brandish height.
+Return value 1 (number)
+: X offset of the brandished treasure in pixels.
 
-### `hero:set_brandish_height(height)`
+Return value 2 (number)
+: Y offset of the brandished treasure in pixels.
 
-Sets the height at which a brandished treasure is displayed, i.e. the treasure's sprite is displayed this many pixels above the hero's origin on screen. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback). The default height is 24 pixels.
+### `hero:set_brandish_offset(x, y)`
 
-`height` (number)
-: The new height.
+Sets the offset at which a brandished treasure is displayed, i.e. the treasure's sprite is displayed at the hero's origin on screen shifted by this offset. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback). The default offset is `0, -24`, i.e. 24 pixels above the hero.
+
+`x` (number)
+: X offset of the brandished treasure in pixels.
+
+`y` (number)
+: Y offset of the brandished treasure in pixels.
 
 ### `hero:get_hitbox_size()`
 

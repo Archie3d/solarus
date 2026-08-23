@@ -160,8 +160,8 @@ class Hero: public Entity {
     void set_push_delay(int delay);
     int get_carry_height() const;
     void set_carry_height(int height);
-    int get_brandish_height() const;
-    void set_brandish_height(int height);
+    const Point& get_brandish_offset() const;
+    void set_brandish_offset(const Point& offset);
     int get_wanted_movement_direction8() const;
     int get_real_movement_direction8();
     bool is_moving_towards(int direction4) const;
@@ -461,7 +461,8 @@ class Hero: public Entity {
     int carry_height;                      /**< default value for the carried objects display height */
 
     // brandishing treasures
-    int brandish_height;                   /**< height at which brandished treasures are displayed */
+    Point brandish_offset;                 /**< offset at which brandished treasures are displayed,
+                                             * relative to the hero's position. */
 
     // damage hitbox
     std::optional<Size>
