@@ -109,6 +109,22 @@ void Switch::set_subtype(Switch::Subtype subtype) {
 }
 
 /**
+ * \brief Returns the id of the sound to play when activating this switch.
+ * \return The sound id, or an empty string if no sound.
+ */
+const std::string& Switch::get_sound_id() const {
+  return sound_id;
+}
+
+/**
+ * \brief Sets the id of the sound to play when activating this switch.
+ * \param sound_id The sound id, or an empty string for no sound.
+ */
+void Switch::set_sound_id(const std::string& sound_id) {
+  this->sound_id = sound_id;
+}
+
+/**
  * \brief Returns whether this entity is an obstacle for another one when
  * it is enabled.
  * \param other another entity

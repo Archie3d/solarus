@@ -79,6 +79,8 @@ class Switch: public Entity {
     void set_inactivate_when_leaving(bool inactivate_when_leaving);
     Subtype get_subtype() const;
     void set_subtype(Subtype subtype);
+    const std::string& get_sound_id() const;
+    void set_sound_id(const std::string& sound_id);
 
     void try_activate(Hero& hero);
     void try_activate(Block& block);
@@ -102,7 +104,7 @@ class Switch: public Entity {
   private:
 
     Subtype subtype;                           /**< Subtype of switch. */
-    const std::string sound_id;                /**< Sound to play when activating this switch. */
+    std::string sound_id;                      /**< Sound to play when activating this switch. */
     bool activated;                            /**< Whether this switch is currently on. */
     bool locked;                               /**< Whether this switch cannot be activated or inactivated by other entities for now. */
 

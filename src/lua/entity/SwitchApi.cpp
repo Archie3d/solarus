@@ -119,6 +119,25 @@ static void set_inactivate_when_leaving(Switch& sw, std::optional<bool> iwl_arg)
 }
 
 /**
+ * \brief Implementation of switch:get_sound().
+ * \param sw The switch to query.
+ * \return The sound id, or nullopt if no sound.
+ */
+static std::optional<std::string> get_sound(Switch& sw) {
+  const std::string& sound_id = sw.get_sound_id();
+  return sound_id.empty() ? std::nullopt : std::make_optional(sound_id);
+}
+
+/**
+ * \brief Implementation of switch:set_sound().
+ * \param sw The switch to update.
+ * \param sound_id_arg The sound id, or nullopt to remove the sound.
+ */
+static void set_sound(Switch& sw, std::optional<std::string> sound_id_arg) {
+  sw.set_sound_id(sound_id_arg.value_or(""));
+}
+
+/**
  * \brief Implementation of switch:get_subtype().
  * \param l The Lua state.
  * \param sw The switch to query.
@@ -172,6 +191,12 @@ void LuaContext::register_switch_entity(
       { "set_inactivate_when_leaving", LUA_TO_C_BIND(set_inactivate_when_leaving) },
       { "get_subtype", LUA_TO_C_BIND(get_subtype) },
       { "set_subtype", LUA_TO_C_BIND(set_subtype) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    switch_methods.insert(switch_methods.end(), {
+      { "get_sound", LUA_TO_C_BIND(get_sound) },
+      { "set_sound", LUA_TO_C_BIND(set_sound) },
     });
   }
 
