@@ -23,6 +23,7 @@
 #include "solarus/entities/EnemyAttack.h"
 #include "solarus/entities/EnemyReaction.h"
 #include "solarus/entities/Entity.h"
+#include "solarus/entities/Ground.h"
 #include "solarus/entities/EntityPtr.h"
 #include "solarus/entities/Explosion.h"
 #include <map>
@@ -121,6 +122,8 @@ class Enemy: public Entity {
     void set_attacking_collision_mode(CollisionMode attacking_collision_mode);
     ObstacleBehavior get_obstacle_behavior() const;
     void set_obstacle_behavior(ObstacleBehavior obstacle_behavior);
+    bool can_traverse_ground(Ground ground) const;
+    void set_can_traverse_ground(Ground ground, bool traversable);
     int get_immobilization_duration() const;
     void set_immobilization_duration(int duration);
     bool get_pushed_back_when_hurt() const;
@@ -258,6 +261,8 @@ class Enemy: public Entity {
         attacking_collision_mode;      /**< How the enemy tries to attack the hero. */
     ObstacleBehavior
         obstacle_behavior;             /**< Whether this enemy can fly or swim. */
+    std::map<Ground, bool>
+        traversable_grounds;           /**< Per-ground traversability overrides. */
     int immobilization_duration;       /**< Duration in milliseconds during which the enemy is immobilized. */
 
     // enemy state

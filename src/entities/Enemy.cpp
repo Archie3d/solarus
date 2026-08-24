@@ -275,9 +275,7 @@ bool Enemy::is_obstacle_for(Entity& other) {
  * \return \c true if low walls are currently obstacle for this entity.
  */
 bool Enemy::is_low_wall_obstacle() const {
-
-  // Flying enemies can traverse low walls.
-  return obstacle_behavior != ObstacleBehavior::FLYING;
+  return !can_traverse_ground(Ground::LOW_WALL);
 }
 
 /**
@@ -352,8 +350,7 @@ bool Enemy::is_stream_obstacle(Stream& stream) {
  */
 bool Enemy::is_deep_water_obstacle() const {
 
-  if (obstacle_behavior == ObstacleBehavior::FLYING
-      || obstacle_behavior == ObstacleBehavior::SWIMMING) {
+  if (can_traverse_ground(Ground::DEEP_WATER)) {
     return false;
   }
 
@@ -379,7 +376,7 @@ bool Enemy::is_deep_water_obstacle() const {
  * \return true if the shallow water tiles are currently an obstacle for this entity
  */
 bool Enemy::is_shallow_water_obstacle() const {
-  return false;
+  return !can_traverse_ground(Ground::SHALLOW_WATER);
 }
 
 /**
@@ -388,7 +385,7 @@ bool Enemy::is_shallow_water_obstacle() const {
  */
 bool Enemy::is_hole_obstacle() const {
 
-  if (obstacle_behavior == ObstacleBehavior::FLYING) {
+  if (can_traverse_ground(Ground::HOLE)) {
     return false;
   }
 
@@ -414,7 +411,7 @@ bool Enemy::is_hole_obstacle() const {
  * \return true if prickles are currently obstacle for this entity
  */
 bool Enemy::is_prickle_obstacle() const {
-  return false;
+  return !can_traverse_ground(Ground::PRICKLE);
 }
 
 /**
@@ -423,7 +420,7 @@ bool Enemy::is_prickle_obstacle() const {
  */
 bool Enemy::is_lava_obstacle() const {
 
-  if (obstacle_behavior == ObstacleBehavior::FLYING) {
+  if (can_traverse_ground(Ground::LAVA)) {
     return false;
   }
 
@@ -547,6 +544,54 @@ Enemy::ObstacleBehavior Enemy::get_obstacle_behavior() const {
  */
 void Enemy::set_obstacle_behavior(ObstacleBehavior obstacle_behavior) {
   this->obstacle_behavior = obstacle_behavior;
+}
+
+/**
+ * \brief Returns whether this enemy can traverse a specific kind of ground.
+ * \param ground A kind of ground.
+ * \return \c true if this enemy can traverse this kind of ground.
+ */
+bool Enemy::can_traverse_ground(Ground ground) const {
+
+  const auto it = traversable_grounds.find(ground);
+  if (it != traversable_grounds.end()) {
+    return it->second;
+  }
+
+  // Default behavior based on obstacle_behavior.
+  switch (ground) {
+    case Ground::DEEP_WATER:
+      return obstacle_behavior == ObstacleBehavior::FLYING
+          || obstacle_behavior == ObstacleBehavior::SWIMMING;
+    case Ground::HOLE:
+    case Ground::LAVA:
+    case Ground::LOW_WALL:
+      return obstacle_behavior == ObstacleBehavior::FLYING;
+    case Ground::SHALLOW_WATER:
+    case Ground::PRICKLE:
+      return true;
+    case Ground::WALL:
+    case Ground::WALL_TOP_RIGHT:
+    case Ground::WALL_TOP_LEFT:
+    case Ground::WALL_BOTTOM_LEFT:
+    case Ground::WALL_BOTTOM_RIGHT:
+    case Ground::WALL_TOP_RIGHT_WATER:
+    case Ground::WALL_TOP_LEFT_WATER:
+    case Ground::WALL_BOTTOM_LEFT_WATER:
+    case Ground::WALL_BOTTOM_RIGHT_WATER:
+      return false;
+    default:
+      return true;
+  }
+}
+
+/**
+ * \brief Sets whether this enemy can traverse a specific kind of ground.
+ * \param ground A kind of ground.
+ * \param traversable \c true to make this kind of ground traversable.
+ */
+void Enemy::set_can_traverse_ground(Ground ground, bool traversable) {
+  traversable_grounds[ground] = traversable;
 }
 
 /**

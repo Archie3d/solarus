@@ -18,6 +18,7 @@
 #include "solarus/core/Game.h"
 #include "solarus/core/Map.h"
 #include "solarus/entities/Enemy.h"
+#include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/Entities.h"
 #include "solarus/entities/EntityTypeInfo.h"
 #include "solarus/entities/Hero.h"
@@ -494,6 +495,20 @@ static void set_obstacle_behavior(Enemy& enemy, Enemy::ObstacleBehavior behavior
 }
 
 /**
+ * \brief Implementation of enemy:can_traverse_ground().
+ */
+static bool can_traverse_ground(Enemy& enemy, Ground ground) {
+  return enemy.can_traverse_ground(ground);
+}
+
+/**
+ * \brief Implementation of enemy:set_can_traverse_ground().
+ */
+static void set_can_traverse_ground(Enemy& enemy, Ground ground, bool traversable) {
+  enemy.set_can_traverse_ground(ground, traversable);
+}
+
+/**
  * \brief Implementation of enemy:get_immobilization_duration().
  */
 static int get_immobilization_duration(Enemy& enemy) {
@@ -788,6 +803,12 @@ void LuaContext::register_enemy_entity(
       { "set_exploding_sound", LUA_TO_C_BIND(set_exploding_sound) },
       { "get_hurt_sound", LUA_TO_C_BIND(get_hurt_sound) },
       { "set_hurt_sound", LUA_TO_C_BIND(set_hurt_sound) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    enemy_methods.insert(enemy_methods.end(), {
+      { "can_traverse_ground", LUA_TO_C_BIND(can_traverse_ground) },
+      { "set_can_traverse_ground", LUA_TO_C_BIND(set_can_traverse_ground) },
     });
   }
 

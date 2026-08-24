@@ -491,6 +491,32 @@ Sets how this enemy should behave with obstacles. The default value is `"normal"
     - `"flying"`
     - `"swimming"`
 
+### `enemy:can_traverse_ground(ground)`
+
+Returns whether this enemy can traverse a kind of ground.
+
+The default value depends on the enemy's [obstacle behavior](#enemyget_obstacle_behavior): `"flying"` enemies traverse holes, lava, low walls and water; `"swimming"` enemies traverse deep water; `"normal"` enemies traverse none of these. Overrides set with [`enemy:set_can_traverse_ground()`](#enemyset_can_traverse_groundground-traversable) take priority over the obstacle behavior.
+
+The [ground](../map.md#mapget_groundx-y-layer) is the terrain property of the [map](../map.md). It is defined by [tiles](./tile.md) and by other entities that may change it dynamically.
+
+`ground` (string)
+: A kind of ground. See [`map:get_ground()`](../map.md#mapget_groundx-y-layer) for the possible values.
+
+Return value (boolean)
+: `true` if this enemy can traverse this kind of ground.
+
+### `enemy:set_can_traverse_ground(ground, traversable)`
+
+Sets whether this enemy can traverse a kind of ground, overriding the default behavior determined by [`enemy:set_obstacle_behavior()`](#enemyset_obstacle_behaviorobstacle_behavior).
+
+Overrides are independent from the obstacle behavior and persist when the obstacle behavior is changed. To restore a ground to its default traversability, call this function again with the desired value matching the obstacle behavior.
+
+`ground` (string)
+: A kind of ground. See [`map:get_ground()`](../map.md#mapget_groundx-y-layer) for the possible values.
+
+`traversable` (boolean)
+: Whether this enemy can traverse this kind of ground.
+
 ### `enemy:get_immobilization_duration()`
 
 Returns the immobilization duration for this enemy.
