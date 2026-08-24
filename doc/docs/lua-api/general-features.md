@@ -327,6 +327,15 @@ Returns the name of the running OS. Possible values are: `"Windows"`, `"Mac OS X
 Return value (string)
 : The name of the running OS.
 
+### `sol.main.get_os_language()`
+
+Returns the preferred language of the OS as a locale string.
+
+The format follows the POSIX locale convention: a language code (ISO 639) optionally followed by an underscore and a country code (ISO 3166), e.g. `"en_US"`, `"fr_FR"`, or `"ja"`.
+
+Return value (string or `nil`)
+: The preferred OS locale string, or `nil` if unavailable.
+
 ### `sol.main.get_game()`
 
 Returns the current [game](./game.md) if a game is running.

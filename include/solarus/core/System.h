@@ -19,6 +19,7 @@
 
 #include "solarus/core/Common.h"
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <chrono>
 
@@ -41,6 +42,7 @@ class SOLARUS_API System {
     static void update(uint64_t timestep);
 
     static std::string get_os();
+    static std::optional<std::string> get_os_language();
 
     static uint64_t now_ns();
     static uint64_t get_real_time_ns();

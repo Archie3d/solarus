@@ -579,7 +579,7 @@ void LuaContext::register_main_module() {
     { "get_angle", LUA_TO_C_BIND(get_angle) },
     { "get_type", LUA_TO_C_BIND(get_type) },
     { "get_metatable", LUA_TO_C_BIND(get_metatable) },
-    { "get_os", LUA_TO_C_BIND(System::get_os) }
+    { "get_os", LUA_TO_C_BIND(System::get_os) },
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     functions.insert(functions.end(), {
@@ -604,6 +604,11 @@ void LuaContext::register_main_module() {
       { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
       { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
       { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    functions.insert(functions.end(), {
+      { "get_os_language", LUA_TO_C_BIND(System::get_os_language) },
     });
   }
 

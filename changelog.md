@@ -2,6 +2,7 @@
 
 ## Solarus 2.2.0 (In progress)
 
+* Add `sol.main.get_os_language()` function (#2019).
 * Add `letter_spacing` property to text surfaces (bitmap fonts only).
 * Add `surface:draw_line()` method.
 * Add `surface:draw_rectangle()` method.

@@ -190,6 +190,27 @@ std::string System::get_os() {
 }
 
 /**
+ * \brief Returns the preferred OS language as a locale string (e.g. "en_US").
+ * \return The locale string, or nullopt if unavailable.
+ */
+std::optional<std::string> System::get_os_language() {
+  SDL_Locale* locales = SDL_GetPreferredLocales();
+  if (locales == nullptr || locales[0].language == nullptr) {
+    SDL_free(locales);
+    return std::nullopt;
+  }
+
+  std::string result = locales[0].language;
+  if (locales[0].country != nullptr) {
+    result += '_';
+    result += locales[0].country;
+  }
+
+  SDL_free(locales);
+  return result;
+}
+
+/**
  * \brief Returns the number of simulated nanoseconds elapsed since the
  * main loop started.
  *

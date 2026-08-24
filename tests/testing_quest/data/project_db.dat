@@ -261,6 +261,7 @@ map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invinci
 map{ id = "features/1952_hero_damage_hitbox", description = "#1952: hero:get/set_hitbox_size() and hero:get/set_hitbox_offset()" }
 map{ id = "features/audio/audio_api_tests", description = "sol.audio: full API coverage" }
 map{ id = "features/custom_property_types", description = "Typed custom properties (string and boolean)" }
+map{ id = "features/lua_api/main/get_os_language", description = "sol.main.get_os_language()" }
 map{ id = "features/separator/scrolling_speed", description = "separator:get_scrolling_speed() and separator:set_scrolling_speed()" }
 map{ id = "features/stream_resize", description = "Resizable stream entities" }
 map{ id = "features/teletransporter/scrolling_speed", description = "teletransporter:get_scrolling_speed() and teletransporter:set_scrolling_speed()" }
@@ -1054,6 +1055,8 @@ file{ path = "maps/features/audio/audio_api_tests.dat", author = "Metallizer", l
 file{ path = "maps/features/audio/audio_api_tests.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/custom_property_types.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/custom_property_types.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/lua_api/main/get_os_language.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/lua_api/main/get_os_language.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/separator/scrolling_speed.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/separator/scrolling_speed.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/stream_resize.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
