@@ -41,6 +41,7 @@ class Stream: public Entity {
         const std::string& name,
         int layer,
         const Point& xy,
+        const Size& size,
         int direction,
         const std::string& sprite_name
     );

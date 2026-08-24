@@ -216,6 +216,8 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
 
     {
         EntityType::STREAM, {
+            { "width", OptionalFlag::OPTIONAL, FieldValue(16) },
+            { "height", OptionalFlag::OPTIONAL, FieldValue(16) },
             { "direction", OptionalFlag::MANDATORY, FieldValue(6) },
             { "sprite", OptionalFlag::OPTIONAL, FieldValue("") },
             { "speed", OptionalFlag::OPTIONAL, FieldValue(64) },

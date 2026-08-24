@@ -247,6 +247,7 @@ list(APPEND LUA_TEST_MAPS
   "features/1544_enemy_set_invincible"
   "features/1952_hero_damage_hitbox"
   "features/separator/scrolling_speed"
+  "features/stream_resize"
   "features/teletransporter/scrolling_speed"
   "features/tile_flip"
   "features/tile_rotation"

@@ -35,10 +35,11 @@ Stream::Stream(
     const std::string& name,
     int layer,
     const Point& xy,
+    const Size& size,
     int direction,
     const std::string& sprite_name
 ):
-  Entity(name, 0, layer, xy, Size(16, 16)),
+  Entity(name, 0, layer, xy, size),
   speed(64),
   allow_movement(true),
   allow_attack(true),
@@ -46,6 +47,7 @@ Stream::Stream(
 
   set_collision_modes(CollisionMode::COLLISION_OVERLAPPING);
   set_origin(8, 13);
+  set_tiled(true);
   set_direction(direction);
   if (!sprite_name.empty()) {
     create_sprite(sprite_name);

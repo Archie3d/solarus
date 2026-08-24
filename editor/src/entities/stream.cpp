@@ -27,6 +27,8 @@ Stream::Stream(MapModel& map, const EntityIndex& index) :
   EntityModel(map, index, EntityType::STREAM) {
 
   set_origin(QPoint(8, 13));
+  set_base_size(QSize(16, 16));
+  set_resizable(true);
   set_num_directions(8);
 
   // When no sprite is set, draw an image that depends on a direction.
@@ -40,6 +42,11 @@ Stream::Stream(MapModel& map, const EntityIndex& index) :
     info.images_by_direction.append(sub_image);
   }
   set_draw_image_info(info);
+
+  // Sprites on streams are always tiled in the engine, mirror that in the editor.
+  DrawSpriteInfo sprite_info = get_draw_sprite_info();
+  sprite_info.tiled = true;
+  set_draw_sprite_info(sprite_info);
 }
 
 }
