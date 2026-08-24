@@ -28,6 +28,7 @@ solarus-editor-build/
 .vscode
 CMakeLists.txt.user
 .qtcreator
+/compile_commands.json
 
 # MkDocs.
 /public/
