@@ -1429,7 +1429,9 @@ void MapView::paintEvent(QPaintEvent* event) {
 void MapView::keyPressEvent(QKeyEvent* event) {
 
   state->key_pressed(*event);
-  QGraphicsView::keyPressEvent(event);
+  if (!event->isAccepted()) {
+    QGraphicsView::keyPressEvent(event);
+  }
 }
 
 /**
@@ -2064,6 +2066,26 @@ void IdleState::key_pressed(QKeyEvent& event) {
     // Make sure that the numpad minus key works too.
     emit get_view().decrease_entities_layer_requested(get_view().get_selected_entities());
     break;
+
+  case Qt::Key_Left:
+  case Qt::Key_Right:
+  case Qt::Key_Up:
+  case Qt::Key_Down: {
+    if (get_view().is_selection_empty()) {
+      event.ignore();
+      break;
+    }
+    const int step = (event.modifiers() & Qt::ShiftModifier) ? 64 : 8;
+    QPoint translation;
+    switch (event.key()) {
+    case Qt::Key_Left:  translation = { -step, 0 };     break;
+    case Qt::Key_Right: translation = { step,  0 };     break;
+    case Qt::Key_Up:    translation = { 0,     -step }; break;
+    default:            translation = { 0,     step };  break;
+    }
+    get_view().move_selected_entities(translation, true);
+    break;
+  }
 
   default:
     event.ignore();
