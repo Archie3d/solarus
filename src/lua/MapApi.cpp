@@ -144,6 +144,30 @@ static void set_world(Map& map, std::optional<std::string> world_arg) {
 }
 
 /**
+ * \brief Implementation of map:is_layer_visible().
+ * \param map The map to call the method on.
+ * \param layer The layer index.
+ * \return \c true if the layer is visible.
+ */
+static bool is_layer_visible(Map& map, int layer) {
+  return map.is_layer_visible(layer);
+}
+
+/**
+ * \brief Implementation of map:set_layer_visible().
+ * \param l The Lua state.
+ * \param map The map to call the method on.
+ * \param layer The layer index.
+ * \param visible \c true to show the layer, \c false to hide it.
+ */
+static void set_layer_visible(lua_State* l, Map& map, int layer, bool visible) {
+  if (!map.is_valid_layer(layer)) {
+    throw LuaException(l, std::string("Invalid layer: ") + std::to_string(layer));
+  }
+  map.set_layer_visible(layer, visible);
+}
+
+/**
  * \brief Implementation of map:get_size().
  * \param map The map to call the method on.
  * \return Width and height of the map.
@@ -2601,6 +2625,13 @@ void LuaContext::register_map_module() {
       { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
       { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
       { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    methods.insert(methods.end(), {
+      { "is_layer_visible", LUA_TO_C_BIND(is_layer_visible) },
+      { "set_layer_visible", LUA_TO_C_BIND(set_layer_visible) },
     });
   }
 

@@ -18,6 +18,7 @@
 #define SOLARUS_MAP_H
 
 #include "solarus/core/Common.h"
+#include <map>
 #include "solarus/core/Debug.h"
 #include "solarus/core/MapData.h"
 #include "solarus/core/Rectangle.h"
@@ -81,6 +82,8 @@ class SOLARUS_API Map final: public ExportableToLua {
     int get_min_layer() const;
     int get_max_layer() const;
     bool is_valid_layer(int layer) const;
+    bool is_layer_visible(int layer) const;
+    void set_layer_visible(int layer, bool visible);
 
     // camera
     CameraPtr get_camera() const;
@@ -243,6 +246,9 @@ class SOLARUS_API Map final: public ExportableToLua {
 
     SurfacePtr
         foreground_surface;       /**< A surface with black bars when the map is smaller than the screen. */
+
+    // layer visibility
+    std::map<int, bool> layer_visible_;  /**< Per-layer visibility flags; defaults to true when absent. */
 
     // map state
     bool loaded;                  /**< Whether the loading phase is done. */

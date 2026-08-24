@@ -246,6 +246,32 @@ bool Map::is_valid_layer(int layer) const {
 }
 
 /**
+ * \brief Returns whether the specified layer is visible.
+ * \param layer The layer to check.
+ * \return \c true if the layer is visible (the default), \c false if hidden.
+ */
+bool Map::is_layer_visible(int layer) const {
+
+  const auto it = layer_visible_.find(layer);
+  if (it == layer_visible_.end()) {
+    return true;
+  }
+  return it->second;
+}
+
+/**
+ * \brief Sets whether the specified layer is visible.
+ * \param layer The layer index.
+ * \param visible \c true to show the layer, \c false to hide it.
+ */
+void Map::set_layer_visible(int layer, bool visible) {
+
+  SOLARUS_REQUIRE(is_valid_layer(layer),
+      std::string("Invalid layer: ") + std::to_string(layer));
+  layer_visible_[layer] = visible;
+}
+
+/**
  * \brief Returns whether the map is loaded.
  * \return true if the map is loaded, false otherwise.
  */

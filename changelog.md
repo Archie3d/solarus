@@ -7,6 +7,7 @@
 * Add `surface:draw_line()` method.
 * Add `surface:draw_rectangle()` method.
 * Add `surface:draw_circle()` method.
+* Add `map:set_layer_visible()` and `map:is_layer_visible()` methods (#900). 
 * Add `separator:get/set_scrolling_speed` methods (#2014).
 * Add `teletransporter:get/set_scrolling_speed` methods (#2015).
 * Add `hero:get/set_brandish_offset()` methods (#2033).

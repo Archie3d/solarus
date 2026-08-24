@@ -1357,6 +1357,10 @@ void Entities::draw(Camera& camera) {
 
   for (int layer = map.get_min_layer(); layer <= map.get_max_layer(); ++layer) {
 
+    if (!map.is_layer_visible(layer)) {
+      continue;
+    }
+
     // Draw the animated tiles and the tiles that overlap them:
     // in other words, draw all regions containing animated tiles
     // (and maybe more, but we don't care because non-animated tiles

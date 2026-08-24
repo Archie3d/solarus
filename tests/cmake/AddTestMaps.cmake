@@ -252,6 +252,7 @@ list(APPEND LUA_TEST_MAPS
   "features/tile_flip"
   "features/tile_rotation"
   "features/custom_property_types"
+  "features/layer_visibility"
   "features/lua_api/main/get_os_language"
 )
 
