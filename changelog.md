@@ -19,6 +19,7 @@
 * Add direction4 and direction8 types for custom entity properties (#2040).
 * Stream entities can be resized (#2030).
 * Fix looped sounds still playing when game is inactive.
+* Fix custom entities can traverse destructibles (#1980).
 
 ## Solarus 2.1.3 (2026-08-22)
 

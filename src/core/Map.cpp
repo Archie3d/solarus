@@ -20,6 +20,7 @@
 #include "solarus/core/Map.h"
 #include "solarus/core/ResourceProvider.h"
 #include "solarus/core/Savegame.h"
+#include "solarus/entities/Destructible.h"
 #include "solarus/entities/Destination.h"
 #include "solarus/entities/Ground.h"
 #include "solarus/entities/GroundInfo.h"
@@ -1245,6 +1246,12 @@ Ground Map::get_ground(
         entity_nearby.is_enabled() &&
         !entity_nearby.is_being_removed()
     ) {
+      if (entity_to_check != nullptr &&
+          entity_nearby.get_type() == EntityType::DESTRUCTIBLE &&
+          !const_cast<Entity*>(entity_to_check)->is_destructible_obstacle(
+              static_cast<Destructible&>(const_cast<Entity&>(entity_nearby)))) {
+        continue;
+      }
       return get_ground_from_entity(entity_nearby, xy);
     }
   }
