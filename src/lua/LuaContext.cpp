@@ -45,6 +45,7 @@
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include "solarus/core/Arguments.h"
+#include <cstring>
 #include <sstream>
 
 namespace Solarus {
@@ -1135,6 +1136,49 @@ void LuaContext::register_type(
   }
   lua_settop(current_l, 0);
                                   // --
+}
+
+/**
+ * \brief Registers events that an entity type can fire from C++.
+ *
+ * Mirrors the method registration pattern: call this from register_*_entity()
+ * with the version-filtered event list, exactly as you build the method list.
+ * Events added after a is_format_at_least() guard are only registered — and
+ * therefore only fired — for quests meeting that format requirement.
+ *
+ * \param type   The entity type owning the events.
+ * \param events Descriptor list of available events (name only for now).
+ */
+void LuaContext::register_entity_events(
+    EntityType type,
+    const std::vector<EntityEventReg>& events
+) {
+  auto& bucket = entity_events_[type];
+  for (const EntityEventReg& reg : events) {
+    bucket.push_back(reg);
+  }
+}
+
+/**
+ * \brief Returns whether an event was registered for the given entity type.
+ * \param type       The entity type.
+ * \param event_name The event name.
+ * \return true if the event was registered.
+ */
+bool LuaContext::is_entity_event_registered(
+    EntityType type,
+    const char* event_name
+) const {
+  auto it = entity_events_.find(type);
+  if (it == entity_events_.end()) {
+    return false;
+  }
+  for (const EntityEventReg& reg : it->second) {
+    if (std::strcmp(reg.name, event_name) == 0) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -2807,20 +2851,6 @@ bool LuaContext::on_opened(const Treasure& treasure, Hero& hero) {
   return false;
 }
 
-/**
- * \brief Calls the on_open_failed() method of the object on top of the stack.
- * \param hero The hero that tried to open.
- * \return \c true if the on_open_failed() method is defined.
- */
-bool LuaContext::on_open_failed(Hero& hero) {
-  check_callback_thread();
-  if (find_method("on_open_failed")) {
-    push_hero(current_l, hero);
-    call_function(2, 0, "on_open_failed");
-    return true;
-  }
-  return false;
-}
 
 /**
  * \brief Calls the on_closed() method of the object on top of the stack.

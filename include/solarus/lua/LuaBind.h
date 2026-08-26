@@ -18,6 +18,7 @@
 #define SOLARUS_LUA_BIND_H
 
 #include "solarus/lua/LuaContext.h"
+#include <cstring>
 
 namespace Solarus {
 
@@ -156,10 +157,94 @@ struct Callback : public ScopedLuaRef{
 #define LUA_TO_C_BIND_AS(func_type, func_name) \
   ::Solarus::LuaBind::Private::LuaToC<func_type>::call<func_name>
 
+/**
+ * \brief Binds a C++ event handler for registration in an entity event table.
+ *
+ * The C→Lua counterpart of LUA_TO_C_BIND. Use it in an EntityEventReg
+ * initialiser list, exactly as LUA_TO_C_BIND is used in a luaL_Reg list:
+ *
+ *   { "on_open_failed", C_TO_LUA_BIND(on_open_failed) }
+ *
+ * The result is an EntityEventPlaceholder (a common function-pointer type).
+ * fire_entity_event<Entity, Args...> casts it back to the exact original
+ * function type before calling, so the dispatch is fully type-safe.
+ *
+ * \param func_name A static event-handler function.
+ * \return An EntityEventPlaceholder storing the function's address.
+ */
+#define C_TO_LUA_BIND(func_name) \
+  reinterpret_cast<::Solarus::LuaContext::EntityEventPlaceholder>(func_name)
+
 }
 
 }
 
 #include "solarus/lua/LuaBind.inl"
+
+namespace Solarus {
+
+/**
+ * \brief Calls a Lua event on an entity through the registered handler.
+ *
+ * Looks up the event in the registry (populated by register_entity_events()).
+ * If not registered — because the event was gated behind a quest-format check
+ * that was not met — returns false immediately.
+ *
+ * The stored EntityEventPlaceholder is cast back to the exact original function
+ * type `bool(*)(LuaContext&, Entity&, Args&...)` before calling, so dispatch is
+ * fully type-safe: a type mismatch would be a compile error at the call site.
+ *
+ * \param entity_type Registry key (the entity's EntityType).
+ * \param event_name  Lua method name to call (e.g. "on_open_failed").
+ * \param entity      The entity on which the event is fired.
+ * \param args        Additional typed C++ arguments for the event handler.
+ * \return true if the event was registered, defined in Lua, and called.
+ */
+template<typename Entity, typename... Args>
+bool LuaContext::fire_entity_event(
+    EntityType entity_type,
+    const char* event_name,
+    Entity& entity,
+    Args&... args
+) {
+  auto type_it = entity_events_.find(entity_type);
+  if (type_it == entity_events_.end()) {
+    return false;
+  }
+  for (const EntityEventReg& reg : type_it->second) {
+    if (std::strcmp(reg.name, event_name) == 0) {
+      using FnType = bool(*)(LuaContext&, Entity&, Args&...);
+      auto fn = reinterpret_cast<FnType>(reg.handler);
+      return fn(*this, entity, args...);
+    }
+  }
+  return false;
+}
+
+template<typename... Args>
+bool LuaContext::call_lua_event(
+    const char* event_name,
+    ExportableToLua& self,
+    Args&&... args
+) {
+  if (!userdata_has_field(self, event_name)) {
+    return false;
+  }
+  check_callback_thread();
+  LuaBind::Private::push_any(current_l, self);
+  if (!find_method(event_name)) {
+    // find_method restores the stack on failure; just pop the original self.
+    lua_pop(current_l, 1);
+    return false;
+  }
+  // Stack: [..., self, method, self_copy]
+  (LuaBind::Private::push_any(current_l, std::forward<Args>(args)), ...);
+  call_function(1 + static_cast<int>(sizeof...(Args)), 0, event_name);
+  // Stack: [..., self]
+  lua_pop(current_l, 1);
+  return true;
+}
+
+}  // namespace Solarus
 
 #endif

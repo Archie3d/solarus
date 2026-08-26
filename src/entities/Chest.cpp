@@ -26,6 +26,7 @@
 #include "solarus/entities/Chest.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/graphics/Sprite.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/ScopedLuaRef.h"
 #include <lua.hpp>
@@ -485,7 +486,8 @@ bool Chest::notify_action_command_pressed(Hero &hero) {
       opening_hero = hero.shared_from_this_cast<Hero>();
     }
     else {
-      bool handled = get_lua_context()->chest_on_open_failed(*this, hero);
+      bool handled = get_lua_context()->fire_entity_event(
+          EntityType::CHEST, "on_open_failed", *this, hero);
       if (!handled && !get_cannot_open_dialog_id().empty()) {
         if (!cannot_open_sound_id.empty()) {
           Sound::play_on_game(cannot_open_sound_id);

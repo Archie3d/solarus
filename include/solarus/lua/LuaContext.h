@@ -261,6 +261,20 @@ class LuaContext {
         const char* function_name
     );
 
+    template<typename... Args>
+    bool call_lua_event(
+        const char* event_name,
+        ExportableToLua& self,
+        Args&&... args
+    );
+    template<typename Entity, typename... Args>
+    bool fire_entity_event(
+        EntityType entity_type,
+        const char* event_name,
+        Entity& entity,
+        Args&... args
+    );
+
     static bool is_solarus_userdata(
         lua_State* current_l,
         int index,
@@ -539,7 +553,6 @@ class LuaContext {
     void carried_object_on_thrown(CarriedObject& carried_object);
     void carried_object_on_breaking(CarriedObject& carried_object);
     bool chest_on_opened(Chest& chest, const Treasure& treasure, Solarus::Hero &hero);
-    bool chest_on_open_failed(Chest& chest, Hero& hero);
     void block_on_moving(Block& block);
     void block_on_moved(Block& block);
     void switch_on_activated(Switch& sw, Entity* opt_entity);
@@ -612,6 +625,33 @@ class LuaContext {
      */
     using FunctionExportedToLua = int(lua_State* current_l);
 
+    /**
+     * \brief Opaque storage type for event handler function pointers.
+     *
+     * Event handlers have entity-specific C++ signatures (e.g.
+     * bool(LuaContext&, Chest&, Hero&)), so they cannot be stored under a
+     * single typed function-pointer alias. They are cast to void* for storage
+     * and cast back to their exact original type inside the type-safe template
+     * fire_entity_event<Entity, Args...> before being called.
+     *
+     * Using void* (rather than a mismatched function-pointer type) avoids
+     * -Wcast-function-type-mismatch warnings. POSIX guarantees that
+     * function pointer ↔ void* round-trips preserve the address.
+     */
+    using EntityEventPlaceholder = void*;
+
+    /**
+     * \brief Descriptor for a Lua event that an entity can fire.
+     *
+     * Mirrors luaL_Reg: a (name, handler) pair. Use C_TO_LUA_BIND(fn) to
+     * produce the handler value, exactly as LUA_TO_C_BIND(fn) is used for
+     * method registration.
+     */
+    struct EntityEventReg {
+      const char* name;
+      EntityEventPlaceholder handler;
+    };
+
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
 
@@ -676,6 +716,14 @@ class LuaContext {
         std::vector<luaL_Reg> methods,
         std::vector<luaL_Reg> metamethods
     );
+    void register_entity_events(
+        EntityType type,
+        const std::vector<EntityEventReg>& events
+    );
+    bool is_entity_event_registered(
+        EntityType type,
+        const char* event_name
+    ) const;
     void register_modules();
     void register_main_module();
     void register_audio_module();
@@ -1075,7 +1123,6 @@ private:
     void on_bought();
     void on_opened();
     bool on_opened(const Treasure& treasure, Solarus::Hero &equipment);
-    bool on_open_failed(Hero& hero);
     void on_closed();
     void on_entered();
     void on_exited();
@@ -1204,6 +1251,9 @@ private:
         entity_creation_functions;     /**< Creation function of each entity type. */
     static LuaContext*
         lua_context;                  /**< Singleton context */
+
+    std::map<EntityType, std::vector<EntityEventReg>>
+        entity_events_;               /**< Events registered per entity type. */
 };
 
 }

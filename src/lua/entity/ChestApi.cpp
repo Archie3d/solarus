@@ -16,6 +16,7 @@
  */
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/entities/EntityTypeInfo.h"
+#include "solarus/entities/Hero.h"
 #include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
@@ -201,6 +202,15 @@ static void set_opening_sound(Chest& chest, std::optional<std::string> sound_id_
   chest.set_opening_sound_id(sound_id_arg.value_or(""));
 }
 
+// Events:
+
+/**
+ * \brief Implementation of chest:on_open_failed().
+ */
+static bool on_open_failed(LuaContext& ctx, Chest& chest, Hero& hero) {
+  return ctx.call_lua_event("on_open_failed", chest, hero);
+}
+
 /**
  * \brief Registers the chest entity type in Lua.
  * \param common_methods Methods common to all entities.
@@ -216,6 +226,9 @@ void LuaContext::register_chest_entity(
     { "get_treasure", LUA_TO_C_BIND(get_treasure) },
     { "set_treasure", LUA_TO_C_BIND(set_treasure) },
   };
+
+  std::vector<EntityEventReg> chest_events;
+
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     chest_methods.insert(chest_methods.end(), {
       { "get_opening_method", LUA_TO_C_BIND(get_opening_method) },
@@ -230,6 +243,11 @@ void LuaContext::register_chest_entity(
       { "set_opening_sound", LUA_TO_C_BIND(set_opening_sound) },
     });
   }
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    chest_events.insert(chest_events.end(), {
+      { "on_open_failed", C_TO_LUA_BIND(on_open_failed) },
+    });
+  }
 
   chest_methods.insert(chest_methods.end(), common_methods.begin(), common_methods.end());
   register_type(
@@ -238,6 +256,8 @@ void LuaContext::register_chest_entity(
     chest_methods,
     metamethods
   );
+
+  register_entity_events(EntityType::CHEST, chest_events);
 }
 
 }  // namespace Solarus
