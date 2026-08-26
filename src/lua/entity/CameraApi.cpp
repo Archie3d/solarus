@@ -55,6 +55,10 @@ void LuaContext::push_camera(lua_State* l, Camera& camera) {
   push_userdata(l, camera);
 }
 
+// Methods:
+
+namespace methods {
+
 /**
  * \brief Implementation of camera:get_position_on_screen().
  * \param camera The camera to query.
@@ -220,6 +224,28 @@ static void teleport(
       camera.shared_from_this_cast<Camera>(), map_id, destination_id, transition_style, nullptr);
 }
 
+} // namespace methods
+
+// Events:
+
+namespace events {
+
+/**
+ * \brief Implementation of camera:on_state_changing().
+ */
+static bool on_state_changing(LuaContext& ctx, Camera& camera, const std::string& state_name, const std::string& next_state_name) {
+  return ctx.call_lua_event("on_state_changing", camera, state_name, next_state_name);
+}
+
+/**
+ * \brief Implementation of camera:on_state_changed().
+ */
+static bool on_state_changed(LuaContext& ctx, Camera& camera, const std::string& new_state_name) {
+  return ctx.call_lua_event("on_state_changed", camera, new_state_name);
+}
+
+} // namespace events
+
 /**
  * \brief Registers the camera entity type to Lua.
  */
@@ -228,20 +254,20 @@ void LuaContext::register_camera_entity(
   const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> camera_methods = {
-    { "get_position_on_screen", LUA_TO_C_BIND(get_position_on_screen) },
-    { "set_position_on_screen", LUA_TO_C_BIND(set_position_on_screen) },
+    { "get_position_on_screen", LUA_TO_C_BIND(methods::get_position_on_screen) },
+    { "set_position_on_screen", LUA_TO_C_BIND(methods::set_position_on_screen) },
     { "get_state", LUA_TO_C_BIND(entity_api_get_state) },
-    { "start_tracking", LUA_TO_C_BIND(start_tracking) },
-    { "start_manual", LUA_TO_C_BIND(start_manual) },
-    { "get_position_to_track", LUA_TO_C_BIND(get_position_to_track) },
-    { "get_tracked_entity", LUA_TO_C_BIND(get_tracked_entity) },
-    { "set_viewport", LUA_TO_C_BIND(set_viewport) },
-    { "get_viewport", LUA_TO_C_BIND(get_viewport) },
-    { "set_zoom", LUA_TO_C_BIND(set_zoom) },
-    { "get_zoom", LUA_TO_C_BIND(get_zoom) },
-    { "set_rotation", LUA_TO_C_BIND(set_rotation) },
-    { "get_rotation", LUA_TO_C_BIND(get_rotation) },
-    { "teleport", LUA_TO_C_BIND(teleport) }
+    { "start_tracking", LUA_TO_C_BIND(methods::start_tracking) },
+    { "start_manual", LUA_TO_C_BIND(methods::start_manual) },
+    { "get_position_to_track", LUA_TO_C_BIND(methods::get_position_to_track) },
+    { "get_tracked_entity", LUA_TO_C_BIND(methods::get_tracked_entity) },
+    { "set_viewport", LUA_TO_C_BIND(methods::set_viewport) },
+    { "get_viewport", LUA_TO_C_BIND(methods::get_viewport) },
+    { "set_zoom", LUA_TO_C_BIND(methods::set_zoom) },
+    { "get_zoom", LUA_TO_C_BIND(methods::get_zoom) },
+    { "set_rotation", LUA_TO_C_BIND(methods::set_rotation) },
+    { "get_rotation", LUA_TO_C_BIND(methods::get_rotation) },
+    { "teleport", LUA_TO_C_BIND(methods::teleport) }
   };
   if (CurrentQuest::is_format_at_most({ 1, 5 })) {
     camera_methods.insert(camera_methods.end(), {
@@ -252,7 +278,7 @@ void LuaContext::register_camera_entity(
 
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     camera_methods.insert(camera_methods.end(), {
-      { "get_surface", LUA_TO_C_BIND(get_surface) },
+      { "get_surface", LUA_TO_C_BIND(methods::get_surface) },
     });
   }
 
@@ -263,6 +289,13 @@ void LuaContext::register_camera_entity(
     camera_methods,
     metamethods
   );
+
+  std::vector<EntityEventReg> camera_events = {
+    { "on_state_changing", C_TO_LUA_BIND(events::on_state_changing) },
+    { "on_state_changed", C_TO_LUA_BIND(events::on_state_changed) },
+  };
+
+  register_entity_events(EntityType::CAMERA, camera_events);
 }
 
 }  // namespace Solarus

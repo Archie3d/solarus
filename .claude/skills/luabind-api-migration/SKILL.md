@@ -344,6 +344,29 @@ bool handled = get_lua_context()->fire_entity_event(
     EntityType::CHEST, "on_open_failed", *this, hero);
 ```
 
+**`run_on_main` is not needed** when the call site is C++ game-update logic
+that always runs on the main thread (e.g. a block being pushed by the hero,
+a chest being opened). `fire_entity_event` → `call_lua_event` calls
+`check_callback_thread()` internally, which asserts `current_l == main_l`.
+
+**`run_on_main` IS needed** when the event can be triggered by a Lua API
+call that a script may invoke inside a coroutine. In that case `current_l`
+is the coroutine's state, not `main_l`, so calling `fire_entity_event`
+directly would hit the assertion. The fix is to wrap it:
+
+```cpp
+// In the old-style entity_on_xxx dispatcher (EntityApi.cpp), when
+// migrating an event that was previously guarded with run_on_main:
+run_on_main([this, &entity, arg](lua_State*) {
+  fire_entity_event(entity.get_type(), "on_xxx", entity, arg);
+});
+```
+
+The canonical example is `camera:on_state_changing` / `camera:on_state_changed`:
+`camera:start_tracking()` and `camera:start_manual()` are Lua API calls that
+scripts can make inside coroutines, so the state-change event dispatch keeps
+`run_on_main`.
+
 ### Events with complex argument pushing
 
 When the event's Lua arguments involve conditional nil/value logic (e.g.

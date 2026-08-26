@@ -1833,6 +1833,13 @@ bool LuaContext::entity_on_interaction_item(
 void LuaContext::entity_on_state_changing(
     Entity& entity, const std::string& state_name, const std::string& next_state_name) {
 
+  if (is_entity_event_registered(entity.get_type(), "on_state_changing")) {
+    run_on_main([this, &entity, state_name, next_state_name](lua_State*) {
+      fire_entity_event(entity.get_type(), "on_state_changing", entity, state_name, next_state_name);
+    });
+    return;
+  }
+
   if (!userdata_has_field(entity, "on_state_changing")) {
     return;
   }
@@ -1853,6 +1860,13 @@ void LuaContext::entity_on_state_changing(
  */
 void LuaContext::entity_on_state_changed(
     Entity& entity, const std::string& new_state_name) {
+
+  if (is_entity_event_registered(entity.get_type(), "on_state_changed")) {
+    run_on_main([this, &entity, new_state_name](lua_State*) {
+      fire_entity_event(entity.get_type(), "on_state_changed", entity, new_state_name);
+    });
+    return;
+  }
 
   if (!userdata_has_field(entity, "on_state_changed")) {
     return;
