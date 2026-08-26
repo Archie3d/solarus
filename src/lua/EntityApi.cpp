@@ -2159,44 +2159,6 @@ void LuaContext::separator_on_activated(Separator& separator, int direction4) {
 }
 
 /**
- * \brief Calls the on_opened() method of a Lua door.
- *
- * Does nothing if the method is not defined.
- *
- * \param door A door.
- */
-void LuaContext::door_on_opened(Door& door) {
-
-  if (!userdata_has_field(door, "on_opened")) {
-    return;
-  }
-  run_on_main([this, &door](lua_State* l){
-    push_door(l, door);
-    on_opened();
-    lua_pop(l, 1);
-  });
-}
-
-/**
- * \brief Calls the on_closed() method of a Lua door.
- *
- * Does nothing if the method is not defined.
- *
- * \param door A door.
- */
-void LuaContext::door_on_closed(Door& door) {
-
-  if (!userdata_has_field(door, "on_closed")) {
-    return;
-  }
-  run_on_main([this, &door](lua_State* l){
-    push_door(l, door);
-    on_closed();
-    lua_pop(l, 1);
-  });
-}
-
-/**
  * \brief Calls the on_restarted() method of a Lua enemy if it is defined.
  *
  * Also stops timers associated to the entity.

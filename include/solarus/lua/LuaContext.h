@@ -561,8 +561,6 @@ class LuaContext {
     void sensor_on_collision_explosion(Sensor& sensor);
     void separator_on_activating(Separator& separator, int direction4);
     void separator_on_activated(Separator& separator, int direction4);
-    void door_on_opened(Door& door);
-    void door_on_closed(Door& door);
     void stairs_on_entered(Stairs& stairs, Stairs::Way way);
     void stairs_on_exited(Stairs& stairs);
     bool shop_treasure_on_buying(ShopTreasure& shop_treasure);

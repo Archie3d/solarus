@@ -56,6 +56,10 @@ void LuaContext::push_door(lua_State* l, Door& door) {
   push_userdata(l, door);
 }
 
+// Methods:
+
+namespace methods {
+
 /**
  * \brief Implementation of door:get_savegame_variable().
  * \param door The door to query.
@@ -248,6 +252,32 @@ static void set_unlocking_sound(Door& door, std::optional<std::string> sound_id_
   door.set_unlocking_sound_id(sound_id_arg.value_or(""));
 }
 
+} // namespace methods
+
+// Events:
+
+namespace events {
+
+/**
+ * \brief Implementation of door:on_opened().
+ * \param ctx The Lua context.
+ * \param door The door that was opened.
+ */
+static bool on_opened(LuaContext& ctx, Door& door) {
+  return ctx.call_lua_event("on_opened", door);
+}
+
+/**
+ * \brief Implementation of door:on_closed().
+ * \param ctx The Lua context.
+ * \param door The door that was closed.
+ */
+static bool on_closed(LuaContext& ctx, Door& door) {
+  return ctx.call_lua_event("on_closed", door);
+}
+
+} // namespace events
+
 /**
  * \brief Registers the door entity type to Lua.
  */
@@ -263,28 +293,28 @@ void LuaContext::register_door_entity(
   };
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     door_methods.insert(door_methods.end(), {
-      { "open", LUA_TO_C_BIND(open) },
-      { "close", LUA_TO_C_BIND(close) },
-      { "set_open", LUA_TO_C_BIND(set_open) },
+      { "open", LUA_TO_C_BIND(methods::open) },
+      { "close", LUA_TO_C_BIND(methods::close) },
+      { "set_open", LUA_TO_C_BIND(methods::set_open) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     door_methods.insert(door_methods.end(), {
-      { "get_opening_method", LUA_TO_C_BIND(get_opening_method) },
-      { "get_opening_condition", LUA_TO_C_BIND(get_opening_condition) },
+      { "get_opening_method", LUA_TO_C_BIND(methods::get_opening_method) },
+      { "get_opening_condition", LUA_TO_C_BIND(methods::get_opening_condition) },
       { "is_opening_condition_consumed", LUA_TO_C_BIND(&Door::is_opening_condition_consumed) },
-      { "set_opening_method", LUA_TO_C_BIND(set_opening_method) },
-      { "set_opening_condition", LUA_TO_C_BIND(set_opening_condition) },
-      { "set_opening_condition_consumed", LUA_TO_C_BIND(set_opening_condition_consumed) },
-      { "get_savegame_variable", LUA_TO_C_BIND(get_savegame_variable) },
-      { "get_cannot_open_sound", LUA_TO_C_BIND(get_cannot_open_sound) },
-      { "set_cannot_open_sound", LUA_TO_C_BIND(set_cannot_open_sound) },
-      { "get_opening_sound", LUA_TO_C_BIND(get_opening_sound) },
-      { "set_opening_sound", LUA_TO_C_BIND(set_opening_sound) },
-      { "get_closing_sound", LUA_TO_C_BIND(get_closing_sound) },
-      { "set_closing_sound", LUA_TO_C_BIND(set_closing_sound) },
-      { "get_unlocking_sound", LUA_TO_C_BIND(get_unlocking_sound) },
-      { "set_unlocking_sound", LUA_TO_C_BIND(set_unlocking_sound) },
+      { "set_opening_method", LUA_TO_C_BIND(methods::set_opening_method) },
+      { "set_opening_condition", LUA_TO_C_BIND(methods::set_opening_condition) },
+      { "set_opening_condition_consumed", LUA_TO_C_BIND(methods::set_opening_condition_consumed) },
+      { "get_savegame_variable", LUA_TO_C_BIND(methods::get_savegame_variable) },
+      { "get_cannot_open_sound", LUA_TO_C_BIND(methods::get_cannot_open_sound) },
+      { "set_cannot_open_sound", LUA_TO_C_BIND(methods::set_cannot_open_sound) },
+      { "get_opening_sound", LUA_TO_C_BIND(methods::get_opening_sound) },
+      { "set_opening_sound", LUA_TO_C_BIND(methods::set_opening_sound) },
+      { "get_closing_sound", LUA_TO_C_BIND(methods::get_closing_sound) },
+      { "set_closing_sound", LUA_TO_C_BIND(methods::set_closing_sound) },
+      { "get_unlocking_sound", LUA_TO_C_BIND(methods::get_unlocking_sound) },
+      { "set_unlocking_sound", LUA_TO_C_BIND(methods::set_unlocking_sound) },
     });
   }
 
@@ -295,6 +325,12 @@ void LuaContext::register_door_entity(
     door_methods,
     metamethods
   );
+
+  std::vector<EntityEventReg> door_events = {
+    { "on_opened", C_TO_LUA_BIND(events::on_opened) },
+    { "on_closed", C_TO_LUA_BIND(events::on_closed) },
+  };
+  register_entity_events(EntityType::DOOR, door_events);
 }
 
 }  // namespace Solarus

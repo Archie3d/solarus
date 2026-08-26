@@ -31,6 +31,7 @@
 #include "solarus/entities/Explosion.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/graphics/Sprite.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include <list>
 #include <lua.hpp>
@@ -204,10 +205,14 @@ void Door::set_open(bool door_open) {
     }
 
     if (door_open) {
-      get_lua_context()->door_on_opened(*this);
+      LuaContext::run_on_main([this](lua_State*) {
+        get_lua_context()->fire_entity_event(EntityType::DOOR, "on_opened", *this);
+      });
     }
     else {
-      get_lua_context()->door_on_closed(*this);
+      LuaContext::run_on_main([this](lua_State*) {
+        get_lua_context()->fire_entity_event(EntityType::DOOR, "on_closed", *this);
+      });
     }
   }
 }

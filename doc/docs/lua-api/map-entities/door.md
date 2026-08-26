@@ -86,7 +86,7 @@ Returns the name of the savegame variable where the state of this door is stored
 Return value (string or nil)
 : the name of the variable (or nil if the door is not saved).
 
-## `door:get_opening_method()`
+### `door:get_opening_method()`
 
 Returns a string describing the way this door can be opened. Can be either `"none"` (the door can't be opened) `"interaction"` (when the hero interacts with it), `"interaction_if_item"` (when the hero interacts with it while possessing a certain item, returned by [`door:get_opening_condition()`](#doorget_opening_condition)), `"interaction_if_savegame_variable"` (when the hero interacts with it while the value of a certain savegame variable, returned by [`door:get_opening_condition()`](#doorget_opening_condition), is true), `"explosion"` (this door is opened when struck by an [explosion](./explosion.md))
 
