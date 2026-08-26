@@ -73,6 +73,7 @@ class SOLARUS_API Savegame: public ExportableToLua {
     static const std::string KEY_MAX_MAGIC;
     static const std::string KEY_ITEM_SLOT_1;
     static const std::string KEY_ITEM_SLOT_2;
+    static const std::string KEY_ITEM_ATTACK_SLOT;
     static const std::string KEY_ABILITY_TUNIC;
     static const std::string KEY_ABILITY_SWORD;
     static const std::string KEY_ABILITY_SWORD_SPIN_ATTACK;

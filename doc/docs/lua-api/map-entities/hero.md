@@ -839,6 +839,26 @@ Assigns an equipment item to a slot.
 `item` ([item](../equipment-items.md) or `nil`)
 : The equipment item to associate to this slot, or `nil` to make the slot empty.
 
+### `hero:get_attack_item()`
+
+Returns the equipment item used by this hero when the attack command is pressed.
+
+This returns the hero-level override if one is set, otherwise falls back to the [game-level assignment](../game.md#gameget_attack_item).
+Returns `nil` if neither is set and the default sword behavior is active.
+
+Return value ([item](../equipment-items.md) or `nil`)
+: The equipment item used when the attack command is pressed, or `nil` if the default sword behavior is active.
+
+### `hero:set_attack_item(item)`
+
+Sets the attack item for this hero, overriding the [game-level assignment](../game.md#gameset_attack_itemitem).
+
+This hero-level override takes priority over the game-level one, making it possible to give different heroes different weapons.
+Pass `nil` to remove the override and fall back to the game-level assignment (or the default sword if none is set).
+
+`item` ([item](../equipment-items.md) or `nil`)
+: The equipment item to use when the attack command is pressed, or `nil` to remove the hero-level override.
+
 ### `hero:get_tunic_sprite_id()`
 
 Returns the name of the sprite representing the hero's body.

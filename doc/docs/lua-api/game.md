@@ -665,6 +665,25 @@ Assigns an equipment item to a slot.
 `item` ([item](./equipment-items.md) or `nil`)
 : The equipment item to associate to this slot, or `nil` to make the slot empty.
 
+### `game:get_attack_item()`
+
+Returns the equipment item assigned to the attack command at the game level.
+
+When the player presses the attack command, the engine checks for an attack item in the following order: the [hero-level override](./map-entities/hero.md#heroget_attack_item) (if any), then this game-level assignment, and finally the built-in sword behavior.
+
+Return value ([item](./equipment-items.md) or `nil`)
+: The equipment item used when the attack command is pressed, or `nil` if the default sword behavior is active.
+
+### `game:set_attack_item(item)`
+
+Assigns an equipment item to the attack command at the game level.
+
+This replaces the built-in sword behavior for all heroes that do not have a [hero-level override](./map-entities/hero.md#heroset_attack_itemitem).
+Pass `nil` to restore the default sword behavior.
+
+`item` ([item](./equipment-items.md) or `nil`)
+: The equipment item to use when the attack command is pressed, or `nil` to restore the default sword behavior.
+
 ### `game:get_command_effect(command)`
 
 Returns the current built-in effect of a game command.

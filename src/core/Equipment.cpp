@@ -552,6 +552,40 @@ int Equipment::get_item_slot(const EquipmentItem& item) const {
   return 0;
 }
 
+/**
+ * \brief Returns the item assigned to the attack command.
+ * \return The attack item or nullptr if the default sword is used.
+ */
+EquipmentItem* Equipment::get_attack_item() {
+
+  const std::string& item_name = get_string("_item_attack_slot");
+  if (item_name.empty()) {
+    return nullptr;
+  }
+  return &get_item(item_name);
+}
+
+/**
+ * \brief Assigns an item to the attack command.
+ * \param item The item to assign, or nullptr to restore default sword behavior.
+ */
+void Equipment::set_attack_item(EquipmentItem* item) {
+
+  if (item != nullptr) {
+    SOLARUS_REQUIRE(item->get_variant() > 0,
+        std::string("Cannot assign item '") + item->get_name()
+        + "' to the attack command because the player does not have it");
+    set_string("_item_attack_slot", item->get_name());
+  }
+  else {
+    set_string("_item_attack_slot", "");
+  }
+
+  if (hero != nullptr) {
+    hero->update_commands_effects();
+  }
+}
+
 // Abilities.
 
 /**

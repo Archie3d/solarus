@@ -1236,6 +1236,27 @@ static void set_item_assigned(lua_State* l, Hero& hero, int slot, EquipmentItem*
 }
 
 /**
+ * \brief Implementation of hero:get_attack_item().
+ */
+static EquipmentItem* get_hero_attack_item(Hero& hero) {
+  EquipmentItem* item = hero.get_attack_item();
+  if (item != nullptr) {
+    return item;
+  }
+  return hero.get_equipment().get_attack_item();
+}
+
+/**
+ * \brief Implementation of hero:set_attack_item().
+ */
+static void set_hero_attack_item(lua_State* l, Hero& hero, EquipmentItem* item) {
+  if (item != nullptr && item->get_variant() == 0) {
+    LuaTools::arg_error(l, 2, "The player does not have the item '" + item->get_name() + "'");
+  }
+  hero.set_attack_item(item);
+}
+
+/**
  * \brief Notifies Lua that the hero is brandishing a treasure.
  *
  * Lua then manages the treasure's dialog if any.
@@ -1468,6 +1489,8 @@ void LuaContext::register_hero_entity(
       { "set_hitbox_size", LUA_TO_C_BIND(set_hitbox_size) },
       { "get_hitbox_offset", LUA_TO_C_BIND(get_hitbox_offset) },
       { "set_hitbox_offset", LUA_TO_C_BIND(set_hitbox_offset) },
+      { "get_attack_item", LUA_TO_C_BIND(get_hero_attack_item) },
+      { "set_attack_item", LUA_TO_C_BIND(set_hero_attack_item) },
     });
   }
 

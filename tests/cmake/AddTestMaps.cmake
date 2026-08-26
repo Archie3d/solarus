@@ -245,6 +245,8 @@ list(APPEND LUA_TEST_MAPS
   "bugs/2037_freeze_target_movement_no_smooth"
   "features/audio/audio_api_tests"
   "features/1457_destructible_cut"
+  "features/1515_attack_item/attack_behavior"
+  "features/1515_attack_item/getter_setter"
   "features/1544_enemy_set_invincible"
   "features/1978_enemy_can_traverse_ground"
   "features/1952_hero_damage_hitbox"

@@ -102,6 +102,8 @@ class SOLARUS_API Equipment {
     const EquipmentItem* get_item_assigned(int slot) const;
     void set_item_assigned(int slot, EquipmentItem* item);
     int get_item_slot(const EquipmentItem& item) const;
+    EquipmentItem* get_attack_item();
+    void set_attack_item(EquipmentItem* item);
 
     // built-in abilities
     // TODO make notify_ability_changed

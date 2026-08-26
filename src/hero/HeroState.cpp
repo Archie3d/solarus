@@ -92,10 +92,21 @@ void HeroState::draw_on_map(Camera &camera) {
 void HeroState::notify_attack_command_pressed() {
   Hero& hero = get_entity();
 
-  if (!hero.is_suspended()
-      && get_commands_effects().get_sword_key_effect() == CommandsEffects::ATTACK_KEY_SWORD
-      && hero.can_start_sword()) {
+  if (hero.is_suspended()
+      || get_commands_effects().get_sword_key_effect() != CommandsEffects::ATTACK_KEY_SWORD) {
+    return;
+  }
 
+  // Hero-level override takes priority over game-level.
+  EquipmentItem* attack_item = hero.get_attack_item();
+  if (attack_item == nullptr) {
+    attack_item = get_equipment().get_attack_item();
+  }
+
+  if (attack_item != nullptr && hero.can_start_item(*attack_item)) {
+    hero.start_item(*attack_item);
+  }
+  else if (attack_item == nullptr && hero.can_start_sword()) {
     hero.start_sword();
   }
 }

@@ -258,6 +258,8 @@ map{ id = "custom_state/reuse_state", description = "Using the same state object
 map{ id = "dynamic_tile_tests", description = "Dynamic tile tests" }
 map{ id = "event_order", description = "Checks event ordering" }
 map{ id = "features/1457_destructible_cut", description = "#1457: Should call cut on destructible entity" }
+map{ id = "features/1515_attack_item/attack_behavior", description = "#1515: hero/game-level attack item behavior" }
+map{ id = "features/1515_attack_item/getter_setter", description = "#1515: hero/game-level attack item getter and setter" }
 map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()" }
 map{ id = "features/1978_enemy_can_traverse_ground", description = "enemy:can_traverse_ground() and enemy:set_can_traverse_ground()" }
 map{ id = "features/1952_hero_damage_hitbox", description = "#1952: hero:get/set_hitbox_size() and hero:get/set_hitbox_offset()" }
@@ -1055,6 +1057,10 @@ file{ path = "maps/event_order.dat", author = "stdgregwar", license = "CC BY-SA"
 file{ path = "maps/event_order.lua", author = "stdgregwar", license = "CC BY-SA" }
 file{ path = "maps/features/1457_destructible_cut.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1457_destructible_cut.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1515_attack_item/attack_behavior.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1515_attack_item/attack_behavior.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1515_attack_item/getter_setter.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1515_attack_item/getter_setter.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/1544_enemy_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1544_enemy_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/1978_enemy_can_traverse_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

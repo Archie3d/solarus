@@ -327,6 +327,8 @@ class Hero: public Entity {
     bool can_pull() const;
     bool can_interact_with_npc(Npc& npc);
     bool can_use_shield() const;
+    EquipmentItem* get_attack_item() const;
+    void set_attack_item(EquipmentItem* item);
     bool can_start_sword() const;
     void start_sword();
     void start_sword_loading(int spin_attack_delay);
@@ -388,6 +390,8 @@ class Hero: public Entity {
     const CameraPtr& get_linked_camera() const;
     void set_linked_camera(const CameraPtr& camera);
 
+    void update_commands_effects();
+
   private:
 
     // state
@@ -440,7 +444,6 @@ class Hero: public Entity {
     void update_invincibility();
 
     // commands
-    void update_commands_effects();
 
     // friendly fire
     void attack_hero(Hero& hero, Sprite* this_sprite);
@@ -519,6 +522,7 @@ class Hero: public Entity {
     CameraPtr linked_camera;               /**< Camera linked with this hero */
 
     EquipmentPtr equipment;                /**< Equipement of this hero */
+    EquipmentItem* hero_attack_item;       /**< Hero-level attack item override, or nullptr for default sword behavior. */
 
     // behavior
     int push_delay;                        /**< delay before going into pushing state */

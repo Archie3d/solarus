@@ -60,6 +60,7 @@ const std::string Savegame::KEY_MAX_MONEY = "_max_money";              /**< Maxi
 const std::string Savegame::KEY_MAX_MAGIC = "_max_magic";              /**< Maximum allowed magic points. */
 const std::string Savegame::KEY_ITEM_SLOT_1 = "_item_slot_1";          /**< Name of the equipment item in slot 1. */
 const std::string Savegame::KEY_ITEM_SLOT_2 = "_item_slot_2";          /**< Name of the equipment item in slot 2. */
+const std::string Savegame::KEY_ITEM_ATTACK_SLOT = "_item_attack_slot"; /**< Name of the equipment item assigned to the attack command. */
 const std::string Savegame::KEY_ABILITY_TUNIC = "_ability_tunic";      /**< Resistance level. */
 const std::string Savegame::KEY_ABILITY_SWORD = "_ability_sword";      /**< Attack level. */
 const std::string Savegame::KEY_ABILITY_SWORD_SPIN_ATTACK =

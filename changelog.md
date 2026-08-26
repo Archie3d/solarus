@@ -10,6 +10,7 @@
 * Add `map:set_layer_visible()` and `map:is_layer_visible()` methods (#900). 
 * Add `separator:get/set_scrolling_speed` methods (#2014).
 * Add `teletransporter:get/set_scrolling_speed` methods (#2015).
+* Add `game:get/set_attack_item()` and `hero:get/set_attack_item()` methods (#1515).
 * Add `hero:get/set_brandish_offset()` methods (#2033).
 * Add `switch:get/set_sound()` methods (#1981).
 * Add `enemy:set_can_traverse_ground()` and `enemy:can_traverse_ground()` methods (#1978).

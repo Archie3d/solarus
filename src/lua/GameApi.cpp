@@ -938,6 +938,41 @@ static void set_item_assigned(lua_State* l, Savegame& savegame) {
 }
 
 /**
+ * \brief Implementation of game:get_attack_item().
+ */
+static LuaBind::OnStack get_attack_item(lua_State* l, Savegame& savegame) {
+
+  EquipmentItem* item = savegame.get_equipment()->get_attack_item();
+
+  if (item == nullptr) {
+    lua_pushnil(l);
+  }
+  else {
+    LuaContext::push_item(l, *item);
+  }
+  return { 1 };
+}
+
+/**
+ * \brief Implementation of game:set_attack_item().
+ */
+static void set_attack_item(lua_State* l, Savegame& savegame) {
+
+  EquipmentItem* item = nullptr;
+  if (!lua_isnil(l, 2)) {
+    item = LuaContext::check_item(l, 2).get();
+  }
+
+  if (item != nullptr) {
+    if (item->get_variant() == 0) {
+      LuaTools::arg_error(l, 2, "The player does not have the item '" + item->get_name() + "'");
+    }
+  }
+
+  savegame.get_equipment()->set_attack_item(item);
+}
+
+/**
  * \brief Implementation of game:get_command_effect().
  */
 static LuaBind::OnStack game_api_get_command_effect(lua_State* l, Savegame& savegame) {
@@ -1642,6 +1677,13 @@ void LuaContext::register_game_module() {
       { "set_audio_effect", LUA_TO_C_BIND(set_audio_effect) },
       { "remove_audio_effect", LUA_TO_C_BIND(remove_audio_effect) },
       { "remove_all_audio_effects", LUA_TO_C_BIND(remove_all_audio_effects) },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    methods.insert(methods.end(), {
+      { "get_attack_item", LUA_TO_C_BIND(get_attack_item) },
+      { "set_attack_item", LUA_TO_C_BIND(set_attack_item) },
     });
   }
 

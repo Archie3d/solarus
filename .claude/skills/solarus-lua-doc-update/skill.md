@@ -69,15 +69,15 @@ Insert new method sections **in the same logical group** as related methods. For
 
 Use `grep -n "^### \`"` on the target file to get a quick map of all existing headings and their line numbers before deciding where to insert.
 
-## 5. Version gating note
+## 5. Version notes
 
-If the method is gated behind `CurrentQuest::is_format_at_least({ X, Y })` in the C++ registration code, add a sentence to the description:
+Do **not** mention the quest format version for new methods — readers don't need to know when something was added.
+
+Only add a version note when a change **breaks backward compatibility** (e.g. a method was removed, its signature changed, or its behavior changed in a way that silently breaks existing quests). In that case add a short sentence such as:
 
 ```
-This method is available since quest format X.Y.
+This method's behavior changed in quest format X.Y: ...
 ```
-
-Place it at the end of the description paragraph, before the parameter list.
 
 ## 6. Cross-linking
 

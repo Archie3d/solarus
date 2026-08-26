@@ -153,6 +153,7 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   on_ice(false),
   ice_last_update_ns(0),
   equipment(equipment),
+  hero_attack_item(nullptr),
   push_delay(800)
 {
   equipment->set_hero(this);
@@ -302,13 +303,17 @@ void Hero::update_commands_effects() {
     return; // if the game is interrupted for some other reason (e.g. a transition), let the normal sword icon
   }
 
-  // make sure the sword key is coherent with having a sword
-  if (get_equipment().has_ability(Ability::SWORD)
+  // make sure the sword key is coherent with having a sword or an assigned attack item
+  const bool has_attack = get_equipment().has_ability(Ability::SWORD)
+      || hero_attack_item != nullptr
+      || get_equipment().get_attack_item() != nullptr;
+
+  if (has_attack
       && get_commands_effects().get_sword_key_effect() != CommandsEffects::ATTACK_KEY_SWORD) {
 
     get_commands_effects().set_sword_key_effect(CommandsEffects::ATTACK_KEY_SWORD);
   }
-  else if (!get_equipment().has_ability(Ability::SWORD)
+  else if (!has_attack
       && get_commands_effects().get_sword_key_effect() == CommandsEffects::ATTACK_KEY_SWORD) {
 
     get_commands_effects().set_sword_key_effect(CommandsEffects::ATTACK_KEY_NONE);
@@ -3357,6 +3362,23 @@ bool Hero::can_use_shield() const {
   return get_state()->get_can_use_shield();
 }
 
+
+/**
+ * \brief Returns the hero-level attack item override.
+ * \return The item assigned to the attack command for this hero, or nullptr to use default sword behavior.
+ */
+EquipmentItem* Hero::get_attack_item() const {
+  return hero_attack_item;
+}
+
+/**
+ * \brief Sets the hero-level attack item override.
+ * \param item The item to use when the attack command is pressed, or nullptr to restore default sword behavior.
+ */
+void Hero::set_attack_item(EquipmentItem* item) {
+  hero_attack_item = item;
+  update_commands_effects();
+}
 
 /**
  * \brief Returns whether the hero can currently use his sword.
