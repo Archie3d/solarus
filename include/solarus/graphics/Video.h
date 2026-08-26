@@ -138,6 +138,8 @@ namespace Video {
 
     uint64_t get_display_period_ns();
     void set_vsync(bool enabled);
+    bool is_vsync_enabled();
+    bool consume_vsync_changed();
 }  // namespace Video
 
 template <>

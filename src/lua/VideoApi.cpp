@@ -291,6 +291,8 @@ void LuaContext::register_video_module() {
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
     functions.insert(functions.end(), {
       { "get_target_fps", LUA_TO_C_BIND(get_target_fps) },
+      { "set_vsync_enabled", LUA_TO_C_BIND(Video::set_vsync) },
+      { "is_vsync_enabled", LUA_TO_C_BIND(Video::is_vsync_enabled) },
     });
   }
 

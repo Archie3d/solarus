@@ -453,6 +453,11 @@ void MainLoop::dynamic_run() {
       // 3. Draw
       draw();
 
+      if (Video::consume_vsync_changed()) {
+        last_frame_date = System::get_real_time_ns();
+        delta_buffer = 0;
+      }
+
       //Debug
       //std::cout << perfect_frame_duration << " " << last_frame_duration << " " << smoothed_duration << " " << delta_buffer << " " << spill << std::endl;
     }
@@ -517,6 +522,11 @@ void MainLoop::fixed_run() {
     // 3. Redraw the screen.
     if (num_updates > 0 && !is_suspended()) {
       draw();
+    }
+
+    if (Video::consume_vsync_changed()) {
+      last_frame_date = System::get_real_time_ns() - time_dropped;
+      lag = 0;
     }
 
     // 4. Sleep if we have time, to save CPU and GPU cycles.

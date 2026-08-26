@@ -88,6 +88,8 @@ struct VideoContext {
   bool fullscreen_window = false;           /**< True if the window is in fullscreen. */
   bool visible_cursor = true;               /**< True if the mouse cursor is visible. */
   bool pc_render = false;                   /**< Whether rendering performance counter is used. */
+  bool vsync_enabled = true;               /**< Whether vsync is currently enabled. */
+  bool vsync_changed = false;              /**< Set when vsync state changes, consumed by the main loop. */
   Video::Geometry geometry;                 // Sizes.
 };
 
@@ -1088,6 +1090,18 @@ void set_vsync(bool enabled) {
   if (context.renderer) {
     context.renderer->set_vsync(enabled);
   }
+  context.vsync_changed = (enabled != context.vsync_enabled);
+  context.vsync_enabled = enabled;
+}
+
+bool is_vsync_enabled() {
+  return context.vsync_enabled;
+}
+
+bool consume_vsync_changed() {
+  bool changed = context.vsync_changed;
+  context.vsync_changed = false;
+  return changed;
 }
 
 }  // namespace Video

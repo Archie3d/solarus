@@ -240,3 +240,19 @@ This value is read-only at runtime and reflects what was defined in `quest.dat`.
 
 Return value (number)
 : The target number of frames per second, or `0` if the frame rate is unlimited.
+
+### `sol.video.set_vsync_enabled(enabled)`
+
+Enables or disables vertical synchronization.
+
+When vsync is enabled, frames are synchronized with the display refresh rate, which prevents screen tearing. Only has an effect when using the OpenGL renderer.
+
+`enabled` (boolean)
+: `true` to enable vsync, `false` to disable it.
+
+### `sol.video.is_vsync_enabled()`
+
+Returns whether vertical synchronization is currently enabled.
+
+Return value (boolean)
+: `true` if vsync is enabled.
