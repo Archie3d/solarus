@@ -443,7 +443,8 @@ void Chest::update() {
       }
 
       // Notify scripts.
-      bool done = get_lua_context()->chest_on_opened(*this, treasure, *opening_hero);
+      bool done = get_lua_context()->fire_entity_event(
+          EntityType::CHEST, "on_opened", *this, treasure, *opening_hero);
       if (!done) {
         if (treasure.is_empty() ||
             !treasure.is_obtainable(opening_hero->get_equipment())

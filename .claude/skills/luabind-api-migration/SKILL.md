@@ -1,6 +1,6 @@
 ---
 name: luabind-api-migration
-description: Use when converting a Lua API implementation from raw lua_State*-based LuaContext:: methods (manual argument checking, manual stack pushes, state_boundary_handle wrapping) to the LuaBind style — free static functions with typed C++ signatures bound via LUA_TO_C_BIND. Applies to entity type files under src/lua/entity/ (e.g. CameraApi.cpp was the pilot) and to common API modules under src/lua/ (e.g. Timer, Audio, Movement, Map). Not about relocating code between files — see entity-lua-api-split-migration for that, separate and usually prior, step.
+description: Use when converting a Lua API implementation from raw lua_State*-based LuaContext:: methods (manual argument checking, manual stack pushes, state_boundary_handle wrapping) to the LuaBind style — free static functions with typed C++ signatures bound via LUA_TO_C_BIND. Applies to entity type files under src/lua/entity/ and to common API modules under src/lua/ (e.g. Timer, Audio, Movement, Map). Not about relocating code between files — see entity-lua-api-split-migration for that, separate and usually prior, step.
 ---
 
 # Migrating a Lua API to the LuaBind style
@@ -9,16 +9,16 @@ Solarus is progressively converting Lua API implementations away from the
 old pattern — an `int LuaContext::xxx_api_yyy(lua_State* l)` static method
 that manually reads arguments off the stack, calls
 `state_boundary_handle(l, [&] {...})` itself, and manually pushes return
-values — to the `LuaBind` pattern: a plain (usually free, file-scope
-`static`) function with an ordinary typed C++ signature, registered with
-`LUA_TO_C_BIND(name)` instead of a raw function pointer. `LuaBind` handles
-argument checking, error reporting, exception-boundary handling, and return
-value pushing for you, generated from the function's C++ signature.
+values — to the `LuaBind` pattern: a plain free `static` function with an
+ordinary typed C++ signature, registered with `LUA_TO_C_BIND(name)` instead
+of a raw function pointer. `LuaBind` handles argument checking, error
+reporting, exception-boundary handling, and return value pushing for you,
+generated from the function's C++ signature.
 
-`Camera` (`src/lua/entity/CameraApi.cpp`) and `Timer`/`Audio`/`Movement`/
-`Map` (etc., under `src/lua/`) are reference implementations — read one
-before starting if you want worked examples instead of just this
-description.
+Reference implementations to read for worked examples: `CameraApi.cpp`
+(entity type), `TimerApi.cpp`, `AudioApi.cpp`, `MovementApi.cpp` (modules).
+`ChestApi.cpp` is the most up-to-date for the canonical file structure
+(methods + events namespaces — see below).
 
 This skill is purely about *implementation style* within whatever file
 already contains the API. If the API is an entity type still living inside
@@ -35,6 +35,47 @@ already contains the API. If the API is an entity type still living inside
   (`CheckStack<T>`, `push_any`, `wrapper()`, `AdaptC<...>`). You mostly
   don't need to read this except to debug an unexpected compile error (see
   Gotchas below).
+
+## Canonical file structure
+
+Every entity API file should follow this layout:
+
+```
+// is_X / check_X / push_X  (LuaContext helpers — stay as LuaContext members)
+
+// Methods:
+
+namespace methods {
+
+static ... method_name(EntityType& e, ...) { ... }
+// ...
+
+} // namespace methods
+
+// Events:
+
+namespace events {
+
+static bool on_something(LuaContext& ctx, EntityType& e, ...) { ... }
+// ...
+
+} // namespace events
+
+void LuaContext::register_X_entity(...) {
+  { "method_name", LUA_TO_C_BIND(methods::method_name) },
+  // ...
+  { "on_something", C_TO_LUA_BIND(events::on_something) },
+  // ...
+}
+```
+
+The `namespace methods` and `namespace events` wrappers serve two purposes:
+- They make the file's structure immediately legible.
+- They prevent name-lookup collisions when a function name matches a
+  `LuaContext` member (e.g. `on_opened` clashes with the private
+  `LuaContext::on_opened` helpers — without the namespace qualifier the
+  registration macro, used inside a `LuaContext::register_*` member
+  function, would resolve to the class member instead of the free function).
 
 ## Recognizing what's already migrated vs. not
 
@@ -57,12 +98,16 @@ registered as `{ "set_zoom", camera_api_set_zoom }`.
 It's **migrated** once it looks like this:
 
 ```cpp
+namespace methods {
+
 static void set_zoom(Camera& camera, double zx, double zy) {
   camera.set_zoom(Scale(zx, zy));
 }
+
+} // namespace methods
 ```
 
-registered as `{ "set_zoom", LUA_TO_C_BIND(set_zoom) }`.
+registered as `{ "set_zoom", LUA_TO_C_BIND(methods::set_zoom) }`.
 
 Grep a file for `LUA_TO_C_BIND` vs `lua_State\* l)` to gauge how far along
 it is; files are commonly in a half-migrated state (e.g. `MapApi.cpp`,
@@ -87,13 +132,13 @@ For each raw `..._api_..(lua_State* l)` you're converting:
    free functions would otherwise collide (see `MovementApi.cpp`'s
    `path_finding_set_target`, `random_path_set_speed`, etc. — one file,
    several movement subtypes, same conceptual method names).
-5. **Make it a plain top-level `static` function** in the `Solarus`
-   namespace — no anonymous namespace, no class. This matches every
-   migrated file in the codebase.
+5. **Place it in `namespace methods`** (or `namespace events` for C→Lua
+   event handlers) as a `static` function — no anonymous namespace, no
+   class member.
 6. **Update the registration entry**: `{ "set_zoom", camera_api_set_zoom }`
-   → `{ "set_zoom", LUA_TO_C_BIND(set_zoom) }`. This applies inside
-   whichever `register_type(...)` / `register_functions(...)` call already
-   registers this API — don't restructure that call otherwise.
+   → `{ "set_zoom", LUA_TO_C_BIND(methods::set_zoom) }`. This applies
+   inside whichever `register_type(...)` / `register_functions(...)` call
+   already registers this API — don't restructure that call otherwise.
 7. **If the old function was a `LuaContext::` static member**, delete its
    forward declaration from the giant
    `static FunctionExportedToLua name1, name2, ...;` block in
@@ -157,7 +202,7 @@ reads `camera` from stack slot 1 as usual.
 | `return 0;` inside `state_boundary_handle` (nothing pushed) | `void` |
 | pushes exactly one value | that value's C++ type directly (same table as above, plus raw pointer `T*`/`shared_ptr<T>` for nilable userdata — `push_any` handles the null check for you, no manual `if (x == nullptr) lua_pushnil(l)` needed) |
 | pushes N fixed values | `std::tuple<T1, T2, ..., TN>` — each element auto-pushed in order |
-* anything pushed by hand, or a variable count | `LuaBind::OnStack` — see below |
+| anything pushed by hand, or a variable count | `LuaBind::OnStack` — see below |
 
 ## When to keep it (partially) raw
 
@@ -213,6 +258,131 @@ anyway.
 **`LuaBind::OnStack`** — a single field, `count`. Return `{n}` after
 manually pushing `n` values onto `l` yourself. Requires an explicit
 `lua_State*` parameter to do the pushing with.
+
+## Entity events (C→Lua direction)
+
+Methods go Lua→C (player calls a method, C++ runs). Events go C→Lua (engine
+fires an event, Lua script responds). The infrastructure for entity-type-specific
+events with typed C++ arguments is separate from `LUA_TO_C_BIND` and uses its
+own parallel pattern.
+
+### Key types and macros
+
+- **`EntityEventReg`** — parallel to `luaL_Reg`: `{ const char* name; EntityEventPlaceholder handler; }`.
+- **`EntityEventPlaceholder`** (`void*`) — type-erased storage for any event
+  handler function pointer. Uses `void*` rather than a typed pointer to avoid
+  `-Wcast-function-type-mismatch` (POSIX guarantees function pointer ↔ `void*`
+  round-trips).
+- **`C_TO_LUA_BIND(func_name)`** — parallel to `LUA_TO_C_BIND`: stores the
+  handler address as an `EntityEventPlaceholder`. Use it in an `EntityEventReg`
+  initialiser list exactly as `LUA_TO_C_BIND` is used in a `luaL_Reg` list.
+- **`LuaContext::fire_entity_event(EntityType, name, entity, args...)`** — the
+  call site in C++ entity code. Looks up the registered handler by type+name,
+  casts the stored `void*` back to `bool(*)(LuaContext&, Entity&, Args&...)`,
+  and calls it. Returns `false` if the event is not registered (version-gated
+  out) or the Lua script does not define it.
+- **`LuaContext::call_lua_event(name, self, args...)`** — the dispatch layer
+  called *inside* each event handler. Does `userdata_has_field` early-exit →
+  `find_method` → push args → `call_function`.
+- **`LuaContext::register_entity_events(EntityType, vector<EntityEventReg>)`**
+  — called once per entity type at registration time, analogous to
+  `register_type`. Populates the internal registry.
+
+### The pattern (using `ChestApi.cpp` as the reference)
+
+**1. Static event handler** — inside `namespace events`, before
+`register_*_entity`:
+
+```cpp
+// Events:
+
+namespace events {
+
+/**
+ * \brief Implementation of chest:on_open_failed().
+ */
+static bool on_open_failed(LuaContext& ctx, Chest& chest, Hero& hero) {
+  return ctx.call_lua_event("on_open_failed", chest, hero);
+}
+
+} // namespace events
+```
+
+Signature is always `bool(LuaContext&, EntityType&, extra C++ args...)`.
+`call_lua_event` forwards the extra args to Lua as additional arguments after
+`self`. Always use `namespace events` — some event names (e.g. `on_opened`)
+clash with private `LuaContext` helper methods of the same name; the namespace
+qualifier in `C_TO_LUA_BIND(events::on_opened)` bypasses class-scope lookup
+inside `LuaContext::register_*_entity`.
+
+**2. Registration inside `register_*_entity`** — after `register_type`, with
+the same version-gating pattern as methods:
+
+```cpp
+std::vector<EntityEventReg> chest_events = {
+  { "on_opened", C_TO_LUA_BIND(events::on_opened) },
+};
+
+if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+  chest_events.insert(chest_events.end(), {
+    { "on_open_failed", C_TO_LUA_BIND(events::on_open_failed) },
+  });
+}
+
+register_entity_events(EntityType::CHEST, chest_events);
+```
+
+Events added only under a version guard are silently skipped for older quests:
+`fire_entity_event` returns `false` immediately for unregistered names.
+
+**3. Call site in the entity's C++ source** — `LuaBind.h` must be included
+(needed for the `fire_entity_event` template definition). Replace any old
+`LuaContext::chest_on_open_failed(...)` style call:
+
+```cpp
+bool handled = get_lua_context()->fire_entity_event(
+    EntityType::CHEST, "on_open_failed", *this, hero);
+```
+
+### Events with complex argument pushing
+
+When the event's Lua arguments involve conditional nil/value logic (e.g.
+`on_opened` pushes item+variant or nil+nil depending on whether the treasure
+is empty), `call_lua_event`'s variadic `push_any` path still works — use
+`std::optional<std::shared_ptr<T>>` for nullable userdata args:
+
+```cpp
+static bool on_opened(LuaContext& ctx, Chest& chest, const Treasure& treasure, Hero& hero) {
+  std::optional<std::shared_ptr<EquipmentItem>> item_opt;
+  std::optional<int> variant_opt;
+  if (!treasure.is_empty()) {
+    item_opt = treasure.get_item(hero.get_equipment()).shared_from_this_cast<EquipmentItem>();
+    variant_opt = treasure.get_variant();
+  }
+  std::optional<std::string> savegame_opt;
+  if (treasure.is_saved()) {
+    savegame_opt = treasure.get_savegame_variable();
+  }
+  return ctx.call_lua_event("on_opened", chest, item_opt, variant_opt, savegame_opt, hero);
+}
+```
+
+`push_any<optional<shared_ptr<T>>>` pushes nil when the optional is empty,
+and pushes the userdata when it has a value.
+
+### What to remove
+
+- Any `bool LuaContext::entity_on_event_name(Entity& e, ...)` member function
+  declaration in `LuaContext.h` and its implementation.
+- Corresponding `static FunctionExportedToLua` forward declaration if present.
+
+### Scope note
+
+This infrastructure is for **entity-type-specific events with typed C++
+arguments** (e.g. `on_open_failed(hero)` on a chest). Common entity lifecycle
+events that take no extra arguments (`on_update`, `on_draw`, `on_created`) are
+currently wired through direct `LuaContext::entity_on_*` calls and are not part
+of this migration.
 
 ## Function vs. method registration
 
@@ -284,40 +454,44 @@ to. Two existing shapes:
    `Scale`-taking sibling — is a wrapper function, not
    `LUA_TO_C_BIND(&Camera::get_position_on_screen)`).
 
+7. **`push_any<optional<shared_ptr<T>>>` requires a forward declaration.**
+   The `shared_ptr` overload of `push_any` is defined after the `optional`
+   overload in `LuaBind.inl`. If you instantiate `optional<shared_ptr<T>>`
+   before both are defined, the compiler errors with "call to function
+   'push_any' that is neither visible in the template definition nor found
+   by argument-dependent lookup". This was fixed by adding forward
+   declarations of the `shared_ptr` and `T*` overloads before the `optional`
+   overload — if you hit a similar error for a new type, add its forward
+   declaration in the same place.
+
 ## Verification
 
 ```bash
-E:/msys64/msys2_shell.cmd -ucrt64 -defterm -no-start -c "cd <build-dir> && ninja 2>&1"
+cmake --build build --target solarus
 ```
 
 Must build clean (no new warnings) from the touched files. Then exercise
-the relevant `tests/testing_quest` Lua test maps directly (`ctest` itself
-is blocked by a pre-existing DLL-`PATH` issue on this machine — see
-project memory / `AGENTS.local.md` for the workaround):
+the relevant `tests/testing_quest` Lua test maps:
 
 ```bash
-E:/msys64/msys2_shell.cmd -ucrt64 -defterm -no-start -c \
-  "export PATH=/f/dev/solarus/engine/solarus/build:\$PATH && \
-   cd /f/dev/solarus/engine/solarus/build/tests && \
-   ./bin/solarus-test-lua-map.exe -no-audio -no-video -turbo=yes \
-   -map=<relevant/map> F:/dev/solarus/engine/solarus/tests/testing_quest"
+grep -rl "method_name(" tests/testing_quest/data/maps
 ```
 
-Find relevant maps with
-`grep -rl "method_name(" tests/testing_quest/data/maps` and cross-check
-against `ctest -N` for the exact `-map=` value. Exit code 0 and no
-assertion/error output means pass.
+Cross-check against `ctest -N` for the exact `-map=` value and run via the
+`solarus-run-tests-msys2` skill (Windows) or directly with
+`solarus-test-lua-map` (macOS).
 
-## Rough status (snapshot, will drift — grep to confirm before trusting)
+## Rough status (snapshot — grep to confirm before trusting)
 
-Already LuaBind-style (fully or mostly): `AudioApi.cpp`, `ControlsApi.cpp`,
-`FileApi.cpp`, `JoypadApi.cpp`, `MainApi.cpp`, `MovementApi.cpp`,
-`MusicApi.cpp`, `SoundApi.cpp`, `TimerApi.cpp`, `VideoApi.cpp`,
-`src/lua/entity/CameraApi.cpp`.
+Already LuaBind-style (fully or mostly):
+- `src/lua/`: `AudioApi.cpp`, `ControlsApi.cpp`, `FileApi.cpp`,
+  `JoypadApi.cpp`, `MainApi.cpp`, `MovementApi.cpp`, `MusicApi.cpp`,
+  `SoundApi.cpp`, `TimerApi.cpp`, `VideoApi.cpp`
+- `src/lua/entity/`: `CameraApi.cpp`, `ChestApi.cpp`
 
 Partially migrated: `GameApi.cpp`, `MapApi.cpp`, `MenuApi.cpp`.
 
 Still fully raw: `DrawableApi.cpp`, `EntityApi.cpp` (the common/shared
-entity methods, not yet split per-type), `InputApi.cpp`, `ItemApi.cpp`,
-`LanguageApi.cpp`, `ShaderApi.cpp`, `SpriteApi.cpp`, `StateApi.cpp`,
-`SurfaceApi.cpp`, `TextSurfaceApi.cpp`, `src/lua/entity/DestinationApi.cpp`.
+entity methods), `InputApi.cpp`, `ItemApi.cpp`, `LanguageApi.cpp`,
+`ShaderApi.cpp`, `SpriteApi.cpp`, `StateApi.cpp`, `SurfaceApi.cpp`,
+`TextSurfaceApi.cpp`, `src/lua/entity/DestinationApi.cpp`.

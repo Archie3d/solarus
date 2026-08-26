@@ -192,6 +192,14 @@ static inline auto push_any(lua_State * L, E value)
 
 /// \copydoc push_any(lua_State*,bool)
 template<typename T>
+static inline void push_any(lua_State * L, const std::shared_ptr<T>& userdata);
+
+/// \copydoc push_any(lua_State*,bool)
+template<typename T>
+static inline void push_any(lua_State * L, T * ptr);
+
+/// \copydoc push_any(lua_State*,bool)
+template<typename T>
 static inline void push_any(lua_State * L, const std::optional<T>& option) {
   if (option.has_value()){
     push_any(L, *option);

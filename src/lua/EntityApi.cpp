@@ -2009,31 +2009,6 @@ void LuaContext::block_on_moved(Block& block) {
 }
 
 /**
- * \brief Calls the on_opened() method of a Lua chest.
- *
- * Does nothing if the method is not defined.
- *
- * \param chest A chest.
- * \param treasure The treasure obtained.
- * \return \c true if the on_opened() method is defined.
- */
-bool LuaContext::chest_on_opened(Chest& chest, const Treasure& treasure, Hero& hero) {
-
-  if (!userdata_has_field(chest, "on_opened")) {
-    return false;
-  }
-
-  //TODO make this on main
-  check_callback_thread();
-
-  push_chest(current_l, chest);
-  bool exists = on_opened(treasure, hero);
-  lua_pop(current_l, 1);
-  return exists;
-}
-
-
-/**
  * \brief Calls the on_activated() method of a Lua switch.
  *
  * Does nothing if the method is not defined.

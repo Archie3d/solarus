@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/core/CurrentQuest.h"
+#include "solarus/core/EquipmentItem.h"
 #include "solarus/entities/EntityTypeInfo.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/lua/LuaBind.h"
@@ -55,6 +56,10 @@ std::shared_ptr<Chest> LuaContext::check_chest(lua_State* l, int index) {
 void LuaContext::push_chest(lua_State* l, Chest& chest) {
   push_userdata(l, chest);
 }
+
+// Methods:
+
+namespace methods {
 
 /**
  * \brief Implementation of chest:is_open().
@@ -202,7 +207,28 @@ static void set_opening_sound(Chest& chest, std::optional<std::string> sound_id_
   chest.set_opening_sound_id(sound_id_arg.value_or(""));
 }
 
+} // namespace methods
+
 // Events:
+
+namespace events {
+
+/**
+ * \brief Implementation of chest:on_opened().
+ */
+static bool on_opened(LuaContext& ctx, Chest& chest, const Treasure& treasure, Hero& hero) {
+  std::optional<std::shared_ptr<EquipmentItem>> item_opt;
+  std::optional<int> variant_opt;
+  if (!treasure.is_empty()) {
+    item_opt = treasure.get_item(hero.get_equipment()).shared_from_this_cast<EquipmentItem>();
+    variant_opt = treasure.get_variant();
+  }
+  std::optional<std::string> savegame_opt;
+  if (treasure.is_saved()) {
+    savegame_opt = treasure.get_savegame_variable();
+  }
+  return ctx.call_lua_event("on_opened", chest, item_opt, variant_opt, savegame_opt, hero);
+}
 
 /**
  * \brief Implementation of chest:on_open_failed().
@@ -210,6 +236,8 @@ static void set_opening_sound(Chest& chest, std::optional<std::string> sound_id_
 static bool on_open_failed(LuaContext& ctx, Chest& chest, Hero& hero) {
   return ctx.call_lua_event("on_open_failed", chest, hero);
 }
+
+} // namespace events
 
 /**
  * \brief Registers the chest entity type in Lua.
@@ -221,31 +249,33 @@ void LuaContext::register_chest_entity(
   const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> chest_methods = {
-    { "is_open", LUA_TO_C_BIND(is_open) },
-    { "set_open", LUA_TO_C_BIND(set_open) },
-    { "get_treasure", LUA_TO_C_BIND(get_treasure) },
-    { "set_treasure", LUA_TO_C_BIND(set_treasure) },
+    { "is_open", LUA_TO_C_BIND(methods::is_open) },
+    { "set_open", LUA_TO_C_BIND(methods::set_open) },
+    { "get_treasure", LUA_TO_C_BIND(methods::get_treasure) },
+    { "set_treasure", LUA_TO_C_BIND(methods::set_treasure) },
   };
 
-  std::vector<EntityEventReg> chest_events;
+  std::vector<EntityEventReg> chest_events = {
+    { "on_opened", C_TO_LUA_BIND(events::on_opened) },
+  };
 
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     chest_methods.insert(chest_methods.end(), {
-      { "get_opening_method", LUA_TO_C_BIND(get_opening_method) },
-      { "get_opening_condition", LUA_TO_C_BIND(get_opening_condition) },
-      { "is_opening_condition_consumed", LUA_TO_C_BIND(is_opening_condition_consumed) },
-      { "set_opening_method", LUA_TO_C_BIND(set_opening_method) },
-      { "set_opening_condition", LUA_TO_C_BIND(set_opening_condition) },
-      { "set_opening_condition_consumed", LUA_TO_C_BIND(set_opening_condition_consumed) },
-      { "get_cannot_open_sound", LUA_TO_C_BIND(get_cannot_open_sound) },
-      { "set_cannot_open_sound", LUA_TO_C_BIND(set_cannot_open_sound) },
-      { "get_opening_sound", LUA_TO_C_BIND(get_opening_sound) },
-      { "set_opening_sound", LUA_TO_C_BIND(set_opening_sound) },
+      { "get_opening_method", LUA_TO_C_BIND(methods::get_opening_method) },
+      { "get_opening_condition", LUA_TO_C_BIND(methods::get_opening_condition) },
+      { "is_opening_condition_consumed", LUA_TO_C_BIND(methods::is_opening_condition_consumed) },
+      { "set_opening_method", LUA_TO_C_BIND(methods::set_opening_method) },
+      { "set_opening_condition", LUA_TO_C_BIND(methods::set_opening_condition) },
+      { "set_opening_condition_consumed", LUA_TO_C_BIND(methods::set_opening_condition_consumed) },
+      { "get_cannot_open_sound", LUA_TO_C_BIND(methods::get_cannot_open_sound) },
+      { "set_cannot_open_sound", LUA_TO_C_BIND(methods::set_cannot_open_sound) },
+      { "get_opening_sound", LUA_TO_C_BIND(methods::get_opening_sound) },
+      { "set_opening_sound", LUA_TO_C_BIND(methods::set_opening_sound) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
     chest_events.insert(chest_events.end(), {
-      { "on_open_failed", C_TO_LUA_BIND(on_open_failed) },
+      { "on_open_failed", C_TO_LUA_BIND(events::on_open_failed) },
     });
   }
 
