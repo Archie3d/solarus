@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus 2.0.5 (2026-08-27)
+
+* Fix sol.main.reset not properly reinitialize lua when no game is running (#2048).
+
 ## Solarus 2.0.4 (2026-04-06)
 
 * Fix crash when accumulating negative angles on a movement and use get_touching_point (#1933).

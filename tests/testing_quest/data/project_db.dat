@@ -146,6 +146,7 @@ map{ id = "bugs/1936_stairs_mask/first_floor" }
 map{ id = "bugs/1936_stairs_mask/second_floor" }
 map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/first_map", description = "#1945: Duplicate teleport when hero has no linked camera" }
 map{ id = "bugs/1945_duplicate_teleport_when_no_linked_camera/second_map" }
+map{ id = "bugs/2048_reset_from_no_game", description = "#2048: sol.main.reset() does not reinitialize Lua when called while no game is running" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
 map{ id = "bugs/514_allow_x_y_parameters_to_entity_is_in_same_region", description = "#514 Allow x,y parameters in entity:is_in_same_region()" }
@@ -784,6 +785,10 @@ file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/first_map.
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/first_map.lua", author = "Metallizer", }
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/second_map.dat", author = "Metallizer", }
 file{ path = "maps/bugs/1945_duplicate_teleport_when_no_linked_camera/second_map.lua", author = "Metallizer", }
+file{ path = "maps/bugs/2048_reset_from_no_game.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/2048_reset_from_no_game.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/2048_reset_from_no_game_step2.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/2048_reset_from_no_game_step3.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/496_stream_speed_0.dat", author = "Christopho", license = "CC BY-SA 4.0" }

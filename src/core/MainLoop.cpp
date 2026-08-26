@@ -540,16 +540,18 @@ void MainLoop::step(uint64_t timestep_ns) {
   System::update(timestep_ns);
 
   // Cleanup the game if we are resetting.
+  bool lua_needs_reset = false;
   if (resetting) {
     if (game != nullptr) {
       game->stop();
     }
     set_game(nullptr);
     resetting = false;
+    lua_needs_reset = true;
   }
 
   // Go to another game?
-  if (next_game != game.get()) {
+  if (next_game != game.get() || lua_needs_reset) {
 
     game = std::unique_ptr<Game>(next_game);
 

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(solarus-editor VERSION 2.0.4)
+project(solarus-editor VERSION 2.0.5)
 set(COMPONENT_NAME "${PROJECT_NAME}")
 
 include(cmake/AddOptions.cmake)
