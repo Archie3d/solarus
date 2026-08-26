@@ -1971,44 +1971,6 @@ void LuaContext::npc_on_collision_fire(Npc& npc) {
 }
 
 /**
- * \brief Calls the on_moving() method of a Lua block.
- *
- * Does nothing if the method is not defined.
- *
- * \param block a block.
- */
-void LuaContext::block_on_moving(Block& block) {
-
-  if (!userdata_has_field(block, "on_moving")) {
-    return;
-  }
-  run_on_main([this, &block](lua_State* l){
-    push_block(l, block);
-    on_moving();
-    lua_pop(l, 1);
-  });
-}
-
-/**
- * \brief Calls the on_moved() method of a Lua block.
- *
- * Does nothing if the method is not defined.
- *
- * \param block a block.
- */
-void LuaContext::block_on_moved(Block& block) {
-
-  if (!userdata_has_field(block, "on_moved")) {
-    return;
-  }
-  run_on_main([this, &block](lua_State* l){
-    push_block(l, block);
-    on_moved();
-    lua_pop(l, 1);
-  });
-}
-
-/**
  * \brief Calls the on_activated() method of a Lua switch.
  *
  * Does nothing if the method is not defined.

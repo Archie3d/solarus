@@ -27,6 +27,7 @@
 #include "solarus/entities/Separator.h"
 #include "solarus/entities/Switch.h"
 #include "solarus/graphics/Sprite.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/movements/RelativeMovement.h"
 #include <memory>
@@ -360,7 +361,7 @@ void Block::stop_movement_by_hero() {
  */
 void Block::notify_moving_by(Entity& /* entity */) {
 
-  get_lua_context()->block_on_moving(*this);
+  get_lua_context()->fire_entity_event(EntityType::BLOCK, "on_moving", *this);
 }
 
 /**
@@ -368,7 +369,7 @@ void Block::notify_moving_by(Entity& /* entity */) {
  */
 void Block::notify_moved_by(Entity& /* entity */) {
 
-  get_lua_context()->block_on_moved(*this);
+  get_lua_context()->fire_entity_event(EntityType::BLOCK, "on_moved", *this);
 }
 
 /**

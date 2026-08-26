@@ -55,6 +55,10 @@ void LuaContext::push_block(lua_State* l, Block& block) {
   push_userdata(l, block);
 }
 
+// Methods:
+
+namespace methods {
+
 /**
  * \brief Implementation of block:reset().
  * \param block The block to reset.
@@ -239,6 +243,28 @@ static void set_sinking_sound(Block& block, std::optional<std::string> sound_id_
   block.set_sinking_sound_id(sound_id_arg.value_or(""));
 }
 
+} // namespace methods
+
+// Events:
+
+namespace events {
+
+/**
+ * \brief Implementation of block:on_moving().
+ */
+static bool on_moving(LuaContext& ctx, Block& block) {
+  return ctx.call_lua_event("on_moving", block);
+}
+
+/**
+ * \brief Implementation of block:on_moved().
+ */
+static bool on_moved(LuaContext& ctx, Block& block) {
+  return ctx.call_lua_event("on_moved", block);
+}
+
+} // namespace events
+
 /**
  * \brief Registers the block entity type in Lua.
  * \param common_methods Methods common to all entities.
@@ -249,29 +275,35 @@ void LuaContext::register_block_entity(
   const std::vector<luaL_Reg>& metamethods
 ) {
   std::vector<luaL_Reg> block_methods = {
-    { "reset", LUA_TO_C_BIND(reset) },
-    { "is_pushable", LUA_TO_C_BIND(is_pushable) },
-    { "set_pushable", LUA_TO_C_BIND(set_pushable) },
-    { "is_pullable", LUA_TO_C_BIND(is_pullable) },
-    { "set_pullable", LUA_TO_C_BIND(set_pullable) },
-    { "get_maximum_moves", LUA_TO_C_BIND(get_maximum_moves) },
-    { "set_maximum_moves", LUA_TO_C_BIND(set_maximum_moves) },
+    { "reset", LUA_TO_C_BIND(methods::reset) },
+    { "is_pushable", LUA_TO_C_BIND(methods::is_pushable) },
+    { "set_pushable", LUA_TO_C_BIND(methods::set_pushable) },
+    { "is_pullable", LUA_TO_C_BIND(methods::is_pullable) },
+    { "set_pullable", LUA_TO_C_BIND(methods::set_pullable) },
+    { "get_maximum_moves", LUA_TO_C_BIND(methods::get_maximum_moves) },
+    { "set_maximum_moves", LUA_TO_C_BIND(methods::set_maximum_moves) },
   };
+
+  std::vector<EntityEventReg> block_events = {
+    { "on_moving", C_TO_LUA_BIND(events::on_moving) },
+    { "on_moved", C_TO_LUA_BIND(events::on_moved) },
+  };
+
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     block_methods.insert(block_methods.end(), {
-      { "get_max_moves", LUA_TO_C_BIND(get_max_moves) },
-      { "set_max_moves", LUA_TO_C_BIND(set_max_moves) },
+      { "get_max_moves", LUA_TO_C_BIND(methods::get_max_moves) },
+      { "set_max_moves", LUA_TO_C_BIND(methods::set_max_moves) },
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 0 })) {
     block_methods.insert(block_methods.end(), {
-      { "get_direction", LUA_TO_C_BIND(get_direction) },
-      { "get_moving_sound", LUA_TO_C_BIND(get_moving_sound) },
-      { "set_moving_sound", LUA_TO_C_BIND(set_moving_sound) },
-      { "get_falling_sound", LUA_TO_C_BIND(get_falling_sound) },
-      { "set_falling_sound", LUA_TO_C_BIND(set_falling_sound) },
-      { "get_sinking_sound", LUA_TO_C_BIND(get_sinking_sound) },
-      { "set_sinking_sound", LUA_TO_C_BIND(set_sinking_sound) },
+      { "get_direction", LUA_TO_C_BIND(methods::get_direction) },
+      { "get_moving_sound", LUA_TO_C_BIND(methods::get_moving_sound) },
+      { "set_moving_sound", LUA_TO_C_BIND(methods::set_moving_sound) },
+      { "get_falling_sound", LUA_TO_C_BIND(methods::get_falling_sound) },
+      { "set_falling_sound", LUA_TO_C_BIND(methods::set_falling_sound) },
+      { "get_sinking_sound", LUA_TO_C_BIND(methods::get_sinking_sound) },
+      { "set_sinking_sound", LUA_TO_C_BIND(methods::set_sinking_sound) },
     });
   }
 
@@ -282,6 +314,8 @@ void LuaContext::register_block_entity(
     block_methods,
     metamethods
   );
+
+  register_entity_events(EntityType::BLOCK, block_events);
 }
 
 }  // namespace Solarus
