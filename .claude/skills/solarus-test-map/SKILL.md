@@ -125,10 +125,27 @@ The `main.lua` script in the quest provides these helpers (available globally):
 assert(condition, "message")          -- standard Lua assert
 assert_equal(actual, expected)        -- prints both values on failure
 assert_equal_approx(actual, expected) -- for floats
-assert_error({function() ... end})    -- expects the function to raise an error
+assert_error({fn, arg1, arg2, ...})   -- expects pcall(fn, arg1, arg2, ...) to raise an error
 ```
 
 Any uncaught `error()` fails the test with a non-zero exit code.
+
+#### `assert_error` usage
+
+`assert_error` takes a **table** whose first element is the callable and the
+rest are its arguments — it calls `pcall(unpack(table))` internally.
+
+```lua
+-- Correct: table of {callable, args...}
+assert_error({pickable.is_pickable_by, pickable, "unknown"})
+assert_error({pickable.set_pickable_by, pickable, "unknown", true})
+
+-- Wrong: passing a function directly crashes with "table expected, got function"
+assert_error(function() pickable:is_pickable_by("unknown") end)  -- DO NOT DO THIS
+```
+
+To test that a method call raises an error, use the explicit method reference
+syntax (`obj.method, obj, args...`) rather than a closure.
 
 ### Async / deferred checks
 

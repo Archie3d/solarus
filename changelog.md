@@ -13,6 +13,7 @@
 * Add `hero:get/set_brandish_offset()` methods (#2033).
 * Add `switch:get/set_sound()` methods (#1981).
 * Add `enemy:set_can_traverse_ground()` and `enemy:can_traverse_ground()` methods (#1978).
+* Add `pickable:set_pickable_by()` and. `pickable:is_pickable_by()` methods (#1197).
 * Add methods to customize hero hitbox size and offset (#1952).
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).

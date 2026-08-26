@@ -52,6 +52,34 @@ Pickable treasures get automatically attached to entities like the boomerang or 
 Return value ([map entity](./index.md) or `nil`)
 : The entity this pickable treasure is attached to, or `nil` if the pickable treasure is free.
 
+### `pickable:is_pickable_by(method)`
+
+Returns whether this pickable treasure can be collected by the specified method.
+
+By default all methods are enabled.
+
+`method` (string)
+: The collection method to query. Possible values are:
+
+    - `"sword"`: the [hero](./hero.md)'s sword sprite collides with the treasure.
+    - `"boomerang"`: the boomerang attracts and carries the treasure back to the hero.
+    - `"hookshot"`: the hookshot attracts and carries the treasure back to the hero.
+
+Return value (boolean)
+: `true` if this pickable treasure can be collected by this method.
+
+### `pickable:set_pickable_by(method, enabled)`
+
+Sets whether this pickable treasure can be collected by the specified method.
+
+When a method is disabled, the corresponding weapon passes through the pickable without attracting or collecting it. The treasure can still be collected by walking over it.
+
+`method` (string)
+: The collection method to configure. See [`pickable:is_pickable_by()`](#pickableis_pickable_bymethod) for the possible values.
+
+`enabled` (boolean)
+: `true` to allow collection by this method, `false` to prevent it.
+
 ### `pickable:get_falling_height()`
 
 Indicates how high this pickable treasure falls from.

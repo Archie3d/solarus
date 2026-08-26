@@ -70,6 +70,12 @@ class Pickable: public Entity {
     void set_falling_sound_id(const std::string& sound_id);
     const std::string& get_sinking_sound_id() const;
     void set_sinking_sound_id(const std::string& sound_id);
+    bool is_pickable_by_sword() const;
+    void set_pickable_by_sword(bool pickable);
+    bool is_pickable_by_boomerang() const;
+    void set_pickable_by_boomerang(bool pickable);
+    bool is_pickable_by_hookshot() const;
+    void set_pickable_by_hookshot(bool pickable);
 
     // item state
     void set_suspended(bool suspended) override;
@@ -122,6 +128,9 @@ class Pickable: public Entity {
     uint32_t blink_date;                        /**< date when the item starts blinking */
     uint32_t disappear_date;                    /**< date when the item disappears */
     EntityPtr entity_followed;                  /**< an entity this item is attached to (e.g. a boomerang or a hookshot) */
+    bool pickable_by_sword_;                    /**< whether the hero's sword can collect this item */
+    bool pickable_by_boomerang_;                /**< whether the boomerang can attract and collect this item */
+    bool pickable_by_hookshot_;                 /**< whether the hookshot can attract and collect this item */
 };
 
 }

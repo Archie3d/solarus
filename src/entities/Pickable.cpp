@@ -65,7 +65,10 @@ Pickable::Pickable(
   can_be_picked(true),
   blink_date(0),
   disappear_date(0),
-  entity_followed(nullptr) {
+  entity_followed(nullptr),
+  pickable_by_sword_(true),
+  pickable_by_boomerang_(true),
+  pickable_by_hookshot_(true) {
 
   set_collision_modes(CollisionMode::COLLISION_OVERLAPPING | CollisionMode::COLLISION_SPRITE);
 }
@@ -311,18 +314,22 @@ void Pickable::notify_collision(Entity& entity_overlapping, CollisionMode /* col
     EntityPtr shared_entity_overlapping =
         std::static_pointer_cast<Entity>(entity_overlapping.shared_from_this());
     if (entity_overlapping.get_type() == EntityType::BOOMERANG) {
-      Boomerang& boomerang = static_cast<Boomerang&>(entity_overlapping);
-      if (!boomerang.is_going_back()) {
-        boomerang.go_back();
+      if (pickable_by_boomerang_) {
+        Boomerang& boomerang = static_cast<Boomerang&>(entity_overlapping);
+        if (!boomerang.is_going_back()) {
+          boomerang.go_back();
+        }
+        entity_followed = shared_entity_overlapping;
       }
-      entity_followed = shared_entity_overlapping;
     }
     else if (entity_overlapping.get_type() == EntityType::HOOKSHOT) {
-      Hookshot& hookshot = static_cast<Hookshot&>(entity_overlapping);
-      if (!hookshot.is_going_back()) {
-        hookshot.go_back();
+      if (pickable_by_hookshot_) {
+        Hookshot& hookshot = static_cast<Hookshot&>(entity_overlapping);
+        if (!hookshot.is_going_back()) {
+          hookshot.go_back();
+        }
+        entity_followed = shared_entity_overlapping;
       }
-      entity_followed = shared_entity_overlapping;
     }
 
     if (entity_followed != nullptr) {
@@ -352,7 +359,8 @@ void Pickable::notify_collision(
   // Taking the item with the sword.
   if (other_entity.is_hero()) {
     Hero& hero = other_entity.as<Hero>();
-    if (other_sprite.get_animation_set_id() == hero.get_hero_sprites().get_sword_sprite_id()) {
+    if (pickable_by_sword_ &&
+        other_sprite.get_animation_set_id() == hero.get_hero_sprites().get_sword_sprite_id()) {
       try_give_item_to_player(hero);
     }
   }
@@ -570,6 +578,54 @@ const std::string& Pickable::get_sinking_sound_id() const {
  */
 void Pickable::set_sinking_sound_id(const std::string& sound_id) {
   sinking_sound_id = sound_id;
+}
+
+/**
+ * \brief Returns whether this pickable can be collected by the hero's sword.
+ * \return \c true if the sword can collect this item.
+ */
+bool Pickable::is_pickable_by_sword() const {
+  return pickable_by_sword_;
+}
+
+/**
+ * \brief Sets whether this pickable can be collected by the hero's sword.
+ * \param pickable \c true to allow sword collection.
+ */
+void Pickable::set_pickable_by_sword(bool pickable) {
+  pickable_by_sword_ = pickable;
+}
+
+/**
+ * \brief Returns whether this pickable can be attracted and collected by the boomerang.
+ * \return \c true if the boomerang can attract this item.
+ */
+bool Pickable::is_pickable_by_boomerang() const {
+  return pickable_by_boomerang_;
+}
+
+/**
+ * \brief Sets whether this pickable can be attracted and collected by the boomerang.
+ * \param pickable \c true to allow boomerang collection.
+ */
+void Pickable::set_pickable_by_boomerang(bool pickable) {
+  pickable_by_boomerang_ = pickable;
+}
+
+/**
+ * \brief Returns whether this pickable can be attracted and collected by the hookshot.
+ * \return \c true if the hookshot can attract this item.
+ */
+bool Pickable::is_pickable_by_hookshot() const {
+  return pickable_by_hookshot_;
+}
+
+/**
+ * \brief Sets whether this pickable can be attracted and collected by the hookshot.
+ * \param pickable \c true to allow hookshot collection.
+ */
+void Pickable::set_pickable_by_hookshot(bool pickable) {
+  pickable_by_hookshot_ = pickable;
 }
 
 /**

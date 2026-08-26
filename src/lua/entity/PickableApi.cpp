@@ -21,6 +21,7 @@
 #include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
+#include <lua.hpp>
 
 namespace Solarus {
 
@@ -126,6 +127,41 @@ static void set_sinking_sound(Pickable& pickable, std::optional<std::string> sou
 }
 
 /**
+ * \brief Implementation of pickable:set_pickable_by().
+ */
+static void set_pickable_by(lua_State* l, Pickable& pickable, const std::string& method, bool enabled) {
+  if (method == "sword") {
+    pickable.set_pickable_by_sword(enabled);
+  }
+  else if (method == "boomerang") {
+    pickable.set_pickable_by_boomerang(enabled);
+  }
+  else if (method == "hookshot") {
+    pickable.set_pickable_by_hookshot(enabled);
+  }
+  else {
+    LuaTools::arg_error(l, 2, std::string("Unknown pickup method: '") + method + "'");
+  }
+}
+
+/**
+ * \brief Implementation of pickable:is_pickable_by().
+ */
+static bool is_pickable_by(lua_State* l, Pickable& pickable, const std::string& method) {
+  if (method == "sword") {
+    return pickable.is_pickable_by_sword();
+  }
+  if (method == "boomerang") {
+    return pickable.is_pickable_by_boomerang();
+  }
+  if (method == "hookshot") {
+    return pickable.is_pickable_by_hookshot();
+  }
+  LuaTools::arg_error(l, 2, std::string("Unknown pickup method: '") + method + "'");
+  return false;
+}
+
+/**
  * \brief Registers the pickable entity type in Lua.
  * \param common_methods Methods common to all entities.
  * \param metamethods Metamethods common to all entities.
@@ -147,6 +183,12 @@ void LuaContext::register_pickable_entity(
       { "set_falling_sound", LUA_TO_C_BIND(set_falling_sound) },
       { "get_sinking_sound", LUA_TO_C_BIND(get_sinking_sound) },
       { "set_sinking_sound", LUA_TO_C_BIND(set_sinking_sound) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    pickable_methods.insert(pickable_methods.end(), {
+      { "set_pickable_by", LUA_TO_C_BIND(set_pickable_by) },
+      { "is_pickable_by", LUA_TO_C_BIND(is_pickable_by) },
     });
   }
 

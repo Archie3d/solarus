@@ -265,6 +265,9 @@ map{ id = "features/audio/audio_api_tests", description = "sol.audio: full API c
 map{ id = "features/custom_property_types", description = "Typed custom properties (string and boolean)" }
 map{ id = "features/layer_visibility", description = "map:is_layer_visible() and map:set_layer_visible()" }
 map{ id = "features/lua_api/main/get_os_language", description = "sol.main.get_os_language()" }
+map{ id = "features/pickable/pickable_by_boomerang", description = "pickable:set_pickable_by(boomerang, ...)" }
+map{ id = "features/pickable/pickable_by_hookshot", description = "pickable:set_pickable_by(hookshot, ...)" }
+map{ id = "features/pickable/pickable_by_sword", description = "pickable:set_pickable_by() and pickable:is_pickable_by()" }
 map{ id = "features/separator/scrolling_speed", description = "separator:get_scrolling_speed() and separator:set_scrolling_speed()" }
 map{ id = "features/stream_resize", description = "Resizable stream entities" }
 map{ id = "features/teletransporter/scrolling_speed", description = "teletransporter:get_scrolling_speed() and teletransporter:set_scrolling_speed()" }
@@ -1066,6 +1069,12 @@ file{ path = "maps/features/layer_visibility.dat", author = "Metallizer", licens
 file{ path = "maps/features/layer_visibility.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/lua_api/main/get_os_language.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/lua_api/main/get_os_language.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/pickable/pickable_by_boomerang.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/pickable/pickable_by_boomerang.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/pickable/pickable_by_hookshot.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/pickable/pickable_by_hookshot.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/pickable/pickable_by_sword.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/pickable/pickable_by_sword.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/separator/scrolling_speed.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/separator/scrolling_speed.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/stream_resize.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
