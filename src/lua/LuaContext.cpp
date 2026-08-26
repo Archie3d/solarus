@@ -2808,6 +2808,21 @@ bool LuaContext::on_opened(const Treasure& treasure, Hero& hero) {
 }
 
 /**
+ * \brief Calls the on_open_failed() method of the object on top of the stack.
+ * \param hero The hero that tried to open.
+ * \return \c true if the on_open_failed() method is defined.
+ */
+bool LuaContext::on_open_failed(Hero& hero) {
+  check_callback_thread();
+  if (find_method("on_open_failed")) {
+    push_hero(current_l, hero);
+    call_function(2, 0, "on_open_failed");
+    return true;
+  }
+  return false;
+}
+
+/**
  * \brief Calls the on_closed() method of the object on top of the stack.
  */
 void LuaContext::on_closed() {

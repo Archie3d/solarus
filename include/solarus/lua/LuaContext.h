@@ -539,6 +539,7 @@ class LuaContext {
     void carried_object_on_thrown(CarriedObject& carried_object);
     void carried_object_on_breaking(CarriedObject& carried_object);
     bool chest_on_opened(Chest& chest, const Treasure& treasure, Solarus::Hero &hero);
+    bool chest_on_open_failed(Chest& chest, Hero& hero);
     void block_on_moving(Block& block);
     void block_on_moved(Block& block);
     void switch_on_activated(Switch& sw, Entity* opt_entity);
@@ -1074,6 +1075,7 @@ private:
     void on_bought();
     void on_opened();
     bool on_opened(const Treasure& treasure, Solarus::Hero &equipment);
+    bool on_open_failed(Hero& hero);
     void on_closed();
     void on_entered();
     void on_exited();

@@ -2033,6 +2033,29 @@ bool LuaContext::chest_on_opened(Chest& chest, const Treasure& treasure, Hero& h
 }
 
 /**
+ * \brief Calls the on_open_failed() method of a Lua chest.
+ *
+ * Does nothing if the method is not defined.
+ *
+ * \param chest A chest.
+ * \param hero The hero that tried to open the chest.
+ * \return \c true if the on_open_failed() method is defined.
+ */
+bool LuaContext::chest_on_open_failed(Chest& chest, Hero& hero) {
+
+  if (!userdata_has_field(chest, "on_open_failed")) {
+    return false;
+  }
+
+  check_callback_thread();
+
+  push_chest(current_l, chest);
+  bool exists = on_open_failed(hero);
+  lua_pop(current_l, 1);
+  return exists;
+}
+
+/**
  * \brief Calls the on_activated() method of a Lua switch.
  *
  * Does nothing if the method is not defined.

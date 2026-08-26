@@ -484,11 +484,14 @@ bool Chest::notify_action_command_pressed(Hero &hero) {
       hero.start_frozen();
       opening_hero = hero.shared_from_this_cast<Hero>();
     }
-    else if (!get_cannot_open_dialog_id().empty()) {
-      if (!cannot_open_sound_id.empty()) {
-        Sound::play_on_game(cannot_open_sound_id);
+    else {
+      bool handled = get_lua_context()->chest_on_open_failed(*this, hero);
+      if (!handled && !get_cannot_open_dialog_id().empty()) {
+        if (!cannot_open_sound_id.empty()) {
+          Sound::play_on_game(cannot_open_sound_id);
+        }
+        get_game().start_dialog(get_cannot_open_dialog_id(), ScopedLuaRef(), ScopedLuaRef());
       }
-      get_game().start_dialog(get_cannot_open_dialog_id(), ScopedLuaRef(), ScopedLuaRef());
     }
 
     return true;

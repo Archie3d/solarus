@@ -194,3 +194,12 @@ The hero is automatically frozen during the whole process of opening a chest. If
 
 `hero` ([hero](hero.md))
 : The hero who opened the chest.
+
+### `chest:on_open_failed(hero)`
+
+Called when a hero tries to interact with this chest but cannot open it.
+
+If this event is not defined, the engine falls back to the default behavior: playing the [`cannot_open_sound`](#chestset_cannot_open_soundsound_id) (if any) and starting the [`cannot_open_dialog`](./index.md) (if any). If you define this event, the default behavior is suppressed — you must handle it yourself.
+
+`hero` ([hero](hero.md))
+: The hero who tried to open the chest.
