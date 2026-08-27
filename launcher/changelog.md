@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus Launcher 2.2.0 (In progress)
+
+* Ability to add a quest folder (#2034).
+
 ## Solarus Launcher 2.1.3 (2026-08-22)
 
 No changes in this version

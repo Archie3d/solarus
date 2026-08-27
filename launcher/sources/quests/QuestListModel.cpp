@@ -7,6 +7,8 @@
 #include <QPainter>
 #include <QApplication>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QSortFilterProxyModel>
 
@@ -182,12 +184,21 @@ QuestListModel::QuestListModel(QObject* parent)
       removeQuest(path);
     }
   });
+
+  // Directory-based quests (a quest folder containing a "data" subdirectory,
+  // or a "data.solarus"/"data.solarus.zip" archive) are watched here instead,
+  // since QFileSystemWatcher only emits fileChanged() for files.
+  QObject::connect(_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString& path) {
+    if (!QFileInfo::exists(path)) {
+      removeQuest(path);
+    }
+  });
 }
 
-void QuestListModel::addQuest(const QString& path) {
+bool QuestListModel::addQuest(const QString& path) {
   const auto questData = makeQuestData(path);
   if (!questData.isValid)
-    return;
+    return false;
 
   // Check if already in the list. If not, add it. Else, replace it.
   const auto it = std::find_if(_quests.begin(), _quests.end(), [&questData](const QuestData& other) {
@@ -210,9 +221,20 @@ void QuestListModel::addQuest(const QString& path) {
   }
 
   emit questListChanged();
+
+  return true;
 }
 
 void QuestListModel::addQuestFolder(const QString& path) {
+  // The selected directory may be a quest project itself, i.e. it directly
+  // contains a "data" subdirectory, or a "data.solarus"/"data.solarus.zip"
+  // archive. In that case, add it as a single quest.
+  if (addQuest(path)) {
+    return;
+  }
+
+  // Otherwise, treat it as a plain folder containing one or several
+  // ".solarus" quest files, and add each of them.
   QDir dir(path);
   if (dir.exists()) {
     const auto filePaths =

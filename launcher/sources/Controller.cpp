@@ -263,10 +263,13 @@ void Controller::openAddFolderDialog() {
 
 void Controller::addQuestOrFolder(const QString& path) {
   const QFileInfo fileInfo(path);
+  // Normalize the path so the same quest selected through the file dialog
+  // or dropped from the file explorer is always recognized as the same one.
+  const auto normalizedPath = fileInfo.absoluteFilePath();
   if (fileInfo.isFile() && path.endsWith(".solarus")) {
-    _model->addQuest(path);
+    _model->addQuest(normalizedPath);
   } else if (fileInfo.isDir()) {
-    _model->addQuestFolder(path);
+    _model->addQuestFolder(normalizedPath);
   }
 }
 
@@ -332,9 +335,14 @@ void Controller::startRunner(const QString& questFilePath) {
     _model->setCurrentPlayingQuest({});
   }
 
-  // Check if the file exists and is a quest file.
+  // Check if the quest exists, either as a ".solarus" file or as a directory
+  // containing a quest project (a "data" subdirectory, or a
+  // "data.solarus"/"data.solarus.zip" archive).
+  const QFileInfo questFileInfo(questFilePath);
   const auto extension = QString(".%1").arg(SOLARUSLAUNCHER_DOCUMENT_EXTENSION);
-  if (QFile::exists(questFilePath) && questFilePath.endsWith(extension)) {
+  const auto isValidQuestPath =
+    questFileInfo.isDir() || (questFileInfo.isFile() && questFilePath.endsWith(extension));
+  if (isValidQuestPath) {
     _runner->start(questFilePath);
   }
 }
@@ -342,7 +350,11 @@ void Controller::startRunner(const QString& questFilePath) {
 void Controller::openQuestFolder(const QString& questFilePath) {
   if (!questFilePath.isEmpty()) {
     const auto questFileInfo = QFileInfo(questFilePath);
-    const auto questDirUrl = QUrl::fromLocalFile(questFileInfo.absoluteDir().absolutePath());
+    // A directory-based quest is its own "containing folder": open it directly.
+    // A ".solarus" file quest is a single file: open its parent directory.
+    const auto folderPath =
+      questFileInfo.isDir() ? questFileInfo.absoluteFilePath() : questFileInfo.absoluteDir().absolutePath();
+    const auto questDirUrl = QUrl::fromLocalFile(folderPath);
     QDesktopServices::openUrl(questDirUrl);
   }
 }

@@ -23,7 +23,7 @@ public:
   virtual ~QuestListModel() = default;
 
 public:
-  void addQuest(const QString& path);
+  bool addQuest(const QString& path);
   void addQuestFolder(const QString& path);
   void removeQuest(const QString& path);
 

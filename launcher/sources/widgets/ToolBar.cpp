@@ -29,11 +29,9 @@ static QString addQuest() {
 static QString addQuestAction() {
   return QApplication::translate("SolarusLauncher", "Add Quest…");
 }
-/*
 static QString addQuestFolderAction() {
   return QApplication::translate("SolarusLauncher", "Add Folder…");
 }
-*/
 static QString removeQuest() {
   return QApplication::translate("SolarusLauncher", "Remove Quest");
 }
@@ -98,28 +96,26 @@ void ToolBar::setupUi() {
       _controller->openAddQuestDialog();
     });
 
-    /* Disable submenu for now, waiting for the "add folder" action to work
-
     {
       auto* subMenu = new QMenu(i18n::addQuest(), addQuestButton);
       addQuestButton->setMenu(subMenu);
       addQuestButton->setPopupMode(QToolButton::ToolButtonPopupMode::MenuButtonPopup);
 
+      // No shortcuts set here: the MenuBar's File menu already owns the
+      // New/Open accelerators for these same actions, and assigning them
+      // again on this window would trigger Qt's "ambiguous shortcut" conflict.
       auto* addQuestAction = subMenu->addAction(makeIcon(Icons16::Action_PlusCircle), i18n::addQuestAction());
-      addQuestAction->setShortcut(QKeySequence::StandardKey::New);
       addQuestAction->setAutoRepeat(false);
       QObject::connect(addQuestAction, &QAction::triggered, this, [this]() {
         _controller->openAddQuestDialog();
       });
 
       auto* addFolderAction = subMenu->addAction(makeIcon(Icons16::Action_AddFolder), i18n::addQuestFolderAction());
-      addFolderAction->setShortcut(QKeySequence::StandardKey::Open);
       addFolderAction->setAutoRepeat(false);
       QObject::connect(addFolderAction, &QAction::triggered, this, [this]() {
         _controller->openAddFolderDialog();
       });
     }
-    */
   }
 
   auto* removeQuestButton = new QToolButton(this);
