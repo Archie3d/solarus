@@ -286,6 +286,7 @@ protected:
   // "treasure_variant" fields (chests, destructible objects, enemies),
   // used by their draw() override to show a preview above the entity.
   bool draw_treasure_preview(QPainter& painter) const;
+  bool get_treasure_sprite_image(QPixmap& image, QPoint& origin) const;
 
 private:
 

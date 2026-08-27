@@ -30,9 +30,19 @@ public:
 
   ShopTreasure(MapModel& map, const EntityIndex& index);
 
+  void draw(QPainter& painter, bool highlighted) const override;
+
 protected:
 
   void set_initial_values() override;
+
+private:
+
+  void draw_price(QPainter& painter, int icon_bottom_y) const;
+  int draw_fallback_icon(QPainter& painter) const;
+
+  mutable QPixmap fallback_icon;  // Lazily loaded, used when there is no
+                                  // treasure sprite to show instead.
 
 };
 

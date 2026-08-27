@@ -2064,13 +2064,43 @@ bool EntityModel::draw_as_icon(QPainter& painter) const {
  */
 bool EntityModel::draw_treasure_preview(QPainter& painter) const {
 
+  QPixmap treasure_image;
+  QPoint treasure_origin;
+  if (!get_treasure_sprite_image(treasure_image, treasure_origin)) {
+    return false;
+  }
+
+  // Anchor the treasure sprite on the entity's origin point, shifted up
+  // by one tile so it stays above the entity without overlapping it.
+  const QPoint anchor = get_origin() - QPoint(0, 16);
+  const QPoint dst_top_left = anchor - treasure_origin;
+  painter.drawPixmap(QRect(dst_top_left, treasure_image.size()), treasure_image);
+
+  return true;
+}
+
+/**
+ * @brief Determines the sprite image of this entity's treasure if any.
+ *
+ * This uses the "treasure_name" and "treasure_variant" fields if the entity
+ * type has them (chests, destructible objects, enemies, shop treasures).
+ *
+ * @param[out] image The image of the treasure sprite, unchanged if this
+ * function returns @c false.
+ * @param[out] origin The origin point of that sprite, unchanged if this
+ * function returns @c false.
+ * @return @c true if the entity has a treasure and its sprite image could
+ * be determined.
+ */
+bool EntityModel::get_treasure_sprite_image(QPixmap& image, QPoint& origin) const {
+
   if (!has_field("treasure_name")) {
     return false;
   }
 
   const QString treasure_name = get_field("treasure_name").toString();
   if (treasure_name.isEmpty()) {
-    // No treasure to preview.
+    // No treasure.
     return false;
   }
 
@@ -2092,7 +2122,7 @@ bool EntityModel::draw_treasure_preview(QPainter& painter) const {
     const int treasure_variant = get_field("treasure_variant").toInt();
     SpriteModel::Index index(treasure_name, treasure_variant - 1);
     if (!treasure_preview_sprite_model->animation_exists(index)) {
-      // Unknown treasure: nothing to preview.
+      // Unknown treasure.
       return false;
     }
 
@@ -2108,11 +2138,8 @@ bool EntityModel::draw_treasure_preview(QPainter& painter) const {
       return false;
     }
 
-    // Anchor the treasure sprite on the entity's origin point, shifted up
-    // by one tile so it stays above the entity without overlapping it.
-    const QPoint anchor = get_origin() - QPoint(0, 16);
-    const QPoint dst_top_left = anchor - treasure_preview_sprite_model->get_direction_origin(index);
-    painter.drawPixmap(QRect(dst_top_left, treasure_image.size()), treasure_image);
+    image = treasure_image;
+    origin = treasure_preview_sprite_model->get_direction_origin(index);
   }
   catch (const EditorException&) {
     // Ignore sprites that fail to load.
