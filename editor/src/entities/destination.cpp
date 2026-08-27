@@ -33,21 +33,6 @@ Destination::Destination(MapModel& map, const EntityIndex& index) :
   set_num_directions(4);
   set_no_direction_allowed(true);
   set_no_direction_text(MapModel::tr("Keep the same direction"));
-
-  // Draw an image that depends on a direction.
-  DrawImageInfo info;
-  QString file_name(":/images/entity_destination_all.png");
-  constexpr int length = 128;
-  info.scale = 8.0;
-  info.image_no_direction.file_name = file_name;
-  info.image_no_direction.src_rect = QRect(0, 0, length, length);
-  for (int direction = 0; direction < 4; ++direction) {
-    SubImage sub_image;
-    sub_image.file_name = file_name;
-    sub_image.src_rect = QRect((direction + 1) * length, 0, length, length);
-    info.images_by_direction.append(sub_image);
-  }
-  set_draw_image_info(info);
 }
 
 /**
@@ -61,6 +46,47 @@ void Destination::set_initial_values() {
   // the starting location.
   // (Its uniqueness will be ensured later by appending a suffix.)
   set_name("destination");
+}
+
+/**
+ * @copydoc EntityModel::notify_field_changed
+ */
+void Destination::notify_field_changed(const QString& key, const QVariant& value) {
+
+  EntityModel::notify_field_changed(key, value);
+
+  if (key == "default") {
+    update_drawing_info();
+  }
+}
+
+/**
+ * @brief Updates the representation of the destination.
+ *
+ * Draws an image that depends on the direction.
+ * The default destination of the map is drawn with a special icon so that
+ * it can be easily distinguished from the other destinations.
+ * This function should be called when the "default" property changes.
+ */
+void Destination::update_drawing_info() {
+
+  bool is_default = get_field("default").toBool();
+
+  QString file_name(":/images/entity_destination_all.png");
+  constexpr int length = 128;
+  int y = is_default ? length : 0;
+
+  DrawImageInfo info;
+  info.scale = 8.0;
+  info.image_no_direction.file_name = file_name;
+  info.image_no_direction.src_rect = QRect(0, y, length, length);
+  for (int direction = 0; direction < 4; ++direction) {
+    SubImage sub_image;
+    sub_image.file_name = file_name;
+    sub_image.src_rect = QRect((direction + 1) * length, y, length, length);
+    info.images_by_direction.append(sub_image);
+  }
+  set_draw_image_info(info);
 }
 
 /**

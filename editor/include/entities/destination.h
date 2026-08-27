@@ -36,8 +36,11 @@ public:
 protected:
 
   void set_initial_values() override;
+  void notify_field_changed(const QString& key, const QVariant& value) override;
 
 private:
+
+  void update_drawing_info();
 
   bool update_teletransporters;    /**< Whether teletransporters should be updated
                                      * when this destination is renamed. */

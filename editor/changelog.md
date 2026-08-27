@@ -8,9 +8,9 @@
 * Custom properties can be number values (#2025).
 * Custom properties can be direction4 or direction8 values (#2040).
 * Move selection with arrows in map editor (#1884).
+* Default destination entity icon has a star to distinguish it (#1830).
 * Simplify creating custom properties: no more dialog, just add a row and fill it in.
 * Better lua script editor colors and style.
-
 
 ## Solarus Editor 2.1.3 (2026-08-22)
 
