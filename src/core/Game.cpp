@@ -36,9 +36,11 @@
 #include "solarus/graphics/Color.h"
 #include "solarus/graphics/Surface.h"
 #include "solarus/graphics/TransitionFade.h"
+#include "solarus/graphics/TransitionScrolling.h"
 #include "solarus/graphics/Video.h"
 #include "solarus/lua/LuaContext.h"
 #include <map>
+#include <set>
 
 namespace Solarus {
 
@@ -442,9 +444,40 @@ void Game::update() {
  */
 void Game::update_tilesets() {
 
+  // While a camera is playing its scrolling opening transition to a new
+  // map, that destination map is drawn live, whereas the map it comes
+  // from is only a frozen snapshot (see TransitionScrolling). If the
+  // destination map's tile patterns kept animating during the scroll,
+  // the two halves of the screen would visibly fall out of sync with
+  // each other. So freeze the destination map's tileset for the
+  // duration of the scroll: its animation resumes exactly where it left
+  // off as soon as the transition is finished.
+  // This only applies to the scrolling transition style: other styles
+  // (fade, immediate) don't show both maps at once, so there is nothing
+  // to keep in sync.
+  std::set<const Tileset*> tilesets_to_freeze;
+  for (const CameraPtr& camera : cameras) {
+    if (camera == nullptr) {
+      continue;
+    }
+    const std::unique_ptr<Transition>& transition = camera->get_transition();
+    if (transition == nullptr ||
+        transition->get_direction() != Transition::Direction::OPENING ||
+        transition->is_finished()) {
+      continue;
+    }
+    if (dynamic_cast<TransitionScrolling*>(transition.get()) == nullptr) {
+      continue;
+    }
+    tilesets_to_freeze.insert(&camera->get_map().get_tileset());
+  }
+
   // Need to update at least all tilesets used by the current map.
   const std::map<std::string, std::shared_ptr<Tileset>>& tilesets = get_resource_provider().get_loaded_tilesets();
   for (const auto& kvp : tilesets) {
+    if (tilesets_to_freeze.count(kvp.second.get()) > 0) {
+      continue;
+    }
     kvp.second->update();
   }
 }

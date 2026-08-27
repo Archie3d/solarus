@@ -43,10 +43,15 @@ AnimatedTilePattern::AnimatedTilePattern(
   frame_delay(frame_delay),
   mirror_loop(mirror_loop),
   parallax(parallax),
-  frame_index(0),
-  next_frame_date(System::now_ms() + frame_delay) {
+  frame_index(0) {
 
   SOLARUS_REQUIRE(!frames.empty(), "Missing frames for animated pattern");
+
+  // Initialize the frame index right away instead of leaving it at 0
+  // until the first update(): this avoids a one-frame glitch showing the
+  // wrong frame for tile patterns created after the game already started
+  // (typically when scrolling to a map whose tileset was not loaded yet).
+  update();
 }
 
 /**
@@ -54,16 +59,27 @@ AnimatedTilePattern::AnimatedTilePattern(
  */
 void AnimatedTilePattern::update() {
 
-  uint32_t now = System::now_ms();
-  while (now >= next_frame_date) {
-    if (!mirror_loop) {
-      frame_index = (frame_index + 1) % frames.size();
-    }
-    else {
-      frame_index = (frame_index + 1) % (2 * frames.size() - 2);
-    }
-    next_frame_date += frame_delay;
+  if (frame_delay == 0) {
+    // Invalid delay: keep displaying the first frame rather than
+    // dividing by zero below.
+    frame_index = 0;
+    return;
   }
+
+  // Derive the frame index directly from the absolute simulated time
+  // instead of accumulating it frame by frame from this pattern's own
+  // creation date. This way, any two animated tile patterns that share
+  // the same frame delay and number of frames stay perfectly in phase,
+  // regardless of when each of them was created. In particular, this
+  // keeps the animation continuous when the map scrolls (e.g. through a
+  // side teletransporter) to another map using the same tileset: the
+  // pattern instance of the new map (whether it is the very same object
+  // or a distinct one) immediately shows the frame it should show at the
+  // current time, instead of restarting the animation from frame 0.
+  const uint32_t now = System::now_ms();
+  const int num_frames = static_cast<int>(frames.size());
+  const int cycle_length = mirror_loop ? (2 * num_frames - 2) : num_frames;
+  frame_index = static_cast<int>((now / frame_delay) % static_cast<uint32_t>(cycle_length));
 }
 
 /**

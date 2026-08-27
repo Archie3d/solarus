@@ -24,6 +24,7 @@
 * Stream entities can be resized (#2030).
 * Fix looped sounds still playing when game is inactive.
 * Fix custom entities can traverse destructibles (#1980).
+* Fix animated tiles not matching between maps in a scrolling transition (#2023).
 
 ## Solarus 2.1.3 (2026-08-22)
 

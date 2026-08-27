@@ -67,8 +67,13 @@ class AnimatedTilePattern: public TilePattern {
 
     int frame_index;                  /**< Index of the current frame.
                                        * - if no mirror loop: between 0 and frames.size() - 1
-                                       * - if mirror loop: between 0 and 2 * frames.size() - 3 */
-    uint32_t next_frame_date;         /**< Date of the next frame change. */
+                                       * - if mirror loop: between 0 and 2 * frames.size() - 3
+                                       * Always recomputed from the absolute simulated time
+                                       * (see update()), so that two patterns with the same
+                                       * frame delay and number of frames are always in phase,
+                                       * no matter when each one was created. This keeps the
+                                       * animation continuous when scrolling between maps that
+                                       * share the same tileset (or an equivalent one). */
 
 
 };
