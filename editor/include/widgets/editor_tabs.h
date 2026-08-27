@@ -25,6 +25,9 @@
 #include <memory>
 
 template<typename T> class QSet;
+class QDragEnterEvent;
+class QDragMoveEvent;
+class QDropEvent;
 class QUndoGroup;
 
 namespace SolarusEditor {
@@ -82,6 +85,8 @@ public:
   Editor* get_editor(int index);
   Editor* get_editor();
 
+  void move_editor_to(EditorTabs& destination, int index);
+
   bool confirm_before_closing();
   bool has_unsaved_files();
   bool has_unsaved_files_other_than(const QSet<QString>& ignored_paths);
@@ -124,6 +129,9 @@ public slots:
 protected:
 
   void keyPressEvent(QKeyEvent* event) override;
+  void dragEnterEvent(QDragEnterEvent* event) override;
+  void dragMoveEvent(QDragMoveEvent* event) override;
+  void dropEvent(QDropEvent* event) override;
 
 private slots:
 

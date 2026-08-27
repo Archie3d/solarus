@@ -30,8 +30,15 @@
 #include "editor_settings.h"
 #include "editor_style.h"
 #include "quest.h"
+#include <QDataStream>
+#include <QDrag>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
 #include <QFileInfo>
 #include <QKeyEvent>
+#include <QMimeData>
+#include <QMouseEvent>
 #include <QSet>
 #include <QUndoGroup>
 #include <QUndoStack>
@@ -41,6 +48,85 @@
 
 namespace SolarusEditor {
 
+namespace {
+
+/**
+ * @brief MIME type used to drag a tab from one EditorTabs pane to another.
+ *
+ * The payload is a source EditorTabs pointer and a tab index (see
+ * PaneTabBar), valid only for the lifetime of the drag: this is purely an
+ * in-process mechanism, never meant to leave the application.
+ */
+const char* const TAB_DRAG_MIME_TYPE = "application/x-solarus-editor-tab";
+
+/**
+ * @brief Tab bar that supports dragging one of its tabs onto another pane.
+ *
+ * Reordering tabs within the same pane is still handled natively by
+ * QTabBar (EditorTabs calls setMovable(true)). This class only takes over
+ * once the mouse leaves the tab bar's own rectangle while a tab is being
+ * dragged: at that point it starts a real QDrag carrying the source pane
+ * and tab index, so it can be dropped onto another pane (see
+ * EditorTabs::dropEvent and EditorTabs::move_editor_to).
+ */
+class PaneTabBar : public QTabBar {
+
+public:
+
+  explicit PaneTabBar(EditorTabs& pane) :
+    pane(pane) {
+    setTabsClosable(true);
+  }
+
+protected:
+
+  void mousePressEvent(QMouseEvent* event) override {
+
+    if (event->button() == Qt::LeftButton) {
+      drag_start_index = tabAt(event->pos());
+    }
+    QTabBar::mousePressEvent(event);
+  }
+
+  void mouseMoveEvent(QMouseEvent* event) override {
+
+    if (drag_start_index != -1 &&
+        (event->buttons() & Qt::LeftButton) &&
+        !rect().contains(event->pos())
+    ) {
+      const int index = drag_start_index;
+      drag_start_index = -1;
+
+      QByteArray encoded;
+      QDataStream stream(&encoded, QIODevice::WriteOnly);
+      stream << reinterpret_cast<quintptr>(&pane) << index;
+
+      QMimeData* mime_data = new QMimeData();
+      mime_data->setData(TAB_DRAG_MIME_TYPE, encoded);
+
+      QDrag* drag = new QDrag(this);
+      drag->setMimeData(mime_data);
+      drag->exec(Qt::MoveAction);
+      return;
+    }
+    QTabBar::mouseMoveEvent(event);
+  }
+
+  void mouseReleaseEvent(QMouseEvent* event) override {
+
+    drag_start_index = -1;
+    QTabBar::mouseReleaseEvent(event);
+  }
+
+private:
+
+  EditorTabs& pane;              /**< The pane this tab bar belongs to. */
+  int drag_start_index = -1;     /**< Tab index the current left button
+                                  * press started on, or -1. */
+};
+
+}
+
 /**
  * @brief Creates an editor tab widget.
  * @param parent The parent object or nullptr.
@@ -48,13 +134,13 @@ namespace SolarusEditor {
 EditorTabs::EditorTabs(QWidget* parent):
   QTabWidget(parent) {
 
-  QTabBar* tab_bar = new QTabBar();
-  tab_bar->setTabsClosable(true);
+  PaneTabBar* tab_bar = new PaneTabBar(*this);
 
   setTabBar(tab_bar);
 
   setMovable(true);
   setFocusPolicy(Qt::StrongFocus);
+  setAcceptDrops(true);
 
   connect(tab_bar, &QTabBar::tabCloseRequested,
           this, &EditorTabs::close_file_requested);
@@ -575,6 +661,53 @@ void EditorTabs::remove_editor(int index) {
 
   removeTab(index);
   editors.erase(path);
+}
+
+/**
+ * @brief Moves one of this pane's tabs to another pane (drag and drop
+ * between panes of a split layout).
+ *
+ * Unlike closing a tab, this keeps the editor alive: it is simply
+ * detached from this pane's bookkeeping and re-attached to the
+ * destination's, so its undo history (possibly shared with yet another
+ * view of the same file, see MapDocument) is left untouched throughout.
+ *
+ * @param destination The pane to move the tab to. If this pane itself,
+ * nothing happens: dropping a tab back onto its own bar is a no-op, not
+ * a close-then-reopen.
+ * @param index Index of the tab to move, in this pane.
+ */
+void EditorTabs::move_editor_to(EditorTabs& destination, int index) {
+
+  if (&destination == this) {
+    return;
+  }
+
+  Editor* editor = get_editor(index);
+  if (editor == nullptr) {
+    return;
+  }
+
+  const QString path = editor->get_file_path();
+  if (destination.find_editor(path) != -1) {
+    // Already open in the destination pane: just focus it there instead
+    // of ending up with two tabs pointing to the same Editor instance.
+    destination.show_editor(path);
+    return;
+  }
+
+  disconnect(&editor->get_undo_stack(), &QUndoStack::cleanChanged,
+             this, &EditorTabs::current_editor_modification_state_changed);
+
+  auto it = editors.find(path);
+  Q_ASSERT(it != editors.end());
+  std::unique_ptr<Editor> owned_editor = std::move(it->second);
+
+  removeTab(index);
+  editors.erase(it);
+
+  destination.insert_editor(std::move(owned_editor), destination.count());
+  destination.setCurrentIndex(destination.count() - 1);
 }
 
 /**
@@ -1102,6 +1235,65 @@ void EditorTabs::keyPressEvent(QKeyEvent* event) {
   }
 
   QTabWidget::keyPressEvent(event);
+}
+
+/**
+ * @brief Receives a drag entering this pane.
+ *
+ * Reimplemented to accept a tab dragged from another pane (see
+ * PaneTabBar and move_editor_to()).
+ *
+ * @param event The event to handle.
+ */
+void EditorTabs::dragEnterEvent(QDragEnterEvent* event) {
+
+  if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+    event->acceptProposedAction();
+  }
+}
+
+/**
+ * @brief Receives a drag moving over this pane.
+ * @param event The event to handle.
+ */
+void EditorTabs::dragMoveEvent(QDragMoveEvent* event) {
+
+  if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+    event->acceptProposedAction();
+  }
+}
+
+/**
+ * @brief Receives a drop on this pane.
+ *
+ * Moves the dragged tab from its original pane to this one, appending it
+ * after the existing tabs.
+ *
+ * @param event The event to handle.
+ */
+void EditorTabs::dropEvent(QDropEvent* event) {
+
+  const QMimeData* mime_data = event->mimeData();
+  if (!mime_data->hasFormat(TAB_DRAG_MIME_TYPE)) {
+    return;
+  }
+
+  QByteArray encoded = mime_data->data(TAB_DRAG_MIME_TYPE);
+  QDataStream stream(&encoded, QIODevice::ReadOnly);
+  quintptr source_pane_value = 0;
+  int index = -1;
+  stream >> source_pane_value >> index;
+
+  EditorTabs* source_pane = reinterpret_cast<EditorTabs*>(source_pane_value);
+  if (source_pane != nullptr) {
+    source_pane->move_editor_to(*this, index);
+    // A drop delivers drag-specific events, not a normal mouse press, so
+    // MainWindow's focus- and click-based pane tracking never sees it:
+    // claim focus explicitly so this pane becomes the active one, like
+    // it would if the user had simply clicked into it.
+    setFocus(Qt::MouseFocusReason);
+  }
+  event->acceptProposedAction();
 }
 
 }
