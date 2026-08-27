@@ -30,6 +30,7 @@
 #include "editor_settings.h"
 #include "editor_style.h"
 #include "quest.h"
+#include <QApplication>
 #include <QDataStream>
 #include <QDrag>
 #include <QDragEnterEvent>
@@ -39,6 +40,7 @@
 #include <QKeyEvent>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QSet>
 #include <QUndoGroup>
 #include <QUndoStack>
@@ -60,14 +62,19 @@ namespace {
 const char* const TAB_DRAG_MIME_TYPE = "application/x-solarus-editor-tab";
 
 /**
- * @brief Tab bar that supports dragging one of its tabs onto another pane.
+ * @brief Tab bar that supports dragging one of its tabs to reorder it or
+ * to move it onto another pane.
  *
- * Reordering tabs within the same pane is still handled natively by
- * QTabBar (EditorTabs calls setMovable(true)). This class only takes over
- * once the mouse leaves the tab bar's own rectangle while a tab is being
- * dragged: at that point it starts a real QDrag carrying the source pane
- * and tab index, so it can be dropped onto another pane (see
- * EditorTabs::dropEvent and EditorTabs::move_editor_to).
+ * Both are handled entirely through a real QDrag, not through QTabBar's
+ * own movable-tabs feature: mixing the two fought with the app's custom
+ * Qlementine style, which keeps its own hover/press animation state for
+ * each tab outside of what QTabBar's public API knows about, and had no
+ * way to be told a drag it was mid-animating had been taken over. That
+ * left the tab being dragged (and, when grabbed as a live snapshot, the
+ * drag image too) visually corrupted. So this bar is never movable, and
+ * a tab drag is entirely our own: dropped either back onto this bar to
+ * reorder (see dropEvent()) or onto another pane's (see
+ * EditorTabs::move_editor_to()).
  */
 class PaneTabBar : public QTabBar {
 
@@ -76,6 +83,7 @@ public:
   explicit PaneTabBar(EditorTabs& pane) :
     pane(pane) {
     setTabsClosable(true);
+    setAcceptDrops(true);
   }
 
 protected:
@@ -84,6 +92,15 @@ protected:
 
     if (event->button() == Qt::LeftButton) {
       drag_start_index = tabAt(event->pos());
+      press_pos = event->pos();
+      if (drag_start_index != -1) {
+        // Where within the tab it was grabbed, so the drag snapshot can
+        // be kept under the cursor at that same spot. This has to be
+        // captured now, while the cursor is still inside the tab's own
+        // rectangle: using a later, possibly far-away position instead
+        // would place the snapshot way off from the cursor.
+        drag_start_offset = event->pos() - tabRect(drag_start_index).topLeft();
+      }
     }
     QTabBar::mousePressEvent(event);
   }
@@ -92,21 +109,11 @@ protected:
 
     if (drag_start_index != -1 &&
         (event->buttons() & Qt::LeftButton) &&
-        !rect().contains(event->pos())
+        (event->pos() - press_pos).manhattanLength() >= QApplication::startDragDistance()
     ) {
       const int index = drag_start_index;
       drag_start_index = -1;
-
-      QByteArray encoded;
-      QDataStream stream(&encoded, QIODevice::WriteOnly);
-      stream << reinterpret_cast<quintptr>(&pane) << index;
-
-      QMimeData* mime_data = new QMimeData();
-      mime_data->setData(TAB_DRAG_MIME_TYPE, encoded);
-
-      QDrag* drag = new QDrag(this);
-      drag->setMimeData(mime_data);
-      drag->exec(Qt::MoveAction);
+      start_drag(index);
       return;
     }
     QTabBar::mouseMoveEvent(event);
@@ -118,11 +125,137 @@ protected:
     QTabBar::mouseReleaseEvent(event);
   }
 
+  void dragEnterEvent(QDragEnterEvent* event) override {
+
+    if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+      event->acceptProposedAction();
+    }
+  }
+
+  void dragMoveEvent(QDragMoveEvent* event) override {
+
+    if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+      event->acceptProposedAction();
+    }
+  }
+
+  void dropEvent(QDropEvent* event) override {
+
+    const QMimeData* mime_data = event->mimeData();
+    if (!mime_data->hasFormat(TAB_DRAG_MIME_TYPE)) {
+      return;
+    }
+
+    QByteArray encoded = mime_data->data(TAB_DRAG_MIME_TYPE);
+    QDataStream stream(&encoded, QIODevice::ReadOnly);
+    quintptr source_pane_value = 0;
+    int index = -1;
+    stream >> source_pane_value >> index;
+
+    EditorTabs* source_pane = reinterpret_cast<EditorTabs*>(source_pane_value);
+    if (source_pane == nullptr) {
+      return;
+    }
+
+    if (source_pane == &pane) {
+      // Dropped back onto its own bar: reorder to the dropped position.
+      int target_index = tabAt(event->position().toPoint());
+      if (target_index == -1) {
+        target_index = count() - 1;
+      }
+      if (target_index != index) {
+        moveTab(index, target_index);
+      }
+    }
+    else {
+      source_pane->move_editor_to(pane, index);
+    }
+    event->acceptProposedAction();
+  }
+
 private:
+
+  /**
+   * @brief Starts dragging the tab at the given index.
+   * @param index Index of the tab to drag.
+   */
+  void start_drag(int index) {
+
+    QByteArray encoded;
+    QDataStream stream(&encoded, QIODevice::WriteOnly);
+    stream << reinterpret_cast<quintptr>(&pane) << index;
+
+    QMimeData* mime_data = new QMimeData();
+    mime_data->setData(TAB_DRAG_MIME_TYPE, encoded);
+
+    QDrag* drag = new QDrag(this);
+    drag->setMimeData(mime_data);
+
+    const QPixmap pixmap = make_drag_pixmap(index);
+    drag->setPixmap(pixmap);
+    drag->setHotSpot(QPoint(
+        qBound(0, drag_start_offset.x(), pixmap.width() - 1),
+        qBound(0, drag_start_offset.y(), pixmap.height() - 1)
+    ));
+
+    drag->exec(Qt::MoveAction);
+  }
+
+  /**
+   * @brief Builds a translucent snapshot of a tab to show while dragging it.
+   *
+   * This is drawn from scratch (icon and text) rather than grabbed from
+   * the live tab bar: grabbing the actual rendering was unreliable,
+   * showing up empty or cut off depending on the custom style's own
+   * hover/press animation state at the exact moment of the grab.
+   *
+   * @param index Index of the tab to represent.
+   * @return The snapshot pixmap.
+   */
+  QPixmap make_drag_pixmap(int index) const {
+
+    const QIcon icon = tabIcon(index);
+    const QString text = tabText(index);
+    const QFontMetrics metrics(font());
+    const int icon_size = 16;
+    const int padding = 6;
+    const int spacing = icon.isNull() ? 0 : 6;
+    const int width = padding + (icon.isNull() ? 0 : icon_size) + spacing +
+        metrics.horizontalAdvance(text) + padding;
+    const int height = qMax(icon_size, metrics.height()) + 2 * padding;
+
+    QPixmap pixmap(qMax(width, 1), height);
+    pixmap.fill(Qt::transparent);
+
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setOpacity(0.85);
+
+    QColor background = palette().color(QPalette::Window);
+    background.setAlphaF(0.9);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(background);
+    painter.drawRoundedRect(pixmap.rect().adjusted(0, 0, -1, -1), 4, 4);
+
+    int x = padding;
+    if (!icon.isNull()) {
+      icon.paint(&painter, QRect(x, (height - icon_size) / 2, icon_size, icon_size));
+      x += icon_size + spacing;
+    }
+    painter.setPen(palette().color(QPalette::WindowText));
+    painter.drawText(QRect(x, 0, width - x - padding, height), Qt::AlignVCenter | Qt::AlignLeft, text);
+    painter.end();
+
+    return pixmap;
+  }
 
   EditorTabs& pane;              /**< The pane this tab bar belongs to. */
   int drag_start_index = -1;     /**< Tab index the current left button
                                   * press started on, or -1. */
+  QPoint press_pos;              /**< Position of that left button press,
+                                  * to measure the drag distance. */
+  QPoint drag_start_offset;      /**< Where within that tab's rectangle it
+                                  * was grabbed (see mousePressEvent()). */
 };
 
 }
@@ -138,7 +271,9 @@ EditorTabs::EditorTabs(QWidget* parent):
 
   setTabBar(tab_bar);
 
-  setMovable(true);
+  // Not setMovable(true): PaneTabBar handles both reordering and moving
+  // a tab to another pane itself, entirely through drag and drop (see
+  // its class comment for why).
   setFocusPolicy(Qt::StrongFocus);
   setAcceptDrops(true);
 
