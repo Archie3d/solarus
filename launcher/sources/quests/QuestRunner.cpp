@@ -75,6 +75,8 @@ void QuestRunner::start(const QString& questFilePath) {
   // Prepare arguments for the command.
   const auto [programName, arguments] = createArguments(_questFilePath);
 
+  _pendingCrashCheck = false;
+
   // Run the current executable itself.
   _process.start(programName, arguments);
 }
@@ -116,21 +118,21 @@ void QuestRunner::onProcessError(QProcess::ProcessError error) {
       emit errorRaised(ErrorCode::ProcessFailedToStart);
       break;
     case QProcess::ProcessError::Crashed:
+    case QProcess::ProcessError::WriteError:
       // Don't report immediately: on Windows, Qt can spuriously report a
-      // crash when a stdin/stdout pipe operation races the quest process's
-      // own (perfectly normal) shutdown - e.g. the periodic keep-alive
-      // write in onTimerTimeout() landing just as the process closes its
-      // stdin handle while exiting cleanly. Defer the verdict to
-      // onProcessFinished(), which has the process's actual exit code, and
-      // only surface the error if that exit code confirms an abnormal
-      // termination.
+      // crash - or a WriteError - when the periodic keep-alive write in
+      // onTimerTimeout() races the quest process's own (perfectly normal)
+      // shutdown, landing just as the process closes its stdin handle
+      // while exiting cleanly. Defer the verdict to onProcessFinished(),
+      // which has the process's actual exit code, and only surface the
+      // error if that exit code confirms an abnormal termination -
+      // reported using whichever of these two error codes Qt actually
+      // raised.
       _pendingCrashCheck = true;
+      _pendingCrashCheckError = error;
       break;
     case QProcess::ProcessError::Timedout:
       emit errorRaised(ErrorCode::ProcessTimedOut);
-      break;
-    case QProcess::ProcessError::WriteError:
-      emit errorRaised(ErrorCode::ProcessWriteError);
       break;
     case QProcess::ProcessError::ReadError:
       emit errorRaised(ErrorCode::ProcessReadError);
@@ -146,10 +148,14 @@ void QuestRunner::onProcessError(QProcess::ProcessError error) {
 void QuestRunner::onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus) {
   if (_pendingCrashCheck) {
     _pendingCrashCheck = false;
-    // A clean exit code means the process did NOT actually crash, whatever
-    // errorOccurred(Crashed) claimed - see onProcessError() above.
+    // A clean exit code means the process did NOT actually crash or have a
+    // real write error, whatever errorOccurred() claimed - see
+    // onProcessError() above.
     if (exitCode != 0 || exitStatus != QProcess::ExitStatus::NormalExit) {
-      emit errorRaised(ErrorCode::ProcessCrashed);
+      const auto errorCode = _pendingCrashCheckError == QProcess::ProcessError::WriteError
+        ? ErrorCode::ProcessWriteError
+        : ErrorCode::ProcessCrashed;
+      emit errorRaised(errorCode);
     }
   }
 

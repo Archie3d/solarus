@@ -73,6 +73,7 @@ private:
   QString _questFullOutput;
   QTimer _timer;
   bool _pendingCrashCheck{ false };
+  QProcess::ProcessError _pendingCrashCheckError{ QProcess::ProcessError::UnknownError };
   int _lastCommandId{ -1 };
   QString _questFilePath;
   bool _audioEnabled{ true };
