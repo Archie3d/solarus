@@ -23,13 +23,18 @@
 #include "ui_main_window.h"
 #include <solarus/entities/EntityType.h>
 #include "quest_runner.h"
+#include <QList>
 #include <QMainWindow>
+#include <QPointer>
 
+class QSplitter;
 class QToolButton;
+class QUndoGroup;
 
 namespace SolarusEditor {
 
 class Editor;
+class EditorTabs;
 class PairSpinBox;
 class Refactoring;
 
@@ -96,7 +101,9 @@ private slots:
   void on_action_doc_triggered();
   void on_action_about_triggered();
   void on_action_welcome_triggered();
+  void on_action_split_view_triggered();
 
+  void pane_focus_changed(QWidget* old_focus, QWidget* new_focus);
   void current_editor_changed(int index);
   void rename_file_requested(Quest& quest, const QString& path);
   void refactoring_requested(const Refactoring& refactoring);
@@ -141,6 +148,16 @@ private:
   void update_title();
   void upgrade_quest();
   void add_quest_to_recent_list();
+
+  // Split layout (several EditorTabs panes).
+  QList<EditorTabs*> get_all_panes() const;
+  EditorTabs* get_active_tabs() const;
+  void set_active_tabs(EditorTabs* tabs);
+  EditorTabs* create_pane();
+  void connect_pane(EditorTabs* tabs);
+  bool close_split_view();
+  bool has_unsaved_files_any_pane() const;
+  bool save_all_files_any_pane();
 
   void update_recent_quests_menu();
   void update_tool_actions();
@@ -197,6 +214,19 @@ private:
   Ui::MainWindow ui;                        /**< The main window widgets. */
   Quest quest;                              /**< The current quest open if any. */
   QuestRunner quest_runner;                 /**< The executor of the current quest. */
+
+  QUndoGroup* undo_group = nullptr;         /**< Undo/redo group shared by all panes:
+                                             * a QUndoStack can only belong to one group,
+                                             * and a file open in two panes shares one
+                                             * QUndoStack, so all panes must use the
+                                             * same group (see EditorTabs::set_undo_group). */
+  QSplitter* editor_panes_splitter = nullptr; /**< Splits ui.tab_widget and second_tabs
+                                             * side by side when the view is split. */
+  EditorTabs* second_tabs = nullptr;        /**< The second pane, or nullptr if the
+                                             * view is not currently split. */
+  QPointer<EditorTabs> active_tabs;         /**< Whichever pane was last focused.
+                                             * It receives newly opened files and
+                                             * drives the toolbar/menu actions. */
 
   QMenu* recent_quests_menu = nullptr;      /**< The menu to open a recent quest. */
   QMenu* zoom_menu = nullptr;               /**< The zoom menu. */

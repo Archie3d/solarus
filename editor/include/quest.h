@@ -17,6 +17,7 @@
 #ifndef SOLARUSEDITOR_QUEST_H
 #define SOLARUSEDITOR_QUEST_H
 
+#include <map_document.h>
 #include <quest_database.h>
 #include <quest_properties.h>
 #include <solarus/core/ResourceType.h>
@@ -187,6 +188,10 @@ public:
 
   TilesetModel* get_tileset(const QString& tileset_id) const;
 
+  // Sharing a map document between several views (see MapDocument).
+  MapDocumentPtr find_open_map_document(const QString& map_data_file_path) const;
+  void register_map_document(const QString& map_data_file_path, const MapDocumentPtr& document);
+
 signals:
 
   void root_path_changed(const QString& root_path);
@@ -206,6 +211,10 @@ private:
 
   mutable QMap<QString, TilesetModel*>
       tilesets;                    /** Cache of loaded tilesets. */
+
+  mutable QMap<QString, std::weak_ptr<MapDocument>>
+      open_map_documents;          /**< Map documents currently open in at least
+                                    * one view, indexed by map data file path. */
 };
 
 }

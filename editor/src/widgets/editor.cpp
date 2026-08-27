@@ -149,7 +149,7 @@ Editor::Editor(Quest& quest, const QString& file_path, QWidget* parent) :
   quest(quest),
   file_path(file_path),
   title(get_file_name()),
-  undo_stack(new QUndoStack(this)) {
+  undo_stack(std::make_shared<QUndoStack>()) {
 
   setFocusPolicy(Qt::StrongFocus);
 
@@ -163,12 +163,13 @@ Editor::Editor(Quest& quest, const QString& file_path, QWidget* parent) :
 
 /**
  * @brief Notifies this editor that it is about to be destroyed.
+ *
+ * The default implementation does nothing: the undo stack may be shared
+ * with other views of the same file (see is_multi_view_supported()), so
+ * only its owner (EditorTabs, which knows whether this is the last view)
+ * disconnects and releases it precisely.
  */
 void Editor::about_to_be_closed() {
-
-  // Make sure QUndoStack will not send signals from its destructor.
-  disconnect(undo_stack, &QUndoStack::cleanChanged,
-             nullptr, nullptr);
 }
 
 /**
@@ -342,6 +343,32 @@ const QUndoStack& Editor::get_undo_stack() const {
  */
 QUndoStack& Editor::get_undo_stack() {
   return *undo_stack;
+}
+
+/**
+ * @brief Returns the shared pointer owning the undo/redo history of this file.
+ *
+ * This allows several views of the same file to share the same undo stack
+ * (see is_multi_view_supported()).
+ *
+ * @return The undo/redo history.
+ */
+std::shared_ptr<QUndoStack> Editor::get_undo_stack_ptr() const {
+  return undo_stack;
+}
+
+/**
+ * @brief Replaces the undo/redo history of this editor by an existing one.
+ *
+ * This is used to attach a new view to the undo stack of a file that is
+ * already open in another view, so that both views share the same
+ * undo/redo history.
+ *
+ * @param undo_stack The undo/redo history to use instead of the default
+ * one created by the constructor.
+ */
+void Editor::set_undo_stack(const std::shared_ptr<QUndoStack>& undo_stack) {
+  this->undo_stack = undo_stack;
 }
 
 /**
@@ -624,6 +651,46 @@ void Editor::set_export_to_image_supported(bool export_to_image_supported) {
  * Subclasses that support exporting to an image should reimplement this function.
  */
 void Editor::export_to_image() {
+}
+
+/**
+ * @brief Returns whether several views of this file can be open at the
+ * same time, for example in different panes of a split layout.
+ *
+ * When this is supported, opening a file that is already open elsewhere
+ * creates a new view sharing the same model and undo/redo history,
+ * instead of just focusing the existing tab.
+ *
+ * @return @c true if multiple views of this file are supported.
+ */
+bool Editor::is_multi_view_supported() const {
+  return multi_view_supported;
+}
+
+/**
+ * @brief Sets whether several views of this file can be open at the
+ * same time.
+ * @param multi_view_supported @c true to support multiple views.
+ */
+void Editor::set_multi_view_supported(bool multi_view_supported) {
+  this->multi_view_supported = multi_view_supported;
+}
+
+/**
+ * @brief Returns whether this is the only remaining view of its file.
+ *
+ * Editors that support multiple views should reimplement this function
+ * to reflect how many views currently share the same undo stack: it
+ * tells EditorTabs whether it is safe to tear down the shared undo
+ * stack when this view closes.
+ *
+ * The default implementation returns @c true, meaning this editor never
+ * shares its file with another view.
+ *
+ * @return @c true if no other view of this file remains open.
+ */
+bool Editor::is_last_view() const {
+  return true;
 }
 
 /**

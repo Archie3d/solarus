@@ -46,8 +46,7 @@ namespace SolarusEditor {
  * @param parent The parent object or nullptr.
  */
 EditorTabs::EditorTabs(QWidget* parent):
-  QTabWidget(parent),
-  undo_group(new QUndoGroup(this)) {
+  QTabWidget(parent) {
 
   QTabBar* tab_bar = new QTabBar();
   tab_bar->setTabsClosable(true);
@@ -71,6 +70,22 @@ EditorTabs::EditorTabs(QWidget* parent):
 EditorTabs::~EditorTabs() {
   disconnect(tabBar(), &QTabBar::currentChanged,
              nullptr, nullptr);
+}
+
+/**
+ * @brief Sets the undo/redo group to use for the editors of this pane.
+ *
+ * This must be called once, right after construction, before opening any
+ * editor. When the application has several panes (split layout), they must
+ * all be given the *same* group: a QUndoStack can only belong to one
+ * QUndoGroup at a time, and a file open in two panes shares a single
+ * QUndoStack, so a per-pane group would silently steal it from the other
+ * pane.
+ *
+ * @param undo_group The undo/redo group to use.
+ */
+void EditorTabs::set_undo_group(QUndoGroup& undo_group) {
+  this->undo_group = &undo_group;
 }
 
 /**
@@ -541,10 +556,22 @@ void EditorTabs::insert_editor(std::unique_ptr<Editor> editor, int index) {
 void EditorTabs::remove_editor(int index) {
 
   Editor* editor = get_editor(index);
+  QUndoStack& undo_stack = editor->get_undo_stack();
+
+  // Stop reacting to modification state changes of this view specifically.
+  // The undo stack itself may still be in use by another view of the same
+  // file in another pane, so only this pane's own connection is removed.
+  disconnect(&undo_stack, &QUndoStack::cleanChanged,
+             this, &EditorTabs::current_editor_modification_state_changed);
+
   editor->about_to_be_closed();
   QString path = editor->get_file_path();
 
-  undo_group->removeStack(&editor->get_undo_stack());
+  if (editor->is_last_view()) {
+    // No other view shares this undo stack: it is about to be destroyed,
+    // so untrack it from the shared group first.
+    undo_group->removeStack(&undo_stack);
+  }
 
   removeTab(index);
   editors.erase(path);
@@ -936,6 +963,12 @@ void EditorTabs::reload_settings() {
 
 /**
  * @brief Slot called when the current tab changes.
+ *
+ * This does not touch the shared undo/redo group: with several panes,
+ * only the pane that is actually active should be allowed to make its
+ * current editor the active undo stack, and only MainWindow knows which
+ * pane that is (see MainWindow::current_editor_changed()).
+ *
  * @param index Index of the new current tab.
  */
 void EditorTabs::current_editor_changed(int index) {
@@ -944,14 +977,12 @@ void EditorTabs::current_editor_changed(int index) {
 
   Editor* editor = get_editor();
   if (editor == nullptr) {
-    get_undo_group().setActiveStack(nullptr);
     emit can_cut_changed(false);
     emit can_copy_changed(false);
     emit can_paste_changed(false);
     emit can_group_ungroup_changed();
   }
   else {
-    get_undo_group().setActiveStack(&editor->get_undo_stack());
     emit can_cut_changed(editor->can_cut());
     emit can_copy_changed(editor->can_copy());
     emit can_paste_changed(editor->can_paste());

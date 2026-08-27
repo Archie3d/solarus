@@ -162,6 +162,7 @@
     <addaction name="action_show_grid"/>
     <addaction name="action_show_quest_files"/>
     <addaction name="action_show_console"/>
+    <addaction name="action_split_view"/>
     <addaction name="separator"/>
     <addaction name="action_show_layer_0"/>
     <addaction name="action_show_layer_1"/>
@@ -247,6 +248,8 @@
    <addaction name="action_show_traversables"/>
    <addaction name="action_show_obstacles"/>
    <addaction name="action_export_to_image"/>
+   <addaction name="separator"/>
+   <addaction name="action_split_view"/>
   </widget>
   <action name="action_new_quest">
    <property name="text">
@@ -479,6 +482,21 @@
    </property>
    <property name="shortcutContext">
     <enum>Qt::WindowShortcut</enum>
+   </property>
+  </action>
+  <action name="action_split_view">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../../resources/images.qrc">
+     <normaloff>:/images/icon_split_view.svg</normaloff>:/images/icon_split_view.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Split view</string>
+   </property>
+   <property name="toolTip">
+    <string>Show two tabs side by side</string>
    </property>
   </action>
   <action name="action_unselect_all">

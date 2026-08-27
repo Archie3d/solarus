@@ -44,11 +44,12 @@ public:
   explicit EditorTabs(QWidget* parent = nullptr);
   ~EditorTabs() override;
 
-  /** 
+  /**
    * @brief Protocol for internal URLs handled by the editor.
    */
   static constexpr auto INTERNAL_URL_PROTOCOL = "solaruseditor://";
 
+  void set_undo_group(QUndoGroup& undo_group);
   QUndoGroup& get_undo_group();
 
   void open_resource(
@@ -139,7 +140,12 @@ private:
 
   std::map<QString, std::unique_ptr<Editor>> editors;      /**< All editors currently open,
                                                             * indexed by their file path. */
-  QUndoGroup* undo_group;                                  /**< Undo/redo stacks of open files. */
+  QUndoGroup* undo_group = nullptr;                        /**< Undo/redo stacks of open files.
+                                                            * Not owned by this EditorTabs: when there
+                                                            * are several panes, they all share the
+                                                            * same group (see set_undo_group()), since
+                                                            * a QUndoStack can only belong to one
+                                                            * QUndoGroup at a time. */
   QString last_closed_file;                                /**< Path to the file from the last closed tab. */
 };
 

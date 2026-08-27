@@ -18,6 +18,7 @@
 #define SOLARUSEDITOR_MAP_EDITOR_H
 
 #include "widgets/editor.h"
+#include "map_document.h"
 #include "map_model.h"
 #include "ui_map_editor.h"
 
@@ -58,6 +59,7 @@ public:
   void export_to_image() override;
   void reload_settings() override;
   void about_to_be_closed() override;
+  bool is_last_view() const override;
 
 private slots:
 
@@ -148,7 +150,10 @@ private:
 
   Ui::MapEditor ui;                                   /**< The map editor widgets. */
   QString map_id;                                     /**< Id of the map being edited. */
-  MapModel* map = nullptr;                            /**< Map model being edited. */
+  MapDocumentPtr document;                            /**< Model and undo history being edited.
+                                                       * Shared with other views of the same map
+                                                       * open in another pane, if any. */
+  MapModel* map = nullptr;                            /**< Map model being edited (document->model.get()). */
   QToolBar* entity_creation_toolbar = nullptr;        /**< Toolbar allowing to add each type of entity. */
   QStatusBar* status_bar = nullptr;                   /**< Status bar with information about the map view. */
   ViewSettings tileset_view_settings;                 /**< What is shown and how in the tileset view. */

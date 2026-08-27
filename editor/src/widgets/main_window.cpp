@@ -38,7 +38,9 @@
 #include "refactoring.h"
 #include "version.h"
 #include "quest_runner.h"
+#include "widgets/editor_tabs.h"
 #include <QActionGroup>
+#include <QApplication>
 #include <QCloseEvent>
 #include <QDebug>
 #include <QDesktopServices>
@@ -108,6 +110,20 @@ MainWindow::MainWindow(QWidget* parent) :
   ui.console_widget->setVisible(false);
   ui.console_widget->set_quest_runner(quest_runner);
 
+  // Wrap the (only, for now) editor tabs pane in a splitter, so that a
+  // second pane can be added side by side later (see on_action_split_view_triggered()).
+  editor_panes_splitter = new QSplitter(Qt::Horizontal, ui.console_splitter);
+  const int tab_widget_index = ui.console_splitter->indexOf(ui.tab_widget);
+  editor_panes_splitter->addWidget(ui.tab_widget);
+  ui.console_splitter->insertWidget(tab_widget_index, editor_panes_splitter);
+
+  // Undo/redo group shared by all panes (see EditorTabs::set_undo_group).
+  undo_group = new QUndoGroup(this);
+  ui.tab_widget->set_undo_group(*undo_group);
+  active_tabs = ui.tab_widget;
+  connect(qApp, &QApplication::focusChanged,
+          this, &MainWindow::pane_focus_changed);
+
   // Menu and toolbar actions.
   recent_quests_menu = new QMenu(tr("Recent quests"));
   update_recent_quests_menu();
@@ -122,10 +138,9 @@ MainWindow::MainWindow(QWidget* parent) :
   tool_group->addAction(ui.action_brush_tool);
   ui.action_selection_tool->setChecked(true);
 
-  QUndoGroup& undo_group = ui.tab_widget->get_undo_group();
-  QAction* undo_action = undo_group.createUndoAction(this);
+  QAction* undo_action = undo_group->createUndoAction(this);
   undo_action->setIcon(QIcon(":/images/icon_undo.svg"));
-  QAction* redo_action = undo_group.createRedoAction(this);
+  QAction* redo_action = undo_group->createRedoAction(this);
   redo_action->setIcon(QIcon(":/images/icon_redo.svg"));
   ui.menu_edit->insertAction(ui.action_cut, undo_action);
   ui.menu_edit->insertAction(ui.action_cut, redo_action);
@@ -248,40 +263,13 @@ MainWindow::MainWindow(QWidget* parent) :
 
   // Connect children.
   connect(ui.quest_tree_view, &QuestTreeView::open_file_requested,
-          ui.tab_widget, &EditorTabs::open_file_requested);
+          this, &MainWindow::open_file);
   connect(ui.quest_tree_view, &QuestTreeView::rename_file_requested,
           this, &MainWindow::rename_file_requested);
   connect(ui.quest_tree_view, &QuestTreeView::selected_path_changed,
           this, &MainWindow::selected_path_changed);
 
-  connect(ui.tab_widget, &EditorTabs::currentChanged,
-          this, &MainWindow::current_editor_changed);
-  connect(ui.tab_widget, &EditorTabs::can_cut_changed,
-          ui.action_cut, &QAction::setEnabled);
-  connect(ui.tab_widget, &EditorTabs::can_copy_changed,
-          ui.action_copy, &QAction::setEnabled);
-  connect(ui.tab_widget, &EditorTabs::can_paste_changed,
-          ui.action_paste, &QAction::setEnabled);
-  connect(ui.tab_widget, &EditorTabs::can_group_ungroup_changed,
-          this, &MainWindow::update_grouping_actions);
-  connect(ui.tab_widget, &EditorTabs::refactoring_requested,
-          this, &MainWindow::refactoring_requested);
-  connect(ui.tab_widget, &EditorTabs::clear_console,
-          ui.console_widget, &SolarusEditor::Console::clear);
-  connect(ui.tab_widget, &EditorTabs::log_message_to_console,
-          this, &MainWindow::log_message_to_console);
-  connect(ui.tab_widget, &EditorTabs::run_map_requested,
-          this, &MainWindow::run_quest);
-  connect(ui.tab_widget, &EditorTabs::new_quest_requested,
-          ui.action_new_quest, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::open_quest_requested,
-          ui.action_load_quest, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::documentation_requested,
-          ui.action_doc, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::website_requested,
-          ui.action_website, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::change_tool_requested,
-          this, &MainWindow::set_tool);
+  connect_pane(ui.tab_widget);
 
   connect(grid_size, &PairSpinBox::value_changed,
           this, &MainWindow::change_grid_size);
@@ -333,6 +321,15 @@ MainWindow::MainWindow(QWidget* parent) :
   // Prevent Qt's default toolbar context menu that allows to hide the QToolBar.
   // It should NOT be able to hide.
   ui.tool_bar->installEventFilter(this);
+
+  // Detect clicks into a pane to make it active, even an empty one: an
+  // empty EditorTabs has nothing focusable in its page area (the internal
+  // stacked widget has no current widget to delegate focus to), so
+  // clicking it never triggers QApplication::focusChanged (see
+  // pane_focus_changed()). Watching raw mouse presses application-wide
+  // catches that case too, since it does not depend on the click actually
+  // moving the keyboard focus.
+  qApp->installEventFilter(this);
 }
 
 /**
@@ -348,7 +345,85 @@ MainWindow::~MainWindow() {
  */
 Editor* MainWindow::get_current_editor() {
 
-  return ui.tab_widget->get_editor();
+  EditorTabs* tabs = get_active_tabs();
+  return tabs != nullptr ? tabs->get_editor() : nullptr;
+}
+
+/**
+ * @brief Returns every editor tabs pane currently shown.
+ *
+ * This is just ui.tab_widget, unless the view is split, in which case
+ * second_tabs is included too.
+ *
+ * @return All panes, in no particular order.
+ */
+QList<EditorTabs*> MainWindow::get_all_panes() const {
+
+  QList<EditorTabs*> panes;
+  panes << ui.tab_widget;
+  if (second_tabs != nullptr) {
+    panes << second_tabs;
+  }
+  return panes;
+}
+
+/**
+ * @brief Returns the pane that should receive newly opened files and
+ * drive the toolbar/menu actions.
+ *
+ * This is whichever pane had the focus last, or ui.tab_widget if the
+ * view is not split or nothing was focused yet.
+ *
+ * @return The active pane. Never nullptr.
+ */
+EditorTabs* MainWindow::get_active_tabs() const {
+
+  if (active_tabs != nullptr) {
+    return active_tabs;
+  }
+  return ui.tab_widget;
+}
+
+/**
+ * @brief Sets the pane that should receive newly opened files and drive
+ * the toolbar/menu actions, and refreshes them accordingly.
+ * @param tabs The pane to make active.
+ */
+void MainWindow::set_active_tabs(EditorTabs* tabs) {
+
+  if (tabs == nullptr || tabs == active_tabs) {
+    return;
+  }
+
+  active_tabs = tabs;
+  current_editor_changed(-1);
+}
+
+/**
+ * @brief Slot called whenever the focused widget changes anywhere in the
+ * application.
+ *
+ * Used to detect which pane the user is currently working in when the
+ * view is split, since simply clicking into a pane that already shows
+ * its current tab does not trigger any tab-related signal.
+ *
+ * @param old_focus The widget that lost the focus, if any.
+ * @param new_focus The widget that got the focus, if any.
+ */
+void MainWindow::pane_focus_changed(QWidget* old_focus, QWidget* new_focus) {
+
+  Q_UNUSED(old_focus);
+
+  if (new_focus == nullptr) {
+    return;
+  }
+
+  for (EditorTabs* tabs : get_all_panes()) {
+    if (tabs == new_focus || tabs->isAncestorOf(new_focus)) {
+      set_active_tabs(tabs);
+      return;
+    }
+  }
 }
 
 /**
@@ -721,17 +796,156 @@ Quest& MainWindow::get_quest() {
 }
 
 /**
+ * @brief Connects the signals of an editor tabs pane to this window.
+ *
+ * Called once for each pane (ui.tab_widget at construction time, and
+ * second_tabs whenever the view is split): both panes drive the same
+ * toolbar and menu actions, but only the active one is allowed to,
+ * hence the checks against get_active_tabs() in some of the lambdas.
+ *
+ * @param tabs The pane to connect.
+ */
+void MainWindow::connect_pane(EditorTabs* tabs) {
+
+  connect(tabs, &EditorTabs::currentChanged,
+          this, &MainWindow::current_editor_changed);
+  connect(tabs, &EditorTabs::can_cut_changed,
+          this, [this, tabs](bool can_cut) {
+    if (tabs == get_active_tabs()) {
+      ui.action_cut->setEnabled(can_cut);
+    }
+  });
+  connect(tabs, &EditorTabs::can_copy_changed,
+          this, [this, tabs](bool can_copy) {
+    if (tabs == get_active_tabs()) {
+      ui.action_copy->setEnabled(can_copy);
+    }
+  });
+  connect(tabs, &EditorTabs::can_paste_changed,
+          this, [this, tabs](bool can_paste) {
+    if (tabs == get_active_tabs()) {
+      ui.action_paste->setEnabled(can_paste);
+    }
+  });
+  connect(tabs, &EditorTabs::can_group_ungroup_changed,
+          this, [this, tabs]() {
+    if (tabs == get_active_tabs()) {
+      update_grouping_actions();
+    }
+  });
+  connect(tabs, &EditorTabs::refactoring_requested,
+          this, &MainWindow::refactoring_requested);
+  connect(tabs, &EditorTabs::clear_console,
+          ui.console_widget, &SolarusEditor::Console::clear);
+  connect(tabs, &EditorTabs::log_message_to_console,
+          this, &MainWindow::log_message_to_console);
+  connect(tabs, &EditorTabs::run_map_requested,
+          this, &MainWindow::run_quest);
+  connect(tabs, &EditorTabs::new_quest_requested,
+          ui.action_new_quest, &QAction::trigger);
+  connect(tabs, &EditorTabs::open_quest_requested,
+          ui.action_load_quest, &QAction::trigger);
+  connect(tabs, &EditorTabs::documentation_requested,
+          ui.action_doc, &QAction::trigger);
+  connect(tabs, &EditorTabs::website_requested,
+          ui.action_website, &QAction::trigger);
+  connect(tabs, &EditorTabs::change_tool_requested,
+          this, &MainWindow::set_tool);
+}
+
+/**
+ * @brief Creates and wires up the second editor tabs pane.
+ * @return The new pane, added to editor_panes_splitter.
+ */
+EditorTabs* MainWindow::create_pane() {
+
+  EditorTabs* tabs = new EditorTabs(editor_panes_splitter);
+  tabs->set_undo_group(*undo_group);
+  connect_pane(tabs);
+  editor_panes_splitter->addWidget(tabs);
+
+  // Give both panes the same width: without this, the new pane only gets
+  // whatever space QSplitter happens to allot a freshly added widget,
+  // which is typically a sliver next to the existing pane.
+  const int half_width = editor_panes_splitter->width() / 2;
+  editor_panes_splitter->setSizes({ half_width, half_width });
+
+  if (quest.exists()) {
+    connect(&quest, &Quest::file_renamed,
+            tabs, &EditorTabs::file_renamed);
+    connect(&quest, &Quest::file_deleted,
+            tabs, &EditorTabs::file_deleted);
+  }
+
+  return tabs;
+}
+
+/**
+ * @brief Closes the second pane if any, asking to save unsaved files first.
+ * @return @c false if the user cancelled: the second pane is kept.
+ */
+bool MainWindow::close_split_view() {
+
+  if (second_tabs == nullptr) {
+    return true;
+  }
+
+  if (!second_tabs->confirm_before_closing()) {
+    return false;
+  }
+
+  second_tabs->close_without_confirmation();
+  if (active_tabs == second_tabs) {
+    set_active_tabs(ui.tab_widget);
+  }
+  second_tabs->deleteLater();
+  second_tabs = nullptr;
+  return true;
+}
+
+/**
+ * @brief Returns whether at least one editor has unsaved modifications,
+ * in any pane.
+ */
+bool MainWindow::has_unsaved_files_any_pane() const {
+
+  for (EditorTabs* tabs : get_all_panes()) {
+    if (tabs->has_unsaved_files()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * @brief Saves all open files in every pane.
+ * @return @c true if all files were successfully saved.
+ */
+bool MainWindow::save_all_files_any_pane() {
+
+  bool success = true;
+  for (EditorTabs* tabs : get_all_panes()) {
+    success = tabs->save_all_files_requested() && success;
+  }
+  return success;
+}
+
+/**
  * @brief Closes the current quest if any and without confirmation.
  */
 void MainWindow::close_quest() {
 
-  ui.tab_widget->close_without_confirmation();
+  for (EditorTabs* tabs : get_all_panes()) {
+    tabs->close_without_confirmation();
+  }
 
   if (quest.exists()) {
-    disconnect(&quest, &Quest::file_renamed,
-               ui.tab_widget, &EditorTabs::file_renamed);
-    disconnect(&quest, &Quest::file_deleted,
-               ui.tab_widget, &EditorTabs::file_deleted);
+    for (EditorTabs* tabs : get_all_panes()) {
+      disconnect(&quest, &Quest::file_renamed,
+                 tabs, &EditorTabs::file_renamed);
+      disconnect(&quest, &Quest::file_deleted,
+                 tabs, &EditorTabs::file_deleted);
+    }
   }
 
   quest.set_root_path("");
@@ -776,10 +990,12 @@ bool MainWindow::open_quest(const QString& quest_path) {
       }
     }
 
-    connect(&quest, &Quest::file_renamed,
-            ui.tab_widget, &EditorTabs::file_renamed);
-    connect(&quest, &Quest::file_deleted,
-            ui.tab_widget, &EditorTabs::file_deleted);
+    for (EditorTabs* tabs : get_all_panes()) {
+      connect(&quest, &Quest::file_renamed,
+              tabs, &EditorTabs::file_renamed);
+      connect(&quest, &Quest::file_deleted,
+              tabs, &EditorTabs::file_deleted);
+    }
 
     ui.action_import->setEnabled(true);
     ui.action_package_quest->setEnabled(true);
@@ -1038,7 +1254,7 @@ void MainWindow::on_action_close_quest_triggered() {
  */
 void MainWindow::on_action_reopen_closed_tab_triggered() {
 
-  ui.tab_widget->reopen_last_closed_editor(get_quest());
+  get_active_tabs()->reopen_last_closed_editor(get_quest());
 }
 
 /**
@@ -1046,19 +1262,22 @@ void MainWindow::on_action_reopen_closed_tab_triggered() {
  */
 void MainWindow::on_action_save_triggered() {
 
-  int index = ui.tab_widget->currentIndex();
+  EditorTabs* tabs = get_active_tabs();
+  int index = tabs->currentIndex();
   if (index == -1) {
     return;
   }
-  ui.tab_widget->save_file_requested(index);
+  tabs->save_file_requested(index);
 }
 
 /**
  * @brief Slot called when the user triggers the "Save all" action.
+ *
+ * This saves every unsaved file, in every pane.
  */
 void MainWindow::on_action_save_all_triggered() {
 
-  ui.tab_widget->save_all_files_requested();
+  save_all_files_any_pane();
 }
 
 /**
@@ -1066,20 +1285,23 @@ void MainWindow::on_action_save_all_triggered() {
  */
 void MainWindow::on_action_close_triggered() {
 
-  int index = ui.tab_widget->currentIndex();
+  EditorTabs* tabs = get_active_tabs();
+  int index = tabs->currentIndex();
   if (index == -1) {
     return;
   }
 
-  ui.tab_widget->close_file_requested(index);
+  tabs->close_file_requested(index);
 }
 
 /**
  * @brief Slot called when the user triggers the "Close all" action.
+ *
+ * This only closes the tabs of the active pane, not the whole split view.
  */
 void MainWindow::on_action_close_all_triggered() {
 
-  ui.tab_widget->close_all_files_requested();
+  get_active_tabs()->close_all_files_requested();
 }
 
 /**
@@ -1109,7 +1331,7 @@ void MainWindow::on_action_import_triggered() {
  */
 void MainWindow::on_action_open_quest_properties_triggered() {
 
-  ui.tab_widget->open_quest_properties_editor(quest);
+  get_active_tabs()->open_quest_properties_editor(quest);
 }
 
 /**
@@ -1245,7 +1467,7 @@ void MainWindow::run_quest(const QString& map_id) {
 
   if (!quest_runner.is_started()) {
 
-    if (ui.tab_widget->has_unsaved_files()) {
+    if (has_unsaved_files_any_pane()) {
 
       EditorSettings settings;
       const QString& save_files = settings.get_value_string(EditorSettings::save_files_before_running);
@@ -1271,7 +1493,7 @@ void MainWindow::run_quest(const QString& map_id) {
       }
 
       if (answer == QMessageBox::Yes) {
-        ui.tab_widget->save_all_files_requested();
+        save_all_files_any_pane();
       }
     }
 
@@ -1519,7 +1741,22 @@ void MainWindow::on_action_website_triggered() {
  */
 void MainWindow::on_action_welcome_triggered() {
 
-  ui.tab_widget->open_welcome_editor_requested(get_quest());
+  get_active_tabs()->open_welcome_editor_requested(get_quest());
+}
+
+/**
+ * @brief Slot called when the user triggers the "Split view" action.
+ */
+void MainWindow::on_action_split_view_triggered() {
+
+  if (ui.action_split_view->isChecked()) {
+    second_tabs = create_pane();
+  }
+  else if (!close_split_view()) {
+    // Some files in the second pane could not be closed: keep it open
+    // and the action checked.
+    ui.action_split_view->setChecked(true);
+  }
 }
 
 /**
@@ -1593,14 +1830,22 @@ void MainWindow::current_editor_changed(int index) {
 
   Q_UNUSED(index);
 
+  if (sender() != nullptr && sender() != get_active_tabs()) {
+    // The tab that changed belongs to a pane that isn't active: it does
+    // not affect the toolbar/menu, which always reflect the active pane.
+    return;
+  }
+
   Editor* editor = get_current_editor();
   const bool has_editor = editor != nullptr;
+
+  undo_group->setActiveStack(has_editor ? &editor->get_undo_stack() : nullptr);
 
   // Set up toolbar buttons for this editor.
   ui.action_cut->setEnabled(has_editor);
   ui.action_copy->setEnabled(has_editor);
   ui.action_paste->setEnabled(has_editor);
-  ui.action_reopen_closed_tab->setEnabled(!ui.tab_widget->get_last_closed_file().isEmpty());
+  ui.action_reopen_closed_tab->setEnabled(!get_active_tabs()->get_last_closed_file().isEmpty());
   ui.action_close->setEnabled(has_editor);
   ui.action_close_all->setEnabled(has_editor);
   ui.action_save->setEnabled(has_editor);
@@ -2084,7 +2329,9 @@ void MainWindow::update_music_actions() {
  */
 void MainWindow::reload_settings() {
 
-  ui.tab_widget->reload_settings();
+  for (EditorTabs* tabs : get_all_panes()) {
+    tabs->reload_settings();
+  }
   ui.console_widget->reload_settings();
 }
 
@@ -2103,14 +2350,14 @@ void MainWindow::update_title() {
  */
 void MainWindow::open_file(Quest& quest, const QString& path) {
 
-  ui.tab_widget->open_file_requested(quest, path);
+  get_active_tabs()->open_file_requested(quest, path);
 }
 
 /**
  * @brief Opens the welcome page.
  */
 void MainWindow::open_welcome() {
-  ui.tab_widget->open_welcome_editor_requested(quest);
+  get_active_tabs()->open_welcome_editor_requested(quest);
 }
 
 /**
@@ -2140,8 +2387,12 @@ void MainWindow::keyReleaseEvent(QKeyEvent* event) {
 void MainWindow::closeEvent(QCloseEvent* event) {
 
   if (confirm_before_closing()) {
+    // Only the primary pane's open files are restored on next startup for
+    // now; a second pane, if any, always starts empty (see close_split_view()).
     ui.tab_widget->save_open_files_list();
-    ui.tab_widget->close_without_confirmation();
+    for (EditorTabs* tabs : get_all_panes()) {
+      tabs->close_without_confirmation();
+    }
 
     // Force settings written during this session (e.g. by editors, like
     // the shader preview source) to actually reach permanent storage
@@ -2164,6 +2415,21 @@ void MainWindow::closeEvent(QCloseEvent* event) {
  */
 bool MainWindow::eventFilter(QObject* target, QEvent* evt) {
 
+  if (evt->type() == QEvent::MouseButtonPress) {
+    // Make the pane the user just clicked into the active one, even if
+    // the click lands on a non-focusable part of it (see the comment
+    // where this filter is installed).
+    QWidget* widget = qobject_cast<QWidget*>(target);
+    if (widget != nullptr) {
+      for (EditorTabs* tabs : get_all_panes()) {
+        if (tabs == widget || tabs->isAncestorOf(widget)) {
+          set_active_tabs(tabs);
+          break;
+        }
+      }
+    }
+  }
+
   if (target == ui.tool_bar) {
     const QEvent::Type event_type = evt->type();
 
@@ -2185,7 +2451,12 @@ bool MainWindow::eventFilter(QObject* target, QEvent* evt) {
  */
 bool MainWindow::confirm_before_closing() {
 
-  return ui.tab_widget->confirm_before_closing();
+  for (EditorTabs* tabs : get_all_panes()) {
+    if (!tabs->confirm_before_closing()) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -2218,15 +2489,23 @@ void MainWindow::rename_file_requested(Quest& quest, const QString& path) {
     return;
   }
 
-  int editor_index = ui.tab_widget->find_editor(path);
+  EditorTabs* found_tabs = nullptr;
+  int editor_index = -1;
+  for (EditorTabs* tabs : get_all_panes()) {
+    editor_index = tabs->find_editor(path);
+    if (editor_index != -1) {
+      found_tabs = tabs;
+      break;
+    }
+  }
   if (editor_index != -1) {
     // Don't rename a file that has unsaved changes.
-    const Editor* editor = ui.tab_widget->get_editor(editor_index);
+    const Editor* editor = found_tabs->get_editor(editor_index);
     if (editor != nullptr && editor->has_unsaved_changes()) {
       QMessageBox::warning(this,
                            tr("File modified"),
                            tr("This file is open and has unsaved changes.\nPlease save it or close it before renaming."));
-      ui.tab_widget->show_editor(path);
+      found_tabs->show_editor(path);
       return;
     }
   }
@@ -2354,7 +2633,14 @@ void MainWindow::refactoring_requested(const Refactoring& refactoring) {
 
     // Make sure that all open files are saved before doing the refactoring.
     const QSet<QString> files_unsaved_allowed = refactoring.get_files_unsaved_allowed();
-    if (ui.tab_widget->has_unsaved_files_other_than(files_unsaved_allowed)) {
+    bool has_unsaved_files = false;
+    for (EditorTabs* tabs : get_all_panes()) {
+      if (tabs->has_unsaved_files_other_than(files_unsaved_allowed)) {
+        has_unsaved_files = true;
+        break;
+      }
+    }
+    if (has_unsaved_files) {
 
       QMessageBox::StandardButton answer = QMessageBox::question(
             nullptr,
@@ -2367,7 +2653,7 @@ void MainWindow::refactoring_requested(const Refactoring& refactoring) {
       switch (answer) {
 
       case QMessageBox::SaveAll:
-        if (!ui.tab_widget->save_all_files_requested()) {
+        if (!save_all_files_any_pane()) {
           return;
         }
         break;
@@ -2385,12 +2671,32 @@ void MainWindow::refactoring_requested(const Refactoring& refactoring) {
     // Do the work.
     QStringList modified_paths = refactoring.execute();
 
-    // See if some of the impacted files was open.
+    // See if some of the impacted files was open, in any pane.
     for (const QString& path : std::as_const(modified_paths)) {
-      int editor_index = ui.tab_widget->find_editor(path);
-      if (editor_index != -1) {
-        // Reload the file.
-        ui.tab_widget->reload_file_requested(editor_index);
+
+      QList<EditorTabs*> panes_with_file;
+      for (EditorTabs* tabs : get_all_panes()) {
+        if (tabs->find_editor(path) != -1) {
+          panes_with_file << tabs;
+        }
+      }
+
+      if (panes_with_file.size() == 1) {
+        // Common case: reload in place, preserving the tab's position.
+        EditorTabs* tabs = panes_with_file.first();
+        tabs->reload_file_requested(tabs->find_editor(path));
+      }
+      else if (panes_with_file.size() > 1) {
+        // The file is open in several panes at once (a shared document,
+        // see MapDocument): close every view first so the document is
+        // fully released and genuinely reloaded from disk, instead of
+        // one pane reusing the other pane's still-in-memory version.
+        for (EditorTabs* tabs : panes_with_file) {
+          tabs->close_file_requested(tabs->find_editor(path));
+        }
+        for (EditorTabs* tabs : panes_with_file) {
+          tabs->open_file_requested(quest, path);
+        }
       }
     }
   }
