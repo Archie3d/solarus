@@ -5,7 +5,7 @@
 *.h text
 *.hpp text
 *.lua text
-*.dat text
+*.dat text eol=lf
 *.glsl text
 *.md text
 

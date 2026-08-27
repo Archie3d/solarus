@@ -1,6 +1,6 @@
 ---
 name: solarus-run-tests-msys2
-description: Use whenever running `ctest` (or any `solarus-test-*.exe` / test map) on this Windows/MSYS2 machine. Fixes every test failing with exit code 0xc0000135 (STATUS_DLL_NOT_FOUND) by copying libsolarus.dll where ctest's baked-in PATH can actually find it. Covers running the full suite, a single test, or one `lua/<map-id>` test map.
+description: Use whenever running `ctest` (or any `solarus-test-*.exe` / test map) on this Windows/MSYS2 machine. Fixes every test failing with exit code 0xc0000135 (STATUS_DLL_NOT_FOUND) by copying libsolarus.dll where ctest's baked-in PATH can actually find it, and every test failing with 0xc0000409 (quest-properties, map-data, sprite-data, tileset-data) by normalizing CRLF-corrupted `.dat` test-quest files back to LF. Covers running the full suite, a single test, or one `lua/<map-id>` test map.
 ---
 
 # Running the Solarus test suite on Windows/MSYS2 without STATUS_DLL_NOT_FOUND
@@ -79,6 +79,47 @@ E:/msys64/msys2_shell.cmd -ucrt64 -defterm -no-start -c "cd /f/dev/solarus/engin
 Remember to redo the `cp` after every `ninja` rebuild that touches
 `libsolarus.dll` — stale DLL means you're testing yesterday's code with no
 warning that anything is wrong.
+
+## Second failure mode: 0xc0000409 on quest-properties / map-data / sprite-data / tileset-data
+
+These 4 tests round-trip a data file: import a `.dat` file from
+`tests/testing_quest/data/`, re-export it in memory, then byte-compare the
+export against the raw file content. They crash with `0xc0000409`
+(STATUS_STACK_BUFFER_OVERRUN) instead of cleanly reporting a mismatch, but
+the real problem shows up in the log
+(`build/Testing/Temporary/LastTest.log`) as e.g. `Quest properties: exported
+file differs from the original one` even though the two printed blocks look
+identical — the actual difference is CRLF vs LF line endings, invisible in
+a terminal dump.
+
+**Root cause:** the exporter always writes LF-only. The files themselves
+are stored as LF in the git blob (`git show HEAD:<path>` confirms this),
+but on this machine roughly 47 of the 371 `.dat` files under
+`tests/testing_quest/data/` sit in the *working tree* with CRLF — most
+likely reintroduced by something writing them in Windows text mode (e.g.
+the Solarus editor GUI resaving a test map) after checkout. Because
+`.gitattributes` used to declare `*.dat text` without `eol=lf`, Windows'
+`core.eol=native` conversion silently treated the CRLF copy as clean
+against the LF blob, so `git status`/`git diff` never flagged it — the
+corruption was invisible until a test actually byte-compared the file.
+
+Fixed 2026-08-27: `.gitattributes` now pins `*.dat text eol=lf`, so git
+itself will keep these files LF on any future checkout regardless of local
+`core.autocrlf`/`core.eol` settings, and — importantly — will now show a
+real `git diff` if something reintroduces CRLF, instead of hiding it.
+
+**If this resurfaces** (e.g. after using the Solarus editor GUI on a test
+quest file), re-normalize with:
+
+```bash
+cd /f/dev/solarus/engine/solarus
+find tests/testing_quest/data -iname "*.dat" -exec file {} \; | grep CRLF | cut -d: -f1 | \
+  while IFS= read -r f; do sed -i 's/\r$//' "$f"; done
+```
+
+Then re-run `git diff --stat -- tests/testing_quest/data` — it should come
+back empty (content-identical to the LF blobs), confirming no real content
+was lost.
 
 ## Permanent fix (not applied — out of scope for a workflow skill)
 
