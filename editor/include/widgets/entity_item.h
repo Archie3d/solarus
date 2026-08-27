@@ -19,6 +19,7 @@
 
 #include "entities/entity_traits.h"
 #include <QGraphicsItem>
+#include <QGraphicsSceneEvent>
 
 namespace SolarusEditor {
 
@@ -57,6 +58,8 @@ protected:
   void paint(QPainter* painter,
              const QStyleOptionGraphicsItem* option,
              QWidget* widget = nullptr) override;
+  void hoverEnterEvent(QGraphicsSceneHoverEvent* event) override;
+  void hoverLeaveEvent(QGraphicsSceneHoverEvent* event) override;
 
 private:
   QColor get_line_color() const;

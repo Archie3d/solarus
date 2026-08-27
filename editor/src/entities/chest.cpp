@@ -30,4 +30,20 @@ Chest::Chest(MapModel& map, const EntityIndex& index) :
   set_traversable(false);
 }
 
+/**
+ * @copydoc EntityModel::draw
+ *
+ * Also draws a preview of the chest's treasure above the chest,
+ * but only while the chest is selected or hovered by the mouse,
+ * to avoid cluttering the map view.
+ */
+void Chest::draw(QPainter& painter, bool highlighted) const {
+
+  EntityModel::draw(painter, highlighted);
+
+  if (highlighted) {
+    draw_treasure_preview(painter);
+  }
+}
+
 }

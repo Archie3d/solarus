@@ -35,6 +35,7 @@ EntityItem::EntityItem(EntityModel& entity, QGraphicsItem* parent) :
 
   update_xy();
   setFlags(ItemIsSelectable | ItemIsFocusable);
+  setAcceptHoverEvents(true);
 }
 
 /**
@@ -123,9 +124,10 @@ void EntityItem::paint(QPainter* painter,
   // First, paint the item like if there was no selection, to avoid
   // Qt's built-in selection marker.
   const bool selected = option->state & QStyle::State_Selected;
+  const bool hovered = option->state & QStyle::State_MouseOver;
   QStyleOptionGraphicsItem option_deselected = *option;
   option_deselected.state &= ~QStyle::State_Selected;
-  entity.draw(*painter);
+  entity.draw(*painter, selected || hovered);
 
   // Add our selection marker.
   if (selected) {
@@ -143,6 +145,26 @@ void EntityItem::paint(QPainter* painter,
     painter->setPen(QPen(line_color, 0, Qt::SolidLine));
     painter->drawRect(bounding_rect);
   }
+}
+
+/**
+ * @brief Called when the mouse cursor enters this item.
+ * @param event The hover event.
+ */
+void EntityItem::hoverEnterEvent(QGraphicsSceneHoverEvent* event) {
+
+  QGraphicsItem::hoverEnterEvent(event);
+  update();
+}
+
+/**
+ * @brief Called when the mouse cursor leaves this item.
+ * @param event The hover event.
+ */
+void EntityItem::hoverLeaveEvent(QGraphicsSceneHoverEvent* event) {
+
+  QGraphicsItem::hoverLeaveEvent(event);
+  update();
 }
 
 /**

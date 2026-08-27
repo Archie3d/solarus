@@ -31,6 +31,22 @@ Destructible::Destructible(MapModel& map, const EntityIndex& index) :
 }
 
 /**
+ * @copydoc EntityModel::draw
+ *
+ * Also draws a preview of the destructible object's treasure above it,
+ * but only while it is selected or hovered by the mouse,
+ * to avoid cluttering the map view.
+ */
+void Destructible::draw(QPainter& painter, bool highlighted) const {
+
+  EntityModel::draw(painter, highlighted);
+
+  if (highlighted) {
+    draw_treasure_preview(painter);
+  }
+}
+
+/**
  * @copydoc EntityModel::notify_field_changed
  */
 void Destructible::notify_field_changed(const QString& key, const QVariant& value) {

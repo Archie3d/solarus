@@ -212,7 +212,7 @@ ResizeMode Tile::get_pattern_resize_mode() const {
 /**
  * @copydoc EntityModel::draw
  */
-void Tile::draw(QPainter& painter) const {
+void Tile::draw(QPainter& painter, bool highlighted) const {
 
   if (pattern_image.isNull()) {
     // Lazily create the image.
@@ -221,7 +221,7 @@ void Tile::draw(QPainter& painter) const {
       int pattern_index = tileset->id_to_index(get_pattern_id());
       if (pattern_index == -1) {
         // The pattern no longer exists: fallback to a generic tile icon.
-        EntityModel::draw(painter);
+        EntityModel::draw(painter, highlighted);
         return;
       }
       int pattern_width = tileset->get_pattern_frame(pattern_index).width();

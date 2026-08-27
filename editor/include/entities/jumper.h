@@ -36,7 +36,7 @@ public:
 
   QSize get_valid_size() const override;
 
-  void draw(QPainter& painter) const override;
+  void draw(QPainter& painter, bool highlighted) const override;
 
 protected:
 

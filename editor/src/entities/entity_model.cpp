@@ -1784,8 +1784,11 @@ void EntityModel::set_draw_image_info(const DrawImageInfo& draw_image_info) {
  * - Otherwise, draws an icon representing the type of entity.
  *
  * @param painter The painter to draw.
+ * @param highlighted @c true if the entity is currently selected or hovered
+ * by the mouse in the map editor. Some entity types use this to show extra
+ * information only in this case.
  */
-void EntityModel::draw(QPainter& painter) const {
+void EntityModel::draw(QPainter& painter, bool /* highlighted */) const {
 
   if (draw_as_sprite(painter)) {
     return;
@@ -2045,6 +2048,81 @@ bool EntityModel::draw_as_icon(QPainter& painter) const {
 }
 
 /**
+ * @brief Draws a preview of this entity's treasure above the entity.
+ *
+ * This uses the "treasure_name" and "treasure_variant" fields if the entity
+ * type has them (chests, destructible objects, enemies). The treasure
+ * sprite is drawn 16 pixels above the entity's origin point, so that it
+ * never overlaps the entity itself.
+ *
+ * Nothing is drawn if the entity has no such fields, no treasure
+ * (a "treasure_name" possibly chosen by a script), or if its treasure
+ * sprite cannot be determined.
+ *
+ * @param painter The painter to draw.
+ * @return @c true if a treasure preview was drawn.
+ */
+bool EntityModel::draw_treasure_preview(QPainter& painter) const {
+
+  if (!has_field("treasure_name")) {
+    return false;
+  }
+
+  const QString treasure_name = get_field("treasure_name").toString();
+  if (treasure_name.isEmpty()) {
+    // No treasure to preview.
+    return false;
+  }
+
+  const QString treasure_sprite_id = "entities/items";
+  const Quest& quest = get_quest();
+  if (!get_database().exists(ResourceType::SPRITE, treasure_sprite_id)) {
+    return false;
+  }
+  if (!quest.exists(quest.get_sprite_path(treasure_sprite_id))) {
+    return false;
+  }
+
+  try {
+    if (treasure_preview_sprite_model == nullptr) {
+      treasure_preview_sprite_model = std::unique_ptr<SpriteModel>(new SpriteModel(quest, treasure_sprite_id));
+      treasure_preview_sprite_model->set_tileset_id(get_map_tileset_id());
+    }
+
+    const int treasure_variant = get_field("treasure_variant").toInt();
+    SpriteModel::Index index(treasure_name, treasure_variant - 1);
+    if (!treasure_preview_sprite_model->animation_exists(index)) {
+      // Unknown treasure: nothing to preview.
+      return false;
+    }
+
+    if (!treasure_preview_sprite_model->direction_exists(index)) {
+      index.direction_nb = 0;
+    }
+    if (!treasure_preview_sprite_model->direction_exists(index)) {
+      return false;
+    }
+
+    const QPixmap treasure_image = treasure_preview_sprite_model->get_direction_frame(index, 0);
+    if (treasure_image.isNull()) {
+      return false;
+    }
+
+    // Anchor the treasure sprite on the entity's origin point, shifted up
+    // by one tile so it stays above the entity without overlapping it.
+    const QPoint anchor = get_origin() - QPoint(0, 16);
+    const QPoint dst_top_left = anchor - treasure_preview_sprite_model->get_direction_origin(index);
+    painter.drawPixmap(QRect(dst_top_left, treasure_image.size()), treasure_image);
+  }
+  catch (const EditorException&) {
+    // Ignore sprites that fail to load.
+    return false;
+  }
+
+  return true;
+}
+
+/**
  * @brief Notifies this entity that the tileset of the map has been modified or
  * changed to another one.
  *
@@ -2057,6 +2135,10 @@ void EntityModel::notify_tileset_changed(const QString& tileset_id) {
   if (sprite_model != nullptr) {
     sprite_model->set_tileset_id(tileset_id);
     sprite_image = QPixmap();  // Clear the cached image.
+  }
+
+  if (treasure_preview_sprite_model != nullptr) {
+    treasure_preview_sprite_model->set_tileset_id(tileset_id);
   }
 }
 

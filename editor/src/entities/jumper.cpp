@@ -151,14 +151,14 @@ void Jumper::update_resize_mode() {
  *
  * Reimplemented because diagonal jumpers have a special shape.
  */
-void Jumper::draw(QPainter& painter) const {
+void Jumper::draw(QPainter& painter, bool highlighted) const {
 
   const int w = get_width();
   const int h = get_height();
 
   if (!is_jump_diagonal() || w != h) {
     // Horizontal or vertical, or diagonal but with wrong size.
-    EntityModel::draw(painter);
+    EntityModel::draw(painter, highlighted);
     return;
   }
 

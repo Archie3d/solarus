@@ -2493,13 +2493,28 @@ void MapEditor::update_status_bar() {
   QString entity_string;
   EntityIndex index = ui.map_view->get_entity_index_under_cursor();
   if (index.is_valid()) {
+    EntityType type = map->get_entity_type(index);
     QString name = map->get_entity_name(index);
-    QString type_name = EntityTraits::get_friendly_name(map->get_entity_type(index));
+    QString type_name = EntityTraits::get_friendly_name(type);
     entity_string = tr(" - %1").arg(type_name);
     if (!name.isEmpty()) {
       entity_string += tr(": %1").arg(name);
     }
     layer_under_mouse = map->get_entity_layer(index);
+
+    // Also show the treasure of chests, destructible objects and enemies.
+    if (type == EntityType::CHEST ||
+        type == EntityType::DESTRUCTIBLE ||
+        type == EntityType::ENEMY) {
+      QString treasure_name = map->get_entity(index).get_field("treasure_name").toString();
+      if (!treasure_name.isEmpty()) {
+        QString treasure_label = get_database().get_description(ResourceType::ITEM, treasure_name);
+        if (treasure_label.isEmpty()) {
+          treasure_label = treasure_name;
+        }
+        entity_string += tr(" - %1").arg(treasure_label);
+      }
+    }
   }
 
   if (view_xy.x() >= 0 &&

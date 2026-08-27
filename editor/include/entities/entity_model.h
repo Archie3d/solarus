@@ -181,7 +181,7 @@ public:
   virtual QSize get_valid_size() const;
 
   // Displaying in the editor.
-  virtual void draw(QPainter& painter) const;
+  virtual void draw(QPainter& painter, bool highlighted) const;
   virtual void notify_tileset_changed(const QString& tileset_id);
   virtual void notify_being_added();
 
@@ -282,6 +282,11 @@ protected:
   bool draw_as_image(QPainter& painter, const SubImage& image) const;
   bool draw_as_icon(QPainter& painter) const;
 
+  // Displaying the treasure of an entity that has "treasure_name" and
+  // "treasure_variant" fields (chests, destructible objects, enemies),
+  // used by their draw() override to show a preview above the entity.
+  bool draw_treasure_preview(QPainter& painter) const;
+
 private:
 
   static EntityModelPtr create(
@@ -325,6 +330,11 @@ private:
                                    * drawn as a fixed image from a file. */
   mutable QPixmap icon;           /**< Icon to use when the entity is drawn as
                                    * an icon. */
+  mutable std::unique_ptr<SpriteModel>
+      treasure_preview_sprite_model; /**< Sprite of the entities/items sheet,
+                                   * used to preview the "treasure_name" and
+                                   * "treasure_variant" fields if any. Kept
+                                   * separate from sprite_model above. */
 };
 
 }

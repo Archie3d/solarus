@@ -9,6 +9,7 @@
 * Custom properties can be direction4 or direction8 values (#2040).
 * Move selection with arrows in map editor (#1884).
 * Default destination entity icon has a star to distinguish it (#1830).
+* Display treasure sprite above chests, destructibles and enemies when hovering them (#1877).
 * Simplify creating custom properties: no more dialog, just add a row and fill it in.
 * Better lua script editor colors and style.
 

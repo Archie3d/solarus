@@ -31,6 +31,22 @@ Enemy::Enemy(MapModel& map, const EntityIndex& index) :
 }
 
 /**
+ * @copydoc EntityModel::draw
+ *
+ * Also draws a preview of the enemy's treasure above it,
+ * but only while the enemy is selected or hovered by the mouse,
+ * to avoid cluttering the map view.
+ */
+void Enemy::draw(QPainter& painter, bool highlighted) const {
+
+  EntityModel::draw(painter, highlighted);
+
+  if (highlighted) {
+    draw_treasure_preview(painter);
+  }
+}
+
+/**
  * @copydoc EntityModel::notify_field_changed
  */
 void Enemy::notify_field_changed(const QString& key, const QVariant& value) {

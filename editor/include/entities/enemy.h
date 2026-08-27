@@ -30,6 +30,8 @@ public:
 
   Enemy(MapModel& map, const EntityIndex& index);
 
+  void draw(QPainter& painter, bool highlighted) const override;
+
 protected:
 
   void notify_field_changed(const QString& key, const QVariant& value) override;
