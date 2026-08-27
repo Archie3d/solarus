@@ -1261,8 +1261,17 @@ void EditorTabs::current_editor_changed(int index) {
 
 /**
  * @brief Saves the list of open tabs.
+ *
+ * Used both for the primary pane (with EditorSettings::last_files and
+ * EditorSettings::last_file) and, when the view is split, for the second
+ * pane (with EditorSettings::split_view_last_files and
+ * EditorSettings::split_view_last_file) - see MainWindow::closeEvent()
+ * and MainWindow::restore_split_view().
+ *
+ * @param files_key Settings key to store the list of open files under.
+ * @param current_file_key Settings key to store the active file under.
  */
-void EditorTabs::save_open_files_list() {
+void EditorTabs::save_open_files_list(const QString& files_key, const QString& current_file_key) {
 
   EditorSettings settings;
   QStringList last_files;
@@ -1272,11 +1281,11 @@ void EditorTabs::save_open_files_list() {
     last_files << editor->get_file_path();
   }
 
-  settings.set_value(EditorSettings::last_files, last_files);
+  settings.set_value(files_key, last_files);
 
   Editor* editor = get_editor();
   QString file_path = (editor == nullptr) ? QString() : editor->get_file_path();
-  settings.set_value(EditorSettings::last_file, file_path);
+  settings.set_value(current_file_key, file_path);
 }
 
 /**

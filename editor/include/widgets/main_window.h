@@ -18,6 +18,7 @@
 #define SOLARUSEDITOR_MAIN_WINDOW_H
 
 #include "widgets/settings_dialog.h"
+#include "pane_layout.h"
 #include "quest.h"
 #include "tool.h"
 #include "ui_main_window.h"
@@ -59,6 +60,7 @@ public:
   void open_welcome();
   Editor* get_current_editor();
   void run_quest(const QString& map_id);
+  void restore_split_view();
 
 private slots:
 
@@ -101,7 +103,6 @@ private slots:
   void on_action_doc_triggered();
   void on_action_about_triggered();
   void on_action_welcome_triggered();
-  void on_action_split_view_triggered();
 
   void pane_focus_changed(QWidget* old_focus, QWidget* new_focus);
   void current_editor_changed(int index);
@@ -155,7 +156,11 @@ private:
   void set_active_tabs(EditorTabs* tabs);
   EditorTabs* create_pane();
   void connect_pane(EditorTabs* tabs);
-  bool close_split_view();
+  bool set_pane_layout(PaneLayout layout);
+  void rebuild_pane_splitters();
+  QMenu* create_pane_layout_menu();
+  void update_pane_layout_actions();
+  void save_split_layout();
   bool has_unsaved_files_any_pane() const;
   bool save_all_files_any_pane();
 
@@ -220,10 +225,19 @@ private:
                                              * and a file open in two panes shares one
                                              * QUndoStack, so all panes must use the
                                              * same group (see EditorTabs::set_undo_group). */
-  QSplitter* editor_panes_splitter = nullptr; /**< Splits ui.tab_widget and second_tabs
-                                             * side by side when the view is split. */
-  EditorTabs* second_tabs = nullptr;        /**< The second pane, or nullptr if the
-                                             * view is not currently split. */
+  QSplitter* editor_panes_splitter = nullptr; /**< Outer container of all panes. Its
+                                             * orientation and children are rebuilt by
+                                             * rebuild_pane_splitters() to match
+                                             * current_layout. */
+  QSplitter* grid_row_splitters[2] = { nullptr, nullptr }; /**< The two row splitters
+                                             * nested inside editor_panes_splitter for
+                                             * PaneLayout::GRID_2X2, unused otherwise. */
+  QList<EditorTabs*> panes;                 /**< Every pane currently shown. panes[0] is
+                                             * always ui.tab_widget; its size matches
+                                             * get_pane_count(current_layout). */
+  PaneLayout current_layout = PaneLayout::SINGLE; /**< The current pane arrangement. */
+  QAction* layout_actions[4] = {};          /**< The layout menu's action for each
+                                             * PaneLayout value, indexed by it. */
   QPointer<EditorTabs> active_tabs;         /**< Whichever pane was last focused.
                                              * It receives newly opened files and
                                              * drives the toolbar/menu actions. */
@@ -262,6 +276,8 @@ private:
                                              * plus two special actions "Show all" and "Hide all".
                                              * The key is the entity type name or
                                              * "action_show_all" or "action_hide_all". */
+
+  QToolButton* layout_button = nullptr;     /**< The pane layout toolbar button. */
 
   QMap<QString, QAction*>
       common_actions;                       /**< Actions available to all editors. */

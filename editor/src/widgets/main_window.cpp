@@ -50,6 +50,7 @@
 #include <QMessageBox>
 #include <QOpenGLWidget>
 #include <QSplitter>
+#include <QTimer>
 #include <QToolButton>
 #include <QUndoGroup>
 #include <QStandardPaths>
@@ -59,6 +60,167 @@
 namespace SolarusEditor {
 
 using EntityType = Solarus::EntityType;
+
+namespace {
+
+/**
+ * @brief Gives every child of a splitter an equal share of its length.
+ *
+ * Right after reparenting children into a splitter (as
+ * rebuild_pane_splitters() does), its own width()/height() can still be
+ * 0 or otherwise stale until Qt actually gets around to laying it out -
+ * particularly for a splitter's *height*, it turns out, deeply nested
+ * vertical splitters like this window's seem to need an extra layout
+ * pass before that settles, even though width() was fine right away.
+ * Computing shares from a stale total leaves every child but the first
+ * starved down near its minimum size instead of split evenly. So this
+ * asks again on the next event loop iteration, once layout has actually
+ * happened; the QTimer::singleShot context binding to splitter means
+ * the call is automatically dropped if the splitter no longer exists by
+ * then (e.g. the user switched layout again before it got a chance to run).
+ *
+ * @param splitter A splitter, already populated with its final children.
+ */
+void give_equal_sizes(QSplitter* splitter) {
+
+  if (splitter->count() <= 0) {
+    return;
+  }
+
+  QTimer::singleShot(0, splitter, [splitter]() {
+    const int count = splitter->count();
+    if (count <= 0) {
+      return;
+    }
+    const int total = (splitter->orientation() == Qt::Horizontal) ?
+        splitter->width() : splitter->height();
+    QList<int> sizes;
+    for (int i = 0; i < count; ++i) {
+      sizes << total / count;
+    }
+    splitter->setSizes(sizes);
+  });
+}
+
+/**
+ * @brief Returns the sizes of a splitter's children as strings, ready to
+ * be persisted with EditorSettings.
+ * @param splitter A splitter.
+ * @return Its children's sizes.
+ */
+QStringList sizes_to_string_list(QSplitter* splitter) {
+
+  QStringList result;
+  for (int size : splitter->sizes()) {
+    result << QString::number(size);
+  }
+  return result;
+}
+
+/**
+ * @brief Parses two persisted splitter sizes and applies them to a
+ * 2-child splitter, once Qt has actually laid it out.
+ *
+ * Deferred like give_equal_sizes(), and for the same reason: it must
+ * also be queued *after* any pending give_equal_sizes() call for the
+ * same splitter (rebuild_pane_splitters() always schedules one, via
+ * set_pane_layout(), before this is called) so it overrides the default
+ * 50/50 split instead of being overridden by it.
+ *
+ * @param splitter A 2-child splitter to size.
+ * @param sizes_str Two saved sizes as strings, e.g. from EditorSettings.
+ * Sizes that do not parse as two positive numbers are ignored, leaving
+ * the splitter with whatever equal split it already has.
+ */
+void restore_two_way_sizes(QSplitter* splitter, const QStringList& sizes_str) {
+
+  if (sizes_str.size() != 2) {
+    return;
+  }
+  bool size_1_ok = false;
+  bool size_2_ok = false;
+  const int size_1 = sizes_str.at(0).toInt(&size_1_ok);
+  const int size_2 = sizes_str.at(1).toInt(&size_2_ok);
+  if (!size_1_ok || !size_2_ok || size_1 <= 0 || size_2 <= 0) {
+    return;
+  }
+
+  QTimer::singleShot(0, splitter, [splitter, size_1, size_2]() {
+    splitter->setSizes({ size_1, size_2 });
+  });
+}
+
+/**
+ * @brief Returns the settings key identifying a pane layout, for
+ * EditorSettings::split_view_layout.
+ */
+QString pane_layout_to_string(PaneLayout layout) {
+
+  switch (layout) {
+  case PaneLayout::SINGLE:
+    return "single";
+  case PaneLayout::SIDE_BY_SIDE:
+    return "side_by_side";
+  case PaneLayout::STACKED:
+    return "stacked";
+  case PaneLayout::GRID_2X2:
+    return "grid_2x2";
+  }
+  return "single";
+}
+
+/**
+ * @brief Returns the pane layout identified by a settings key,
+ * the reverse of pane_layout_to_string().
+ *
+ * Falls back to PaneLayout::SINGLE for an empty or unrecognized value,
+ * so a fresh or corrupted settings file just starts unsplit.
+ */
+PaneLayout pane_layout_from_string(const QString& value) {
+
+  if (value == "side_by_side") {
+    return PaneLayout::SIDE_BY_SIDE;
+  }
+  if (value == "stacked") {
+    return PaneLayout::STACKED;
+  }
+  if (value == "grid_2x2") {
+    return PaneLayout::GRID_2X2;
+  }
+  return PaneLayout::SINGLE;
+}
+
+/**
+ * @brief Settings keys used to persist the open tabs of one pane.
+ */
+struct PaneSettingsKeys {
+  QString files_key;
+  QString file_key;
+};
+
+/**
+ * @brief Returns the settings keys used to persist the tabs of one of
+ * the extra panes (pane index 1, 2 or 3 - pane index 0, ui.tab_widget,
+ * always uses EditorSettings::last_files/last_file instead, the same
+ * as when the view is not split).
+ * @param pane_index Index of the pane in MainWindow::panes, from 1 to 3.
+ */
+PaneSettingsKeys get_extra_pane_settings_keys(int pane_index) {
+
+  switch (pane_index) {
+  case 1:
+    return { EditorSettings::split_view_last_files, EditorSettings::split_view_last_file };
+  case 2:
+    return { EditorSettings::split_view_pane2_last_files, EditorSettings::split_view_pane2_last_file };
+  case 3:
+    return { EditorSettings::split_view_pane3_last_files, EditorSettings::split_view_pane3_last_file };
+  default:
+    Q_UNREACHABLE();
+    return {};
+  }
+}
+
+}
 
 /**
  * @brief Creates a main window.
@@ -110,12 +272,14 @@ MainWindow::MainWindow(QWidget* parent) :
   ui.console_widget->setVisible(false);
   ui.console_widget->set_quest_runner(quest_runner);
 
-  // Wrap the (only, for now) editor tabs pane in a splitter, so that a
-  // second pane can be added side by side later (see on_action_split_view_triggered()).
+  // Wrap the (only, for now) editor tabs pane in a splitter, so that more
+  // panes can be added later in various arrangements (see PaneLayout and
+  // rebuild_pane_splitters()).
   editor_panes_splitter = new QSplitter(Qt::Horizontal, ui.console_splitter);
   const int tab_widget_index = ui.console_splitter->indexOf(ui.tab_widget);
   editor_panes_splitter->addWidget(ui.tab_widget);
   ui.console_splitter->insertWidget(tab_widget_index, editor_panes_splitter);
+  panes << ui.tab_widget;
 
   // Undo/redo group shared by all panes (see EditorTabs::set_undo_group).
   undo_group = new QUndoGroup(this);
@@ -196,6 +360,19 @@ MainWindow::MainWindow(QWidget* parent) :
   show_entities_button->setPopupMode(QToolButton::InstantPopup);
   ui.tool_bar->insertWidget(ui.action_export_to_image, show_entities_button);
   ui.menu_view->addMenu(show_entities_menu);
+
+  // Created before the menu, so that create_pane_layout_menu()'s call to
+  // update_pane_layout_actions() can already set its icon to match the
+  // current layout, instead of a hardcoded one that would only happen
+  // to be right for whichever layout was first in the list.
+  layout_button = new QToolButton();
+  layout_button->setToolTip(tr("Split the view into several panes"));
+  layout_button->setPopupMode(QToolButton::InstantPopup);
+  QMenu* layout_menu = create_pane_layout_menu();
+  layout_button->setMenu(layout_menu);
+  ui.tool_bar->addSeparator();
+  ui.tool_bar->addWidget(layout_button);
+  ui.menu_view->addMenu(layout_menu);
 
   common_actions["cut"] = ui.action_cut;
   common_actions["copy"] = ui.action_copy;
@@ -352,18 +529,13 @@ Editor* MainWindow::get_current_editor() {
 /**
  * @brief Returns every editor tabs pane currently shown.
  *
- * This is just ui.tab_widget, unless the view is split, in which case
- * second_tabs is included too.
+ * There is always at least one (ui.tab_widget, always panes[0]); how many
+ * more depends on the current pane layout (see PaneLayout).
  *
- * @return All panes, in no particular order.
+ * @return All panes, in the order they appear in the layout.
  */
 QList<EditorTabs*> MainWindow::get_all_panes() const {
 
-  QList<EditorTabs*> panes;
-  panes << ui.tab_widget;
-  if (second_tabs != nullptr) {
-    panes << second_tabs;
-  }
   return panes;
 }
 
@@ -798,10 +970,10 @@ Quest& MainWindow::get_quest() {
 /**
  * @brief Connects the signals of an editor tabs pane to this window.
  *
- * Called once for each pane (ui.tab_widget at construction time, and
- * second_tabs whenever the view is split): both panes drive the same
- * toolbar and menu actions, but only the active one is allowed to,
- * hence the checks against get_active_tabs() in some of the lambdas.
+ * Called once for every pane, whenever it is created (ui.tab_widget at
+ * construction time, any other one from create_pane()): all panes drive
+ * the same toolbar and menu actions, but only the active one is allowed
+ * to, hence the checks against get_active_tabs() in some of the lambdas.
  *
  * @param tabs The pane to connect.
  */
@@ -858,21 +1030,18 @@ void MainWindow::connect_pane(EditorTabs* tabs) {
 }
 
 /**
- * @brief Creates and wires up the second editor tabs pane.
- * @return The new pane, added to editor_panes_splitter.
+ * @brief Creates and wires up a new editor tabs pane.
+ *
+ * The pane is not placed anywhere yet: rebuild_pane_splitters() does that,
+ * based on the current layout and the order of the panes list.
+ *
+ * @return The new pane.
  */
 EditorTabs* MainWindow::create_pane() {
 
   EditorTabs* tabs = new EditorTabs(editor_panes_splitter);
   tabs->set_undo_group(*undo_group);
   connect_pane(tabs);
-  editor_panes_splitter->addWidget(tabs);
-
-  // Give both panes the same width: without this, the new pane only gets
-  // whatever space QSplitter happens to allot a freshly added widget,
-  // which is typically a sliver next to the existing pane.
-  const int half_width = editor_panes_splitter->width() / 2;
-  editor_panes_splitter->setSizes({ half_width, half_width });
 
   if (quest.exists()) {
     connect(&quest, &Quest::file_renamed,
@@ -885,26 +1054,299 @@ EditorTabs* MainWindow::create_pane() {
 }
 
 /**
- * @brief Closes the second pane if any, asking to save unsaved files first.
- * @return @c false if the user cancelled: the second pane is kept.
+ * @brief Switches to another pane layout, creating or closing panes as
+ * needed.
+ *
+ * If the new layout has fewer panes than the current one, the panes that
+ * would disappear are closed first (asking to save unsaved files, like
+ * closing the quest would); if the user cancels that, the layout is left
+ * unchanged.
+ *
+ * @param layout The layout to switch to.
+ * @return @c false if the user cancelled: the layout is left unchanged.
  */
-bool MainWindow::close_split_view() {
+bool MainWindow::set_pane_layout(PaneLayout layout) {
 
-  if (second_tabs == nullptr) {
-    return true;
+  const int needed = get_pane_count(layout);
+
+  if (needed < panes.size()) {
+    // Shrinking: ask to save unsaved files in the panes about to close.
+    for (int i = panes.size() - 1; i >= needed; --i) {
+      if (!panes[i]->confirm_before_closing()) {
+        update_pane_layout_actions();
+        return false;
+      }
+    }
+    for (int i = panes.size() - 1; i >= needed; --i) {
+      EditorTabs* tabs = panes.takeAt(i);
+      tabs->close_without_confirmation();
+      // Detach it from its splitter right away, instead of leaving it
+      // to the deferred deletion below: otherwise it would still
+      // visually be part of the old layout until that runs.
+      tabs->setParent(nullptr);
+      if (tabs == active_tabs) {
+        active_tabs = nullptr;
+      }
+      tabs->deleteLater();
+    }
+  }
+  else if (needed > panes.size()) {
+    // Growing: create the missing panes.
+    while (panes.size() < needed) {
+      panes << create_pane();
+    }
   }
 
-  if (!second_tabs->confirm_before_closing()) {
-    return false;
+  current_layout = layout;
+  rebuild_pane_splitters();
+  update_pane_layout_actions();
+
+  if (active_tabs == nullptr) {
+    set_active_tabs(panes.first());
   }
 
-  second_tabs->close_without_confirmation();
-  if (active_tabs == second_tabs) {
-    set_active_tabs(ui.tab_widget);
-  }
-  second_tabs->deleteLater();
-  second_tabs = nullptr;
   return true;
+}
+
+/**
+ * @brief Rearranges editor_panes_splitter (and, for PaneLayout::GRID_2X2,
+ * grid_row_splitters) to match current_layout, placing every pane in
+ * the panes list.
+ *
+ * Assumes panes already has exactly get_pane_count(current_layout)
+ * elements (see set_pane_layout()).
+ */
+void MainWindow::rebuild_pane_splitters() {
+
+  // Get rid of the row splitters used by GRID_2X2, if any: their pane
+  // children are reparented directly into the new structure below
+  // before this deferred deletion actually runs, so they are not
+  // affected by it.
+  for (QSplitter*& row : grid_row_splitters) {
+    if (row != nullptr) {
+      row->deleteLater();
+      row = nullptr;
+    }
+  }
+
+  switch (current_layout) {
+
+  case PaneLayout::SINGLE: {
+    editor_panes_splitter->setOrientation(Qt::Horizontal);
+    editor_panes_splitter->addWidget(panes[0]);
+    break;
+  }
+
+  case PaneLayout::SIDE_BY_SIDE: {
+    editor_panes_splitter->setOrientation(Qt::Horizontal);
+    editor_panes_splitter->addWidget(panes[0]);
+    editor_panes_splitter->addWidget(panes[1]);
+    give_equal_sizes(editor_panes_splitter);
+    break;
+  }
+
+  case PaneLayout::STACKED: {
+    editor_panes_splitter->setOrientation(Qt::Vertical);
+    editor_panes_splitter->addWidget(panes[0]);
+    editor_panes_splitter->addWidget(panes[1]);
+    give_equal_sizes(editor_panes_splitter);
+    break;
+  }
+
+  case PaneLayout::GRID_2X2: {
+    editor_panes_splitter->setOrientation(Qt::Vertical);
+    grid_row_splitters[0] = new QSplitter(Qt::Horizontal);
+    grid_row_splitters[1] = new QSplitter(Qt::Horizontal);
+    grid_row_splitters[0]->addWidget(panes[0]);
+    grid_row_splitters[0]->addWidget(panes[1]);
+    grid_row_splitters[1]->addWidget(panes[2]);
+    grid_row_splitters[1]->addWidget(panes[3]);
+    give_equal_sizes(grid_row_splitters[0]);
+    give_equal_sizes(grid_row_splitters[1]);
+
+    // The row splitters' own vertical divider (between their two panes)
+    // would otherwise be resizable independently of one another, since
+    // they are really two separate splitters that just happen to be
+    // stacked - meaning the two rows' dividers could end up at different
+    // x positions, unlike in a real grid. Keep them at the same position
+    // instead: whichever row's divider is dragged, copy its resulting
+    // widths onto the other row. QSignalBlocker prevents that
+    // programmatic copy from bouncing straight back as its own
+    // splitterMoved signal.
+    QSplitter* row_0 = grid_row_splitters[0];
+    QSplitter* row_1 = grid_row_splitters[1];
+    connect(row_0, &QSplitter::splitterMoved, row_1, [row_0, row_1](int, int) {
+      const QSignalBlocker blocker(row_1);
+      row_1->setSizes(row_0->sizes());
+    });
+    connect(row_1, &QSplitter::splitterMoved, row_0, [row_0, row_1](int, int) {
+      const QSignalBlocker blocker(row_0);
+      row_0->setSizes(row_1->sizes());
+    });
+
+    editor_panes_splitter->addWidget(grid_row_splitters[0]);
+    editor_panes_splitter->addWidget(grid_row_splitters[1]);
+    give_equal_sizes(editor_panes_splitter);
+    break;
+  }
+
+  }
+}
+
+/**
+ * @brief Creates the menu proposing every pane layout.
+ *
+ * Used both as a dropdown from the toolbar button and as a submenu of
+ * the View menu.
+ *
+ * @return The created menu. It has no parent initially.
+ */
+QMenu* MainWindow::create_pane_layout_menu() {
+
+  QMenu* menu = new QMenu(tr("Layout"));
+  QActionGroup* group = new QActionGroup(menu);
+
+  struct LayoutOption {
+    PaneLayout layout;
+    QString text;
+    QString icon_path;
+  };
+  const std::vector<LayoutOption> options = {
+    { PaneLayout::SINGLE, tr("Single view"), ":/images/icon_layout_single.svg" },
+    { PaneLayout::SIDE_BY_SIDE, tr("Split left/right"), ":/images/icon_layout_side_by_side.svg" },
+    { PaneLayout::STACKED, tr("Split top/bottom"), ":/images/icon_layout_stacked.svg" },
+    { PaneLayout::GRID_2X2, tr("2×2 grid"), ":/images/icon_layout_grid.svg" },
+  };
+
+  for (const LayoutOption& option : options) {
+    QAction* action = new QAction(QIcon(option.icon_path), option.text, menu);
+    action->setCheckable(true);
+    action->setActionGroup(group);
+    const PaneLayout layout = option.layout;
+    connect(action, &QAction::triggered, this, [this, layout]() {
+      if (!set_pane_layout(layout)) {
+        // Cancelled (unsaved files): put the checkmark back on the
+        // layout that is actually still in effect.
+        update_pane_layout_actions();
+      }
+    });
+    menu->addAction(action);
+    layout_actions[static_cast<int>(layout)] = action;
+  }
+
+  update_pane_layout_actions();
+
+  return menu;
+}
+
+/**
+ * @brief Checks the layout menu entry matching current_layout.
+ */
+void MainWindow::update_pane_layout_actions() {
+
+  QAction* action = layout_actions[static_cast<int>(current_layout)];
+  if (action != nullptr) {
+    action->setChecked(true);
+  }
+
+  // Also reflect the current layout on the toolbar button itself, not
+  // just the checkmark inside its dropdown menu: otherwise it always
+  // keeps showing whichever icon it was constructed with.
+  if (layout_button != nullptr && action != nullptr) {
+    layout_button->setIcon(action->icon());
+  }
+}
+
+/**
+ * @brief Saves whether the view is split and the tabs open in each pane,
+ * so they can be restored the next time the editor starts.
+ * @see restore_split_view()
+ */
+void MainWindow::save_split_layout() {
+
+  ui.tab_widget->save_open_files_list(EditorSettings::last_files, EditorSettings::last_file);
+
+  EditorSettings settings;
+  settings.set_value(EditorSettings::split_view_layout, pane_layout_to_string(current_layout));
+  settings.set_value(EditorSettings::split_view_active_pane, panes.indexOf(get_active_tabs()));
+
+  for (int i = 1; i < panes.size(); ++i) {
+    const PaneSettingsKeys keys = get_extra_pane_settings_keys(i);
+    panes[i]->save_open_files_list(keys.files_key, keys.file_key);
+  }
+
+  if (current_layout != PaneLayout::SINGLE) {
+    // editor_panes_splitter always has exactly 2 children outside of
+    // SINGLE: the 2 panes themselves for SIDE_BY_SIDE/STACKED, or the 2
+    // row splitters for GRID_2X2 (their row heights).
+    settings.set_value(EditorSettings::split_view_pane_sizes, sizes_to_string_list(editor_panes_splitter));
+  }
+
+  if (current_layout == PaneLayout::GRID_2X2) {
+    // The grid's column widths, kept identical between both rows (see
+    // rebuild_pane_splitters()), so either row's sizes represent both.
+    settings.set_value(EditorSettings::split_view_grid_column_sizes,
+                        sizes_to_string_list(grid_row_splitters[0]));
+  }
+}
+
+/**
+ * @brief Restores a previously saved pane layout and the tabs of its
+ * extra panes, if one was saved and the "restore last files" setting is
+ * on.
+ *
+ * Must be called after the quest and the primary pane's own tabs have
+ * already been restored (see main.cpp), since it needs an open quest to
+ * open files into the extra panes.
+ *
+ * @see save_split_layout()
+ */
+void MainWindow::restore_split_view() {
+
+  EditorSettings settings;
+  if (!settings.get_value_bool(EditorSettings::restore_last_files)) {
+    return;
+  }
+
+  const PaneLayout layout = pane_layout_from_string(
+      settings.get_value_string(EditorSettings::split_view_layout));
+  if (layout == PaneLayout::SINGLE) {
+    return;
+  }
+
+  if (!set_pane_layout(layout)) {
+    // Unexpected (nothing should need saving yet at startup), but be safe.
+    return;
+  }
+
+  for (int i = 1; i < panes.size(); ++i) {
+    const PaneSettingsKeys keys = get_extra_pane_settings_keys(i);
+
+    const QStringList file_paths = settings.get_value_string_list(keys.files_key);
+    for (const QString& file_path : file_paths) {
+      panes[i]->open_file_requested(quest, file_path);
+    }
+
+    const QString active_file_path = settings.get_value_string(keys.file_key);
+    if (!active_file_path.isEmpty()) {
+      // Restore the active tab of that pane.
+      panes[i]->open_file_requested(quest, active_file_path);
+    }
+  }
+
+  const int active_pane_index = settings.get_value_int(EditorSettings::split_view_active_pane);
+  if (active_pane_index >= 0 && active_pane_index < panes.size()) {
+    set_active_tabs(panes[active_pane_index]);
+  }
+
+  restore_two_way_sizes(editor_panes_splitter,
+                         settings.get_value_string_list(EditorSettings::split_view_pane_sizes));
+
+  if (layout == PaneLayout::GRID_2X2) {
+    const QStringList column_sizes = settings.get_value_string_list(EditorSettings::split_view_grid_column_sizes);
+    restore_two_way_sizes(grid_row_splitters[0], column_sizes);
+    restore_two_way_sizes(grid_row_splitters[1], column_sizes);
+  }
 }
 
 /**
@@ -1748,20 +2190,6 @@ void MainWindow::on_action_welcome_triggered() {
   get_active_tabs()->open_welcome_editor_requested(get_quest());
 }
 
-/**
- * @brief Slot called when the user triggers the "Split view" action.
- */
-void MainWindow::on_action_split_view_triggered() {
-
-  if (ui.action_split_view->isChecked()) {
-    second_tabs = create_pane();
-  }
-  else if (!close_split_view()) {
-    // Some files in the second pane could not be closed: keep it open
-    // and the action checked.
-    ui.action_split_view->setChecked(true);
-  }
-}
 
 /**
  * @brief Slot called when the user triggers the "Website" action.
@@ -2389,9 +2817,7 @@ void MainWindow::keyReleaseEvent(QKeyEvent* event) {
 void MainWindow::closeEvent(QCloseEvent* event) {
 
   if (confirm_before_closing()) {
-    // Only the primary pane's open files are restored on next startup for
-    // now; a second pane, if any, always starts empty (see close_split_view()).
-    ui.tab_widget->save_open_files_list();
+    save_split_layout();
     for (EditorTabs* tabs : get_all_panes()) {
       tabs->close_without_confirmation();
     }

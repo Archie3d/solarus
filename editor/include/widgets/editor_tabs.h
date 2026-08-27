@@ -92,7 +92,7 @@ public:
   bool has_unsaved_files_other_than(const QSet<QString>& ignored_paths);
   QStringList get_unsaved_files();
   void close_without_confirmation();
-  void save_open_files_list();
+  void save_open_files_list(const QString& files_key, const QString& current_file_key);
 
   void reload_settings();
 

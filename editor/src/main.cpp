@@ -238,6 +238,12 @@ int run_editor_gui(int argc, char* argv[]) {
         // Restore the active tab.
         window.open_file(window.get_quest(), active_file_path);
       }
+      if (cmd_file_path.isEmpty()) {
+        // Restore a split view and the tabs of its second pane, if any
+        // (only when not overridden by a file given on the command line,
+        // like the primary pane's own tabs above).
+        window.restore_split_view();
+      }
 
       open_success = true;
     }

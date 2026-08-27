@@ -125,6 +125,10 @@
         <file>images/icon_layer_1.svg</file>
         <file>images/icon_layer_2.svg</file>
         <file>images/icon_layer_more.svg</file>
+        <file>images/icon_layout_grid.svg</file>
+        <file>images/icon_layout_side_by_side.svg</file>
+        <file>images/icon_layout_single.svg</file>
+        <file>images/icon_layout_stacked.svg</file>
         <file>images/icon_lock.svg</file>
         <file>images/icon_mastodon.svg</file>
         <file>images/icon_next.svg</file>
@@ -178,7 +182,6 @@
         <file>images/icon_select.svg</file>
         <file>images/icon_shader_code.svg</file>
         <file>images/icon_solarus.svg</file>
-        <file>images/icon_split_view.svg</file>
         <file>images/icon_stars.svg</file>
         <file>images/icon_start_map.svg</file>
         <file>images/icon_start_music.svg</file>

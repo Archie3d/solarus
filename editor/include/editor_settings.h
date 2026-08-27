@@ -48,6 +48,16 @@ public:
   static const QString last_files;
   static const QString last_file;
   static const QString restore_last_files;
+  static const QString split_view_layout;
+  static const QString split_view_last_files;
+  static const QString split_view_last_file;
+  static const QString split_view_pane2_last_files;
+  static const QString split_view_pane2_last_file;
+  static const QString split_view_pane3_last_files;
+  static const QString split_view_pane3_last_file;
+  static const QString split_view_active_pane;
+  static const QString split_view_pane_sizes;
+  static const QString split_view_grid_column_sizes;
   static const QString save_files_before_running;
   static const QString audio;
   static const QString quest_size;
