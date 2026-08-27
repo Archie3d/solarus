@@ -808,7 +808,11 @@ Quest& MainWindow::get_quest() {
 void MainWindow::connect_pane(EditorTabs* tabs) {
 
   connect(tabs, &EditorTabs::currentChanged,
-          this, &MainWindow::current_editor_changed);
+          this, [this, tabs](int index) {
+    if (tabs == get_active_tabs()) {
+      current_editor_changed(index);
+    }
+  });
   connect(tabs, &EditorTabs::can_cut_changed,
           this, [this, tabs](bool can_cut) {
     if (tabs == get_active_tabs()) {
@@ -1828,13 +1832,11 @@ void MainWindow::on_action_doc_triggered() {
  */
 void MainWindow::current_editor_changed(int index) {
 
+  // Whether a background pane's own tab change should be ignored (it does
+  // not affect the toolbar/menu, which always reflect the active pane) is
+  // decided by the caller: see the per-pane connection in connect_pane(),
+  // and set_active_tabs() for the direct calls that must always go through.
   Q_UNUSED(index);
-
-  if (sender() != nullptr && sender() != get_active_tabs()) {
-    // The tab that changed belongs to a pane that isn't active: it does
-    // not affect the toolbar/menu, which always reflect the active pane.
-    return;
-  }
 
   Editor* editor = get_current_editor();
   const bool has_editor = editor != nullptr;
