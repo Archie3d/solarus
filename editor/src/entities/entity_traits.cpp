@@ -115,6 +115,9 @@ QString EnumTraits<EntityType>::get_friendly_name(EntityType value) {
   case EntityType::SHOP_TREASURE:
     return QApplication::tr("Shop treasure");
 
+  case EntityType::SPEAKER:
+    return QApplication::tr("Speaker");
+
   case EntityType::STAIRS:
     return QApplication::tr("Stairs");
 
@@ -235,6 +238,9 @@ QString EnumTraits<EntityType>::get_show_hide_shortcut(EntityType type) {
 
   case EntityType::SHOP_TREASURE:
     return QApplication::tr("Ctrl+E,Ctrl+U");
+
+  case EntityType::SPEAKER:
+    return QApplication::tr("Ctrl+E,Ctrl+Q");
 
   case EntityType::STAIRS:
     return QApplication::tr("Ctrl+E,Ctrl+R");

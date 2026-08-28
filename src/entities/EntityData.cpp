@@ -267,6 +267,16 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
     },
 
     {
+        EntityType::SPEAKER, {
+            { "sound_id", OptionalFlag::OPTIONAL, FieldValue("") },
+            { "inner_radius", OptionalFlag::MANDATORY, FieldValue(80) },
+            { "outer_radius", OptionalFlag::MANDATORY, FieldValue(200) },
+            { "looped", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "gain", OptionalFlag::OPTIONAL, FieldValue(100) },
+        }
+    },
+
+    {
         EntityType::EXPLOSION, {
             // No additional fields.
         }

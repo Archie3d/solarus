@@ -57,6 +57,7 @@ const QString pattern_field_name = "pattern";
 const QString rotation_field_name = "rotation";
 const QString savegame_variable_field_name = "savegame_variable";
 const QString sound_field_name = "sound";
+const QString sound_id_field_name = "sound_id";
 const QString sprite_field_name = "sprite";
 const QString starting_location_mode_field_name = "starting_location_mode";
 const QString tiled_field_name = "tiled";
@@ -755,7 +756,8 @@ void EditEntityDialog::initialize_simple_booleans() {
     SimpleBooleanField("allow_attack", tr("Sword"), tr("Allow to use the sword")) <<
     SimpleBooleanField("allow_item", tr("Items"), tr("Allow to use equipment items")) <<
     SimpleBooleanField("flip_x", tr("Flip"), tr("Horizontally")) <<
-    SimpleBooleanField("flip_y", "", tr("Vertically"));
+    SimpleBooleanField("flip_y", "", tr("Vertically")) <<
+    SimpleBooleanField("looped", tr("Playback"), tr("Play in a loop"));
 
   for (SimpleBooleanField& field : simple_boolean_fields) {
     if (entity_before.has_field(field.field_name)) {
@@ -802,31 +804,35 @@ void EditEntityDialog::initialize_simple_integers() {
   simple_integer_fields <<
     SimpleIntegerField("price", tr("Price"), 0, 10, ui.font_field) <<
     SimpleIntegerField("jump_length", tr("Jump length"), 16, 8) <<
-    SimpleIntegerField("speed", tr("Speed"), 0, 8);
+    SimpleIntegerField("speed", tr("Speed"), 0, 8) <<
+    SimpleIntegerField("inner_radius", tr("Inner radius"), 0, 8) <<
+    SimpleIntegerField("outer_radius", tr("Outer radius"), 0, 8) <<
+    SimpleIntegerField("gain", tr("Gain (%)"), 0, 5, nullptr, 100) <<
+    SimpleIntegerField("required_push_ability", tr("Required push ability"), 0, 1);
 
   for (SimpleIntegerField& field : simple_integer_fields) {
     if (entity_before.has_field(field.field_name)) {
       QLabel* label = new QLabel(field.label_text, this);
       QSpinBox* spinbox = new QSpinBox(this);
       spinbox->setMinimum(field.minimum);
-      spinbox->setMaximum(999999);
+      spinbox->setMaximum(field.maximum);
       spinbox->setValue(entity_before.get_field(field.field_name).toInt());
       spinbox->setSingleStep(field.step);
       spinbox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
       field.spinbox = spinbox;
+      int row = 0;
+      QFormLayout::ItemRole role;
       if (field.before_widget != nullptr) {
-        int row = 0;
-        QFormLayout::ItemRole role;
         ui.form_layout->getWidgetPosition(field.before_widget, &row, &role);
-        if (row != -1) {
-          ui.form_layout->insertRow(row, label, spinbox);
-        }
-        else {
-          // Widget not found.
-          ui.form_layout->addRow(label, spinbox);
-        }
       }
       else {
+        ui.form_layout->getLayoutPosition(ui.custom_properties_layout, &row, &role);
+      }
+      if (row != -1) {
+        ui.form_layout->insertRow(row, label, spinbox);
+      }
+      else {
+        // Widget not found.
         ui.form_layout->addRow(label, spinbox);
       }
     }
@@ -1781,6 +1787,9 @@ void EditEntityDialog::initialize_sound() {
     ui.sound_check_box->setText(tr("Play a sound when destroyed"));
     field_name = destruction_sound_field_name;
   }
+  else if (entity_before.has_field(sound_id_field_name)) {
+    field_name = sound_id_field_name;
+  }
   else {
     remove_field(ui.sound_check_box, ui.sound_field);
     return;
@@ -1808,6 +1817,9 @@ void EditEntityDialog::apply_sound() {
   }
   else if (entity_before.has_field(destruction_sound_field_name)) {
     field_name = destruction_sound_field_name;
+  }
+  else if (entity_before.has_field(sound_id_field_name)) {
+    field_name = sound_id_field_name;
   }
   else {
     return;

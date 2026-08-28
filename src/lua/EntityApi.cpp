@@ -2469,6 +2469,7 @@ void LuaContext::register_entity_module() {
   register_custom_entity_entity(common_methods, metamethods);
   register_sensor_entity(common_methods, metamethods);
   register_separator_entity(common_methods, metamethods);
+  register_speaker_entity(common_methods, metamethods);
 
   // Also register all other types of entities that have no specific methods.
   register_type(get_entity_internal_type_name(EntityType::TILE), {}, common_methods, metamethods);

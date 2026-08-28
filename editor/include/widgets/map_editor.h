@@ -114,6 +114,10 @@ private slots:
                                bool allow_merge_to_previous);
   void resize_entities_requested(const QMap<EntityIndex, QRect>& boxes,
                                  bool allow_merge_to_previous);
+  void set_entity_field_requested(const EntityIndex& index,
+                                  const QString& key,
+                                  const QVariant& value,
+                                  bool allow_merge_to_previous);
   void convert_tiles_requested(const EntityIndexes& indexes);
   void change_tiles_pattern_requested(const EntityIndexes& indexes);
   void flip_tiles_requested(const EntityIndexes& indexes, bool flip_x, bool flip_y);

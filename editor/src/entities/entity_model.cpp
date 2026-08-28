@@ -31,6 +31,7 @@
 #include "entities/sensor.h"
 #include "entities/separator.h"
 #include "entities/shop_treasure.h"
+#include "entities/speaker.h"
 #include "entities/stairs.h"
 #include "entities/stream.h"
 #include "entities/switch.h"
@@ -244,6 +245,10 @@ EntityModelPtr EntityModel::create(
 
   case EntityType::SHOP_TREASURE:
     entity = new ShopTreasure(map, index);
+    break;
+
+  case EntityType::SPEAKER:
+    entity = new Speaker(map, index);
     break;
 
   case EntityType::STAIRS:

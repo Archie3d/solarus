@@ -50,6 +50,7 @@ const EnumInfo<EntityType>::names_type EnumInfoTraits<EntityType>::names = {
     { EntityType::SENSOR, "sensor" },
     { EntityType::SEPARATOR, "separator" },
     { EntityType::SHOP_TREASURE, "shop_treasure" },
+    { EntityType::SPEAKER, "speaker" },
     { EntityType::STAIRS, "stairs" },
     { EntityType::STREAM, "stream" },
     { EntityType::SWITCH, "switch" },
@@ -83,6 +84,7 @@ bool EntityTypeInfo::can_be_stored_in_map_file(EntityType type) {
   case EntityType::SENSOR:
   case EntityType::SEPARATOR:
   case EntityType::SHOP_TREASURE:
+  case EntityType::SPEAKER:
   case EntityType::STAIRS:
   case EntityType::STREAM:
   case EntityType::SWITCH:
@@ -135,6 +137,7 @@ bool EntityTypeInfo::can_be_created_from_lua_api(EntityType type) {
   case EntityType::SENSOR:
   case EntityType::SEPARATOR:
   case EntityType::SHOP_TREASURE:
+  case EntityType::SPEAKER:
   case EntityType::STAIRS:
   case EntityType::STREAM:
   case EntityType::SWITCH:

@@ -207,10 +207,12 @@ private:
         const QString& label_text,
         int minimum,
         int step,
-        QWidget* before_widget = nullptr) :
+        QWidget* before_widget = nullptr,
+        int maximum = 999999) :
       field_name(field_name),
       label_text(label_text),
       minimum(minimum),
+      maximum(maximum),
       step(step),
       spinbox(nullptr),
       before_widget(before_widget) {
@@ -219,6 +221,7 @@ private:
     QString field_name;
     QString label_text;
     int minimum;
+    int maximum;
     int step;
     const QSpinBox* spinbox;
     QWidget* before_widget;

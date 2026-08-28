@@ -18,6 +18,7 @@ set(SOLARUSEDITOR_SOURCES
   include/entities/sensor.h
   include/entities/separator.h
   include/entities/shop_treasure.h
+  include/entities/speaker.h
   include/entities/stairs.h
   include/entities/stream.h
   include/entities/switch.h
@@ -158,6 +159,7 @@ set(SOLARUSEDITOR_SOURCES
   src/entities/sensor.cpp
   src/entities/separator.cpp
   src/entities/shop_treasure.cpp
+  src/entities/speaker.cpp
   src/entities/stairs.cpp
   src/entities/stream.cpp
   src/entities/switch.cpp

@@ -1,0 +1,37 @@
+properties{
+  x = 0,
+  y = 0,
+  width = 320,
+  height = 240,
+  min_layer = 0,
+  max_layer = 2,
+  tileset = "castle",
+  music = "same",
+}
+
+destination{
+  layer = 0,
+  x = 160,
+  y = 125,
+  direction = 3,
+}
+
+speaker{
+  name = "speaker",
+  layer = 0,
+  x = 96,
+  y = 96,
+  inner_radius = 80,
+  outer_radius = 200,
+}
+
+speaker{
+  name = "speaker_gain",
+  layer = 0,
+  x = 128,
+  y = 96,
+  inner_radius = 80,
+  outer_radius = 200,
+  gain = 50,
+}
+

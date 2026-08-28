@@ -22,6 +22,7 @@
 #include <QGraphicsView>
 #include <QImage>
 #include <QPointer>
+#include <QVariant>
 
 class QActionGroup;
 class QMenu;
@@ -109,6 +110,8 @@ public:
   void start_state_drawing_rectangle(const QPoint& initial_point);
   void start_state_moving_entities(const QPoint& initial_point);
   void start_state_resizing_entities();
+  void start_state_resizing_speaker_radius(const EntityIndex& index, const QString& field_name,
+                                           const QPoint& initial_delta);
   void start_state_adding_entities(EntityModels&& entities, bool use_layer_under_mouse);
   void start_adding_entities_from_tileset(const QString& tileset_id, const QList<int>& indexes);
   void start_state_brush();
@@ -138,6 +141,8 @@ public slots:
   void edit_selected_entity();
   void move_selected_entities(const QPoint& translation, bool allow_merge_to_previous);
   void resize_entities(const QMap<EntityIndex, QRect>& boxes, bool allow_merge_to_previous);
+  void set_entity_field(const EntityIndex& index, const QString& key,
+                         const QVariant& value, bool allow_merge_to_previous);
   void convert_selected_tiles();
   void change_pattern_of_similar_tiles();
   void flip_selected_tiles_horizontally();
@@ -164,6 +169,11 @@ signals:
       bool allow_merge_to_previous);
   void resize_entities_requested(
       const QMap<EntityIndex, QRect>& indexes,
+      bool allow_merge_to_previous);
+  void set_entity_field_requested(
+      const EntityIndex& index,
+      const QString& key,
+      const QVariant& value,
       bool allow_merge_to_previous);
   void convert_tiles_requested(
       const EntityIndexes& indexes);

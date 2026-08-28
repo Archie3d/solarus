@@ -198,6 +198,7 @@ nav:
           - Hookshot: lua-api/map-entities/hookshot.md
           - Boomerang: lua-api/map-entities/boomerang.md
           - Camera: lua-api/map-entities/camera.md
+          - Speaker: lua-api/map-entities/speaker.md
           - Custom Entity: lua-api/map-entities/custom-entity.md
       - Custom States: lua-api/custom-states.md # [state] Customizing the behavior of the hero entity.
   - Files Specs:

@@ -56,6 +56,8 @@ enum class EntityType {
   STAIRS,             /**< stairs between two maps or inside a single map */
   SEPARATOR,          /**< an horizontal or vertical separation for the camera */
   CUSTOM,             /**< a entity fully controlled by the scripts */
+  SPEAKER,            /**< an entity that plays a sound with a volume and panning
+                              * that depend on its distance from the camera */
 
   // entities created only during the game (not stored in maps)
 
