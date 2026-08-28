@@ -1217,6 +1217,10 @@ void MainWindow::rebuild_pane_splitters() {
   }
 
   }
+
+  for (int i = 0; i < panes.size(); ++i) {
+    panes[i]->set_pane_index(i);
+  }
 }
 
 /**

@@ -17,6 +17,7 @@
 #include "entities/destination.h"
 #include "entities/entity_model.h"
 #include "entities/dynamic_tile.h"
+#include "widgets/editor_tabs.h"
 #include "widgets/gui_tools.h"
 #include "widgets/map_editor.h"
 #include "widgets/map_scene.h"
@@ -68,6 +69,23 @@ constexpr int add_entities_command_id = 3;
  * source and the only possible drop target are the same MapEditor.
  */
 const char* const SIDE_PANEL_DRAG_MIME_TYPE = "application/x-solarus-map-side-panel";
+
+/**
+ * @brief Finds where, in the given widget's coordinates, a drag or drop
+ * event actually is, regardless of which other widget it was delivered to.
+ * @param widget The widget to express the position in.
+ * @param watched The widget the event was delivered to.
+ * @param event The drag or drop event.
+ * @return The corresponding position in the given widget's coordinates.
+ */
+QPoint map_event_pos_to_widget(const QWidget& widget, QObject* watched, const QDropEvent& event) {
+
+  QWidget* target_widget = qobject_cast<QWidget*>(watched);
+  const QPoint global_pos = target_widget != nullptr ?
+      target_widget->mapToGlobal(event.position().toPoint()) :
+      QCursor::pos();
+  return widget.mapFromGlobal(global_pos);
+}
 
 /**
  * @brief Puts the map editor in bulk update mode for performance.
@@ -1592,6 +1610,22 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
   setAcceptDrops(true);
   ui.map_side_panel_handle->installEventFilter(this);
 
+  update_side_panel_handle_style();
+  if (EditorStyle* style = qobject_cast<EditorStyle*>(qApp->style())) {
+    connect(style, &EditorStyle::actual_mode_changed,
+            this, &MapEditor::update_side_panel_handle_style);
+  }
+
+  side_panel_drop_overlay = new QWidget(this);
+  side_panel_drop_overlay->setAttribute(Qt::WA_TransparentForMouseEvents);
+  side_panel_drop_overlay->setAttribute(Qt::WA_StyledBackground);
+  side_panel_drop_overlay->setStyleSheet(
+      QStringLiteral("background-color: rgba(%1, %2, %3, 90);")
+          .arg(palette().color(QPalette::Highlight).red())
+          .arg(palette().color(QPalette::Highlight).green())
+          .arg(palette().color(QPalette::Highlight).blue()));
+  side_panel_drop_overlay->hide();
+
   // Qlementine-related stuff.
   for (QWidget* widget : std::vector<QWidget*>{
            ui.patterns_tileset_edit_button,
@@ -3047,7 +3081,7 @@ void MapEditor::map_side_resized(int pos, int index) {
     return;
   }
   EditorSettings settings;
-  const bool on_right = settings.get_value_bool(EditorSettings::map_side_panel_on_right);
+  const bool on_right = settings.get_value_bool(side_panel_position_key());
   const int side_width = on_right ? (ui.splitter->width() - pos) : pos;
   settings.set_value(EditorSettings::map_side_width, side_width);
 }
@@ -3059,7 +3093,7 @@ void MapEditor::map_side_resized(int pos, int index) {
 void MapEditor::show_side_panel_context_menu(const QPoint& pos) {
 
   EditorSettings settings;
-  const bool on_right = settings.get_value_bool(EditorSettings::map_side_panel_on_right);
+  const bool on_right = settings.get_value_bool(side_panel_position_key());
 
   QMenu menu;
   QAction* dock_left_action = menu.addAction(tr("Dock panel to the left"));
@@ -3089,11 +3123,46 @@ void MapEditor::show_side_panel_context_menu(const QPoint& pos) {
 void MapEditor::set_side_panel_on_right(bool on_right) {
 
   EditorSettings settings;
-  if (settings.get_value_bool(EditorSettings::map_side_panel_on_right) == on_right) {
+  if (settings.get_value_bool(side_panel_position_key()) == on_right) {
     return;
   }
-  settings.set_value(EditorSettings::map_side_panel_on_right, on_right);
+  settings.set_value(side_panel_position_key(), on_right);
   apply_side_panel_position();
+}
+
+/**
+ * @brief Finds the split-layout pane this editor currently belongs to.
+ * @return The owning pane, or @c nullptr if this editor isn't currently
+ * inside one (e.g. right after construction, before it is added to a tab
+ * widget).
+ */
+EditorTabs* MapEditor::find_owning_pane() const {
+
+  for (QWidget* widget = parentWidget(); widget != nullptr; widget = widget->parentWidget()) {
+    if (EditorTabs* pane = qobject_cast<EditorTabs*>(widget)) {
+      return pane;
+    }
+  }
+  return nullptr;
+}
+
+/**
+ * @brief Returns the settings key storing which side this map's side panel
+ * is docked to.
+ *
+ * This is scoped per split-layout pane rather than per map or a single
+ * global setting: game designers open different maps in the same pane
+ * over time and expect that pane to keep behaving the same way, regardless
+ * of which map is currently shown in it.
+ *
+ * @return The settings key for the pane this editor is currently in.
+ */
+QString MapEditor::side_panel_position_key() const {
+
+  const EditorTabs* pane = find_owning_pane();
+  const QString pane_id = pane != nullptr ?
+      QString::number(pane->get_pane_index()) : QStringLiteral("unknown");
+  return EditorSettings::map_side_panel_on_right + "/pane" + pane_id;
 }
 
 /**
@@ -3103,7 +3172,7 @@ void MapEditor::set_side_panel_on_right(bool on_right) {
 void MapEditor::apply_side_panel_position() {
 
   EditorSettings settings;
-  const bool on_right = settings.get_value_bool(EditorSettings::map_side_panel_on_right);
+  const bool on_right = settings.get_value_bool(side_panel_position_key());
   const int side_index = on_right ? 1 : 0;
   const int map_index = on_right ? 0 : 1;
 
@@ -3111,11 +3180,39 @@ void MapEditor::apply_side_panel_position() {
   ui.splitter->setStretchFactor(side_index, 0);  // Don't expand the side panel...
   ui.splitter->setStretchFactor(map_index, 1);   // ...but only the map view.
 
+  // Give the side panel its exact saved width, and the map view everything
+  // else via QWIDGETSIZE_MAX rather than width() - side_width: this may run
+  // before this editor's pane has ever been laid out (e.g. a pane just
+  // created for a new split layout), when width() is still a meaningless
+  // placeholder, which would otherwise lock in a bogus, near-zero size for
+  // the map view that a later real resize only scales instead of fixing.
   const int side_width = settings.get_value_int(EditorSettings::map_side_width);
   QList<int> sizes = { 0, 0 };
   sizes[side_index] = side_width;
-  sizes[map_index] = width() - side_width;
+  sizes[map_index] = QWIDGETSIZE_MAX;
   ui.splitter->setSizes(sizes);
+}
+
+/**
+ * @brief Colors the side panel's title bar from the current Qlementine theme.
+ *
+ * The panel doesn't use QSS palette roles for this: Qlementine repaints
+ * itself from its own Theme colors rather than through QPalette, so those
+ * roles never track a theme switch. Called once at startup and again
+ * whenever the theme changes.
+ */
+void MapEditor::update_side_panel_handle_style() {
+
+  const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style());
+  if (style == nullptr) {
+    return;
+  }
+
+  const QColor& background = style->theme().backgroundColorMain2;
+  const QColor& text = style->theme().secondaryColor;
+  ui.map_side_panel_handle->setStyleSheet(QStringLiteral(
+      "QLabel { background-color: %1; color: %2; padding-left: 6px; font-weight: bold; }")
+      .arg(background.name(), text.name()));
 }
 
 /**
@@ -3142,6 +3239,7 @@ void MapEditor::start_side_panel_drag() {
   qApp->installEventFilter(this);
   drag->exec(Qt::MoveAction);
   qApp->removeEventFilter(this);
+  hide_side_panel_drop_overlay();
 }
 
 /**
@@ -3150,7 +3248,7 @@ void MapEditor::start_side_panel_drag() {
  */
 QPixmap MapEditor::make_side_panel_drag_pixmap() const {
 
-  const QString text = tr("Map panel");
+  const QString text = tr("Map properties");
   const QFontMetrics metrics(font());
   const int padding = 10;
   const int width = metrics.horizontalAdvance(text) + 2 * padding;
@@ -3177,6 +3275,27 @@ QPixmap MapEditor::make_side_panel_drag_pixmap() const {
 }
 
 /**
+ * @brief Shows the translucent rectangle highlighting where the side panel
+ * would dock if dropped now.
+ * @param on_right @c true to highlight the right edge, @c false the left edge.
+ */
+void MapEditor::show_side_panel_drop_overlay(bool on_right) {
+
+  const int panel_width = ui.map_side_view->width();
+  const int x = on_right ? (width() - panel_width) : 0;
+  side_panel_drop_overlay->setGeometry(x, 0, panel_width, height());
+  side_panel_drop_overlay->show();
+  side_panel_drop_overlay->raise();
+}
+
+/**
+ * @brief Hides the side panel drop overlay shown by show_side_panel_drop_overlay().
+ */
+void MapEditor::hide_side_panel_drop_overlay() {
+  side_panel_drop_overlay->hide();
+}
+
+/**
  * @copydoc QWidget::eventFilter
  *
  * Detects a left button press on the side panel's drag handle to start
@@ -3198,21 +3317,24 @@ bool MapEditor::eventFilter(QObject* watched, QEvent* event) {
     QDropEvent* drag_event = static_cast<QDropEvent*>(event);
     if (drag_event->mimeData()->hasFormat(SIDE_PANEL_DRAG_MIME_TYPE)) {
       drag_event->acceptProposedAction();
+      const QPoint local_pos = map_event_pos_to_widget(*this, watched, *drag_event);
+      show_side_panel_drop_overlay(local_pos.x() > width() / 2);
       return true;
     }
     break;
   }
 
+  case QEvent::DragLeave:
+    hide_side_panel_drop_overlay();
+    break;
+
   case QEvent::Drop: {
     QDropEvent* drop_event = static_cast<QDropEvent*>(event);
     if (drop_event->mimeData()->hasFormat(SIDE_PANEL_DRAG_MIME_TYPE)) {
-      QWidget* target_widget = qobject_cast<QWidget*>(watched);
-      const QPoint global_pos = target_widget != nullptr ?
-          target_widget->mapToGlobal(drop_event->position().toPoint()) :
-          QCursor::pos();
-      const QPoint local_pos = mapFromGlobal(global_pos);
+      const QPoint local_pos = map_event_pos_to_widget(*this, watched, *drop_event);
       set_side_panel_on_right(local_pos.x() > width() / 2);
       drop_event->acceptProposedAction();
+      hide_side_panel_drop_overlay();
       return true;
     }
     break;
@@ -3223,6 +3345,21 @@ bool MapEditor::eventFilter(QObject* watched, QEvent* event) {
   }
 
   return Editor::eventFilter(watched, event);
+}
+
+/**
+ * @copydoc QWidget::showEvent
+ *
+ * At construction time, this editor isn't in a pane yet (it is only added
+ * to one afterwards), so the side panel position applied so far may be
+ * using the wrong pane's setting. Reapply it now that the pane is known,
+ * i.e. the first time this editor is actually shown in it, and again every
+ * time it is shown after being dragged into a different pane.
+ */
+void MapEditor::showEvent(QShowEvent* event) {
+
+  Editor::showEvent(event);
+  apply_side_panel_position();
 }
 
 /**

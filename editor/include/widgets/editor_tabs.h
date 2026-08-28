@@ -66,6 +66,9 @@ public:
   void set_undo_group(QUndoGroup& undo_group);
   QUndoGroup& get_undo_group();
 
+  int get_pane_index() const;
+  void set_pane_index(int index);
+
   void open_resource(
       Quest& quest, ResourceType resource_type, const QString& id);
   void open_quest_properties_editor(Quest& quest);
@@ -167,6 +170,10 @@ private:
                                                             * a QUndoStack can only belong to one
                                                             * QUndoGroup at a time. */
   QString last_closed_file;                                /**< Path to the file from the last closed tab. */
+  int pane_index = 0;                                      /**< This pane's position in MainWindow's
+                                                             * pane list, i.e. its visual slot in the
+                                                             * current split layout (see
+                                                             * MainWindow::rebuild_pane_splitters()). */
 };
 
 }

@@ -330,6 +330,23 @@ QUndoGroup& EditorTabs::get_undo_group() {
 }
 
 /**
+ * @brief Returns this pane's position in MainWindow's pane list.
+ * @return The pane index (0 for the primary pane, 1-3 for extra panes
+ * depending on the current split layout).
+ */
+int EditorTabs::get_pane_index() const {
+  return pane_index;
+}
+
+/**
+ * @brief Sets this pane's position in MainWindow's pane list.
+ * @param index The new pane index.
+ */
+void EditorTabs::set_pane_index(int index) {
+  pane_index = index;
+}
+
+/**
  * @brief Shows a tab to edit the specified resource element.
  * @param quest A Solarus quest.
  * @param resource_type A type of resource.
