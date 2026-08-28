@@ -2474,6 +2474,7 @@ void LuaContext::register_entity_module() {
   register_type(get_entity_internal_type_name(EntityType::TILE), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::WALL), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::CRYSTAL), {}, common_methods, metamethods);
+  register_type(get_entity_internal_type_name(EntityType::SPEAKER), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::CRYSTAL_BLOCK), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::BOMB), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::EXPLOSION), {}, common_methods, metamethods);

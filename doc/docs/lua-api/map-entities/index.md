@@ -44,6 +44,7 @@ Here are the existing types of entities.
 | [Hookshot](./hookshot.md)                | A hookshot shot by the [hero](./hero.md).                                                                                         |
 | [Boomerang](./boomerang.md)              | A boomerang shot by the [hero](./hero.md).                                                                                        |
 | [Camera](./camera.md)                    | A rectangle that determines the visible area of the map.                                                                          |
+| [Speaker](./speaker.md)                  | An invisible entity that plays a sound with a volume and panning that depend on its distance from the camera.                     |
 | [Custom Entity](./custom-entity.md)      | An entity fully controlled by your Lua scripts.                                                                                   |
 
 !!! note "Note"
@@ -90,6 +91,7 @@ Return value (string)
     - `"hookshot"`
     - `"boomerang"`
     - `"custom_entity"`
+    - `"speaker"`
 
 !!! note "Note"
 

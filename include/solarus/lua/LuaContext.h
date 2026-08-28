@@ -1205,6 +1205,7 @@ private:
       l_create_stairs,
       l_create_separator,
       l_create_custom_entity,
+      l_create_speaker,
       l_create_bomb,
       l_create_explosion,
       l_create_fire,

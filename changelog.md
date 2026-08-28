@@ -17,6 +17,7 @@
 * Add `enemy:set_can_traverse_ground()` and `enemy:can_traverse_ground()` methods (#1978).
 * Add `pickable:set_pickable_by()` and. `pickable:is_pickable_by()` methods (#1197).
 * Add `chest:on_open_failed()` event (#1516).
+* Add speaker entity type, to play a sound with a volume and panning that depend on its distance from the camera (#1956).
 * Add methods to customize hero hitbox size and offset (#1952).
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).

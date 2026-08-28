@@ -51,6 +51,7 @@
 #include "solarus/entities/Sensor.h"
 #include "solarus/entities/Separator.h"
 #include "solarus/entities/ShopTreasure.h"
+#include "solarus/entities/Speaker.h"
 #include "solarus/entities/Stairs.h"
 #include "solarus/entities/Stream.h"
 #include "solarus/entities/Switch.h"
@@ -2012,6 +2013,40 @@ int LuaContext::l_create_bomb(lua_State* l) {
 }
 
 /**
+ * \brief Creates a speaker on the map.
+ * \param l The Lua context that is calling this function.
+ * \return Number of values to return to Lua.
+ */
+int LuaContext::l_create_speaker(lua_State* l) {
+
+  return state_boundary_handle(l, [&] {
+    Map& map = *check_map(l, 1);
+    if (!map.is_loaded() && !map.is_loading()) {
+      LuaTools::arg_error(l, 1, "Cannot create speaker: this map is not loaded");
+    }
+    EntityData& data = *(static_cast<EntityData*>(lua_touserdata(l, 2)));
+
+    EntityPtr entity = std::make_shared<Speaker>(
+        data.get_name(),
+        entity_creation_check_layer(l, 1, data, map),
+        data.get_xy(),
+        data.get_string("sound_id"),
+        data.get_boolean("looped"),
+        data.get_integer("inner_radius"),
+        data.get_integer("outer_radius")
+    );
+    entity->set_user_properties(data.get_user_properties());
+    entity->set_enabled(data.is_enabled_at_start());
+    map.get_entities().add_entity(entity);
+    if (map.is_started()) {
+      push_entity(l, *entity);
+      return 1;
+    }
+    return 0;
+  });
+}
+
+/**
  * \brief Creates an explosion on the map.
  * \param l The Lua context that is calling this function.
  * \return Number of values to return to Lua.
@@ -2163,6 +2198,7 @@ const std::map<EntityType, lua_CFunction> LuaContext::entity_creation_functions 
     { EntityType::STAIRS, LuaContext::l_create_stairs },
     { EntityType::SEPARATOR, LuaContext::l_create_separator },
     { EntityType::CUSTOM, LuaContext::l_create_custom_entity },
+    { EntityType::SPEAKER, LuaContext::l_create_speaker },
     { EntityType::EXPLOSION, LuaContext::l_create_explosion },
     { EntityType::HERO, LuaContext::l_create_hero},
     { EntityType::BOMB, LuaContext::l_create_bomb },

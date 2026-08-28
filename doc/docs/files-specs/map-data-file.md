@@ -106,6 +106,7 @@ There exists many types of entities and most of them can be declared in the map 
 - [Door](./map-data-file.md#door): A door to open with an equipment item or another condition.
 - [Stairs](./map-data-file.md#stairs): Stairs between two maps or to a platform of a single map.
 - [Separator](./map-data-file.md#separator): A visual separation between parts of the map.
+- [Speaker](./map-data-file.md#speaker): An invisible entity that plays a sound whose volume and panning depend on its distance from the camera.
 - [Custom entity](./map-data-file.md#custom-entity): An entity fully customizable, with no built-in behavior.
 
 The definition of a map entity starts with `entity_type{` and ends with `},` where `entity_type` is a type of entity (see below). Inside the braces, the properties of the entity are specified. Properties are declared with the syntax `key = value` and separated with commas. It is allowed to have an extra comma after the last property. String values should be enclosed within double quotes and cannot have line breaks. Table values are enclosed within braces: `{` and `}`and contain elements separated by commas (an extra comma is allowed after the last element).
@@ -1060,5 +1061,40 @@ custom_entity {
   width = 16,
   height = 16,
   model = "minecart",
+}
+```
+
+### Speaker
+
+A speaker is an invisible entity that plays a sound. The volume is at its maximum within `inner_radius` pixels of the camera, silent beyond `outer_radius` pixels, and fades linearly in between. The sound is also panned to the left or right depending on the speaker's horizontal position relative to the camera. This is a simplified 2D approximation of spatial audio.
+
+A speaker can be declared in the map data file with `speaker{ ... }`.
+
+Additional properties:
+
+`sound_id` (string, optional)
+: Id of the sound to play. No value means no sound.
+
+`inner_radius` (number)
+: Distance in pixels from the camera below which the sound is at full volume.
+
+`outer_radius` (number)
+: Distance in pixels from the camera beyond which the sound is silent. Must be greater than `inner_radius` for the volume to fade progressively.
+
+`looped` (boolean, optional)
+: Whether the sound should be played in a loop. No value means `false` (the sound plays only once).
+
+Example of speaker:
+
+```lua
+speaker {
+  name = "waterfall_sound",
+  layer = 0,
+  x = 480,
+  y = 320,
+  sound_id = "waterfall",
+  inner_radius = 80,
+  outer_radius = 200,
+  looped = true,
 }
 ```
