@@ -457,6 +457,7 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/EnemyApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/HeroApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/CustomEntityApi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/entity/SpeakerApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/ExportableToLua.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/FileApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/GameApi.cpp"

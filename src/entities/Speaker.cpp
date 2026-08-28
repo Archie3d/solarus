@@ -23,6 +23,8 @@
 #include "solarus/entities/Camera.h"
 #include "solarus/entities/Entities.h"
 #include "solarus/entities/Speaker.h"
+#include "solarus/lua/LuaBind.h"
+#include "solarus/lua/LuaContext.h"
 #include <algorithm>
 #include <cmath>
 
@@ -79,6 +81,36 @@ const std::string& Speaker::get_sound_id() const {
 }
 
 /**
+ * \brief Sets the sound played by this speaker.
+ *
+ * If a sound is currently playing, it is replaced by the new one
+ * immediately, preserving the paused state.
+ *
+ * \param sound_id Id of the sound to play.
+ */
+void Speaker::set_sound_id(const std::string& sound_id) {
+
+  if (this->sound_id == sound_id) {
+    return;
+  }
+
+  const bool was_active = (sound != nullptr);
+  const bool was_paused = was_active && sound->is_paused();
+  if (was_active) {
+    stop();
+  }
+
+  this->sound_id = sound_id;
+
+  if (was_active) {
+    start();
+    if (was_paused) {
+      set_paused(true);
+    }
+  }
+}
+
+/**
  * \brief Returns whether this speaker plays its sound in a loop.
  */
 bool Speaker::is_looped() const {
@@ -93,10 +125,26 @@ int Speaker::get_inner_radius() const {
 }
 
 /**
+ * \brief Sets the distance from the camera below which the sound is at full volume.
+ * \param inner_radius The new inner radius.
+ */
+void Speaker::set_inner_radius(int inner_radius) {
+  this->inner_radius = inner_radius;
+}
+
+/**
  * \brief Returns the distance from the camera beyond which the sound is silent.
  */
 int Speaker::get_outer_radius() const {
   return outer_radius;
+}
+
+/**
+ * \brief Sets the distance from the camera beyond which the sound is silent.
+ * \param outer_radius The new outer radius.
+ */
+void Speaker::set_outer_radius(int outer_radius) {
+  this->outer_radius = outer_radius;
 }
 
 /**
@@ -107,7 +155,7 @@ void Speaker::notify_map_started(Map& map, const std::shared_ptr<Destination>& d
   Entity::notify_map_started(map, destination);
 
   if (is_enabled()) {
-    start_sound();
+    start();
   }
 }
 
@@ -125,10 +173,10 @@ void Speaker::notify_enabled(bool enabled) {
   }
 
   if (enabled) {
-    start_sound();
+    start();
   }
   else {
-    stop_sound();
+    stop();
   }
 }
 
@@ -137,7 +185,7 @@ void Speaker::notify_enabled(bool enabled) {
  */
 void Speaker::notify_being_removed() {
 
-  stop_sound();
+  stop();
   Entity::notify_being_removed();
 }
 
@@ -148,21 +196,45 @@ void Speaker::update() {
 
   Entity::update();
 
-  if (sound != nullptr && sound->is_playing()) {
-    update_spatialization();
+  if (sound == nullptr) {
+    return;
   }
+
+  if (sound->is_paused()) {
+    // Don't touch spatialization or treat a paused sound as finished.
+    return;
+  }
+
+  if (!sound->is_playing()) {
+    // The sound reached its end on its own
+    // (a manual stop() already clears the "sound" pointer,
+    // so reaching this point means natural completion).
+    const std::string finished_sound_id = sound_id;
+    sound = nullptr;
+    get_lua_context()->fire_entity_event(
+        EntityType::SPEAKER, "on_playback_finished", *this, finished_sound_id);
+    return;
+  }
+
+  update_spatialization();
 }
 
 /**
- * \brief Starts playing this speaker's sound if it is not already playing.
+ * \brief Starts or resumes playing this speaker's sound.
+ *
+ * Does nothing if the sound is already playing, resumes it if it was
+ * paused, or starts it from the beginning otherwise.
  */
-void Speaker::start_sound() {
+void Speaker::start() {
 
   if (sound_id.empty()) {
     return;
   }
 
-  if (sound != nullptr && sound->is_playing()) {
+  if (sound != nullptr) {
+    if (sound->is_paused()) {
+      sound->set_paused(false);
+    }
     return;
   }
 
@@ -176,7 +248,7 @@ void Speaker::start_sound() {
 /**
  * \brief Stops playing this speaker's sound if any.
  */
-void Speaker::stop_sound() {
+void Speaker::stop() {
 
   if (sound == nullptr) {
     return;
@@ -184,6 +256,19 @@ void Speaker::stop_sound() {
 
   AudioContext::get_context(AudioContext::MAP)->stop_sound(sound);
   sound = nullptr;
+}
+
+/**
+ * \brief Pauses or resumes this speaker's sound.
+ * \param paused \c true to pause it, \c false to resume it.
+ */
+void Speaker::set_paused(bool paused) {
+
+  if (sound == nullptr) {
+    return;
+  }
+
+  sound->set_paused(paused);
 }
 
 /**

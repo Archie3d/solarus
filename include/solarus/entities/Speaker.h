@@ -38,6 +38,7 @@ class Speaker: public Entity {
   public:
 
     static constexpr EntityType ThisType = EntityType::SPEAKER;
+    static constexpr const char module_name[] = "sol.speaker";
 
     Speaker(
         const std::string& name,
@@ -58,14 +59,19 @@ class Speaker: public Entity {
     virtual void notify_being_removed() override;
 
     const std::string& get_sound_id() const;
+    void set_sound_id(const std::string& sound_id);
     bool is_looped() const;
     int get_inner_radius() const;
+    void set_inner_radius(int inner_radius);
     int get_outer_radius() const;
+    void set_outer_radius(int outer_radius);
+
+    void start();
+    void stop();
+    void set_paused(bool paused);
 
   private:
 
-    void start_sound();
-    void stop_sound();
     void update_spatialization();
 
     std::string sound_id;    /**< Id of the sound to play. */

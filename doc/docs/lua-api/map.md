@@ -1708,6 +1708,46 @@ Creates an entity of type [custom entity](./map-entities/custom-entity.md) on th
 Return value ([custom entity](./map-entities/custom-entity.md))
 : The custom entity created.
 
+### `map:create_speaker(properties)`
+
+Creates an entity of type [speaker](./map-entities/speaker.md) on the map.
+
+`properties` (table)
+: A table that describles all properties of the entity to create. Its key-value pairs must be:
+
+    `name` (string or `nil`, optional)
+    : Name identifying the entity or `nil`. If the name is already used by another entity, a suffix (of the form `"_2"`, `"_3"`, etc.) will be automatically appended to keep entity names unique.
+
+    `layer` (number)
+    : The layer, between [`map:get_min_layer()`](#mapget_min_layer) and [`map:get_max_layer()`](#mapget_max_layer).
+
+    `x` (number)
+    : X coordinate on the map.
+
+    `y` (number)
+    : Y coordinate on the map.
+
+    `sound_id` (string, optional)
+    : Id of the sound to play. No value means no sound.
+
+    `inner_radius` (number)
+    : Distance in pixels from the camera below which the sound is at full volume.
+
+    `outer_radius` (number)
+    : Distance in pixels from the camera beyond which the sound is silent.
+
+    `looped` (boolean, optional, default: `false`)
+    : Whether the sound should be played in a loop.
+
+    `enabled_at_start` (boolean, optional, default: `true`)
+    : Whether the entity should be initially enabled.
+
+    `properties` (table, optional)
+    : Additional user-defined properties. See [`entity:set_properties()`](./map-entities/index.md#entityset_propertiesproperties) for the specification.
+
+Return value ([speaker](./map-entities/speaker.md))
+: The speaker created.
+
 ### `map:add_audio_effect(effect, ...)`
 
 Adds an audio effect applied to sounds and musics played in the audio context of this map.

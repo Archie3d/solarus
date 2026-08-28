@@ -89,6 +89,7 @@ class Sensor;
 class Separator;
 class Shader;
 class ShopTreasure;
+class Speaker;
 class Sprite;
 class StraightMovement;
 class Stream;
@@ -825,6 +826,10 @@ class LuaContext {
         const std::vector<luaL_Reg>& common_methods,
         const std::vector<luaL_Reg>& metamethods
     );
+    void register_speaker_entity(
+        const std::vector<luaL_Reg>& common_methods,
+        const std::vector<luaL_Reg>& metamethods
+    );
     void register_state_module();
 
 public:
@@ -911,6 +916,7 @@ public:
     static void push_dynamic_tile(lua_State* current_l, DynamicTile& dynamic_tile);
     static void push_enemy(lua_State* current_l, Enemy& enemy);
     static void push_custom_entity(lua_State* current_l, CustomEntity& entity);
+    static void push_speaker(lua_State* current_l, Speaker& speaker);
     static void push_joypad(lua_State* current_l, Joypad& joypad);
     static void push_controls(lua_State* current_l, Controls& commands);
 
@@ -1043,6 +1049,8 @@ public:
     static std::shared_ptr<Jumper> check_jumper(lua_State* current_l, int index);
     static bool is_custom_entity(lua_State* current_l, int index);
     static std::shared_ptr<CustomEntity> check_custom_entity(lua_State* current_l, int index);
+    static bool is_speaker(lua_State* current_l, int index);
+    static std::shared_ptr<Speaker> check_speaker(lua_State* current_l, int index);
     static bool is_joypad(lua_State* current_l, int index);
     static std::shared_ptr<Joypad> check_joypad(lua_State* current_l, int index);
     static bool is_controls(lua_State* current_l, int index);

@@ -2469,12 +2469,12 @@ void LuaContext::register_entity_module() {
   register_custom_entity_entity(common_methods, metamethods);
   register_sensor_entity(common_methods, metamethods);
   register_separator_entity(common_methods, metamethods);
+  register_speaker_entity(common_methods, metamethods);
 
   // Also register all other types of entities that have no specific methods.
   register_type(get_entity_internal_type_name(EntityType::TILE), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::WALL), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::CRYSTAL), {}, common_methods, metamethods);
-  register_type(get_entity_internal_type_name(EntityType::SPEAKER), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::CRYSTAL_BLOCK), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::BOMB), {}, common_methods, metamethods);
   register_type(get_entity_internal_type_name(EntityType::EXPLOSION), {}, common_methods, metamethods);
