@@ -250,6 +250,7 @@ list(APPEND LUA_TEST_MAPS
   "features/1515_attack_item/getter_setter"
   "features/1516_chest_on_open_failed"
   "features/block_events"
+  "features/block_required_push_ability"
   "features/chest_on_opened"
   "features/1544_enemy_set_invincible"
   "features/1978_enemy_can_traverse_ground"

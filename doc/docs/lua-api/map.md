@@ -1086,6 +1086,9 @@ Creates an entity of type [block](./map-entities/block.md) on the map.
     `maximum_moves` (number, optional, deprecated: `1.6`)
     : Like `max_moves`, but for historical reasons, only supports `0`, `1` or the special value `2` to mean infinite. New scripts should only use `max_moves` It is an error to set both values.
 
+    `required_push_ability` (number, optional, default: `1`)
+    : Level of [`"push"` ability](./game.md#gameget_abilityability_name) required to push the block. The hero's `"push"` ability level is `1` by default, so this default value allows the hero to push the block unconditionally.
+
     `enabled_at_start` (boolean, optional, default: `true`)
     : Whether the entity should be initially enabled.
 

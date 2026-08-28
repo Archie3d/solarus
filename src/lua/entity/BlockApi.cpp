@@ -145,6 +145,24 @@ static std::optional<int> get_direction(Block& block) {
 }
 
 /**
+ * \brief Implementation of block:get_required_push_ability().
+ * \param block The block to query.
+ * \return The level of the "push" ability required to push this block.
+ */
+static int get_required_push_ability(Block& block) {
+  return block.get_required_push_ability();
+}
+
+/**
+ * \brief Implementation of block:set_required_push_ability().
+ * \param block The block to update.
+ * \param required_push_ability The level of the "push" ability required to push this block.
+ */
+static void set_required_push_ability(Block& block, int required_push_ability) {
+  block.set_required_push_ability(required_push_ability);
+}
+
+/**
  * \brief Implementation of block:get_maximum_moves() (deprecated).
  * \param context The Lua context.
  * \param block The block to query.
@@ -304,6 +322,12 @@ void LuaContext::register_block_entity(
       { "set_falling_sound", LUA_TO_C_BIND(methods::set_falling_sound) },
       { "get_sinking_sound", LUA_TO_C_BIND(methods::get_sinking_sound) },
       { "set_sinking_sound", LUA_TO_C_BIND(methods::set_sinking_sound) },
+    });
+  }
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    block_methods.insert(block_methods.end(), {
+      { "get_required_push_ability", LUA_TO_C_BIND(methods::get_required_push_ability) },
+      { "set_required_push_ability", LUA_TO_C_BIND(methods::set_required_push_ability) },
     });
   }
 

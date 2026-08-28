@@ -143,6 +143,24 @@ You can use this function if you want another sound to be played.
 `sound_id` (string or `nil`, optional)
 : The sound id. An empty string or `nil` means no sound.
 
+### `block:get_required_push_ability()`
+
+Returns the level of the [`"push"` ability](../game.md#gameget_abilityability_name) required to push this block.
+
+The [hero](./hero.md)'s `"push"` ability level is `1` by default. Therefore, a value of `1`, which is also the default value, allows the hero to push the block unconditionally.
+
+Return value (number)
+: The level of `"push"` ability required to push this block.
+
+### `block:set_required_push_ability(required_push_ability)`
+
+Sets the level of the [`"push"` ability](../game.md#gameget_abilityability_name) required to push this block.
+
+See [`block:get_required_push_ability()`](#blockget_required_push_ability) for more details.
+
+`required_push_ability` (number)
+: The level of `"push"` ability required to push this block.
+
 ## Events Inherited from `entity`
 
 Events are callback methods automatically called by the engine if you define them.

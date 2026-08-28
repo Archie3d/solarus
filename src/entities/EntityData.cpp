@@ -159,6 +159,7 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "pullable", OptionalFlag::MANDATORY, FieldValue(false) },
             { "max_moves", OptionalFlag::OPTIONAL, FieldValue(-1) },
             { "maximum_moves", OptionalFlag::OPTIONAL, FieldValue(-1) },
+            { "required_push_ability", OptionalFlag::OPTIONAL, FieldValue(1) },
         }
     },
 

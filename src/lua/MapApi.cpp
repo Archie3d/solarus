@@ -1497,6 +1497,7 @@ int LuaContext::l_create_block(lua_State* l) {
         data.get_boolean("pullable"),
         max_moves
     );
+    entity->set_required_push_ability(data.get_integer("required_push_ability"));
     entity->set_user_properties(data.get_user_properties());
     entity->set_enabled(data.is_enabled_at_start());
     map.get_entities().add_entity(entity);

@@ -808,7 +808,7 @@ void EditEntityDialog::initialize_simple_integers() {
     SimpleIntegerField("inner_radius", tr("Inner radius"), 0, 8) <<
     SimpleIntegerField("outer_radius", tr("Outer radius"), 0, 8) <<
     SimpleIntegerField("gain", tr("Gain (%)"), 0, 5, nullptr, 100) <<
-    SimpleIntegerField("required_push_ability", tr("Required push ability"), 0, 1);
+    SimpleIntegerField("required_push_ability", tr("Required push ability"), 1, 1);
 
   for (SimpleIntegerField& field : simple_integer_fields) {
     if (entity_before.has_field(field.field_name)) {

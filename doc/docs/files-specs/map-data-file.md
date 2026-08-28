@@ -632,6 +632,9 @@ Additional properties:
 `maximum_moves` (number, optional, deprecated)
 : Like `max_moves,` but for historical reasons, only supports `0,` `1` or the special value `2` to mean infinite. New map files should only use `max_moves` It is an error to set both values.
 
+`required_push_ability` (number, optional)
+: Level of `"push"` [ability](../lua-api/game.md#gameset_abilityability_name-level) required to push the block. The player's `"push"` ability level is `1` by default. The default value is `1`, which allows the player to push the block unconditionally.
+
 Example of block:
 
 ```lua

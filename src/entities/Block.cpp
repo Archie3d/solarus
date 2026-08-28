@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/audio/Sound.h"
+#include "solarus/core/Ability.h"
 #include "solarus/core/CommandsEffects.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Game.h"
@@ -66,6 +67,7 @@ Block::Block(
   initial_max_moves(max_moves),
   can_be_pushed(can_be_pushed),
   can_be_pulled(can_be_pulled),
+  required_push_ability(1),
   push_direction(-1),
   moving_sound_id("hero_pushes"),
   falling_sound_id("jump"),
@@ -251,6 +253,7 @@ bool Block::start_movement_by_hero(Hero& hero) {
       || System::now_ms() < when_can_move      // the block cannot move for a while
       || (pulling && !can_be_pulled)        // the hero tries to pull a block that cannot be pulled
       || (!pulling && !can_be_pushed)       // the hero tries to push a block that cannot be pushed
+      || (!pulling && !hero.get_equipment().has_ability(Ability::PUSH, required_push_ability)) // the hero is not strong enough to push this block
       || (allowed_direction != -1 && hero_direction != allowed_direction)) { // incorrect direction
     return false;
   }
@@ -452,6 +455,32 @@ void Block::set_max_moves(int max_moves) {
 
   this->initial_max_moves = max_moves;
   this->max_moves = max_moves;
+}
+
+/**
+ * \brief Returns the level of the "push" ability required to push this block.
+ *
+ * The hero has a "push" ability level of 1 by default. Therefore, a value
+ * of 1, which is also the default, allows the hero to push the block
+ * unconditionally.
+ *
+ * \return The required push ability level.
+ */
+int Block::get_required_push_ability() const {
+  return required_push_ability;
+}
+
+/**
+ * \brief Sets the level of the "push" ability required to push this block.
+ *
+ * The hero has a "push" ability level of 1 by default. Therefore, a value
+ * of 1, which is also the default, allows the hero to push the block
+ * unconditionally.
+ *
+ * \param required_push_ability The required push ability level.
+ */
+void Block::set_required_push_ability(int required_push_ability) {
+  this->required_push_ability = required_push_ability;
 }
 
 /**

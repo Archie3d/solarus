@@ -76,6 +76,8 @@ class Block: public Entity {
     void set_pullable(bool pullable);
     int get_max_moves() const;
     void set_max_moves(int max_moves);
+    int get_required_push_ability() const;
+    void set_required_push_ability(int required_push_ability);
 
     const std::string& get_moving_sound_id() const;
     void set_moving_sound_id(const std::string& sound_id);
@@ -99,6 +101,7 @@ class Block: public Entity {
     int initial_max_moves;        /**< value of maximum_moves when the block was created */
     bool can_be_pushed;           /**< indicates that the hero can push this block */
     bool can_be_pulled;           /**< indicates that the hero can pull this block */
+    int required_push_ability;    /**< level of the "push" ability required to push this block */
     HeroPtr moving_hero;          /**< Moving hero */
     int push_direction;           /**< Direction (0-3) the block is being pushed, -1 if not moving */
     std::string moving_sound_id;  /**< Sound played when the hero is moving (push or pull) the block. */
