@@ -124,25 +124,6 @@ private:
 };
 
 /**
- * @brief Creates an icon from an svg file, colorized with the given color.
- *
- * The direction icons are plain black shapes, so they need to be recolored
- * to stay visible in both the light and the dark theme.
- *
- * @param svg_path Resource path of the icon.
- * @param color Color to apply to the icon.
- * @return The colorized icon.
- */
-QIcon make_direction_icon(const QString& svg_path, const QColor& color) {
-
-  QSize size(16, 16);
-  if (const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style())) {
-    size = style->theme().iconSize;
-  }
-  return oclero::qlementine::makeIconFromSvg(svg_path, oclero::qlementine::IconTheme(color), size);
-}
-
-/**
  * @brief Resource paths of the direction icons of a direction4 value combo
  * box, in index order.
  */
@@ -190,14 +171,12 @@ QStringList direction8_icon_paths() {
  */
 QColor get_user_property_row_icon_color(const QTreeWidget* table, const QTreeWidgetItem* item) {
 
-  QColor color(Qt::black);
+  QColor color = GuiTools::get_themed_icon_color();
   const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style());
   if (style == nullptr) {
     return color;
   }
 
-  // Same color as normal (unselected) text in a combo box.
-  color = style->theme().secondaryColor;
   if (item != nullptr && item->isSelected() && table->hasFocus()) {
     // Same color as the combo box text when the row is actively selected.
     color = style->theme().primaryColorForeground;
@@ -2235,6 +2214,14 @@ void EditEntityDialog::initialize_user_properties() {
   connect(qApp, &QApplication::focusChanged,
           this, &EditEntityDialog::update_user_property_direction_icon_colors);
 
+  // Direction icons are baked pixmaps: they also need to be regenerated
+  // whenever the user switches the editor between the light and dark theme.
+  const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style());
+  if (style != nullptr) {
+    connect(style, &EditorStyle::actual_mode_changed,
+            this, &EditEntityDialog::update_user_property_direction_icon_colors);
+  }
+
   // Keep the type column just wide enough for its combo box, and let the
   // value column use the remaining space (it is the last column, which
   // QTreeWidget stretches by default).
@@ -2396,7 +2383,7 @@ void EditEntityDialog::set_user_property_value_widget(
     const QColor icon_color = get_user_property_row_icon_color(ui.user_properties_table, item);
     QComboBox* combo_box = new QComboBox();
     for (int i = 0; i < svg_paths.size(); ++i) {
-      combo_box->addItem(make_direction_icon(svg_paths[i], icon_color), texts[i]);
+      combo_box->addItem(GuiTools::make_themed_icon(svg_paths[i], icon_color), texts[i]);
     }
     combo_box->setCurrentIndex(value.value<UserPropertyDirection4Value>().value);
     combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
@@ -2415,7 +2402,7 @@ void EditEntityDialog::set_user_property_value_widget(
     const QColor icon_color = get_user_property_row_icon_color(ui.user_properties_table, item);
     QComboBox* combo_box = new QComboBox();
     for (int i = 0; i < svg_paths.size(); ++i) {
-      combo_box->addItem(make_direction_icon(svg_paths[i], icon_color), texts[i]);
+      combo_box->addItem(GuiTools::make_themed_icon(svg_paths[i], icon_color), texts[i]);
     }
     combo_box->setCurrentIndex(value.value<UserPropertyDirection8Value>().value);
     combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
@@ -2486,7 +2473,7 @@ void EditEntityDialog::update_user_property_direction_icon_colors() {
 
     const QColor icon_color = get_user_property_row_icon_color(ui.user_properties_table, item);
     for (int j = 0; j < svg_paths.size(); ++j) {
-      value_combo_box->setItemIcon(j, make_direction_icon(svg_paths[j], icon_color));
+      value_combo_box->setItemIcon(j, GuiTools::make_themed_icon(svg_paths[j], icon_color));
     }
   }
 }

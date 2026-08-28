@@ -25,6 +25,10 @@
 #include <memory>
 
 template<typename T> class QSet;
+class QDragEnterEvent;
+class QDragMoveEvent;
+class QDropEvent;
+class QMimeData;
 class QUndoGroup;
 
 namespace SolarusEditor {
@@ -44,11 +48,22 @@ public:
   explicit EditorTabs(QWidget* parent = nullptr);
   ~EditorTabs() override;
 
-  /** 
+  /**
    * @brief Protocol for internal URLs handled by the editor.
    */
   static constexpr auto INTERNAL_URL_PROTOCOL = "solaruseditor://";
 
+  /**
+   * @brief MIME type used to drag one or several files from the quest tree
+   * view onto a pane, to open them there.
+   *
+   * The payload is a source Quest pointer and a list of file paths, valid
+   * only for the lifetime of the drag: this is purely an in-process
+   * mechanism, never meant to leave the application.
+   */
+  static constexpr auto FILE_DRAG_MIME_TYPE = "application/x-solarus-editor-file";
+
+  void set_undo_group(QUndoGroup& undo_group);
   QUndoGroup& get_undo_group();
 
   void open_resource(
@@ -81,12 +96,15 @@ public:
   Editor* get_editor(int index);
   Editor* get_editor();
 
+  void move_editor_to(EditorTabs& destination, int index);
+  void open_files_from_mime_data(const QMimeData& mime_data);
+
   bool confirm_before_closing();
   bool has_unsaved_files();
   bool has_unsaved_files_other_than(const QSet<QString>& ignored_paths);
   QStringList get_unsaved_files();
   void close_without_confirmation();
-  void save_open_files_list();
+  void save_open_files_list(const QString& files_key, const QString& current_file_key);
 
   void reload_settings();
 
@@ -123,6 +141,9 @@ public slots:
 protected:
 
   void keyPressEvent(QKeyEvent* event) override;
+  void dragEnterEvent(QDragEnterEvent* event) override;
+  void dragMoveEvent(QDragMoveEvent* event) override;
+  void dropEvent(QDropEvent* event) override;
 
 private slots:
 
@@ -139,7 +160,12 @@ private:
 
   std::map<QString, std::unique_ptr<Editor>> editors;      /**< All editors currently open,
                                                             * indexed by their file path. */
-  QUndoGroup* undo_group;                                  /**< Undo/redo stacks of open files. */
+  QUndoGroup* undo_group = nullptr;                        /**< Undo/redo stacks of open files.
+                                                            * Not owned by this EditorTabs: when there
+                                                            * are several panes, they all share the
+                                                            * same group (see set_undo_group()), since
+                                                            * a QUndoStack can only belong to one
+                                                            * QUndoGroup at a time. */
   QString last_closed_file;                                /**< Path to the file from the last closed tab. */
 };
 

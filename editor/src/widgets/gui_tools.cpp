@@ -14,10 +14,13 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
+#include "editor_style.h"
 #include "widgets/gui_tools.h"
+#include <QApplication>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPainter>
+#include <oclero/qlementine/utils/IconUtils.hpp>
 
 namespace SolarusEditor {
 
@@ -60,6 +63,43 @@ void error_dialog(const QString &message) {
   messageBox.setText(message);
   messageBox.setWindowTitle(QMessageBox::tr("Error"));
   messageBox.exec();
+}
+
+/**
+ * @brief Returns the color that svg icons should use by default to stay
+ * visible in the current editor theme.
+ *
+ * Same color as normal (unselected) text in a combo box.
+ *
+ * @return The color to use.
+ */
+QColor get_themed_icon_color() {
+
+  if (const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style())) {
+    return style->theme().secondaryColor;
+  }
+  return Qt::black;
+}
+
+/**
+ * @brief Creates an icon from an svg file, colorized with the given color.
+ *
+ * Many svg icons in the editor are plain black shapes, so they need to be
+ * recolored to stay visible in both the light and the dark theme (see
+ * get_themed_icon_color()), and sometimes to follow other state changes
+ * like a selection (see EditEntityDialog::update_user_property_direction_icon_colors()).
+ *
+ * @param svg_path Resource path of the icon.
+ * @param color Color to apply to the icon.
+ * @return The colorized icon.
+ */
+QIcon make_themed_icon(const QString& svg_path, const QColor& color) {
+
+  QSize size(16, 16);
+  if (const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style())) {
+    size = style->theme().iconSize;
+  }
+  return oclero::qlementine::makeIconFromSvg(svg_path, oclero::qlementine::IconTheme(color), size);
 }
 
 /**

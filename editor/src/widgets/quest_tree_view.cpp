@@ -26,18 +26,67 @@
 #include "quest.h"
 #include "quest_files_model.h"
 #include <QContextMenuEvent>
+#include <QDataStream>
 #include <QDesktopServices>
 #include <QDir>
+#include <QDrag>
 #include <QFile>
 #include <QFileInfo>
 #include <QInputDialog>
 #include <QMenu>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QUrl>
 #include <QTimer>
 #include <QHeaderView>
 
 namespace SolarusEditor {
+
+namespace {
+
+/**
+ * @brief Returns whether a file can be dragged from the quest tree onto an
+ * editor pane to open it there.
+ * @param quest The quest the file belongs to.
+ * @param path Path of the file.
+ * @return @c true if this file can be opened by dragging it to a pane.
+ */
+bool is_draggable_to_editor(Quest& quest, const QString& path) {
+
+  if (!quest.is_in_root_path(path) || quest.is_dir(path)) {
+    return false;
+  }
+
+  ResourceType resource_type;
+  QString element_id;
+  if (quest.is_resource_element(path, resource_type, element_id)) {
+    // Only resource types backed by a single file the user can edit
+    // directly are draggable (scripts, data files...). Music, sounds,
+    // languages and fonts are containers or binary assets, not editable
+    // as a single tab.
+    switch (resource_type) {
+    case ResourceType::MAP:
+    case ResourceType::TILESET:
+    case ResourceType::SPRITE:
+    case ResourceType::SHADER:
+    case ResourceType::ITEM:
+    case ResourceType::ENEMY:
+    case ResourceType::ENTITY:
+      return true;
+    default:
+      return false;
+    }
+  }
+
+  return quest.is_dialogs_file(path, element_id) ||
+      quest.is_strings_file(path, element_id) ||
+      quest.is_script(path) ||
+      quest.is_shader_code_file(path) ||
+      quest.is_image(path) ||
+      quest.is_properties_path(path);
+}
+
+}
 
 /**
  * @brief Creates a quest tree view.
@@ -58,6 +107,8 @@ QuestTreeView::QuestTreeView(QWidget* parent) :
   setAlternatingRowColors(true);
   setSelectionBehavior(SelectRows);
   setSelectionMode(ExtendedSelection);
+  setDragEnabled(true);
+  setDragDropMode(QAbstractItemView::DragOnly);
 
   play_action = new QAction(tr("Play"), this);
   play_action->setShortcutContext(Qt::WidgetShortcut);
@@ -322,6 +373,42 @@ void QuestTreeView::mouseDoubleClickEvent(QMouseEvent* event) {
   // Other cases: keep the default double-click behavior
   // (like expanding nodes).
   QTreeView::mouseDoubleClickEvent(event);
+}
+
+/**
+ * @brief Starts dragging the selected files, to let the user drop them onto
+ * an editor pane and open them there.
+ * @param supported_actions Ignored: this drag only carries a copy action.
+ */
+void QuestTreeView::startDrag(Qt::DropActions /* supported_actions */) {
+
+  if (!opening_files_allowed || model == nullptr) {
+    return;
+  }
+
+  Quest& quest = model->get_quest();
+  QStringList paths;
+  for (const QString& path : get_selected_paths()) {
+    if (is_draggable_to_editor(quest, path)) {
+      paths << path;
+    }
+  }
+  if (paths.isEmpty()) {
+    // Nothing draggable in the selection (e.g. a directory or a
+    // non-editable asset like an image or a sound).
+    return;
+  }
+
+  QByteArray encoded;
+  QDataStream stream(&encoded, QIODevice::WriteOnly);
+  stream << reinterpret_cast<quintptr>(&quest) << paths;
+
+  QMimeData* mime_data = new QMimeData();
+  mime_data->setData(EditorTabs::FILE_DRAG_MIME_TYPE, encoded);
+
+  QDrag* drag = new QDrag(this);
+  drag->setMimeData(mime_data);
+  drag->exec(Qt::CopyAction, Qt::CopyAction);
 }
 
 /**

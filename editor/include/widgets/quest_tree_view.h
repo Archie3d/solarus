@@ -80,6 +80,7 @@ protected:
 
   void contextMenuEvent(QContextMenuEvent* event) override;
   void mouseDoubleClickEvent(QMouseEvent* event) override;
+  void startDrag(Qt::DropActions supported_actions) override;
 
 private:
 

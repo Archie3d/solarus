@@ -42,6 +42,16 @@ const QString EditorSettings::last_quests = "last_quests";
 const QString EditorSettings::last_files = "last_files";
 const QString EditorSettings::last_file = "last_file";
 const QString EditorSettings::restore_last_files = "restore_last_files";
+const QString EditorSettings::split_view_layout = "split_view_layout";
+const QString EditorSettings::split_view_last_files = "split_view_last_files";
+const QString EditorSettings::split_view_last_file = "split_view_last_file";
+const QString EditorSettings::split_view_pane2_last_files = "split_view_pane2_last_files";
+const QString EditorSettings::split_view_pane2_last_file = "split_view_pane2_last_file";
+const QString EditorSettings::split_view_pane3_last_files = "split_view_pane3_last_files";
+const QString EditorSettings::split_view_pane3_last_file = "split_view_pane3_last_file";
+const QString EditorSettings::split_view_active_pane = "split_view_active_pane";
+const QString EditorSettings::split_view_pane_sizes = "split_view_pane_sizes";
+const QString EditorSettings::split_view_grid_column_sizes = "split_view_grid_column_sizes";
 const QString EditorSettings::save_files_before_running = "save_files_before_running";
 const QString EditorSettings::audio = "audio";
 const QString EditorSettings::quest_size = "quest_size";
@@ -191,6 +201,16 @@ const QMap<QString, QVariant>& EditorSettings::get_default_values() {
       { EditorSettings::last_files, QStringList() },
       { EditorSettings::last_file, "" },
       { EditorSettings::restore_last_files, true },
+      { EditorSettings::split_view_layout, "single" },
+      { EditorSettings::split_view_last_files, QStringList() },
+      { EditorSettings::split_view_last_file, "" },
+      { EditorSettings::split_view_pane2_last_files, QStringList() },
+      { EditorSettings::split_view_pane2_last_file, "" },
+      { EditorSettings::split_view_pane3_last_files, QStringList() },
+      { EditorSettings::split_view_pane3_last_file, "" },
+      { EditorSettings::split_view_active_pane, 0 },
+      { EditorSettings::split_view_pane_sizes, QStringList() },
+      { EditorSettings::split_view_grid_column_sizes, QStringList() },
       { EditorSettings::save_files_before_running, "ask" },
       { EditorSettings::audio, true },
       { EditorSettings::quest_size, QSize() },

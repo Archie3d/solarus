@@ -30,8 +30,17 @@
 #include "editor_settings.h"
 #include "editor_style.h"
 #include "quest.h"
+#include <QApplication>
+#include <QDataStream>
+#include <QDrag>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
 #include <QFileInfo>
 #include <QKeyEvent>
+#include <QMimeData>
+#include <QMouseEvent>
+#include <QPainter>
 #include <QSet>
 #include <QUndoGroup>
 #include <QUndoStack>
@@ -41,21 +50,244 @@
 
 namespace SolarusEditor {
 
+namespace {
+
+/**
+ * @brief MIME type used to drag a tab from one EditorTabs pane to another.
+ *
+ * The payload is a source EditorTabs pointer and a tab index (see
+ * PaneTabBar), valid only for the lifetime of the drag: this is purely an
+ * in-process mechanism, never meant to leave the application.
+ */
+const char* const TAB_DRAG_MIME_TYPE = "application/x-solarus-editor-tab";
+
+/**
+ * @brief Tab bar that supports dragging one of its tabs to reorder it or
+ * to move it onto another pane.
+ *
+ * Both are handled entirely through a real QDrag, not through QTabBar's
+ * own movable-tabs feature: mixing the two fought with the app's custom
+ * Qlementine style, which keeps its own hover/press animation state for
+ * each tab outside of what QTabBar's public API knows about, and had no
+ * way to be told a drag it was mid-animating had been taken over. That
+ * left the tab being dragged (and, when grabbed as a live snapshot, the
+ * drag image too) visually corrupted. So this bar is never movable, and
+ * a tab drag is entirely our own: dropped either back onto this bar to
+ * reorder (see dropEvent()) or onto another pane's (see
+ * EditorTabs::move_editor_to()).
+ */
+class PaneTabBar : public QTabBar {
+
+public:
+
+  explicit PaneTabBar(EditorTabs& pane) :
+    pane(pane) {
+    setTabsClosable(true);
+    setAcceptDrops(true);
+  }
+
+protected:
+
+  void mousePressEvent(QMouseEvent* event) override {
+
+    if (event->button() == Qt::LeftButton) {
+      drag_start_index = tabAt(event->pos());
+      press_pos = event->pos();
+      if (drag_start_index != -1) {
+        // Where within the tab it was grabbed, so the drag snapshot can
+        // be kept under the cursor at that same spot. This has to be
+        // captured now, while the cursor is still inside the tab's own
+        // rectangle: using a later, possibly far-away position instead
+        // would place the snapshot way off from the cursor.
+        drag_start_offset = event->pos() - tabRect(drag_start_index).topLeft();
+      }
+    }
+    QTabBar::mousePressEvent(event);
+  }
+
+  void mouseMoveEvent(QMouseEvent* event) override {
+
+    if (drag_start_index != -1 &&
+        (event->buttons() & Qt::LeftButton) &&
+        (event->pos() - press_pos).manhattanLength() >= QApplication::startDragDistance()
+    ) {
+      const int index = drag_start_index;
+      drag_start_index = -1;
+      start_drag(index);
+      return;
+    }
+    QTabBar::mouseMoveEvent(event);
+  }
+
+  void mouseReleaseEvent(QMouseEvent* event) override {
+
+    drag_start_index = -1;
+    QTabBar::mouseReleaseEvent(event);
+  }
+
+  void dragEnterEvent(QDragEnterEvent* event) override {
+
+    const QMimeData* mime_data = event->mimeData();
+    if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+        mime_data->hasFormat(EditorTabs::FILE_DRAG_MIME_TYPE)) {
+      event->acceptProposedAction();
+    }
+  }
+
+  void dragMoveEvent(QDragMoveEvent* event) override {
+
+    const QMimeData* mime_data = event->mimeData();
+    if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+        mime_data->hasFormat(EditorTabs::FILE_DRAG_MIME_TYPE)) {
+      event->acceptProposedAction();
+    }
+  }
+
+  void dropEvent(QDropEvent* event) override {
+
+    const QMimeData* mime_data = event->mimeData();
+
+    if (mime_data->hasFormat(EditorTabs::FILE_DRAG_MIME_TYPE)) {
+      pane.open_files_from_mime_data(*mime_data);
+      event->acceptProposedAction();
+      return;
+    }
+
+    if (!mime_data->hasFormat(TAB_DRAG_MIME_TYPE)) {
+      return;
+    }
+
+    QByteArray encoded = mime_data->data(TAB_DRAG_MIME_TYPE);
+    QDataStream stream(&encoded, QIODevice::ReadOnly);
+    quintptr source_pane_value = 0;
+    int index = -1;
+    stream >> source_pane_value >> index;
+
+    EditorTabs* source_pane = reinterpret_cast<EditorTabs*>(source_pane_value);
+    if (source_pane == nullptr) {
+      return;
+    }
+
+    if (source_pane == &pane) {
+      // Dropped back onto its own bar: reorder to the dropped position.
+      int target_index = tabAt(event->position().toPoint());
+      if (target_index == -1) {
+        target_index = count() - 1;
+      }
+      if (target_index != index) {
+        moveTab(index, target_index);
+      }
+    }
+    else {
+      source_pane->move_editor_to(pane, index);
+    }
+    event->acceptProposedAction();
+  }
+
+private:
+
+  /**
+   * @brief Starts dragging the tab at the given index.
+   * @param index Index of the tab to drag.
+   */
+  void start_drag(int index) {
+
+    QByteArray encoded;
+    QDataStream stream(&encoded, QIODevice::WriteOnly);
+    stream << reinterpret_cast<quintptr>(&pane) << index;
+
+    QMimeData* mime_data = new QMimeData();
+    mime_data->setData(TAB_DRAG_MIME_TYPE, encoded);
+
+    QDrag* drag = new QDrag(this);
+    drag->setMimeData(mime_data);
+
+    const QPixmap pixmap = make_drag_pixmap(index);
+    drag->setPixmap(pixmap);
+    drag->setHotSpot(QPoint(
+        qBound(0, drag_start_offset.x(), pixmap.width() - 1),
+        qBound(0, drag_start_offset.y(), pixmap.height() - 1)
+    ));
+
+    drag->exec(Qt::MoveAction);
+  }
+
+  /**
+   * @brief Builds a translucent snapshot of a tab to show while dragging it.
+   *
+   * This is drawn from scratch (icon and text) rather than grabbed from
+   * the live tab bar: grabbing the actual rendering was unreliable,
+   * showing up empty or cut off depending on the custom style's own
+   * hover/press animation state at the exact moment of the grab.
+   *
+   * @param index Index of the tab to represent.
+   * @return The snapshot pixmap.
+   */
+  QPixmap make_drag_pixmap(int index) const {
+
+    const QIcon icon = tabIcon(index);
+    const QString text = tabText(index);
+    const QFontMetrics metrics(font());
+    const int icon_size = 16;
+    const int padding = 6;
+    const int spacing = icon.isNull() ? 0 : 6;
+    const int width = padding + (icon.isNull() ? 0 : icon_size) + spacing +
+        metrics.horizontalAdvance(text) + padding;
+    const int height = qMax(icon_size, metrics.height()) + 2 * padding;
+
+    QPixmap pixmap(qMax(width, 1), height);
+    pixmap.fill(Qt::transparent);
+
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setOpacity(0.85);
+
+    QColor background = palette().color(QPalette::Window);
+    background.setAlphaF(0.9);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(background);
+    painter.drawRoundedRect(pixmap.rect().adjusted(0, 0, -1, -1), 4, 4);
+
+    int x = padding;
+    if (!icon.isNull()) {
+      icon.paint(&painter, QRect(x, (height - icon_size) / 2, icon_size, icon_size));
+      x += icon_size + spacing;
+    }
+    painter.setPen(palette().color(QPalette::WindowText));
+    painter.drawText(QRect(x, 0, width - x - padding, height), Qt::AlignVCenter | Qt::AlignLeft, text);
+    painter.end();
+
+    return pixmap;
+  }
+
+  EditorTabs& pane;              /**< The pane this tab bar belongs to. */
+  int drag_start_index = -1;     /**< Tab index the current left button
+                                  * press started on, or -1. */
+  QPoint press_pos;              /**< Position of that left button press,
+                                  * to measure the drag distance. */
+  QPoint drag_start_offset;      /**< Where within that tab's rectangle it
+                                  * was grabbed (see mousePressEvent()). */
+};
+
+}
+
 /**
  * @brief Creates an editor tab widget.
  * @param parent The parent object or nullptr.
  */
 EditorTabs::EditorTabs(QWidget* parent):
-  QTabWidget(parent),
-  undo_group(new QUndoGroup(this)) {
+  QTabWidget(parent) {
 
-  QTabBar* tab_bar = new QTabBar();
-  tab_bar->setTabsClosable(true);
+  PaneTabBar* tab_bar = new PaneTabBar(*this);
 
   setTabBar(tab_bar);
+  setDocumentMode(true);
 
-  setMovable(true);
+  // Not setMovable(true): PaneTabBar handles both reordering and moving
+  // a tab to another pane itself, entirely through drag and drop (see
+  // its class comment for why).
   setFocusPolicy(Qt::StrongFocus);
+  setAcceptDrops(true);
 
   connect(tab_bar, &QTabBar::tabCloseRequested,
           this, &EditorTabs::close_file_requested);
@@ -71,6 +303,22 @@ EditorTabs::EditorTabs(QWidget* parent):
 EditorTabs::~EditorTabs() {
   disconnect(tabBar(), &QTabBar::currentChanged,
              nullptr, nullptr);
+}
+
+/**
+ * @brief Sets the undo/redo group to use for the editors of this pane.
+ *
+ * This must be called once, right after construction, before opening any
+ * editor. When the application has several panes (split layout), they must
+ * all be given the *same* group: a QUndoStack can only belong to one
+ * QUndoGroup at a time, and a file open in two panes shares a single
+ * QUndoStack, so a per-pane group would silently steal it from the other
+ * pane.
+ *
+ * @param undo_group The undo/redo group to use.
+ */
+void EditorTabs::set_undo_group(QUndoGroup& undo_group) {
+  this->undo_group = &undo_group;
 }
 
 /**
@@ -541,13 +789,72 @@ void EditorTabs::insert_editor(std::unique_ptr<Editor> editor, int index) {
 void EditorTabs::remove_editor(int index) {
 
   Editor* editor = get_editor(index);
+  QUndoStack& undo_stack = editor->get_undo_stack();
+
+  // Stop reacting to modification state changes of this view specifically.
+  // The undo stack itself may still be in use by another view of the same
+  // file in another pane, so only this pane's own connection is removed.
+  disconnect(&undo_stack, &QUndoStack::cleanChanged,
+             this, &EditorTabs::current_editor_modification_state_changed);
+
   editor->about_to_be_closed();
   QString path = editor->get_file_path();
 
-  undo_group->removeStack(&editor->get_undo_stack());
+  if (editor->is_last_view()) {
+    // No other view shares this undo stack: it is about to be destroyed,
+    // so untrack it from the shared group first.
+    undo_group->removeStack(&undo_stack);
+  }
 
   removeTab(index);
   editors.erase(path);
+}
+
+/**
+ * @brief Moves one of this pane's tabs to another pane (drag and drop
+ * between panes of a split layout).
+ *
+ * Unlike closing a tab, this keeps the editor alive: it is simply
+ * detached from this pane's bookkeeping and re-attached to the
+ * destination's, so its undo history (possibly shared with yet another
+ * view of the same file, see MapDocument) is left untouched throughout.
+ *
+ * @param destination The pane to move the tab to. If this pane itself,
+ * nothing happens: dropping a tab back onto its own bar is a no-op, not
+ * a close-then-reopen.
+ * @param index Index of the tab to move, in this pane.
+ */
+void EditorTabs::move_editor_to(EditorTabs& destination, int index) {
+
+  if (&destination == this) {
+    return;
+  }
+
+  Editor* editor = get_editor(index);
+  if (editor == nullptr) {
+    return;
+  }
+
+  const QString path = editor->get_file_path();
+  if (destination.find_editor(path) != -1) {
+    // Already open in the destination pane: just focus it there instead
+    // of ending up with two tabs pointing to the same Editor instance.
+    destination.show_editor(path);
+    return;
+  }
+
+  disconnect(&editor->get_undo_stack(), &QUndoStack::cleanChanged,
+             this, &EditorTabs::current_editor_modification_state_changed);
+
+  auto it = editors.find(path);
+  Q_ASSERT(it != editors.end());
+  std::unique_ptr<Editor> owned_editor = std::move(it->second);
+
+  removeTab(index);
+  editors.erase(it);
+
+  destination.insert_editor(std::move(owned_editor), destination.count());
+  destination.setCurrentIndex(destination.count() - 1);
 }
 
 /**
@@ -936,6 +1243,12 @@ void EditorTabs::reload_settings() {
 
 /**
  * @brief Slot called when the current tab changes.
+ *
+ * This does not touch the shared undo/redo group: with several panes,
+ * only the pane that is actually active should be allowed to make its
+ * current editor the active undo stack, and only MainWindow knows which
+ * pane that is (see MainWindow::current_editor_changed()).
+ *
  * @param index Index of the new current tab.
  */
 void EditorTabs::current_editor_changed(int index) {
@@ -944,14 +1257,12 @@ void EditorTabs::current_editor_changed(int index) {
 
   Editor* editor = get_editor();
   if (editor == nullptr) {
-    get_undo_group().setActiveStack(nullptr);
     emit can_cut_changed(false);
     emit can_copy_changed(false);
     emit can_paste_changed(false);
     emit can_group_ungroup_changed();
   }
   else {
-    get_undo_group().setActiveStack(&editor->get_undo_stack());
     emit can_cut_changed(editor->can_cut());
     emit can_copy_changed(editor->can_copy());
     emit can_paste_changed(editor->can_paste());
@@ -962,8 +1273,17 @@ void EditorTabs::current_editor_changed(int index) {
 
 /**
  * @brief Saves the list of open tabs.
+ *
+ * Used both for the primary pane (with EditorSettings::last_files and
+ * EditorSettings::last_file) and, when the view is split, for the second
+ * pane (with EditorSettings::split_view_last_files and
+ * EditorSettings::split_view_last_file) - see MainWindow::closeEvent()
+ * and MainWindow::restore_split_view().
+ *
+ * @param files_key Settings key to store the list of open files under.
+ * @param current_file_key Settings key to store the active file under.
  */
-void EditorTabs::save_open_files_list() {
+void EditorTabs::save_open_files_list(const QString& files_key, const QString& current_file_key) {
 
   EditorSettings settings;
   QStringList last_files;
@@ -973,11 +1293,11 @@ void EditorTabs::save_open_files_list() {
     last_files << editor->get_file_path();
   }
 
-  settings.set_value(EditorSettings::last_files, last_files);
+  settings.set_value(files_key, last_files);
 
   Editor* editor = get_editor();
   QString file_path = (editor == nullptr) ? QString() : editor->get_file_path();
-  settings.set_value(EditorSettings::last_file, file_path);
+  settings.set_value(current_file_key, file_path);
 }
 
 /**
@@ -1071,6 +1391,108 @@ void EditorTabs::keyPressEvent(QKeyEvent* event) {
   }
 
   QTabWidget::keyPressEvent(event);
+}
+
+/**
+ * @brief Receives a drag entering this pane.
+ *
+ * Reimplemented to accept a tab dragged from another pane (see
+ * PaneTabBar and move_editor_to()).
+ *
+ * @param event The event to handle.
+ */
+void EditorTabs::dragEnterEvent(QDragEnterEvent* event) {
+
+  const QMimeData* mime_data = event->mimeData();
+  if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+      mime_data->hasFormat(FILE_DRAG_MIME_TYPE)) {
+    event->acceptProposedAction();
+  }
+}
+
+/**
+ * @brief Receives a drag moving over this pane.
+ * @param event The event to handle.
+ */
+void EditorTabs::dragMoveEvent(QDragMoveEvent* event) {
+
+  const QMimeData* mime_data = event->mimeData();
+  if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+      mime_data->hasFormat(FILE_DRAG_MIME_TYPE)) {
+    event->acceptProposedAction();
+  }
+}
+
+/**
+ * @brief Receives a drop on this pane.
+ *
+ * Either moves a dragged tab from its original pane to this one, appending
+ * it after the existing tabs, or opens files dragged from the quest tree
+ * view.
+ *
+ * @param event The event to handle.
+ */
+void EditorTabs::dropEvent(QDropEvent* event) {
+
+  const QMimeData* mime_data = event->mimeData();
+
+  if (mime_data->hasFormat(FILE_DRAG_MIME_TYPE)) {
+    open_files_from_mime_data(*mime_data);
+    event->acceptProposedAction();
+    return;
+  }
+
+  if (!mime_data->hasFormat(TAB_DRAG_MIME_TYPE)) {
+    return;
+  }
+
+  QByteArray encoded = mime_data->data(TAB_DRAG_MIME_TYPE);
+  QDataStream stream(&encoded, QIODevice::ReadOnly);
+  quintptr source_pane_value = 0;
+  int index = -1;
+  stream >> source_pane_value >> index;
+
+  EditorTabs* source_pane = reinterpret_cast<EditorTabs*>(source_pane_value);
+  if (source_pane != nullptr) {
+    source_pane->move_editor_to(*this, index);
+    // A drop delivers drag-specific events, not a normal mouse press, so
+    // MainWindow's focus- and click-based pane tracking never sees it:
+    // claim focus explicitly so this pane becomes the active one, like
+    // it would if the user had simply clicked into it.
+    setFocus(Qt::MouseFocusReason);
+  }
+  event->acceptProposedAction();
+}
+
+/**
+ * @brief Opens the files described by a file drag's mime data in this pane.
+ *
+ * The mime data is expected to be in FILE_DRAG_MIME_TYPE format, as
+ * produced when dragging files from the quest tree view.
+ *
+ * @param mime_data The mime data of the drop.
+ */
+void EditorTabs::open_files_from_mime_data(const QMimeData& mime_data) {
+
+  QByteArray encoded = mime_data.data(FILE_DRAG_MIME_TYPE);
+  QDataStream stream(&encoded, QIODevice::ReadOnly);
+  quintptr quest_value = 0;
+  QStringList paths;
+  stream >> quest_value >> paths;
+
+  Quest* quest = reinterpret_cast<Quest*>(quest_value);
+  if (quest == nullptr) {
+    return;
+  }
+
+  for (const QString& path : paths) {
+    open_file_requested(*quest, path);
+  }
+  // A drop delivers drag-specific events, not a normal mouse press, so
+  // MainWindow's focus- and click-based pane tracking never sees it:
+  // claim focus explicitly so this pane becomes the active one, like
+  // it would if the user had simply clicked into it.
+  setFocus(Qt::MouseFocusReason);
 }
 
 }

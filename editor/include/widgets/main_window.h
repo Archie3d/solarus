@@ -18,18 +18,24 @@
 #define SOLARUSEDITOR_MAIN_WINDOW_H
 
 #include "widgets/settings_dialog.h"
+#include "pane_layout.h"
 #include "quest.h"
 #include "tool.h"
 #include "ui_main_window.h"
 #include <solarus/entities/EntityType.h>
 #include "quest_runner.h"
+#include <QList>
 #include <QMainWindow>
+#include <QPointer>
 
+class QSplitter;
 class QToolButton;
+class QUndoGroup;
 
 namespace SolarusEditor {
 
 class Editor;
+class EditorTabs;
 class PairSpinBox;
 class Refactoring;
 
@@ -54,6 +60,7 @@ public:
   void open_welcome();
   Editor* get_current_editor();
   void run_quest(const QString& map_id);
+  void restore_split_view();
 
 private slots:
 
@@ -97,6 +104,7 @@ private slots:
   void on_action_about_triggered();
   void on_action_welcome_triggered();
 
+  void pane_focus_changed(QWidget* old_focus, QWidget* new_focus);
   void current_editor_changed(int index);
   void rename_file_requested(Quest& quest, const QString& path);
   void refactoring_requested(const Refactoring& refactoring);
@@ -141,6 +149,21 @@ private:
   void update_title();
   void upgrade_quest();
   void add_quest_to_recent_list();
+
+  // Split layout (several EditorTabs panes).
+  QList<EditorTabs*> get_all_panes() const;
+  EditorTabs* get_active_tabs() const;
+  void set_active_tabs(EditorTabs* tabs);
+  EditorTabs* create_pane();
+  void connect_pane(EditorTabs* tabs);
+  bool set_pane_layout(PaneLayout layout);
+  void rebuild_pane_splitters();
+  QMenu* create_pane_layout_menu();
+  void update_pane_layout_actions();
+  void update_pane_layout_icons();
+  void save_split_layout();
+  bool has_unsaved_files_any_pane() const;
+  bool save_all_files_any_pane();
 
   void update_recent_quests_menu();
   void update_tool_actions();
@@ -198,6 +221,28 @@ private:
   Quest quest;                              /**< The current quest open if any. */
   QuestRunner quest_runner;                 /**< The executor of the current quest. */
 
+  QUndoGroup* undo_group = nullptr;         /**< Undo/redo group shared by all panes:
+                                             * a QUndoStack can only belong to one group,
+                                             * and a file open in two panes shares one
+                                             * QUndoStack, so all panes must use the
+                                             * same group (see EditorTabs::set_undo_group). */
+  QSplitter* editor_panes_splitter = nullptr; /**< Outer container of all panes. Its
+                                             * orientation and children are rebuilt by
+                                             * rebuild_pane_splitters() to match
+                                             * current_layout. */
+  QSplitter* grid_row_splitters[2] = { nullptr, nullptr }; /**< The two row splitters
+                                             * nested inside editor_panes_splitter for
+                                             * PaneLayout::GRID_2X2, unused otherwise. */
+  QList<EditorTabs*> panes;                 /**< Every pane currently shown. panes[0] is
+                                             * always ui.tab_widget; its size matches
+                                             * get_pane_count(current_layout). */
+  PaneLayout current_layout = PaneLayout::SINGLE; /**< The current pane arrangement. */
+  QAction* layout_actions[4] = {};          /**< The layout menu's action for each
+                                             * PaneLayout value, indexed by it. */
+  QPointer<EditorTabs> active_tabs;         /**< Whichever pane was last focused.
+                                             * It receives newly opened files and
+                                             * drives the toolbar/menu actions. */
+
   QMenu* recent_quests_menu = nullptr;      /**< The menu to open a recent quest. */
   QMenu* zoom_menu = nullptr;               /**< The zoom menu. */
   QAction* zoom_in_action = nullptr;        /**< The zoom in action. */
@@ -232,6 +277,8 @@ private:
                                              * plus two special actions "Show all" and "Hide all".
                                              * The key is the entity type name or
                                              * "action_show_all" or "action_hide_all". */
+
+  QToolButton* layout_button = nullptr;     /**< The pane layout toolbar button. */
 
   QMap<QString, QAction*>
       common_actions;                       /**< Actions available to all editors. */

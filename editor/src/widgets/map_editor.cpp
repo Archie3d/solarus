@@ -1366,6 +1366,7 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
   set_obstacles_visibility_supported(true);
   set_entity_type_visibility_supported(true);
   set_export_to_image_supported(true);
+  set_multi_view_supported(true);
 
   // Shortcuts.
   QAction* open_script_action = new QAction(this);
@@ -1375,9 +1376,21 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::open_script_requested);
   addAction(open_script_action);
 
-  // Open the file.
-  map = new MapModel(quest, map_id, this);
-  get_undo_stack().setClean();
+  // Open the file, sharing the existing model and undo history if this map
+  // is already open in another view (e.g. another pane of a split layout).
+  document = quest.find_open_map_document(path);
+  if (document != nullptr) {
+    map = document->model.get();
+    set_undo_stack(document->undo_stack);
+  }
+  else {
+    document = std::make_shared<MapDocument>();
+    document->model.reset(new MapModel(quest, map_id));
+    document->undo_stack = get_undo_stack_ptr();
+    map = document->model.get();
+    quest.register_map_document(path, document);
+    get_undo_stack().setClean();
+  }
 
   // Prepare the gui.
   EditorSettings settings;
@@ -1577,6 +1590,19 @@ void MapEditor::about_to_be_closed() {
 
   Editor::about_to_be_closed();
   unselect_all();  // Workaround for assert in destructor when there is an active selection.
+}
+
+/**
+ * @brief Returns whether this is the only remaining view of this map.
+ *
+ * The map document (model and undo history) is shared by std::shared_ptr
+ * with any other open view of the same map, so its use count tells us
+ * whether such another view still exists.
+ *
+ * @copydoc Editor::is_last_view
+ */
+bool MapEditor::is_last_view() const {
+  return document.use_count() <= 1;
 }
 
 /**

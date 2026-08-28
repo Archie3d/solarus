@@ -24,6 +24,7 @@ class QUndoStack;
 #include "tool.h"
 #include <QIcon>
 #include <QWidget>
+#include <memory>
 
 namespace SolarusEditor {
 
@@ -55,10 +56,14 @@ public:
   QIcon get_icon() const;
   const QUndoStack& get_undo_stack() const;
   QUndoStack& get_undo_stack();
+  std::shared_ptr<QUndoStack> get_undo_stack_ptr() const;
   const QMap<QString, QAction*>& get_common_actions() const;
   void set_common_actions(const QMap<QString, QAction*>& common_actions);
   virtual bool has_unsaved_changes() const;
   bool confirm_before_closing();
+
+  bool is_multi_view_supported() const;
+  virtual bool is_last_view() const;
 
   bool is_save_supported() const;
   bool is_selection_tool_supported() const;
@@ -138,6 +143,8 @@ protected:
   void set_obstacles_visibility_supported(bool supported);
   void set_entity_type_visibility_supported(bool supported);
   void set_export_to_image_supported(bool export_to_image_supported);
+  void set_multi_view_supported(bool multi_view_supported);
+  void set_undo_stack(const std::shared_ptr<QUndoStack>& undo_stack);
 
   void focusInEvent(QFocusEvent* event) override;
   virtual void editor_made_visible();
@@ -158,7 +165,11 @@ private:
   QString title;                            /**< Title of the file. */
   QIcon icon;                               /**< Icon representing the file. */
   QString close_confirm_message;            /**< Message proposing to save changes when closing. */
-  QUndoStack* undo_stack = nullptr;         /**< The undo/redo history of editing this file. */
+  std::shared_ptr<QUndoStack>
+      undo_stack;                           /**< The undo/redo history of editing this file.
+                                             * Shared with other views of the same file when
+                                             * multi-view is supported and in use (see
+                                             * is_multi_view_supported() and MapDocument). */
   QMap<QString, QAction*> common_actions;   /**< Actions available to all editors. */
   bool selection_tool_supported = false;    /**< Whether the editor supports a selection tool. */
   bool brush_tool_supported = false;        /**< Whether the editor supports a brush tool. */
@@ -176,6 +187,8 @@ private:
   bool obstacles_visibility_supported = false;      /**< Whether the editor supports showing/hiding obstacles. */
   bool entity_type_visibility_supported = false;    /**< Whether the editor supports showing/hiding entity types. */
   bool export_to_image_supported = false;           /**< Whether the editor supports exporting to an image. */
+  bool multi_view_supported = false;                /**< Whether several views of the same file can be
+                                                      * open at the same time (e.g. in a split layout). */
   ViewSettings view_settings;               /**< What is shown and how. */
 
 };

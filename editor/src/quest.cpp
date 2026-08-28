@@ -2393,4 +2393,40 @@ TilesetModel* Quest::get_tileset(const QString& tileset_id) const {
   return tileset;
 }
 
+/**
+ * @brief Returns the map document currently open for a map data file, if any.
+ *
+ * This allows several map editor views (typically in different panes of a
+ * split layout) to share the same MapModel and undo history when the same
+ * map is opened more than once.
+ *
+ * @param map_data_file_path Path of a map data file.
+ * @return The existing map document, or nullptr if this map is not
+ * currently open in any view.
+ */
+MapDocumentPtr Quest::find_open_map_document(const QString& map_data_file_path) const {
+
+  auto it = open_map_documents.find(map_data_file_path);
+  if (it == open_map_documents.end()) {
+    return nullptr;
+  }
+
+  MapDocumentPtr document = it->lock();
+  if (document == nullptr) {
+    // The last view of this map was closed: the entry is stale.
+    open_map_documents.erase(it);
+  }
+  return document;
+}
+
+/**
+ * @brief Registers a map document as open, so that other views can find
+ * and share it.
+ * @param map_data_file_path Path of the map data file.
+ * @param document The document to register.
+ */
+void Quest::register_map_document(const QString& map_data_file_path, const MapDocumentPtr& document) {
+  open_map_documents[map_data_file_path] = document;
+}
+
 }

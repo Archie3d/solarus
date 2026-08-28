@@ -325,6 +325,11 @@ Qt::ItemFlags QuestFilesModel::flags(const QModelIndex& index) const {
         flags |= Qt::ItemNeverHasChildren;
       }
     }
+    if (!is_dir_on_filesystem(index)) {
+      // Files can be dragged onto an editor pane to open them there
+      // (QuestTreeView::startDrag() filters which ones actually are).
+      flags |= Qt::ItemIsDragEnabled;
+    }
     return flags;
 
   case DESCRIPTION_COLUMN:  // Resource description.

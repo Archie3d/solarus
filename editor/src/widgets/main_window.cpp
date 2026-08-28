@@ -38,7 +38,9 @@
 #include "refactoring.h"
 #include "version.h"
 #include "quest_runner.h"
+#include "widgets/editor_tabs.h"
 #include <QActionGroup>
+#include <QApplication>
 #include <QCloseEvent>
 #include <QDebug>
 #include <QDesktopServices>
@@ -48,6 +50,7 @@
 #include <QMessageBox>
 #include <QOpenGLWidget>
 #include <QSplitter>
+#include <QTimer>
 #include <QToolButton>
 #include <QUndoGroup>
 #include <QStandardPaths>
@@ -57,6 +60,167 @@
 namespace SolarusEditor {
 
 using EntityType = Solarus::EntityType;
+
+namespace {
+
+/**
+ * @brief Gives every child of a splitter an equal share of its length.
+ *
+ * Right after reparenting children into a splitter (as
+ * rebuild_pane_splitters() does), its own width()/height() can still be
+ * 0 or otherwise stale until Qt actually gets around to laying it out -
+ * particularly for a splitter's *height*, it turns out, deeply nested
+ * vertical splitters like this window's seem to need an extra layout
+ * pass before that settles, even though width() was fine right away.
+ * Computing shares from a stale total leaves every child but the first
+ * starved down near its minimum size instead of split evenly. So this
+ * asks again on the next event loop iteration, once layout has actually
+ * happened; the QTimer::singleShot context binding to splitter means
+ * the call is automatically dropped if the splitter no longer exists by
+ * then (e.g. the user switched layout again before it got a chance to run).
+ *
+ * @param splitter A splitter, already populated with its final children.
+ */
+void give_equal_sizes(QSplitter* splitter) {
+
+  if (splitter->count() <= 0) {
+    return;
+  }
+
+  QTimer::singleShot(0, splitter, [splitter]() {
+    const int count = splitter->count();
+    if (count <= 0) {
+      return;
+    }
+    const int total = (splitter->orientation() == Qt::Horizontal) ?
+        splitter->width() : splitter->height();
+    QList<int> sizes;
+    for (int i = 0; i < count; ++i) {
+      sizes << total / count;
+    }
+    splitter->setSizes(sizes);
+  });
+}
+
+/**
+ * @brief Returns the sizes of a splitter's children as strings, ready to
+ * be persisted with EditorSettings.
+ * @param splitter A splitter.
+ * @return Its children's sizes.
+ */
+QStringList sizes_to_string_list(QSplitter* splitter) {
+
+  QStringList result;
+  for (int size : splitter->sizes()) {
+    result << QString::number(size);
+  }
+  return result;
+}
+
+/**
+ * @brief Parses two persisted splitter sizes and applies them to a
+ * 2-child splitter, once Qt has actually laid it out.
+ *
+ * Deferred like give_equal_sizes(), and for the same reason: it must
+ * also be queued *after* any pending give_equal_sizes() call for the
+ * same splitter (rebuild_pane_splitters() always schedules one, via
+ * set_pane_layout(), before this is called) so it overrides the default
+ * 50/50 split instead of being overridden by it.
+ *
+ * @param splitter A 2-child splitter to size.
+ * @param sizes_str Two saved sizes as strings, e.g. from EditorSettings.
+ * Sizes that do not parse as two positive numbers are ignored, leaving
+ * the splitter with whatever equal split it already has.
+ */
+void restore_two_way_sizes(QSplitter* splitter, const QStringList& sizes_str) {
+
+  if (sizes_str.size() != 2) {
+    return;
+  }
+  bool size_1_ok = false;
+  bool size_2_ok = false;
+  const int size_1 = sizes_str.at(0).toInt(&size_1_ok);
+  const int size_2 = sizes_str.at(1).toInt(&size_2_ok);
+  if (!size_1_ok || !size_2_ok || size_1 <= 0 || size_2 <= 0) {
+    return;
+  }
+
+  QTimer::singleShot(0, splitter, [splitter, size_1, size_2]() {
+    splitter->setSizes({ size_1, size_2 });
+  });
+}
+
+/**
+ * @brief Returns the settings key identifying a pane layout, for
+ * EditorSettings::split_view_layout.
+ */
+QString pane_layout_to_string(PaneLayout layout) {
+
+  switch (layout) {
+  case PaneLayout::SINGLE:
+    return "single";
+  case PaneLayout::SIDE_BY_SIDE:
+    return "side_by_side";
+  case PaneLayout::STACKED:
+    return "stacked";
+  case PaneLayout::GRID_2X2:
+    return "grid_2x2";
+  }
+  return "single";
+}
+
+/**
+ * @brief Returns the pane layout identified by a settings key,
+ * the reverse of pane_layout_to_string().
+ *
+ * Falls back to PaneLayout::SINGLE for an empty or unrecognized value,
+ * so a fresh or corrupted settings file just starts unsplit.
+ */
+PaneLayout pane_layout_from_string(const QString& value) {
+
+  if (value == "side_by_side") {
+    return PaneLayout::SIDE_BY_SIDE;
+  }
+  if (value == "stacked") {
+    return PaneLayout::STACKED;
+  }
+  if (value == "grid_2x2") {
+    return PaneLayout::GRID_2X2;
+  }
+  return PaneLayout::SINGLE;
+}
+
+/**
+ * @brief Settings keys used to persist the open tabs of one pane.
+ */
+struct PaneSettingsKeys {
+  QString files_key;
+  QString file_key;
+};
+
+/**
+ * @brief Returns the settings keys used to persist the tabs of one of
+ * the extra panes (pane index 1, 2 or 3 - pane index 0, ui.tab_widget,
+ * always uses EditorSettings::last_files/last_file instead, the same
+ * as when the view is not split).
+ * @param pane_index Index of the pane in MainWindow::panes, from 1 to 3.
+ */
+PaneSettingsKeys get_extra_pane_settings_keys(int pane_index) {
+
+  switch (pane_index) {
+  case 1:
+    return { EditorSettings::split_view_last_files, EditorSettings::split_view_last_file };
+  case 2:
+    return { EditorSettings::split_view_pane2_last_files, EditorSettings::split_view_pane2_last_file };
+  case 3:
+    return { EditorSettings::split_view_pane3_last_files, EditorSettings::split_view_pane3_last_file };
+  default:
+    Q_UNREACHABLE();
+    return {};
+  }
+}
+
+}
 
 /**
  * @brief Creates a main window.
@@ -108,6 +272,22 @@ MainWindow::MainWindow(QWidget* parent) :
   ui.console_widget->setVisible(false);
   ui.console_widget->set_quest_runner(quest_runner);
 
+  // Wrap the (only, for now) editor tabs pane in a splitter, so that more
+  // panes can be added later in various arrangements (see PaneLayout and
+  // rebuild_pane_splitters()).
+  editor_panes_splitter = new QSplitter(Qt::Horizontal, ui.console_splitter);
+  const int tab_widget_index = ui.console_splitter->indexOf(ui.tab_widget);
+  editor_panes_splitter->addWidget(ui.tab_widget);
+  ui.console_splitter->insertWidget(tab_widget_index, editor_panes_splitter);
+  panes << ui.tab_widget;
+
+  // Undo/redo group shared by all panes (see EditorTabs::set_undo_group).
+  undo_group = new QUndoGroup(this);
+  ui.tab_widget->set_undo_group(*undo_group);
+  active_tabs = ui.tab_widget;
+  connect(qApp, &QApplication::focusChanged,
+          this, &MainWindow::pane_focus_changed);
+
   // Menu and toolbar actions.
   recent_quests_menu = new QMenu(tr("Recent quests"));
   update_recent_quests_menu();
@@ -122,10 +302,9 @@ MainWindow::MainWindow(QWidget* parent) :
   tool_group->addAction(ui.action_brush_tool);
   ui.action_selection_tool->setChecked(true);
 
-  QUndoGroup& undo_group = ui.tab_widget->get_undo_group();
-  QAction* undo_action = undo_group.createUndoAction(this);
+  QAction* undo_action = undo_group->createUndoAction(this);
   undo_action->setIcon(QIcon(":/images/icon_undo.svg"));
-  QAction* redo_action = undo_group.createRedoAction(this);
+  QAction* redo_action = undo_group->createRedoAction(this);
   redo_action->setIcon(QIcon(":/images/icon_redo.svg"));
   ui.menu_edit->insertAction(ui.action_cut, undo_action);
   ui.menu_edit->insertAction(ui.action_cut, redo_action);
@@ -181,6 +360,26 @@ MainWindow::MainWindow(QWidget* parent) :
   show_entities_button->setPopupMode(QToolButton::InstantPopup);
   ui.tool_bar->insertWidget(ui.action_export_to_image, show_entities_button);
   ui.menu_view->addMenu(show_entities_menu);
+
+  // Created before the menu, so that create_pane_layout_menu()'s call to
+  // update_pane_layout_actions() can already set its icon to match the
+  // current layout, instead of a hardcoded one that would only happen
+  // to be right for whichever layout was first in the list.
+  layout_button = new QToolButton();
+  layout_button->setToolTip(tr("Split the view into several panes"));
+  layout_button->setPopupMode(QToolButton::InstantPopup);
+  QMenu* layout_menu = create_pane_layout_menu();
+  layout_button->setMenu(layout_menu);
+  ui.tool_bar->addSeparator();
+  ui.tool_bar->addWidget(layout_button);
+  ui.menu_view->addMenu(layout_menu);
+
+  // The layout icons are baked pixmaps: they also need to be regenerated
+  // whenever the user switches the editor between the light and dark theme.
+  if (const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style())) {
+    connect(style, &EditorStyle::actual_mode_changed,
+            this, &MainWindow::update_pane_layout_icons);
+  }
 
   common_actions["cut"] = ui.action_cut;
   common_actions["copy"] = ui.action_copy;
@@ -248,40 +447,13 @@ MainWindow::MainWindow(QWidget* parent) :
 
   // Connect children.
   connect(ui.quest_tree_view, &QuestTreeView::open_file_requested,
-          ui.tab_widget, &EditorTabs::open_file_requested);
+          this, &MainWindow::open_file);
   connect(ui.quest_tree_view, &QuestTreeView::rename_file_requested,
           this, &MainWindow::rename_file_requested);
   connect(ui.quest_tree_view, &QuestTreeView::selected_path_changed,
           this, &MainWindow::selected_path_changed);
 
-  connect(ui.tab_widget, &EditorTabs::currentChanged,
-          this, &MainWindow::current_editor_changed);
-  connect(ui.tab_widget, &EditorTabs::can_cut_changed,
-          ui.action_cut, &QAction::setEnabled);
-  connect(ui.tab_widget, &EditorTabs::can_copy_changed,
-          ui.action_copy, &QAction::setEnabled);
-  connect(ui.tab_widget, &EditorTabs::can_paste_changed,
-          ui.action_paste, &QAction::setEnabled);
-  connect(ui.tab_widget, &EditorTabs::can_group_ungroup_changed,
-          this, &MainWindow::update_grouping_actions);
-  connect(ui.tab_widget, &EditorTabs::refactoring_requested,
-          this, &MainWindow::refactoring_requested);
-  connect(ui.tab_widget, &EditorTabs::clear_console,
-          ui.console_widget, &SolarusEditor::Console::clear);
-  connect(ui.tab_widget, &EditorTabs::log_message_to_console,
-          this, &MainWindow::log_message_to_console);
-  connect(ui.tab_widget, &EditorTabs::run_map_requested,
-          this, &MainWindow::run_quest);
-  connect(ui.tab_widget, &EditorTabs::new_quest_requested,
-          ui.action_new_quest, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::open_quest_requested,
-          ui.action_load_quest, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::documentation_requested,
-          ui.action_doc, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::website_requested,
-          ui.action_website, &QAction::trigger);
-  connect(ui.tab_widget, &EditorTabs::change_tool_requested,
-          this, &MainWindow::set_tool);
+  connect_pane(ui.tab_widget);
 
   connect(grid_size, &PairSpinBox::value_changed,
           this, &MainWindow::change_grid_size);
@@ -333,6 +505,15 @@ MainWindow::MainWindow(QWidget* parent) :
   // Prevent Qt's default toolbar context menu that allows to hide the QToolBar.
   // It should NOT be able to hide.
   ui.tool_bar->installEventFilter(this);
+
+  // Detect clicks into a pane to make it active, even an empty one: an
+  // empty EditorTabs has nothing focusable in its page area (the internal
+  // stacked widget has no current widget to delegate focus to), so
+  // clicking it never triggers QApplication::focusChanged (see
+  // pane_focus_changed()). Watching raw mouse presses application-wide
+  // catches that case too, since it does not depend on the click actually
+  // moving the keyboard focus.
+  qApp->installEventFilter(this);
 }
 
 /**
@@ -348,7 +529,80 @@ MainWindow::~MainWindow() {
  */
 Editor* MainWindow::get_current_editor() {
 
-  return ui.tab_widget->get_editor();
+  EditorTabs* tabs = get_active_tabs();
+  return tabs != nullptr ? tabs->get_editor() : nullptr;
+}
+
+/**
+ * @brief Returns every editor tabs pane currently shown.
+ *
+ * There is always at least one (ui.tab_widget, always panes[0]); how many
+ * more depends on the current pane layout (see PaneLayout).
+ *
+ * @return All panes, in the order they appear in the layout.
+ */
+QList<EditorTabs*> MainWindow::get_all_panes() const {
+
+  return panes;
+}
+
+/**
+ * @brief Returns the pane that should receive newly opened files and
+ * drive the toolbar/menu actions.
+ *
+ * This is whichever pane had the focus last, or ui.tab_widget if the
+ * view is not split or nothing was focused yet.
+ *
+ * @return The active pane. Never nullptr.
+ */
+EditorTabs* MainWindow::get_active_tabs() const {
+
+  if (active_tabs != nullptr) {
+    return active_tabs;
+  }
+  return ui.tab_widget;
+}
+
+/**
+ * @brief Sets the pane that should receive newly opened files and drive
+ * the toolbar/menu actions, and refreshes them accordingly.
+ * @param tabs The pane to make active.
+ */
+void MainWindow::set_active_tabs(EditorTabs* tabs) {
+
+  if (tabs == nullptr || tabs == active_tabs) {
+    return;
+  }
+
+  active_tabs = tabs;
+  current_editor_changed(-1);
+}
+
+/**
+ * @brief Slot called whenever the focused widget changes anywhere in the
+ * application.
+ *
+ * Used to detect which pane the user is currently working in when the
+ * view is split, since simply clicking into a pane that already shows
+ * its current tab does not trigger any tab-related signal.
+ *
+ * @param old_focus The widget that lost the focus, if any.
+ * @param new_focus The widget that got the focus, if any.
+ */
+void MainWindow::pane_focus_changed(QWidget* old_focus, QWidget* new_focus) {
+
+  Q_UNUSED(old_focus);
+
+  if (new_focus == nullptr) {
+    return;
+  }
+
+  for (EditorTabs* tabs : get_all_panes()) {
+    if (tabs == new_focus || tabs->isAncestorOf(new_focus)) {
+      set_active_tabs(tabs);
+      return;
+    }
+  }
 }
 
 /**
@@ -721,17 +975,477 @@ Quest& MainWindow::get_quest() {
 }
 
 /**
+ * @brief Connects the signals of an editor tabs pane to this window.
+ *
+ * Called once for every pane, whenever it is created (ui.tab_widget at
+ * construction time, any other one from create_pane()): all panes drive
+ * the same toolbar and menu actions, but only the active one is allowed
+ * to, hence the checks against get_active_tabs() in some of the lambdas.
+ *
+ * @param tabs The pane to connect.
+ */
+void MainWindow::connect_pane(EditorTabs* tabs) {
+
+  connect(tabs, &EditorTabs::currentChanged,
+          this, [this, tabs](int index) {
+    if (tabs == get_active_tabs()) {
+      current_editor_changed(index);
+    }
+  });
+  connect(tabs, &EditorTabs::can_cut_changed,
+          this, [this, tabs](bool can_cut) {
+    if (tabs == get_active_tabs()) {
+      ui.action_cut->setEnabled(can_cut);
+    }
+  });
+  connect(tabs, &EditorTabs::can_copy_changed,
+          this, [this, tabs](bool can_copy) {
+    if (tabs == get_active_tabs()) {
+      ui.action_copy->setEnabled(can_copy);
+    }
+  });
+  connect(tabs, &EditorTabs::can_paste_changed,
+          this, [this, tabs](bool can_paste) {
+    if (tabs == get_active_tabs()) {
+      ui.action_paste->setEnabled(can_paste);
+    }
+  });
+  connect(tabs, &EditorTabs::can_group_ungroup_changed,
+          this, [this, tabs]() {
+    if (tabs == get_active_tabs()) {
+      update_grouping_actions();
+    }
+  });
+  connect(tabs, &EditorTabs::refactoring_requested,
+          this, &MainWindow::refactoring_requested);
+  connect(tabs, &EditorTabs::clear_console,
+          ui.console_widget, &SolarusEditor::Console::clear);
+  connect(tabs, &EditorTabs::log_message_to_console,
+          this, &MainWindow::log_message_to_console);
+  connect(tabs, &EditorTabs::run_map_requested,
+          this, &MainWindow::run_quest);
+  connect(tabs, &EditorTabs::new_quest_requested,
+          ui.action_new_quest, &QAction::trigger);
+  connect(tabs, &EditorTabs::open_quest_requested,
+          ui.action_load_quest, &QAction::trigger);
+  connect(tabs, &EditorTabs::documentation_requested,
+          ui.action_doc, &QAction::trigger);
+  connect(tabs, &EditorTabs::website_requested,
+          ui.action_website, &QAction::trigger);
+  connect(tabs, &EditorTabs::change_tool_requested,
+          this, &MainWindow::set_tool);
+}
+
+/**
+ * @brief Creates and wires up a new editor tabs pane.
+ *
+ * The pane is not placed anywhere yet: rebuild_pane_splitters() does that,
+ * based on the current layout and the order of the panes list.
+ *
+ * @return The new pane.
+ */
+EditorTabs* MainWindow::create_pane() {
+
+  EditorTabs* tabs = new EditorTabs(editor_panes_splitter);
+  tabs->set_undo_group(*undo_group);
+  connect_pane(tabs);
+
+  if (quest.exists()) {
+    connect(&quest, &Quest::file_renamed,
+            tabs, &EditorTabs::file_renamed);
+    connect(&quest, &Quest::file_deleted,
+            tabs, &EditorTabs::file_deleted);
+  }
+
+  return tabs;
+}
+
+/**
+ * @brief Switches to another pane layout, creating or closing panes as
+ * needed.
+ *
+ * If the new layout has fewer panes than the current one, tabs open in the
+ * panes that would disappear are first moved to one of the remaining panes
+ * (asking to save unsaved files first, like closing the quest would, in
+ * case a tab cannot be moved because the same file is already open there);
+ * if the user cancels that, the layout is left unchanged.
+ *
+ * @param layout The layout to switch to.
+ * @return @c false if the user cancelled: the layout is left unchanged.
+ */
+bool MainWindow::set_pane_layout(PaneLayout layout) {
+
+  const int needed = get_pane_count(layout);
+
+  if (needed < panes.size()) {
+    // Shrinking: ask to save unsaved files in the panes about to close.
+    for (int i = panes.size() - 1; i >= needed; --i) {
+      if (!panes[i]->confirm_before_closing()) {
+        update_pane_layout_actions();
+        return false;
+      }
+    }
+    for (int i = panes.size() - 1; i >= needed; --i) {
+      EditorTabs* tabs = panes.takeAt(i);
+      // Move its tabs to a remaining pane instead of losing them.
+      // Use i % needed so that, e.g. in a 2x2 grid, panes stacked in the
+      // same column move to the same side when shrinking to two panes.
+      EditorTabs* destination = panes[i % needed];
+      for (int j = tabs->count() - 1; j >= 0; --j) {
+        tabs->move_editor_to(*destination, j);
+      }
+      // Close any tab that could not be moved (e.g. the same file was
+      // already open in the destination pane): unsaved changes were
+      // already dealt with above, so this is safe to do silently.
+      tabs->close_without_confirmation();
+      if (tabs == active_tabs) {
+        active_tabs = nullptr;
+      }
+      // Hide and clear focus explicitly before detaching: otherwise a
+      // repaint or hover/focus animation still in flight for this pane's
+      // tab bar (see PaneTabBar) can run right as its parent chain is
+      // severed below, and try to map coordinates to its old top-level
+      // window, which logs "QWidget::mapTo(): parent must be in parent
+      // hierarchy".
+      tabs->clearFocus();
+      tabs->hide();
+      // Detach it from its splitter right away, instead of leaving it
+      // to the deferred deletion below: otherwise it would still
+      // visually be part of the old layout until that runs.
+      tabs->setParent(nullptr);
+      tabs->deleteLater();
+    }
+  }
+  else if (needed > panes.size()) {
+    // Growing: create the missing panes.
+    while (panes.size() < needed) {
+      panes << create_pane();
+    }
+  }
+
+  current_layout = layout;
+  rebuild_pane_splitters();
+  update_pane_layout_actions();
+
+  if (active_tabs == nullptr) {
+    set_active_tabs(panes.first());
+  }
+
+  return true;
+}
+
+/**
+ * @brief Rearranges editor_panes_splitter (and, for PaneLayout::GRID_2X2,
+ * grid_row_splitters) to match current_layout, placing every pane in
+ * the panes list.
+ *
+ * Assumes panes already has exactly get_pane_count(current_layout)
+ * elements (see set_pane_layout()).
+ */
+void MainWindow::rebuild_pane_splitters() {
+
+  // Get rid of the row splitters used by GRID_2X2, if any: their pane
+  // children are reparented directly into the new structure below
+  // before this deferred deletion actually runs, so they are not
+  // affected by it.
+  for (QSplitter*& row : grid_row_splitters) {
+    if (row != nullptr) {
+      row->deleteLater();
+      row = nullptr;
+    }
+  }
+
+  switch (current_layout) {
+
+  case PaneLayout::SINGLE: {
+    editor_panes_splitter->setOrientation(Qt::Horizontal);
+    editor_panes_splitter->addWidget(panes[0]);
+    break;
+  }
+
+  case PaneLayout::SIDE_BY_SIDE: {
+    editor_panes_splitter->setOrientation(Qt::Horizontal);
+    editor_panes_splitter->addWidget(panes[0]);
+    editor_panes_splitter->addWidget(panes[1]);
+    give_equal_sizes(editor_panes_splitter);
+    break;
+  }
+
+  case PaneLayout::STACKED: {
+    editor_panes_splitter->setOrientation(Qt::Vertical);
+    editor_panes_splitter->addWidget(panes[0]);
+    editor_panes_splitter->addWidget(panes[1]);
+    give_equal_sizes(editor_panes_splitter);
+    break;
+  }
+
+  case PaneLayout::GRID_2X2: {
+    editor_panes_splitter->setOrientation(Qt::Vertical);
+    grid_row_splitters[0] = new QSplitter(Qt::Horizontal);
+    grid_row_splitters[1] = new QSplitter(Qt::Horizontal);
+    grid_row_splitters[0]->addWidget(panes[0]);
+    grid_row_splitters[0]->addWidget(panes[1]);
+    grid_row_splitters[1]->addWidget(panes[2]);
+    grid_row_splitters[1]->addWidget(panes[3]);
+    give_equal_sizes(grid_row_splitters[0]);
+    give_equal_sizes(grid_row_splitters[1]);
+
+    // The row splitters' own vertical divider (between their two panes)
+    // would otherwise be resizable independently of one another, since
+    // they are really two separate splitters that just happen to be
+    // stacked - meaning the two rows' dividers could end up at different
+    // x positions, unlike in a real grid. Keep them at the same position
+    // instead: whichever row's divider is dragged, copy its resulting
+    // widths onto the other row. QSignalBlocker prevents that
+    // programmatic copy from bouncing straight back as its own
+    // splitterMoved signal.
+    QSplitter* row_0 = grid_row_splitters[0];
+    QSplitter* row_1 = grid_row_splitters[1];
+    connect(row_0, &QSplitter::splitterMoved, row_1, [row_0, row_1](int, int) {
+      const QSignalBlocker blocker(row_1);
+      row_1->setSizes(row_0->sizes());
+    });
+    connect(row_1, &QSplitter::splitterMoved, row_0, [row_0, row_1](int, int) {
+      const QSignalBlocker blocker(row_0);
+      row_0->setSizes(row_1->sizes());
+    });
+
+    editor_panes_splitter->addWidget(grid_row_splitters[0]);
+    editor_panes_splitter->addWidget(grid_row_splitters[1]);
+    give_equal_sizes(editor_panes_splitter);
+    break;
+  }
+
+  }
+}
+
+/**
+ * @brief Creates the menu proposing every pane layout.
+ *
+ * Used both as a dropdown from the toolbar button and as a submenu of
+ * the View menu.
+ *
+ * @return The created menu. It has no parent initially.
+ */
+QMenu* MainWindow::create_pane_layout_menu() {
+
+  QMenu* menu = new QMenu(tr("Layout"));
+  QActionGroup* group = new QActionGroup(menu);
+
+  // This menu has no parent widget (see this function's doc), so it cannot
+  // inherit the "exceptions for automatic icon coloring" set up on
+  // ui.tool_bar/ui.menu_view in the constructor: without this, its items'
+  // icons would stay in their baked color even when hovered, instead of
+  // turning readable against the highlight background like their text does.
+  EditorStyle::setAutoIconColor(menu, EditorStyle::AutoIconColor::ForegroundColor);
+
+  struct LayoutOption {
+    PaneLayout layout;
+    QString text;
+    QString icon_path;
+  };
+  const std::vector<LayoutOption> options = {
+    { PaneLayout::SINGLE, tr("Single view"), ":/images/icon_layout_single.svg" },
+    { PaneLayout::SIDE_BY_SIDE, tr("Split left/right"), ":/images/icon_layout_side_by_side.svg" },
+    { PaneLayout::STACKED, tr("Split top/bottom"), ":/images/icon_layout_stacked.svg" },
+    { PaneLayout::GRID_2X2, tr("2×2 grid"), ":/images/icon_layout_grid.svg" },
+  };
+
+  for (const LayoutOption& option : options) {
+    QAction* action = new QAction(
+          GuiTools::make_themed_icon(option.icon_path, GuiTools::get_themed_icon_color()), option.text, menu);
+    action->setProperty("icon_path", option.icon_path);
+    action->setCheckable(true);
+    action->setActionGroup(group);
+    const PaneLayout layout = option.layout;
+    connect(action, &QAction::triggered, this, [this, layout]() {
+      if (!set_pane_layout(layout)) {
+        // Cancelled (unsaved files): put the checkmark back on the
+        // layout that is actually still in effect.
+        update_pane_layout_actions();
+      }
+    });
+    menu->addAction(action);
+    layout_actions[static_cast<int>(layout)] = action;
+  }
+
+  update_pane_layout_actions();
+
+  return menu;
+}
+
+/**
+ * @brief Checks the layout menu entry matching current_layout.
+ */
+void MainWindow::update_pane_layout_actions() {
+
+  QAction* action = layout_actions[static_cast<int>(current_layout)];
+  if (action != nullptr) {
+    action->setChecked(true);
+  }
+
+  // Also reflect the current layout on the toolbar button itself, not
+  // just the checkmark inside its dropdown menu: otherwise it always
+  // keeps showing whichever icon it was constructed with.
+  if (layout_button != nullptr && action != nullptr) {
+    layout_button->setIcon(action->icon());
+  }
+}
+
+/**
+ * @brief Regenerates the pane layout icons so they follow a live theme
+ * change (they are baked pixmaps, so switching between the light and dark
+ * theme does not repaint them on its own).
+ */
+void MainWindow::update_pane_layout_icons() {
+
+  const QColor color = GuiTools::get_themed_icon_color();
+  for (QAction* action : layout_actions) {
+    if (action == nullptr) {
+      continue;
+    }
+    const QString icon_path = action->property("icon_path").toString();
+    action->setIcon(GuiTools::make_themed_icon(icon_path, color));
+  }
+
+  update_pane_layout_actions();
+}
+
+/**
+ * @brief Saves whether the view is split and the tabs open in each pane,
+ * so they can be restored the next time the editor starts.
+ * @see restore_split_view()
+ */
+void MainWindow::save_split_layout() {
+
+  ui.tab_widget->save_open_files_list(EditorSettings::last_files, EditorSettings::last_file);
+
+  EditorSettings settings;
+  settings.set_value(EditorSettings::split_view_layout, pane_layout_to_string(current_layout));
+  settings.set_value(EditorSettings::split_view_active_pane, panes.indexOf(get_active_tabs()));
+
+  for (int i = 1; i < panes.size(); ++i) {
+    const PaneSettingsKeys keys = get_extra_pane_settings_keys(i);
+    panes[i]->save_open_files_list(keys.files_key, keys.file_key);
+  }
+
+  if (current_layout != PaneLayout::SINGLE) {
+    // editor_panes_splitter always has exactly 2 children outside of
+    // SINGLE: the 2 panes themselves for SIDE_BY_SIDE/STACKED, or the 2
+    // row splitters for GRID_2X2 (their row heights).
+    settings.set_value(EditorSettings::split_view_pane_sizes, sizes_to_string_list(editor_panes_splitter));
+  }
+
+  if (current_layout == PaneLayout::GRID_2X2) {
+    // The grid's column widths, kept identical between both rows (see
+    // rebuild_pane_splitters()), so either row's sizes represent both.
+    settings.set_value(EditorSettings::split_view_grid_column_sizes,
+                        sizes_to_string_list(grid_row_splitters[0]));
+  }
+}
+
+/**
+ * @brief Restores a previously saved pane layout and the tabs of its
+ * extra panes, if one was saved and the "restore last files" setting is
+ * on.
+ *
+ * Must be called after the quest and the primary pane's own tabs have
+ * already been restored (see main.cpp), since it needs an open quest to
+ * open files into the extra panes.
+ *
+ * @see save_split_layout()
+ */
+void MainWindow::restore_split_view() {
+
+  EditorSettings settings;
+  if (!settings.get_value_bool(EditorSettings::restore_last_files)) {
+    return;
+  }
+
+  const PaneLayout layout = pane_layout_from_string(
+      settings.get_value_string(EditorSettings::split_view_layout));
+  if (layout == PaneLayout::SINGLE) {
+    return;
+  }
+
+  if (!set_pane_layout(layout)) {
+    // Unexpected (nothing should need saving yet at startup), but be safe.
+    return;
+  }
+
+  for (int i = 1; i < panes.size(); ++i) {
+    const PaneSettingsKeys keys = get_extra_pane_settings_keys(i);
+
+    const QStringList file_paths = settings.get_value_string_list(keys.files_key);
+    for (const QString& file_path : file_paths) {
+      panes[i]->open_file_requested(quest, file_path);
+    }
+
+    const QString active_file_path = settings.get_value_string(keys.file_key);
+    if (!active_file_path.isEmpty()) {
+      // Restore the active tab of that pane.
+      panes[i]->open_file_requested(quest, active_file_path);
+    }
+  }
+
+  const int active_pane_index = settings.get_value_int(EditorSettings::split_view_active_pane);
+  if (active_pane_index >= 0 && active_pane_index < panes.size()) {
+    set_active_tabs(panes[active_pane_index]);
+  }
+
+  restore_two_way_sizes(editor_panes_splitter,
+                         settings.get_value_string_list(EditorSettings::split_view_pane_sizes));
+
+  if (layout == PaneLayout::GRID_2X2) {
+    const QStringList column_sizes = settings.get_value_string_list(EditorSettings::split_view_grid_column_sizes);
+    restore_two_way_sizes(grid_row_splitters[0], column_sizes);
+    restore_two_way_sizes(grid_row_splitters[1], column_sizes);
+  }
+}
+
+/**
+ * @brief Returns whether at least one editor has unsaved modifications,
+ * in any pane.
+ */
+bool MainWindow::has_unsaved_files_any_pane() const {
+
+  for (EditorTabs* tabs : get_all_panes()) {
+    if (tabs->has_unsaved_files()) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * @brief Saves all open files in every pane.
+ * @return @c true if all files were successfully saved.
+ */
+bool MainWindow::save_all_files_any_pane() {
+
+  bool success = true;
+  for (EditorTabs* tabs : get_all_panes()) {
+    success = tabs->save_all_files_requested() && success;
+  }
+  return success;
+}
+
+/**
  * @brief Closes the current quest if any and without confirmation.
  */
 void MainWindow::close_quest() {
 
-  ui.tab_widget->close_without_confirmation();
+  for (EditorTabs* tabs : get_all_panes()) {
+    tabs->close_without_confirmation();
+  }
 
   if (quest.exists()) {
-    disconnect(&quest, &Quest::file_renamed,
-               ui.tab_widget, &EditorTabs::file_renamed);
-    disconnect(&quest, &Quest::file_deleted,
-               ui.tab_widget, &EditorTabs::file_deleted);
+    for (EditorTabs* tabs : get_all_panes()) {
+      disconnect(&quest, &Quest::file_renamed,
+                 tabs, &EditorTabs::file_renamed);
+      disconnect(&quest, &Quest::file_deleted,
+                 tabs, &EditorTabs::file_deleted);
+    }
   }
 
   quest.set_root_path("");
@@ -776,10 +1490,12 @@ bool MainWindow::open_quest(const QString& quest_path) {
       }
     }
 
-    connect(&quest, &Quest::file_renamed,
-            ui.tab_widget, &EditorTabs::file_renamed);
-    connect(&quest, &Quest::file_deleted,
-            ui.tab_widget, &EditorTabs::file_deleted);
+    for (EditorTabs* tabs : get_all_panes()) {
+      connect(&quest, &Quest::file_renamed,
+              tabs, &EditorTabs::file_renamed);
+      connect(&quest, &Quest::file_deleted,
+              tabs, &EditorTabs::file_deleted);
+    }
 
     ui.action_import->setEnabled(true);
     ui.action_package_quest->setEnabled(true);
@@ -1038,7 +1754,7 @@ void MainWindow::on_action_close_quest_triggered() {
  */
 void MainWindow::on_action_reopen_closed_tab_triggered() {
 
-  ui.tab_widget->reopen_last_closed_editor(get_quest());
+  get_active_tabs()->reopen_last_closed_editor(get_quest());
 }
 
 /**
@@ -1046,19 +1762,22 @@ void MainWindow::on_action_reopen_closed_tab_triggered() {
  */
 void MainWindow::on_action_save_triggered() {
 
-  int index = ui.tab_widget->currentIndex();
+  EditorTabs* tabs = get_active_tabs();
+  int index = tabs->currentIndex();
   if (index == -1) {
     return;
   }
-  ui.tab_widget->save_file_requested(index);
+  tabs->save_file_requested(index);
 }
 
 /**
  * @brief Slot called when the user triggers the "Save all" action.
+ *
+ * This saves every unsaved file, in every pane.
  */
 void MainWindow::on_action_save_all_triggered() {
 
-  ui.tab_widget->save_all_files_requested();
+  save_all_files_any_pane();
 }
 
 /**
@@ -1066,20 +1785,23 @@ void MainWindow::on_action_save_all_triggered() {
  */
 void MainWindow::on_action_close_triggered() {
 
-  int index = ui.tab_widget->currentIndex();
+  EditorTabs* tabs = get_active_tabs();
+  int index = tabs->currentIndex();
   if (index == -1) {
     return;
   }
 
-  ui.tab_widget->close_file_requested(index);
+  tabs->close_file_requested(index);
 }
 
 /**
  * @brief Slot called when the user triggers the "Close all" action.
+ *
+ * This only closes the tabs of the active pane, not the whole split view.
  */
 void MainWindow::on_action_close_all_triggered() {
 
-  ui.tab_widget->close_all_files_requested();
+  get_active_tabs()->close_all_files_requested();
 }
 
 /**
@@ -1109,7 +1831,7 @@ void MainWindow::on_action_import_triggered() {
  */
 void MainWindow::on_action_open_quest_properties_triggered() {
 
-  ui.tab_widget->open_quest_properties_editor(quest);
+  get_active_tabs()->open_quest_properties_editor(quest);
 }
 
 /**
@@ -1245,7 +1967,7 @@ void MainWindow::run_quest(const QString& map_id) {
 
   if (!quest_runner.is_started()) {
 
-    if (ui.tab_widget->has_unsaved_files()) {
+    if (has_unsaved_files_any_pane()) {
 
       EditorSettings settings;
       const QString& save_files = settings.get_value_string(EditorSettings::save_files_before_running);
@@ -1271,7 +1993,7 @@ void MainWindow::run_quest(const QString& map_id) {
       }
 
       if (answer == QMessageBox::Yes) {
-        ui.tab_widget->save_all_files_requested();
+        save_all_files_any_pane();
       }
     }
 
@@ -1519,8 +2241,9 @@ void MainWindow::on_action_website_triggered() {
  */
 void MainWindow::on_action_welcome_triggered() {
 
-  ui.tab_widget->open_welcome_editor_requested(get_quest());
+  get_active_tabs()->open_welcome_editor_requested(get_quest());
 }
+
 
 /**
  * @brief Slot called when the user triggers the "Website" action.
@@ -1591,16 +2314,22 @@ void MainWindow::on_action_doc_triggered() {
  */
 void MainWindow::current_editor_changed(int index) {
 
+  // Whether a background pane's own tab change should be ignored (it does
+  // not affect the toolbar/menu, which always reflect the active pane) is
+  // decided by the caller: see the per-pane connection in connect_pane(),
+  // and set_active_tabs() for the direct calls that must always go through.
   Q_UNUSED(index);
 
   Editor* editor = get_current_editor();
   const bool has_editor = editor != nullptr;
 
+  undo_group->setActiveStack(has_editor ? &editor->get_undo_stack() : nullptr);
+
   // Set up toolbar buttons for this editor.
   ui.action_cut->setEnabled(has_editor);
   ui.action_copy->setEnabled(has_editor);
   ui.action_paste->setEnabled(has_editor);
-  ui.action_reopen_closed_tab->setEnabled(!ui.tab_widget->get_last_closed_file().isEmpty());
+  ui.action_reopen_closed_tab->setEnabled(!get_active_tabs()->get_last_closed_file().isEmpty());
   ui.action_close->setEnabled(has_editor);
   ui.action_close_all->setEnabled(has_editor);
   ui.action_save->setEnabled(has_editor);
@@ -2084,7 +2813,9 @@ void MainWindow::update_music_actions() {
  */
 void MainWindow::reload_settings() {
 
-  ui.tab_widget->reload_settings();
+  for (EditorTabs* tabs : get_all_panes()) {
+    tabs->reload_settings();
+  }
   ui.console_widget->reload_settings();
 }
 
@@ -2103,14 +2834,14 @@ void MainWindow::update_title() {
  */
 void MainWindow::open_file(Quest& quest, const QString& path) {
 
-  ui.tab_widget->open_file_requested(quest, path);
+  get_active_tabs()->open_file_requested(quest, path);
 }
 
 /**
  * @brief Opens the welcome page.
  */
 void MainWindow::open_welcome() {
-  ui.tab_widget->open_welcome_editor_requested(quest);
+  get_active_tabs()->open_welcome_editor_requested(quest);
 }
 
 /**
@@ -2140,8 +2871,10 @@ void MainWindow::keyReleaseEvent(QKeyEvent* event) {
 void MainWindow::closeEvent(QCloseEvent* event) {
 
   if (confirm_before_closing()) {
-    ui.tab_widget->save_open_files_list();
-    ui.tab_widget->close_without_confirmation();
+    save_split_layout();
+    for (EditorTabs* tabs : get_all_panes()) {
+      tabs->close_without_confirmation();
+    }
 
     // Force settings written during this session (e.g. by editors, like
     // the shader preview source) to actually reach permanent storage
@@ -2164,6 +2897,21 @@ void MainWindow::closeEvent(QCloseEvent* event) {
  */
 bool MainWindow::eventFilter(QObject* target, QEvent* evt) {
 
+  if (evt->type() == QEvent::MouseButtonPress) {
+    // Make the pane the user just clicked into the active one, even if
+    // the click lands on a non-focusable part of it (see the comment
+    // where this filter is installed).
+    QWidget* widget = qobject_cast<QWidget*>(target);
+    if (widget != nullptr) {
+      for (EditorTabs* tabs : get_all_panes()) {
+        if (tabs == widget || tabs->isAncestorOf(widget)) {
+          set_active_tabs(tabs);
+          break;
+        }
+      }
+    }
+  }
+
   if (target == ui.tool_bar) {
     const QEvent::Type event_type = evt->type();
 
@@ -2185,7 +2933,12 @@ bool MainWindow::eventFilter(QObject* target, QEvent* evt) {
  */
 bool MainWindow::confirm_before_closing() {
 
-  return ui.tab_widget->confirm_before_closing();
+  for (EditorTabs* tabs : get_all_panes()) {
+    if (!tabs->confirm_before_closing()) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -2218,15 +2971,23 @@ void MainWindow::rename_file_requested(Quest& quest, const QString& path) {
     return;
   }
 
-  int editor_index = ui.tab_widget->find_editor(path);
+  EditorTabs* found_tabs = nullptr;
+  int editor_index = -1;
+  for (EditorTabs* tabs : get_all_panes()) {
+    editor_index = tabs->find_editor(path);
+    if (editor_index != -1) {
+      found_tabs = tabs;
+      break;
+    }
+  }
   if (editor_index != -1) {
     // Don't rename a file that has unsaved changes.
-    const Editor* editor = ui.tab_widget->get_editor(editor_index);
+    const Editor* editor = found_tabs->get_editor(editor_index);
     if (editor != nullptr && editor->has_unsaved_changes()) {
       QMessageBox::warning(this,
                            tr("File modified"),
                            tr("This file is open and has unsaved changes.\nPlease save it or close it before renaming."));
-      ui.tab_widget->show_editor(path);
+      found_tabs->show_editor(path);
       return;
     }
   }
@@ -2354,7 +3115,14 @@ void MainWindow::refactoring_requested(const Refactoring& refactoring) {
 
     // Make sure that all open files are saved before doing the refactoring.
     const QSet<QString> files_unsaved_allowed = refactoring.get_files_unsaved_allowed();
-    if (ui.tab_widget->has_unsaved_files_other_than(files_unsaved_allowed)) {
+    bool has_unsaved_files = false;
+    for (EditorTabs* tabs : get_all_panes()) {
+      if (tabs->has_unsaved_files_other_than(files_unsaved_allowed)) {
+        has_unsaved_files = true;
+        break;
+      }
+    }
+    if (has_unsaved_files) {
 
       QMessageBox::StandardButton answer = QMessageBox::question(
             nullptr,
@@ -2367,7 +3135,7 @@ void MainWindow::refactoring_requested(const Refactoring& refactoring) {
       switch (answer) {
 
       case QMessageBox::SaveAll:
-        if (!ui.tab_widget->save_all_files_requested()) {
+        if (!save_all_files_any_pane()) {
           return;
         }
         break;
@@ -2385,12 +3153,32 @@ void MainWindow::refactoring_requested(const Refactoring& refactoring) {
     // Do the work.
     QStringList modified_paths = refactoring.execute();
 
-    // See if some of the impacted files was open.
+    // See if some of the impacted files was open, in any pane.
     for (const QString& path : std::as_const(modified_paths)) {
-      int editor_index = ui.tab_widget->find_editor(path);
-      if (editor_index != -1) {
-        // Reload the file.
-        ui.tab_widget->reload_file_requested(editor_index);
+
+      QList<EditorTabs*> panes_with_file;
+      for (EditorTabs* tabs : get_all_panes()) {
+        if (tabs->find_editor(path) != -1) {
+          panes_with_file << tabs;
+        }
+      }
+
+      if (panes_with_file.size() == 1) {
+        // Common case: reload in place, preserving the tab's position.
+        EditorTabs* tabs = panes_with_file.first();
+        tabs->reload_file_requested(tabs->find_editor(path));
+      }
+      else if (panes_with_file.size() > 1) {
+        // The file is open in several panes at once (a shared document,
+        // see MapDocument): close every view first so the document is
+        // fully released and genuinely reloaded from disk, instead of
+        // one pane reusing the other pane's still-in-memory version.
+        for (EditorTabs* tabs : panes_with_file) {
+          tabs->close_file_requested(tabs->find_editor(path));
+        }
+        for (EditorTabs* tabs : panes_with_file) {
+          tabs->open_file_requested(quest, path);
+        }
       }
     }
   }
