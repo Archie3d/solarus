@@ -374,6 +374,13 @@ MainWindow::MainWindow(QWidget* parent) :
   ui.tool_bar->addWidget(layout_button);
   ui.menu_view->addMenu(layout_menu);
 
+  // The layout icons are baked pixmaps: they also need to be regenerated
+  // whenever the user switches the editor between the light and dark theme.
+  if (const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style())) {
+    connect(style, &EditorStyle::actual_mode_changed,
+            this, &MainWindow::update_pane_layout_icons);
+  }
+
   common_actions["cut"] = ui.action_cut;
   common_actions["copy"] = ui.action_copy;
   common_actions["paste"] = ui.action_paste;
@@ -1206,6 +1213,13 @@ QMenu* MainWindow::create_pane_layout_menu() {
   QMenu* menu = new QMenu(tr("Layout"));
   QActionGroup* group = new QActionGroup(menu);
 
+  // This menu has no parent widget (see this function's doc), so it cannot
+  // inherit the "exceptions for automatic icon coloring" set up on
+  // ui.tool_bar/ui.menu_view in the constructor: without this, its items'
+  // icons would stay in their baked color even when hovered, instead of
+  // turning readable against the highlight background like their text does.
+  EditorStyle::setAutoIconColor(menu, EditorStyle::AutoIconColor::ForegroundColor);
+
   struct LayoutOption {
     PaneLayout layout;
     QString text;
@@ -1219,7 +1233,9 @@ QMenu* MainWindow::create_pane_layout_menu() {
   };
 
   for (const LayoutOption& option : options) {
-    QAction* action = new QAction(QIcon(option.icon_path), option.text, menu);
+    QAction* action = new QAction(
+          GuiTools::make_themed_icon(option.icon_path, GuiTools::get_themed_icon_color()), option.text, menu);
+    action->setProperty("icon_path", option.icon_path);
     action->setCheckable(true);
     action->setActionGroup(group);
     const PaneLayout layout = option.layout;
@@ -1255,6 +1271,25 @@ void MainWindow::update_pane_layout_actions() {
   if (layout_button != nullptr && action != nullptr) {
     layout_button->setIcon(action->icon());
   }
+}
+
+/**
+ * @brief Regenerates the pane layout icons so they follow a live theme
+ * change (they are baked pixmaps, so switching between the light and dark
+ * theme does not repaint them on its own).
+ */
+void MainWindow::update_pane_layout_icons() {
+
+  const QColor color = GuiTools::get_themed_icon_color();
+  for (QAction* action : layout_actions) {
+    if (action == nullptr) {
+      continue;
+    }
+    const QString icon_path = action->property("icon_path").toString();
+    action->setIcon(GuiTools::make_themed_icon(icon_path, color));
+  }
+
+  update_pane_layout_actions();
 }
 
 /**

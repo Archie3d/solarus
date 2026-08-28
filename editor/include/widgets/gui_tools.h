@@ -19,10 +19,11 @@
 
 #include "grid_style.h"
 #include <QColor>
+#include <QIcon>
+#include <QSize>
 
 class QPainter;
 class QRect;
-class QSize;
 class QString;
 
 namespace SolarusEditor {
@@ -32,6 +33,9 @@ namespace GuiTools {
 void information_dialog(const QString& message);
 void warning_dialog(const QString& message);
 void error_dialog(const QString& message);
+
+QColor get_themed_icon_color();
+QIcon make_themed_icon(const QString& svg_path, const QColor& color);
 
 void draw_rectangle_border(QPainter& painter,
                            const QRect& where,

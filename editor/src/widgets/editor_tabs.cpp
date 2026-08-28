@@ -281,6 +281,7 @@ EditorTabs::EditorTabs(QWidget* parent):
   PaneTabBar* tab_bar = new PaneTabBar(*this);
 
   setTabBar(tab_bar);
+  setDocumentMode(true);
 
   // Not setMovable(true): PaneTabBar handles both reordering and moving
   // a tab to another pane itself, entirely through drag and drop (see

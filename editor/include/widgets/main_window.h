@@ -160,6 +160,7 @@ private:
   void rebuild_pane_splitters();
   QMenu* create_pane_layout_menu();
   void update_pane_layout_actions();
+  void update_pane_layout_icons();
   void save_split_layout();
   bool has_unsaved_files_any_pane() const;
   bool save_all_files_any_pane();
