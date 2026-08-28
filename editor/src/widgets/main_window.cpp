@@ -1064,10 +1064,11 @@ EditorTabs* MainWindow::create_pane() {
  * @brief Switches to another pane layout, creating or closing panes as
  * needed.
  *
- * If the new layout has fewer panes than the current one, the panes that
- * would disappear are closed first (asking to save unsaved files, like
- * closing the quest would); if the user cancels that, the layout is left
- * unchanged.
+ * If the new layout has fewer panes than the current one, tabs open in the
+ * panes that would disappear are first moved to one of the remaining panes
+ * (asking to save unsaved files first, like closing the quest would, in
+ * case a tab cannot be moved because the same file is already open there);
+ * if the user cancels that, the layout is left unchanged.
  *
  * @param layout The layout to switch to.
  * @return @c false if the user cancelled: the layout is left unchanged.
@@ -1086,14 +1087,32 @@ bool MainWindow::set_pane_layout(PaneLayout layout) {
     }
     for (int i = panes.size() - 1; i >= needed; --i) {
       EditorTabs* tabs = panes.takeAt(i);
+      // Move its tabs to a remaining pane instead of losing them.
+      // Use i % needed so that, e.g. in a 2x2 grid, panes stacked in the
+      // same column move to the same side when shrinking to two panes.
+      EditorTabs* destination = panes[i % needed];
+      for (int j = tabs->count() - 1; j >= 0; --j) {
+        tabs->move_editor_to(*destination, j);
+      }
+      // Close any tab that could not be moved (e.g. the same file was
+      // already open in the destination pane): unsaved changes were
+      // already dealt with above, so this is safe to do silently.
       tabs->close_without_confirmation();
+      if (tabs == active_tabs) {
+        active_tabs = nullptr;
+      }
+      // Hide and clear focus explicitly before detaching: otherwise a
+      // repaint or hover/focus animation still in flight for this pane's
+      // tab bar (see PaneTabBar) can run right as its parent chain is
+      // severed below, and try to map coordinates to its old top-level
+      // window, which logs "QWidget::mapTo(): parent must be in parent
+      // hierarchy".
+      tabs->clearFocus();
+      tabs->hide();
       // Detach it from its splitter right away, instead of leaving it
       // to the deferred deletion below: otherwise it would still
       // visually be part of the old layout until that runs.
       tabs->setParent(nullptr);
-      if (tabs == active_tabs) {
-        active_tabs = nullptr;
-      }
       tabs->deleteLater();
     }
   }
