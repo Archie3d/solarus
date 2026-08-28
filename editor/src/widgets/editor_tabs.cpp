@@ -127,14 +127,18 @@ protected:
 
   void dragEnterEvent(QDragEnterEvent* event) override {
 
-    if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+    const QMimeData* mime_data = event->mimeData();
+    if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+        mime_data->hasFormat(EditorTabs::FILE_DRAG_MIME_TYPE)) {
       event->acceptProposedAction();
     }
   }
 
   void dragMoveEvent(QDragMoveEvent* event) override {
 
-    if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+    const QMimeData* mime_data = event->mimeData();
+    if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+        mime_data->hasFormat(EditorTabs::FILE_DRAG_MIME_TYPE)) {
       event->acceptProposedAction();
     }
   }
@@ -142,6 +146,13 @@ protected:
   void dropEvent(QDropEvent* event) override {
 
     const QMimeData* mime_data = event->mimeData();
+
+    if (mime_data->hasFormat(EditorTabs::FILE_DRAG_MIME_TYPE)) {
+      pane.open_files_from_mime_data(*mime_data);
+      event->acceptProposedAction();
+      return;
+    }
+
     if (!mime_data->hasFormat(TAB_DRAG_MIME_TYPE)) {
       return;
     }
@@ -1391,7 +1402,9 @@ void EditorTabs::keyPressEvent(QKeyEvent* event) {
  */
 void EditorTabs::dragEnterEvent(QDragEnterEvent* event) {
 
-  if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+  const QMimeData* mime_data = event->mimeData();
+  if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+      mime_data->hasFormat(FILE_DRAG_MIME_TYPE)) {
     event->acceptProposedAction();
   }
 }
@@ -1402,7 +1415,9 @@ void EditorTabs::dragEnterEvent(QDragEnterEvent* event) {
  */
 void EditorTabs::dragMoveEvent(QDragMoveEvent* event) {
 
-  if (event->mimeData()->hasFormat(TAB_DRAG_MIME_TYPE)) {
+  const QMimeData* mime_data = event->mimeData();
+  if (mime_data->hasFormat(TAB_DRAG_MIME_TYPE) ||
+      mime_data->hasFormat(FILE_DRAG_MIME_TYPE)) {
     event->acceptProposedAction();
   }
 }
@@ -1410,14 +1425,22 @@ void EditorTabs::dragMoveEvent(QDragMoveEvent* event) {
 /**
  * @brief Receives a drop on this pane.
  *
- * Moves the dragged tab from its original pane to this one, appending it
- * after the existing tabs.
+ * Either moves a dragged tab from its original pane to this one, appending
+ * it after the existing tabs, or opens files dragged from the quest tree
+ * view.
  *
  * @param event The event to handle.
  */
 void EditorTabs::dropEvent(QDropEvent* event) {
 
   const QMimeData* mime_data = event->mimeData();
+
+  if (mime_data->hasFormat(FILE_DRAG_MIME_TYPE)) {
+    open_files_from_mime_data(*mime_data);
+    event->acceptProposedAction();
+    return;
+  }
+
   if (!mime_data->hasFormat(TAB_DRAG_MIME_TYPE)) {
     return;
   }
@@ -1438,6 +1461,37 @@ void EditorTabs::dropEvent(QDropEvent* event) {
     setFocus(Qt::MouseFocusReason);
   }
   event->acceptProposedAction();
+}
+
+/**
+ * @brief Opens the files described by a file drag's mime data in this pane.
+ *
+ * The mime data is expected to be in FILE_DRAG_MIME_TYPE format, as
+ * produced when dragging files from the quest tree view.
+ *
+ * @param mime_data The mime data of the drop.
+ */
+void EditorTabs::open_files_from_mime_data(const QMimeData& mime_data) {
+
+  QByteArray encoded = mime_data.data(FILE_DRAG_MIME_TYPE);
+  QDataStream stream(&encoded, QIODevice::ReadOnly);
+  quintptr quest_value = 0;
+  QStringList paths;
+  stream >> quest_value >> paths;
+
+  Quest* quest = reinterpret_cast<Quest*>(quest_value);
+  if (quest == nullptr) {
+    return;
+  }
+
+  for (const QString& path : paths) {
+    open_file_requested(*quest, path);
+  }
+  // A drop delivers drag-specific events, not a normal mouse press, so
+  // MainWindow's focus- and click-based pane tracking never sees it:
+  // claim focus explicitly so this pane becomes the active one, like
+  // it would if the user had simply clicked into it.
+  setFocus(Qt::MouseFocusReason);
 }
 
 }

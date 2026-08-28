@@ -28,6 +28,7 @@ template<typename T> class QSet;
 class QDragEnterEvent;
 class QDragMoveEvent;
 class QDropEvent;
+class QMimeData;
 class QUndoGroup;
 
 namespace SolarusEditor {
@@ -51,6 +52,16 @@ public:
    * @brief Protocol for internal URLs handled by the editor.
    */
   static constexpr auto INTERNAL_URL_PROTOCOL = "solaruseditor://";
+
+  /**
+   * @brief MIME type used to drag one or several files from the quest tree
+   * view onto a pane, to open them there.
+   *
+   * The payload is a source Quest pointer and a list of file paths, valid
+   * only for the lifetime of the drag: this is purely an in-process
+   * mechanism, never meant to leave the application.
+   */
+  static constexpr auto FILE_DRAG_MIME_TYPE = "application/x-solarus-editor-file";
 
   void set_undo_group(QUndoGroup& undo_group);
   QUndoGroup& get_undo_group();
@@ -86,6 +97,7 @@ public:
   Editor* get_editor();
 
   void move_editor_to(EditorTabs& destination, int index);
+  void open_files_from_mime_data(const QMimeData& mime_data);
 
   bool confirm_before_closing();
   bool has_unsaved_files();
