@@ -56,6 +56,7 @@ class IdleState : public MapView::State {
 public:
   explicit IdleState(MapView& view);
 
+  void stop() override;
   void key_pressed(QKeyEvent& event) override;
   void mouse_pressed(QMouseEvent& event) override;
   void mouse_moved(QMouseEvent& event) override;
@@ -64,6 +65,9 @@ public:
   void tileset_selection_changed(const QString& tileset_id, const QList<int>& indexes) override;
 
 private:
+  EntityIndex find_speaker_radius_handle(const QMouseEvent& event, QString& field_name, QPoint& delta) const;
+  void update_speaker_radius_cursor(QMouseEvent& event);
+
   QPoint mouse_pressed_point;      /**< Point where the mouse was pressed, in view coordinates. */
   bool selection_delayed = false;  /**< Mouse pressed on an entity but without selecting it yet
                                     * e.g. because it is locked or control/shift was pressed.
@@ -174,6 +178,32 @@ private:
   bool first_resize_done = false; /**< Whether at least one resizing was done during the state. */
   int num_free_entities = 0;      /**< Number of entities freely resizable (mode ResizeMode::MULTI_DIMENSION_ALL). */
 
+};
+
+/**
+ * @brief State of the map view of resizing the inner or outer radius circle
+ * of a speaker entity by dragging it.
+ */
+class ResizingSpeakerRadiusState : public MapView::State {
+
+public:
+  ResizingSpeakerRadiusState(MapView& view, const EntityIndex& index, const QString& field_name,
+                             const QPoint& initial_delta);
+
+  void start() override;
+  void stop() override;
+  void cancel() override;
+
+  void mouse_moved(QMouseEvent& event) override;
+  void mouse_released(QMouseEvent& event) override;
+
+private:
+  EntityIndex index;         /**< Index of the speaker entity being resized. */
+  QString field_name;        /**< Field to change: "inner_radius" or "outer_radius". */
+  int last_radius;           /**< Radius value applied last time the mouse moved. */
+  QPoint current_delta;      /**< Vector from the circle's center to the mouse,
+                              * used to choose the cursor shape. */
+  bool first_resize_done;    /**< Whether at least one resizing was done during the state. */
 };
 
 /**
@@ -466,6 +496,20 @@ void MapView::start_state_resizing_entities() {
 
   set_tool(Tool::RECTANGLE);
   set_state(std::unique_ptr<State>(new ResizingEntitiesState(*this, selection)));
+}
+
+/**
+ * @brief Moves to the state of resizing the inner or outer radius circle
+ * of a speaker entity by dragging it.
+ * @param index Index of the speaker entity.
+ * @param field_name Name of the field to change ("inner_radius" or "outer_radius").
+ * @param initial_delta Vector from the circle's center to the mouse when the
+ * drag started, in map pixels.
+ */
+void MapView::start_state_resizing_speaker_radius(const EntityIndex& index, const QString& field_name,
+                                                  const QPoint& initial_delta) {
+
+  set_state(std::unique_ptr<State>(new ResizingSpeakerRadiusState(*this, index, field_name, initial_delta)));
 }
 
 /**
@@ -1851,6 +1895,19 @@ void MapView::resize_entities(const QMap<EntityIndex, QRect>& boxes, bool allow_
 }
 
 /**
+ * @brief Requests to change a field of an entity.
+ * @param index Index of the entity to change.
+ * @param key Key of the field to change.
+ * @param value New value of the field.
+ * @param allow_merge_to_previous @c true to merge this change with the previous one if any.
+ */
+void MapView::set_entity_field(const EntityIndex& index, const QString& key,
+                                const QVariant& value, bool allow_merge_to_previous) {
+
+  emit set_entity_field_requested(index, key, value, allow_merge_to_previous);
+}
+
+/**
  * @brief Requests to delete the selected entities.
  */
 void MapView::remove_selected_entities() {
@@ -2094,6 +2151,91 @@ void IdleState::key_pressed(QKeyEvent& event) {
 }
 
 /**
+ * @brief Returns the resize cursor to show for a point on a speaker's
+ * radius circle.
+ * @param delta Vector from the circle's center to that point, in map pixels.
+ * @return The cursor shape to use: horizontal, vertical or diagonal,
+ * depending on the position around the circle.
+ */
+Qt::CursorShape get_speaker_radius_cursor(const QPoint& delta) {
+
+  const int abs_dx = qAbs(delta.x());
+  const int abs_dy = qAbs(delta.y());
+  constexpr double tan_22_5_deg = 0.41421356;  // tan(22.5°): 8 equal 45° sectors.
+
+  if (abs_dy <= abs_dx * tan_22_5_deg) {
+    return Qt::SizeHorCursor;
+  }
+  if (abs_dx <= abs_dy * tan_22_5_deg) {
+    return Qt::SizeVerCursor;
+  }
+  // Diagonal: north-west/south-east or north-east/south-west.
+  return (delta.x() * delta.y() > 0) ? Qt::SizeFDiagCursor : Qt::SizeBDiagCursor;
+}
+
+/**
+ * @brief Finds a speaker's radius circle under the mouse cursor, among the
+ * currently selected entities.
+ * @param event The mouse event, in view coordinates.
+ * @param[out] field_name The field of the handle found ("inner_radius" or "outer_radius").
+ * @param[out] delta Vector from the circle's center to the mouse, in map pixels.
+ * @return Index of the speaker entity, or an invalid index if no handle was found.
+ */
+EntityIndex IdleState::find_speaker_radius_handle(
+    const QMouseEvent& event, QString& field_name, QPoint& delta) const {
+
+  const MapView& view = get_view();
+  const MapModel& map = get_map();
+  const QPoint mouse_point = to_map_point(event);
+  const double tolerance = 5.0 / view.get_view_settings()->get_zoom();
+
+  for (const EntityIndex& index : view.get_selected_entities()) {
+
+    if (map.get_entity_type(index) != EntityType::SPEAKER) {
+      continue;
+    }
+    if (view.get_view_settings()->is_layer_locked(index.layer) || map.is_entity_locked(index)) {
+      continue;
+    }
+
+    const QPoint center = map.get_entity_bounding_box(index).center();
+    const QPoint candidate_delta = mouse_point - center;
+    const double distance = qSqrt(candidate_delta.x() * candidate_delta.x() +
+                                   candidate_delta.y() * candidate_delta.y());
+
+    const QString field_names[] = { QStringLiteral("inner_radius"), QStringLiteral("outer_radius") };
+    for (const QString& candidate : field_names) {
+      const int radius = map.get_entity_field(index, candidate).toInt();
+      if (radius > 0 && qAbs(distance - radius) <= tolerance) {
+        field_name = candidate;
+        delta = candidate_delta;
+        return index;
+      }
+    }
+  }
+
+  return EntityIndex();
+}
+
+/**
+ * @brief Updates the mouse cursor depending on whether it hovers a
+ * speaker's radius circle.
+ * @param event The mouse event, in view coordinates.
+ */
+void IdleState::update_speaker_radius_cursor(QMouseEvent& event) {
+
+  QString field_name;
+  QPoint delta;
+  const EntityIndex index = find_speaker_radius_handle(event, field_name, delta);
+  if (index.is_valid()) {
+    get_view().setCursor(get_speaker_radius_cursor(delta));
+  }
+  else {
+    get_view().unsetCursor();
+  }
+}
+
+/**
  * @copydoc MapView::State::mouse_pressed
  */
 void IdleState::mouse_pressed(QMouseEvent& event) {
@@ -2105,6 +2247,17 @@ void IdleState::mouse_pressed(QMouseEvent& event) {
   MapView& view = get_view();
   const MapModel& map = *view.get_map();
   MapScene& scene = get_scene();
+
+  if (event.button() == Qt::LeftButton) {
+    QString field_name;
+    QPoint delta;
+    const EntityIndex speaker_index = find_speaker_radius_handle(event, field_name, delta);
+    if (speaker_index.is_valid()) {
+      // The user grabbed a speaker's radius circle: resize it by dragging.
+      view.start_state_resizing_speaker_radius(speaker_index, field_name, delta);
+      return;
+    }
+  }
 
   mouse_pressed_point = event.pos();
 
@@ -2191,6 +2344,19 @@ void IdleState::mouse_moved(QMouseEvent& event) {
       view.start_state_drawing_rectangle(mouse_pressed_point);
     }
   }
+
+  if (!(event.buttons() & (Qt::LeftButton | Qt::RightButton))) {
+    // Pure hover: show a resize cursor above a speaker's radius circle.
+    update_speaker_radius_cursor(event);
+  }
+}
+
+/**
+ * @copydoc MapView::State::stop
+ */
+void IdleState::stop() {
+
+  get_view().unsetCursor();
 }
 
 /**
@@ -3025,6 +3191,102 @@ bool ResizingEntitiesState::is_vertically_resizable(
       resize_mode == ResizeMode::MULTI_DIMENSION_ONE ||
       resize_mode == ResizeMode::SQUARE ||
       (resize_mode == ResizeMode::SINGLE_DIMENSION && !horizontal_preferred);
+}
+
+/**
+ * @brief Constructor.
+ * @param view The map view to manage.
+ * @param index Index of the speaker entity being resized.
+ * @param field_name Field to change: "inner_radius" or "outer_radius".
+ * @param initial_delta Vector from the circle's center to the mouse when the
+ * drag started, in map pixels.
+ */
+ResizingSpeakerRadiusState::ResizingSpeakerRadiusState(
+    MapView& view, const EntityIndex& index, const QString& field_name,
+    const QPoint& initial_delta) :
+  MapView::State(view),
+  index(index),
+  field_name(field_name),
+  last_radius(get_map().get_entity_field(index, field_name).toInt()),
+  current_delta(initial_delta),
+  first_resize_done(false) {
+
+}
+
+/**
+ * @copydoc MapView::State::start
+ */
+void ResizingSpeakerRadiusState::start() {
+
+  get_view().setCursor(get_speaker_radius_cursor(current_delta));
+}
+
+/**
+ * @copydoc MapView::State::stop
+ */
+void ResizingSpeakerRadiusState::stop() {
+
+  get_view().unsetCursor();
+}
+
+/**
+ * @copydoc MapView::State::cancel
+ */
+void ResizingSpeakerRadiusState::cancel() {
+
+  if (first_resize_done) {
+    get_view().undo_last_command();
+  }
+}
+
+/**
+ * @copydoc MapView::State::mouse_moved
+ */
+void ResizingSpeakerRadiusState::mouse_moved(QMouseEvent& event) {
+
+  MapView& view = get_view();
+  const MapModel& map = *view.get_map();
+  if (!map.entity_exists(index)) {
+    view.start_state_idle();
+    return;
+  }
+
+  const QPoint center = map.get_entity_bounding_box(index).center();
+  current_delta = to_map_point(event) - center;
+  view.setCursor(get_speaker_radius_cursor(current_delta));
+  int radius = qRound(qSqrt(current_delta.x() * current_delta.x() +
+                            current_delta.y() * current_delta.y()));
+
+  // Keep the inner radius within the outer one and vice versa.
+  if (field_name == "inner_radius") {
+    const int outer_radius = map.get_entity_field(index, "outer_radius").toInt();
+    radius = qBound(0, radius, outer_radius);
+  }
+  else {
+    const int inner_radius = map.get_entity_field(index, "inner_radius").toInt();
+    radius = qMax(radius, inner_radius);
+  }
+
+  if (radius == last_radius) {
+    return;
+  }
+  last_radius = radius;
+
+  // Merge undo actions of successive changes,
+  // but don't merge the first one of this state instance to potential previous states.
+  const bool allow_merge_to_previous = first_resize_done;
+  view.set_entity_field(index, field_name, radius, allow_merge_to_previous);
+  first_resize_done = true;
+}
+
+/**
+ * @copydoc MapView::State::mouse_released
+ */
+void ResizingSpeakerRadiusState::mouse_released(QMouseEvent& event) {
+
+  Q_UNUSED(event);
+
+  get_view().start_state_idle();
 }
 
 /**

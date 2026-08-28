@@ -30,6 +30,8 @@ public:
 
   Speaker(MapModel& map, const EntityIndex& index);
 
+  void draw(QPainter& painter, bool highlighted) const override;
+
 };
 
 }

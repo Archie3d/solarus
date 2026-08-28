@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "entities/speaker.h"
+#include <QPainter>
 
 namespace SolarusEditor {
 
@@ -30,6 +31,40 @@ Speaker::Speaker(MapModel& map, const EntityIndex& index) :
 
   // No sprite, shape or image set: the base class falls back to drawing
   // the generic "entity_speaker" icon.
+}
+
+/**
+ * @copydoc EntityModel::draw
+ *
+ * Reimplemented to show the inner and outer sound radius when the
+ * speaker is selected or hovered.
+ */
+void Speaker::draw(QPainter& painter, bool highlighted) const {
+
+  EntityModel::draw(painter, highlighted);
+
+  if (!highlighted) {
+    return;
+  }
+
+  const int inner_radius = get_field("inner_radius").toInt();
+  const int outer_radius = get_field("outer_radius").toInt();
+  const QPoint center(get_width() / 2, get_height() / 2);
+
+  painter.save();
+  painter.setBrush(Qt::NoBrush);
+
+  if (outer_radius > 0) {
+    painter.setPen(QPen(QColor(0, 191, 255), 0, Qt::DashLine));
+    painter.drawEllipse(center, outer_radius, outer_radius);
+  }
+
+  if (inner_radius > 0) {
+    painter.setPen(QPen(QColor(255, 128, 0), 0, Qt::SolidLine));
+    painter.drawEllipse(center, inner_radius, inner_radius);
+  }
+
+  painter.restore();
 }
 
 }

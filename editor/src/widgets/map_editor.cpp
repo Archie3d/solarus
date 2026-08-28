@@ -61,6 +61,7 @@ namespace {
 constexpr int move_entities_command_id = 1;
 constexpr int resize_entities_command_id = 2;
 constexpr int add_entities_command_id = 3;
+constexpr int set_entity_field_command_id = 4;
 
 /**
  * @brief MIME type used to drag the map side panel to dock it left or right.
@@ -523,6 +524,62 @@ public:
 private:
   QMap<EntityIndex, QRect> boxes_before;
   QMap<EntityIndex, QRect> boxes_after;
+  bool allow_merge_to_previous = false;
+};
+
+/**
+ * @brief Changing the value of a field of an entity.
+ */
+class SetEntityFieldCommand : public MapEditorCommand {
+
+public:
+  SetEntityFieldCommand(MapEditor& editor, const EntityIndex& index, const QString& key,
+                         const QVariant& value, bool allow_merge_to_previous) :
+    MapEditorCommand(editor, MapEditor::tr("Change entity property")),
+    index(index),
+    key(key),
+    value_before(get_map().get_entity_field(index, key)),
+    value_after(value),
+    allow_merge_to_previous(allow_merge_to_previous) { }
+
+  void undo() override {
+    get_map().set_entity_field(index, key, value_before);
+    get_map_view().set_selected_entities(EntityIndexes() << index);
+    get_map_view().get_scene()->redraw_entities(EntityIndexes() << index);
+  }
+
+  void redo() override {
+    get_map().set_entity_field(index, key, value_after);
+    get_map_view().set_selected_entities(EntityIndexes() << index);
+    get_map_view().get_scene()->redraw_entities(EntityIndexes() << index);
+  }
+
+  int id() const override {
+    return set_entity_field_command_id;
+  }
+
+  bool mergeWith(const QUndoCommand* other) override {
+
+    if (other->id() != id()) {
+      return false;
+    }
+    const SetEntityFieldCommand& other_set = *static_cast<const SetEntityFieldCommand*>(other);
+    if (!other_set.allow_merge_to_previous) {
+      return false;
+    }
+    if (other_set.index != index || other_set.key != key) {
+      return false;
+    }
+
+    value_after = other_set.value_after;
+    return true;
+  }
+
+private:
+  EntityIndex index;
+  QString key;
+  QVariant value_before;
+  QVariant value_after;
   bool allow_merge_to_previous = false;
 };
 
@@ -1556,6 +1613,8 @@ MapEditor::MapEditor(Quest& quest, const QString& path, QWidget* parent) :
           this, &MapEditor::move_entities_requested);
   connect(ui.map_view, &MapView::resize_entities_requested,
           this, &MapEditor::resize_entities_requested);
+  connect(ui.map_view, &MapView::set_entity_field_requested,
+          this, &MapEditor::set_entity_field_requested);
   connect(ui.map_view, &MapView::convert_tiles_requested,
           this, &MapEditor::convert_tiles_requested);
   connect(ui.map_view, &MapView::change_tiles_pattern_requested,
@@ -2681,6 +2740,25 @@ void MapEditor::resize_entities_requested(const QMap<EntityIndex, QRect>& boxes,
   }
 
   try_command(new ResizeEntitiesCommand(*this, boxes, allow_merge_to_previous));
+}
+
+/**
+ * @brief Slot called when the user wants to change a field of an entity.
+ * @param index Index of the entity to change.
+ * @param key Key of the field to change.
+ * @param value New value of the field.
+ * @param allow_merge_to_previous @c true to merge this change with the previous one if any.
+ */
+void MapEditor::set_entity_field_requested(const EntityIndex& index,
+                                           const QString& key,
+                                           const QVariant& value,
+                                           bool allow_merge_to_previous) {
+
+  if (!index.is_valid()) {
+    return;
+  }
+
+  try_command(new SetEntityFieldCommand(*this, index, key, value, allow_merge_to_previous));
 }
 
 /**
