@@ -22,10 +22,14 @@
 #include "map_model.h"
 #include "ui_map_editor.h"
 
+class QPixmap;
+class QShowEvent;
 class QStatusBar;
 class QToolBar;
 
 namespace SolarusEditor {
+
+class EditorTabs;
 
 /**
  * \brief A widget to edit graphically a map file.
@@ -60,6 +64,11 @@ public:
   void reload_settings() override;
   void about_to_be_closed() override;
   bool is_last_view() const override;
+
+protected:
+
+  bool eventFilter(QObject* watched, QEvent* event) override;
+  void showEvent(QShowEvent* event) override;
 
 private slots:
 
@@ -124,6 +133,8 @@ private slots:
   void generate_borders_requested(const EntityIndexes& indexes);
   void map_side_resized(int pos, int index);
   void map_props_resized(int pos, int index);
+  void show_side_panel_context_menu(const QPoint& pos);
+  void set_side_panel_on_right(bool on_right);
 
 private:
 
@@ -132,6 +143,14 @@ private:
   void entity_creation_button_triggered(EntityType type, bool checked);
 
   void load_settings();
+  EditorTabs* find_owning_pane() const;
+  QString side_panel_position_key() const;
+  void apply_side_panel_position();
+  void start_side_panel_drag();
+  QPixmap make_side_panel_drag_pixmap() const;
+  void show_side_panel_drop_overlay(bool on_right);
+  void hide_side_panel_drop_overlay();
+  void update_side_panel_handle_style();
 
   void refactor_destination_name(
       QUndoCommand* command,
@@ -157,6 +176,7 @@ private:
   QToolBar* entity_creation_toolbar = nullptr;        /**< Toolbar allowing to add each type of entity. */
   QStatusBar* status_bar = nullptr;                   /**< Status bar with information about the map view. */
   ViewSettings tileset_view_settings;                 /**< What is shown and how in the tileset view. */
+  QWidget* side_panel_drop_overlay = nullptr;         /**< Highlights where the side panel would dock while being dragged. */
 };
 
 }
