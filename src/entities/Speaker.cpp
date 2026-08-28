@@ -39,6 +39,7 @@ namespace Solarus {
  * \param looped \c true to play the sound in a loop.
  * \param inner_radius Distance from the camera below which the sound is at full volume.
  * \param outer_radius Distance from the camera beyond which the sound is silent.
+ * \param gain Extra volume multiplier in [0.0, 1.0].
  */
 Speaker::Speaker(
     const std::string& name,
@@ -47,12 +48,14 @@ Speaker::Speaker(
     const std::string& sound_id,
     bool looped,
     int inner_radius,
-    int outer_radius):
+    int outer_radius,
+    double gain):
   Entity(name, 0, layer, xy, Size(16, 16)),
   sound_id(sound_id),
   looped(looped),
   inner_radius(inner_radius),
-  outer_radius(outer_radius) {
+  outer_radius(outer_radius),
+  gain(gain) {
 
   set_origin(8, 8);
 }
@@ -145,6 +148,21 @@ int Speaker::get_outer_radius() const {
  */
 void Speaker::set_outer_radius(int outer_radius) {
   this->outer_radius = outer_radius;
+}
+
+/**
+ * \brief Returns the extra volume multiplier applied to this speaker's sound.
+ */
+double Speaker::get_gain() const {
+  return gain;
+}
+
+/**
+ * \brief Sets the extra volume multiplier applied to this speaker's sound.
+ * \param gain The new gain, in [0.0, 1.0].
+ */
+void Speaker::set_gain(double gain) {
+  this->gain = gain;
 }
 
 /**
@@ -296,15 +314,14 @@ void Speaker::update_spatialization() {
     }
   }
 
-  int volume = 0;
+  double base_volume = 0.0;
   if (nearest_distance <= inner_radius) {
-    volume = 100;
+    base_volume = 100.0;
   }
   else if (outer_radius > inner_radius && nearest_distance < outer_radius) {
-    volume = static_cast<int>(std::lround(
-        100.0 * (outer_radius - nearest_distance) / (outer_radius - inner_radius)
-    ));
+    base_volume = 100.0 * (outer_radius - nearest_distance) / (outer_radius - inner_radius);
   }
+  const int volume = static_cast<int>(std::lround(base_volume * gain));
 
   double pan = 0.0;
   if (outer_radius > 0) {

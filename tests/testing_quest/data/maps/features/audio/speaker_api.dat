@@ -25,3 +25,13 @@ speaker{
   outer_radius = 200,
 }
 
+speaker{
+  name = "speaker_gain",
+  layer = 0,
+  x = 128,
+  y = 96,
+  inner_radius = 80,
+  outer_radius = 200,
+  gain = 50,
+}
+

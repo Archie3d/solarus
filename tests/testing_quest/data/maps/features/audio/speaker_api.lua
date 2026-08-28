@@ -7,6 +7,7 @@ function map:on_opening_transition_finished()
   assert_equal(speaker:get_sound(), nil)
   assert_equal(speaker:get_inner_radius(), 80)
   assert_equal(speaker:get_outer_radius(), 200)
+  assert_equal(speaker:get_gain(), 1.0)
 
   -- Getters and setters round-trip.
   speaker:set_inner_radius(50)
@@ -18,6 +19,20 @@ function map:on_opening_transition_finished()
   assert_equal(speaker:get_sound(), "cursor")
   speaker:set_sound(nil)
   assert_equal(speaker:get_sound(), nil)
+
+  speaker:set_gain(0.5)
+  assert_equal(speaker:get_gain(), 0.5)
+  speaker:set_gain(0.0)
+  assert_equal(speaker:get_gain(), 0.0)
+  speaker:set_gain(1.0)
+  assert_equal(speaker:get_gain(), 1.0)
+
+  -- Invalid gain values must raise an error.
+  assert_error({speaker.set_gain, speaker, -0.1})
+  assert_error({speaker.set_gain, speaker, 1.1})
+
+  -- A non-default gain set in the map data file is loaded correctly.
+  assert_equal(speaker_gain:get_gain(), 0.5)
 
   -- Playback and the on_playback_finished event.
   local finished_sound_id = nil

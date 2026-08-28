@@ -18,6 +18,8 @@
 #include "solarus/entities/Speaker.h"
 #include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
+#include "solarus/lua/LuaTools.h"
+#include <cmath>
 
 namespace Solarus {
 
@@ -99,6 +101,23 @@ void set_outer_radius(Speaker& speaker, int outer_radius) {
 }
 
 /**
+ * \brief Implementation of speaker:get_gain().
+ */
+double get_gain(Speaker& speaker) {
+  return speaker.get_gain();
+}
+
+/**
+ * \brief Implementation of speaker:set_gain().
+ */
+void set_gain(LuaContext& context, Speaker& speaker, double gain) {
+  if (!std::isfinite(gain) || gain < 0.0 || gain > 1.0) {
+    LuaTools::arg_error(context.get_internal_state(), 2, "Invalid gain: must be a number between 0.0 and 1.0");
+  }
+  speaker.set_gain(gain);
+}
+
+/**
  * \brief Implementation of speaker:start().
  */
 void start(Speaker& speaker) {
@@ -146,6 +165,8 @@ void LuaContext::register_speaker_entity(
     { "set_inner_radius", LUA_TO_C_BIND(set_inner_radius) },
     { "get_outer_radius", LUA_TO_C_BIND(get_outer_radius) },
     { "set_outer_radius", LUA_TO_C_BIND(set_outer_radius) },
+    { "get_gain", LUA_TO_C_BIND(get_gain) },
+    { "set_gain", LUA_TO_C_BIND(set_gain) },
     { "start", LUA_TO_C_BIND(start) },
     { "stop", LUA_TO_C_BIND(stop) },
     { "set_paused", LUA_TO_C_BIND(set_paused) },

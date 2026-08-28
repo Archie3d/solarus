@@ -62,6 +62,20 @@ Sets the distance from the camera beyond which the sound is silent.
 `radius` (number)
 : The new outer radius, in pixels.
 
+### `speaker:get_gain()`
+
+Returns the extra volume multiplier applied to this speaker's sound, on top of the distance-based volume.
+
+Return value (number)
+: The gain, between `0.0` and `1.0`.
+
+### `speaker:set_gain(gain)`
+
+Sets the extra volume multiplier applied to this speaker's sound, on top of the distance-based volume. This can be used to attenuate the volume of a speaker that would otherwise be too loud.
+
+`gain` (number)
+: The new gain, between `0.0` and `1.0`.
+
 ### `speaker:start()`
 
 Starts or resumes playing this speaker's sound.

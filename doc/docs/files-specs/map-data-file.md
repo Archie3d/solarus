@@ -1084,6 +1084,9 @@ Additional properties:
 `looped` (boolean, optional)
 : Whether the sound should be played in a loop. No value means `false` (the sound plays only once).
 
+`gain` (number, optional)
+: Extra volume multiplier applied on top of the distance-based volume, as a percentage between `0` and `100`. No value means `100` (no attenuation). This can be used to attenuate the volume of a speaker that would otherwise be too loud.
+
 Example of speaker:
 
 ```lua
@@ -1096,5 +1099,6 @@ speaker {
   inner_radius = 80,
   outer_radius = 200,
   looped = true,
+  gain = 70,
 }
 ```

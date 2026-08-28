@@ -806,31 +806,32 @@ void EditEntityDialog::initialize_simple_integers() {
     SimpleIntegerField("jump_length", tr("Jump length"), 16, 8) <<
     SimpleIntegerField("speed", tr("Speed"), 0, 8) <<
     SimpleIntegerField("inner_radius", tr("Inner radius"), 0, 8) <<
-    SimpleIntegerField("outer_radius", tr("Outer radius"), 0, 8);
+    SimpleIntegerField("outer_radius", tr("Outer radius"), 0, 8) <<
+    SimpleIntegerField("gain", tr("Gain (%)"), 0, 5, nullptr, 100);
 
   for (SimpleIntegerField& field : simple_integer_fields) {
     if (entity_before.has_field(field.field_name)) {
       QLabel* label = new QLabel(field.label_text, this);
       QSpinBox* spinbox = new QSpinBox(this);
       spinbox->setMinimum(field.minimum);
-      spinbox->setMaximum(999999);
+      spinbox->setMaximum(field.maximum);
       spinbox->setValue(entity_before.get_field(field.field_name).toInt());
       spinbox->setSingleStep(field.step);
       spinbox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
       field.spinbox = spinbox;
+      int row = 0;
+      QFormLayout::ItemRole role;
       if (field.before_widget != nullptr) {
-        int row = 0;
-        QFormLayout::ItemRole role;
         ui.form_layout->getWidgetPosition(field.before_widget, &row, &role);
-        if (row != -1) {
-          ui.form_layout->insertRow(row, label, spinbox);
-        }
-        else {
-          // Widget not found.
-          ui.form_layout->addRow(label, spinbox);
-        }
       }
       else {
+        ui.form_layout->getLayoutPosition(ui.custom_properties_layout, &row, &role);
+      }
+      if (row != -1) {
+        ui.form_layout->insertRow(row, label, spinbox);
+      }
+      else {
+        // Widget not found.
         ui.form_layout->addRow(label, spinbox);
       }
     }

@@ -2033,7 +2033,8 @@ int LuaContext::l_create_speaker(lua_State* l) {
         data.get_string("sound_id"),
         data.get_boolean("looped"),
         data.get_integer("inner_radius"),
-        data.get_integer("outer_radius")
+        data.get_integer("outer_radius"),
+        data.get_integer("gain") / 100.0
     );
     entity->set_user_properties(data.get_user_properties());
     entity->set_enabled(data.is_enabled_at_start());

@@ -47,7 +47,8 @@ class Speaker: public Entity {
         const std::string& sound_id,
         bool looped,
         int inner_radius,
-        int outer_radius
+        int outer_radius,
+        double gain
     );
 
     virtual EntityType get_type() const override;
@@ -65,6 +66,8 @@ class Speaker: public Entity {
     void set_inner_radius(int inner_radius);
     int get_outer_radius() const;
     void set_outer_radius(int outer_radius);
+    double get_gain() const;
+    void set_gain(double gain);
 
     void start();
     void stop();
@@ -78,6 +81,8 @@ class Speaker: public Entity {
     bool looped;              /**< Whether the sound should be played in a loop. */
     int inner_radius;         /**< Distance from the camera below which the sound is at full volume. */
     int outer_radius;         /**< Distance from the camera beyond which the sound is silent. */
+    double gain;              /**< Extra volume multiplier in [0.0, 1.0], applied on top of the
+                                * distance-based volume. */
     SoundPtr sound;            /**< The currently playing sound instance, or nullptr. */
 };
 

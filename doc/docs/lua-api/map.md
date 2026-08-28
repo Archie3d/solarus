@@ -1739,6 +1739,9 @@ Creates an entity of type [speaker](./map-entities/speaker.md) on the map.
     `looped` (boolean, optional, default: `false`)
     : Whether the sound should be played in a loop.
 
+    `gain` (number, optional, default: `100`)
+    : Extra volume multiplier applied on top of the distance-based volume, as a percentage between `0` and `100`.
+
     `enabled_at_start` (boolean, optional, default: `true`)
     : Whether the entity should be initially enabled.
 
