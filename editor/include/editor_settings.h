@@ -34,6 +34,7 @@ public:
   static const QString console_height;
   static const QString map_side_width;
   static const QString map_props_height;
+  static const QString map_side_panel_on_right;
   static const QString tileset_side_width;
   static const QString sprite_side_width;
   static const QString sprite_preview_height;

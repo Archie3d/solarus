@@ -28,6 +28,7 @@ const QString EditorSettings::quest_tree_width = "quest_tree_width";
 const QString EditorSettings::console_height = "console_height";
 const QString EditorSettings::map_side_width = "map_side_width";
 const QString EditorSettings::map_props_height = "map_props_height";
+const QString EditorSettings::map_side_panel_on_right = "map_side_panel_on_right";
 const QString EditorSettings::tileset_side_width = "tileset_side_width";
 const QString EditorSettings::sprite_side_width = "sprite_side_width";
 const QString EditorSettings::sprite_preview_height = "sprite_preview_height";
@@ -188,6 +189,7 @@ const QMap<QString, QVariant>& EditorSettings::get_default_values() {
       { EditorSettings::console_height, 140 },
       { EditorSettings::map_side_width, 400 },
       { EditorSettings::map_props_height, 340 },
+      { EditorSettings::map_side_panel_on_right, false },
       { EditorSettings::tileset_side_width, 400 },
       { EditorSettings::sprite_side_width, 400 },
       { EditorSettings::sprite_preview_height, 550 },
