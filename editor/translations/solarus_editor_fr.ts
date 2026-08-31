@@ -1888,12 +1888,12 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="633"/>
         <source>Activation</source>
-        <translation>Activation</translation>
+        <translation>Déclenchement</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="633"/>
         <source>Requires a block to be activated</source>
-        <translation>Nécessite un bloc pour être activé</translation>
+        <translation>Nécessite un bloc pour être déclenché</translation>
     </message>
     <message>
         <source>Stay on switch</source>
@@ -1901,7 +1901,7 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <source>Inactivate the switch when leaving</source>
-        <translation type="vanished">Désactiver si le héros s&apos;éloigne</translation>
+        <translation type="vanished">Réenclenche si le héros s&apos;éloigne</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="315"/>
