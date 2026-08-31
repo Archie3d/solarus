@@ -95,6 +95,10 @@
 * Fix arrow against an exploding entity performed double event trigger (#1979).
 * Fix looped sounds stopped when audio device changed (#1976).
 
+## Solarus 2.0.5 (2026-08-27)
+
+* Fix sol.main.reset not properly reinitialize lua when no game is running (#2048).
+
 ## Solarus 2.0.4 (2026-04-06)
 
 * Fix crash when accumulating negative angles on a movement and use get_touching_point (#1933).

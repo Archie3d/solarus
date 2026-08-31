@@ -243,6 +243,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/2021_side_teleporter_small_hero/1"
   "bugs/2022_custom_state_suspended_update"
   "bugs/2037_freeze_target_movement_no_smooth"
+  "bugs/2048_reset_from_no_game"
   "features/audio/audio_api_tests"
   "features/audio/speaker_api"
   "features/1457_destructible_cut"

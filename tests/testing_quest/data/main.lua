@@ -103,6 +103,21 @@ function sol.main:on_started()
 
   assert_equal(sol.language.get_language(), "en")
   assert_equal(sol.main.get_game(), nil)
+
+  -- Some tests need code to keep running across a full sol.main.reset():
+  -- Lua is entirely destroyed and reinitialized when that happens, so no
+  -- Lua-side state (variables, callbacks...) can survive it on its own.
+  -- Such tests leave the name of a script to run in a small marker file
+  -- in the quest write directory before resetting. It is picked up here
+  -- as soon as the fresh Lua world starts again.
+  local marker_file_name = "after_reset_script.txt"
+  if sol.file.exists(marker_file_name) then
+    local marker_file = sol.file.open(marker_file_name)
+    local script_name = marker_file:read("*l")
+    marker_file:close()
+    sol.file.remove(marker_file_name)
+    sol.main.do_file(script_name)
+  end
 end
 
 local game_meta = sol.main.get_metatable("game")
