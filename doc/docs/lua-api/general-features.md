@@ -376,7 +376,9 @@ Return value (table or userdata)
 
 Adds an audio effect applied to sounds and musics played in the global audio context, i.e. `sol.main`.
 
-Only one effect of each kind can be active in this context at the same time. Generates a Lua error if this exact effect is already active (use [`sol.main.set_audio_effect()`](#solmainset_audio_effecteffect) to change its parameters instead), or if the parameters are invalid.
+Only one effect of each kind can be active in this context at the same time. Generates a Lua error if this exact effect is already active (use [`sol.main.set_audio_effect()`](#solmainset_audio_effecteffect) to change its parameters instead), if this context already has the maximum of 4 simultaneous effects, or if the parameters are invalid.
+
+This method's behavior changed in quest format 2.2: audio contexts are now limited to 4 simultaneous effects (out of the 6 kinds listed below). Earlier quest formats have no such limit.
 
 `effect` (string)
 : Name of the audio effect to add. Must be one of:
@@ -437,7 +439,7 @@ The extra parameters after `effect` depend on its value:
 
 !!! note "Note"
 
-    This is the default audio context: sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), automatically belong to it. A [game](./game.md#gameadd_audio_effecteffect) or a [map](./map.md#mapadd_audio_effecteffect) has its own separate audio context instead, and can be passed explicitly as the first argument to these functions.
+    This is the default audio context: sounds and musics played without specifying a context, including those played by [`sol.audio.play_sound()`](./audio/index.md#solaudioplay_soundcontext-sound_id) and [`sol.audio.play_music()`](./audio/index.md#solaudioplay_musiccontext-music_id-action), automatically belong to it. A [game](./game.md#gameadd_audio_effecteffect), a [map](./map.md#mapadd_audio_effecteffect) or a custom [audio context](./audio/audio-context.md) has its own separate audio context instead, and can be passed explicitly as the first argument to these functions.
 
 ### `sol.main.set_audio_effect(effect, ...)`
 

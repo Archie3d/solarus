@@ -137,6 +137,7 @@ nav:
           - lua-api/audio/index.md # [audio] Playing musics and managing sounds.
           - Music: lua-api/audio/music.md # [music] Playing musics.
           - Sound: lua-api/audio/sound.md # [sound] Playing sound effects.
+          - Audio context: lua-api/audio/audio-context.md # [audio_context] Custom audio contexts.
       - Video: lua-api/video.md # [video] Changing video settings.
       - Shaders: lua-api/shaders.md # [shader] Modifying the rendering.
       - Controls:

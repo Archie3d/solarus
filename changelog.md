@@ -20,6 +20,7 @@
 * Add `chest:on_open_failed()` event (#1516).
 * Add `music:get_pitch()` and `music:set_pitch()` methods.
 * Add speaker entity type, to play a sound with a volume and panning that depend on its distance from the camera (#1956).
+* Allow up to 4 extra audio contexts using the new `sol.audio.create_context()` function (#2028).
 * Add methods to customize hero hitbox size and offset (#1952).
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).

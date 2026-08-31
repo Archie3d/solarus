@@ -30,6 +30,7 @@ class ALWrapper {
   public:
     // Init
     static void init_efx_system();
+    static bool is_efx_available();
 
     // Buffers
     static ALenum generate_buffers(ALsizei n, ALuint *buffers, const std::string& file_name);

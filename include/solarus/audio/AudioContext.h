@@ -29,24 +29,37 @@
 #include "solarus/audio/filters/LowPassAudioFilter.h"
 #include "solarus/audio/MusicPtr.h"
 #include "solarus/audio/SoundPtr.h"
+#include "solarus/lua/ExportableToLua.h"
 #include <list>
 #include <map>
 
 namespace Solarus {
 
-class SOLARUS_API AudioContext {
+class SOLARUS_API AudioContext: public ExportableToLua {
   public:
     /**
-     * \brief Types of audio contexts
+     * \brief Types of audio contexts.
+     *
+     * MAIN, GAME and MAP are the three built-in contexts, always present.
+     * The CUSTOM_* values are the fixed slots available to quest-created
+     * audio contexts (see create_custom_context()), limited to
+     * MAX_CUSTOM_CONTEXTS.
      */
     enum Identifier {
       MAIN,
       GAME,
       MAP,
+      CUSTOM_1,
+      CUSTOM_2,
+      CUSTOM_3,
+      CUSTOM_4,
     };
 
+    static const int MAX_CUSTOM_CONTEXTS = 4;
+    static const std::size_t MAX_EFFECTS_PER_CONTEXT = 4;
+
     AudioContext();
-    AudioContext(Identifier identifier);
+    AudioContext(Identifier identifier, std::string name);
     ~AudioContext();
 
     static void initialize();
@@ -54,6 +67,11 @@ class SOLARUS_API AudioContext {
     static bool is_initialized();
     static void update_all();
     static std::shared_ptr<AudioContext> get_context(const Identifier& identifier);
+
+    static std::shared_ptr<AudioContext> create_custom_context(const std::string& name);
+    static void remove_custom_context(const Identifier& id);
+    static bool custom_context_name_taken(const std::string& name);
+    static bool custom_context_limit_reached();
 
     static void notify_map_finished();
     static void notify_game_finished();
@@ -64,6 +82,9 @@ class SOLARUS_API AudioContext {
     void update();
 
     const Identifier& get_identifier() const;
+    const std::string& get_name() const;
+    bool is_removed() const;
+    const std::string& get_lua_type_name() const override;
 
     // Sounds
     void play_sound(SoundPtr sound);
@@ -82,6 +103,7 @@ class SOLARUS_API AudioContext {
 
     // Effects
     bool is_effect_enabled(AudioEffectId id) const;
+    bool can_add_new_effect(AudioEffectId id) const;
     void add_reverb_effect(ReverbPreset preset);
     void add_chorus_effect(ChorusPreset preset);
     void add_echo_effect(EchoPreset preset);
@@ -110,6 +132,13 @@ class SOLARUS_API AudioContext {
     static std::map<AudioContext::Identifier, std::shared_ptr<AudioContext>> audio_contexts;
 
     Identifier identifier;                          /**< Identifier for this context. */
+    std::string name;                               /**< Name of this context ("main", "game", "map"
+                                                      * for built-ins, or the quest-given name for
+                                                      * custom contexts). */
+    bool removed = false;                           /**< \c true once a custom context has been
+                                                      * removed from the registry: it is kept alive
+                                                      * only by any remaining Lua reference to it,
+                                                      * and must reject further mutation. */
     std::list<SoundPtr> current_sounds;             /**< The sounds currently playing. */
 
     MusicPtr current_common_music;                  /**< Music currently playing from sol.audio api */

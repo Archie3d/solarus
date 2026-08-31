@@ -14,7 +14,7 @@ Creates a new sound effect but does not play it. Generates a Lua error if the so
 
 Unlike music files, sound files are entirely read before being played.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](./index.md#audio-contexts) in which the sound will be played. The sound stays attached to this context for its whole lifetime: [`sound:play()`](#soundplay) and [`sound:stop()`](#soundstop) always use the context it was created with.
 
 `sound_id` (string)
@@ -24,7 +24,7 @@ Unlike music files, sound files are entirely read before being played.
 
 Stops all currently playing sounds. This is useful if you started multiple looped sounds and want them to stop all at once (for example when a map finishes).
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](./index.md#audio-contexts) in which to stop sounds. Only sounds playing in this context are stopped.
 
 ## Methods of `sol.sound`

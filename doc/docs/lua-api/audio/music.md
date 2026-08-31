@@ -12,7 +12,7 @@ Musics are played into an [audio context](./index.md#audio-contexts). The `conte
 
 Creates a new music but does not play it. Generates a Lua error if the music file does not exist.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](./index.md#audio-contexts) in which the music will be played. The music stays attached to this context for its whole lifetime: [`music:play()`](#musicplay) and [`music:stop()`](#musicstop) always use the context it was created with.
 
 `music_id` (string)

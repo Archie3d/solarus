@@ -707,107 +707,27 @@ static LuaBind::OnStack get_heroes(lua_State* l, Map& map) {
  * \brief Implementation of map:add_audio_effect().
  */
 static void add_audio_effect(lua_State* l) {
-  // first arg is the map
-  // second arg is the audio effect
-  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
-
+  lua_remove(l, 1);  // Remove self (the map object) from the stack.
   auto context = AudioContext::get_context(AudioContext::MAP);
-  if (context->is_effect_enabled(audio_effect_id)) {
-    LuaTools::error(l, "Unable to add audio effect because it's already defined in map audio context.");
-    return;
-  }
-
-  switch (audio_effect_id) {
-    case AudioEffectId::REVERB: {
-      auto preset = LuaTools::check_enum<ReverbPreset>(l, 3);
-      context->add_reverb_effect(preset);
-      break;
-    }
-    case AudioEffectId::CHORUS: {
-      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
-      context->add_chorus_effect(preset);
-      break;
-    }
-    case AudioEffectId::LOW_PASS: {
-      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
-      float gainhf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
-      context->add_low_pass_filter(gain, gainhf);
-      break;
-    }
-    case AudioEffectId::HIGH_PASS: {
-      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
-      float gainlf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
-      context->add_high_pass_filter(gain, gainlf);
-      break;
-    }
-    case AudioEffectId::ECHO: {
-      auto preset = LuaTools::check_enum<EchoPreset>(l, 3);
-      context->add_echo_effect(preset);
-      break;
-    }
-    case AudioEffectId::FLANGER: {
-      auto preset = LuaTools::check_enum<FlangerPreset>(l, 3);
-      context->add_flanger_effect(preset);
-      break;
-    }
-  }
+  LuaContext::lua_add_audio_effect(l, *context);
 }
 
 /**
  * \brief Implementation of map:set_audio_effect().
  */
 static void set_audio_effect(lua_State* l) {
-  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+  lua_remove(l, 1);  // Remove self (the map object) from the stack.
   auto context = AudioContext::get_context(AudioContext::MAP);
-
-  switch (audio_effect_id) {
-    case AudioEffectId::REVERB: {
-      auto preset = LuaTools::check_enum<ReverbPreset>(l, 3);
-      context->set_reverb_preset(preset);
-      break;
-    }
-    case AudioEffectId::CHORUS: {
-      auto preset = LuaTools::check_enum<ChorusPreset>(l, 3);
-      context->set_chorus_preset(preset);
-      break;
-    }
-    case AudioEffectId::LOW_PASS: {
-      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
-      float gainhf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
-      context->set_low_pass_params(gain, gainhf);
-      break;
-    }
-    case AudioEffectId::HIGH_PASS: {
-      float gain   = static_cast<float>(LuaTools::opt_number(l, 3, 1.0));
-      float gainlf = static_cast<float>(LuaTools::opt_number(l, 4, 1.0));
-      context->set_high_pass_params(gain, gainlf);
-      break;
-    }
-    case AudioEffectId::ECHO: {
-      auto preset = LuaTools::check_enum<EchoPreset>(l, 3);
-      context->set_echo_preset(preset);
-      break;
-    }
-    case AudioEffectId::FLANGER: {
-      auto preset = LuaTools::check_enum<FlangerPreset>(l, 3);
-      context->set_flanger_preset(preset);
-      break;
-    }
-    default:
-      LuaTools::error(l, "set_audio_effect not supported for this effect.");
-      break;
-  }
+  LuaContext::lua_set_audio_effect(l, *context);
 }
 
 /**
  * \brief Implementation of map:remove_audio_effect().
  */
 static void remove_audio_effect(lua_State* l) {
-  // first arg is the map
-  // second arg is the audio effect
-  auto audio_effect_id = LuaTools::check_enum<AudioEffectId>(l, 2);
+  lua_remove(l, 1);  // Remove self (the map object) from the stack.
   auto context = AudioContext::get_context(AudioContext::MAP);
-  context->remove_effect(audio_effect_id);
+  LuaContext::lua_remove_audio_effect(l, *context);
 }
 
 /**
@@ -815,7 +735,7 @@ static void remove_audio_effect(lua_State* l) {
  */
 static void remove_all_audio_effects() {
   auto context = AudioContext::get_context(AudioContext::MAP);
-  context->remove_all_effects();
+  LuaContext::lua_remove_all_audio_effects(*context);
 }
 
 /**

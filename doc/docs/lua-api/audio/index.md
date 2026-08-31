@@ -4,16 +4,16 @@ You can play musics and sound effects through `sol.audio`.
 
 ## Audio contexts
 
-Sounds and musics are played into an *audio context*: either the global context of [`sol.main`](../general-features.md#solmainadd_audio_effecteffect), a [game](../game.md#gameadd_audio_effecteffect)'s own context or a [map](../map.md#mapadd_audio_effecteffect)'s own context. Audio contexts are notably used to apply [audio effects](../general-features.md#solmainadd_audio_effecteffect) (reverb, chorus, echo, flanger, low-pass and high-pass filters) to the sounds and musics that play into them.
+Sounds and musics are played into an *audio context*: either the global context of [`sol.main`](../general-features.md#solmainadd_audio_effecteffect), a [game](../game.md#gameadd_audio_effecteffect)'s own context, a [map](../map.md#mapadd_audio_effecteffect)'s own context, or a custom [audio context](./audio-context.md) created with [`sol.audio.create_context()`](#solaudiocreate_contextname). Audio contexts are notably used to apply [audio effects](../general-features.md#solmainadd_audio_effecteffect) (reverb, chorus, echo, flanger, low-pass and high-pass filters) to the sounds and musics that play into them.
 
 Most functions of `sol.audio` accept an optional `context` parameter as their first argument, to target a specific audio context instead of the default, global one. When this parameter is omitted, the global context of `sol.main` is used.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The audio context to use.
 
-    Available in quest format 2.1 and later. With an earlier quest format, these functions always operate on the global context of `sol.main` and do not accept this extra parameter.
+    Available in quest format 2.1 and later. With an earlier quest format, these functions always operate on the global context of `sol.main` and do not accept this extra parameter. Custom audio contexts are available in quest format 2.2 and later.
 
-    If this parameter is set to a value that is not `sol.main`, a game or a map, Solarus shows a warning in the console and falls back to the global context of `sol.main`.
+    If this parameter is set to a value that is not `sol.main`, a game, a map or an audio context, Solarus shows a warning in the console and falls back to the global context of `sol.main`.
 
 ## Functions of `sol.audio`
 
@@ -27,7 +27,7 @@ Unlike music files, sound files are entirely read before being played.
 
 This is equivalent to [`sol.sound.create(sound_id):play()`](./sound.md#solsoundcreatesound_id).
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) in which to play the sound.
 
 `sound_id` (string)
@@ -55,7 +55,7 @@ to the beginning. Since they already loop forever internally, they don't have an
 
 See [Music Loop Settings](../../files-specs/audio/musics.md#loop-settings) to know how Solarus supports internal loop information for each format.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) in which to play the music.
 
 `music_id` (string or `nil`)
@@ -75,7 +75,7 @@ See [Music Loop Settings](../../files-specs/audio/musics.md#loop-settings) to kn
 
 Returns the name of the music currently playing.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) to query.
 
 Return value (string or `nil`)
@@ -87,7 +87,7 @@ Stops playing music. This function has no effect if no music was playing in this
 
 This is equivalent to `sol.audio.play_music("none")` (or `sol.audio.play_music(context, "none")` when targeting a specific context).
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) in which to stop the music.
 
 ### `sol.audio.get_sound_volume()`
@@ -122,7 +122,7 @@ Sets the volume of musics. This volume applies to all musics played by [`sol.aud
 
 Returns the format of the music currently playing.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) to query.
 
 Return value (string or `nil`)
@@ -136,7 +136,7 @@ Return value (string or `nil`)
 
 Returns the number of channels of the current `.it` music. This function is only supported for `.it` musics.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) to query.
 
 Return value (number or `nil`)
@@ -146,7 +146,7 @@ Return value (number or `nil`)
 
 Returns the volume of notes of a channel for the current `.it` music. This function is only supported for `.it` musics.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) to query.
 
 `channel` (number)
@@ -163,7 +163,7 @@ Return value (number or `nil`)
 
 Sets the volume of all notes of a channel for the current `.it` music. This function has no effect for musics other than `.it`.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) in which to set the volume.
 
 `channel` (number)
@@ -176,7 +176,7 @@ Sets the volume of all notes of a channel for the current `.it` music. This func
 
 Returns the tempo of the current `.it` music. This function is only supported for `.it` musics.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) to query.
 
 Return value (number or `nil`)
@@ -186,8 +186,20 @@ Return value (number or `nil`)
 
 Sets the tempo of the current `.it` music. This function is only supported for `.it` musics.
 
-`context` (`sol.main`, [game](../game.md) or [map](../map.md), optional, default: `sol.main`)
+`context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) in which to set the tempo.
 
 `tempo` (number)
 : Tempo to set.
+
+### `sol.audio.create_context(name)`
+
+Creates and returns a new custom [audio context](./audio-context.md).
+
+Custom audio contexts let you group sounds and musics under their own [audio effects](../general-features.md#solmainadd_audio_effecteffect), independently from `sol.main`, the current game or the current map. Up to 4 custom audio contexts can exist at the same time: remove one with [`audio_context:remove()`](./audio-context.md#audio_contextremove) to free its slot.
+
+`name` (string)
+: A name for the new audio context. It must be non-empty, different from `"main"`, `"game"` and `"map"`, and different from the name of any other audio context that currently exists.
+
+Return value ([audio context](./audio-context.md))
+: The new audio context.

@@ -4,6 +4,7 @@ target_sources(solarus
   PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/ALWrapper.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/AudioContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/AudioContextPtr.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/AudioEffect.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/AudioFilter.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/solarus/audio/Music.h"
@@ -433,6 +434,7 @@ target_sources(solarus
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hero/UsingItemState.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hero/VictoryState.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/AudioApi.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/AudioContextApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/ControlsApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/DrawableApi.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/EntityApi.cpp"

@@ -1194,6 +1194,7 @@ void LuaContext::register_modules() {
   register_map_module();
   register_entity_module();
   register_audio_module();
+  register_audio_context_module();
   register_sound_module();
   register_music_module();
   register_timer_module();

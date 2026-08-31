@@ -18,6 +18,7 @@
 #ifndef SOLARUS_LUA_CONTEXT_H
 #define SOLARUS_LUA_CONTEXT_H
 
+#include "solarus/audio/AudioContextPtr.h"
 #include "solarus/audio/MusicPtr.h"
 #include "solarus/audio/SoundPtr.h"
 #include "solarus/core/Ability.h"
@@ -130,6 +131,7 @@ class LuaContext {
     // Functions and types.
     static const std::string main_module_name;
     static const std::string audio_module_name;
+    static const std::string audio_context_module_name;
     static const std::string sound_module_name;
     static const std::string music_module_name;
     static const std::string video_module_name;
@@ -723,6 +725,7 @@ class LuaContext {
     void register_modules();
     void register_main_module();
     void register_audio_module();
+    void register_audio_context_module();
     void register_sound_module();
     void register_music_module();
     void register_video_module();
@@ -844,6 +847,7 @@ public:
     static void push_timer(lua_State* current_l, const TimerPtr& timer);
     static void push_sound(lua_State* current_l, Sound& sound);
     static void push_music(lua_State* current_l, Music& music);
+    static void push_audio_context(lua_State* current_l, AudioContext& audio_context);
     static void push_surface(lua_State* current_l, Surface& surface);
     static void push_text_surface(lua_State* current_l, TextSurface& text_surface);
     static void push_sprite(lua_State* current_l, Sprite& sprite);
@@ -936,6 +940,16 @@ public:
     static SoundPtr check_sound(lua_State* current_l, int index);
     static bool is_music(lua_State* current_l, int index);
     static MusicPtr check_music(lua_State* current_l, int index);
+    static bool is_audio_context(lua_State* current_l, int index);
+    static AudioContextPtr check_audio_context(lua_State* current_l, int index);
+    static AudioContextPtr lua_create_audio_context(lua_State* current_l);
+
+    // Audio effect helpers shared by sol.main, sol.game, sol.map and
+    // custom audio contexts (see AudioContextApi.cpp).
+    static void lua_add_audio_effect(lua_State* current_l, AudioContext& audio_context);
+    static void lua_set_audio_effect(lua_State* current_l, AudioContext& audio_context);
+    static void lua_remove_audio_effect(lua_State* current_l, AudioContext& audio_context);
+    static void lua_remove_all_audio_effects(AudioContext& audio_context);
     static bool is_drawable(lua_State* current_l, int index);
     static DrawablePtr check_drawable(lua_State* current_l, int index);
 

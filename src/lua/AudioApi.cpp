@@ -38,7 +38,7 @@ const std::string LuaContext::audio_module_name = "sol.audio";
 static void show_context_error(lua_State* l, const std::string& function_name) {
   std::ostringstream oss;
   oss << "(Thread " << l <<  ")";
-  std::string message = "bad argument #1 to " + function_name + " (game, map or sol.main expected, got " +
+  std::string message = "bad argument #1 to " + function_name + " (game, map, sol.main or an audio context expected, got " +
       LuaTools::get_type_name(l, 1) + "), will use a default context (sol.main) instead";
   lua_pushcfunction(l, LuaContext::l_backtrace);
   lua_pushlstring(l, message.c_str(), message.size());
@@ -60,6 +60,12 @@ static std::optional<AudioContext::Identifier> get_context_id(lua_State* l) {
     return AudioContext::Identifier::GAME;
   } else if (LuaContext::is_map(l, 1)) {
     return AudioContext::Identifier::MAP;
+  } else if (LuaContext::is_audio_context(l, 1)) {
+    auto audio_context = LuaContext::check_audio_context(l, 1);
+    if (audio_context->is_removed()) {
+      LuaTools::error(l, "This audio context has been removed");
+    }
+    return audio_context->get_identifier();
   }
   return std::nullopt;
 }
@@ -381,8 +387,8 @@ static bool set_music_tempo(lua_State* l) {
  */
 void LuaContext::register_audio_module() {
   // Functions of sol.audio.
-  const std::vector<luaL_Reg> functions = {
-    { "preload_sounds", LUA_TO_C_BIND(preload_sounds) },  
+  std::vector<luaL_Reg> functions = {
+    { "preload_sounds", LUA_TO_C_BIND(preload_sounds) },
     { "play_sound", LUA_TO_C_BIND(play_sound) },
     { "get_sound_volume", LUA_TO_C_BIND(Sound::get_global_volume) },
     { "set_sound_volume", LUA_TO_C_BIND(Sound::set_global_volume) },
@@ -398,6 +404,11 @@ void LuaContext::register_audio_module() {
     { "get_music_tempo", LUA_TO_C_BIND(get_music_tempo) },
     { "set_music_tempo", LUA_TO_C_BIND(set_music_tempo) }
   };
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    functions.insert(functions.end(), {
+      { "create_context", LUA_TO_C_BIND(LuaContext::lua_create_audio_context) },
+    });
+  }
   register_functions(audio_module_name, functions);
 }
 

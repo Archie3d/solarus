@@ -85,9 +85,16 @@ static SoundPtr create(LuaContext& lua_context) {
     } else if (LuaContext::is_map(l, 1)) {
       use_default_audio_context = false;
       audio_context_id = AudioContext::Identifier::MAP;
+    } else if (LuaContext::is_audio_context(l, 1)) {
+      auto audio_context = LuaContext::check_audio_context(l, 1);
+      if (audio_context->is_removed()) {
+        LuaTools::error(l, "This audio context has been removed");
+      }
+      use_default_audio_context = false;
+      audio_context_id = audio_context->get_identifier();
     }
   }
-  
+
   if (use_default_audio_context) {
     // Push the main context in the first argument
     LuaContext::push_main(l);
@@ -122,9 +129,16 @@ static void stop_all(lua_State* l) {
     } else if (LuaContext::is_map(l, 1)) {
       use_default_audio_context = false;
       audio_context_id = AudioContext::Identifier::MAP;
+    } else if (LuaContext::is_audio_context(l, 1)) {
+      auto audio_context = LuaContext::check_audio_context(l, 1);
+      if (audio_context->is_removed()) {
+        LuaTools::error(l, "This audio context has been removed");
+      }
+      use_default_audio_context = false;
+      audio_context_id = audio_context->get_identifier();
     }
   }
-  
+
   if (use_default_audio_context) {
     // Push the main context in the first argument
     LuaContext::push_main(l);
