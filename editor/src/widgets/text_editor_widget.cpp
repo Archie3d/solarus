@@ -21,6 +21,7 @@
 #include <QDebug>
 #include <QMenu>
 #include <QPainter>
+#include <QRegularExpression>
 #include <QTextBlock>
 #include <QUndoStack>
 
@@ -134,7 +135,8 @@ TextEditorWidget::TextEditorWidget(const QString& file_path, TextEditor& editor)
   line_number_area(new LineNumberArea(*this)),
   undo_stack(editor.get_undo_stack()),
   tab_length(2),
-  replace_tab_by_spaces(false) {
+  replace_tab_by_spaces(false),
+  lua_mode(false) {
 
   // Undo/redo system.
   connect(document(), &QTextDocument::undoCommandAdded,
@@ -279,6 +281,22 @@ bool TextEditorWidget::get_replace_tab_by_spaces() const {
 void TextEditorWidget::set_replace_tab_by_spaces(bool replace) {
 
   replace_tab_by_spaces = replace;
+}
+
+/**
+ * @brief Sets whether this editor should apply Lua-aware auto-indentation.
+ *
+ * When enabled, pressing Enter after a line opening a Lua block
+ * (function, if...then, for/while...do, else, repeat, "{") indents the
+ * new line, and typing a block-closing keyword (end, else, elseif, until,
+ * "}") auto-dedents it. When disabled, Enter only copies the previous
+ * line's indentation.
+ *
+ * @param lua_mode @c true to enable Lua-aware auto-indentation.
+ */
+void TextEditorWidget::set_lua_mode(bool lua_mode) {
+
+  this->lua_mode = lua_mode;
 }
 
 /**
@@ -470,7 +488,24 @@ void TextEditorWidget::keyPressEvent(QKeyEvent* event) {
     return;
   }
 
+  if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+    insert_new_line();
+    event->accept();
+    return;
+  }
+
   QPlainTextEdit::keyPressEvent(event);
+
+  // After a regular character has been typed, check whether it just
+  // completed a Lua block-closing keyword ("end", "else", "elseif",
+  // "until") or a closing brace ("}"), in which case the current line
+  // should be auto-dedented to match the enclosing block.
+  if (lua_mode) {
+    const QString text = event->text();
+    if (text.size() == 1 && (text.at(0).isLetter() || text.at(0) == QLatin1Char('}'))) {
+      apply_electric_dedent();
+    }
+  }
 }
 
 /**
@@ -677,6 +712,205 @@ void TextEditorWidget::remove_tab() {
 
   // Set the modified cursor back to the editor.
   setTextCursor(cursor);
+}
+
+/**
+ * @brief Breaks the current line at the cursor and indents the new line.
+ *
+ * In Lua mode, the new line is indented one level further than the
+ * current one if the text before the cursor opens a new block
+ * (function, if...then, for/while...do, else, repeat, table "{").
+ * Otherwise (or outside Lua mode), the new line just copies the current
+ * line's indentation.
+ */
+void TextEditorWidget::insert_new_line() {
+
+  QTextCursor cursor = textCursor();
+
+  cursor.beginEditBlock();
+
+  if (cursor.hasSelection()) {
+    cursor.removeSelectedText();
+  }
+
+  const QTextBlock line = cursor.block();
+  const QString text_up_to_cursor = line.text().left(cursor.positionInBlock());
+  const QString indent = compute_new_line_indent(line, text_up_to_cursor);
+
+  cursor.insertBlock();
+  if (!indent.isEmpty()) {
+    cursor.insertText(indent);
+  }
+
+  cursor.endEditBlock();
+
+  setTextCursor(cursor);
+}
+
+/**
+ * @brief Auto-dedents the current line if it was just completed with a
+ * Lua block-closing keyword or a closing brace.
+ *
+ * Called after a letter or "}" has been typed. Only applies when nothing
+ * but whitespace follows the cursor on the line, and recomputes the
+ * expected indentation from scratch every time so that typing past a
+ * keyword (e.g. "endless") restores the original indentation.
+ */
+void TextEditorWidget::apply_electric_dedent() {
+
+  QTextCursor cursor = textCursor();
+  if (cursor.hasSelection()) {
+    return;
+  }
+
+  const QTextBlock block = cursor.block();
+  const QString text = block.text();
+  const int column = cursor.positionInBlock();
+  const QString suffix = text.mid(column);
+  if (!suffix.trimmed().isEmpty()) {
+    // Only auto-correct indentation when nothing but whitespace follows
+    // the cursor on this line.
+    return;
+  }
+
+  const QString prefix = strip_lua_comment_and_strings(text.left(column)).trimmed();
+
+  // Compute what this line's indentation should be as a normal
+  // continuation of the previous non-blank line.
+  QTextBlock previous_block = block.previous();
+  while (previous_block.isValid() && previous_block.text().trimmed().isEmpty()) {
+    previous_block = previous_block.previous();
+  }
+
+  QString target;
+  if (previous_block.isValid()) {
+    target = compute_new_line_indent(previous_block, previous_block.text());
+  }
+
+  static const QStringList dedent_keywords = {"end", "else", "elseif", "until", "}"};
+  if (dedent_keywords.contains(prefix)) {
+    target = decrease_indent(target);
+  }
+
+  static const QRegularExpression leading_whitespace_pattern("^[ \\t]*");
+  const QString current_indent = leading_whitespace_pattern.match(text).captured(0);
+  if (current_indent == target) {
+    return;
+  }
+
+  const int block_position = block.position();
+
+  QTextCursor edit_cursor(block);
+  edit_cursor.beginEditBlock();
+  edit_cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor, current_indent.size());
+  edit_cursor.insertText(target);
+  edit_cursor.endEditBlock();
+
+  QTextCursor new_cursor(document());
+  new_cursor.setPosition(block_position + column + (target.size() - current_indent.size()));
+  setTextCursor(new_cursor);
+}
+
+/**
+ * @brief Computes the indentation a new line should get after the given
+ * line, based on whether its code (ignoring comments and strings) opens
+ * a new Lua block.
+ * @param line The line the new one follows (or is a continuation of).
+ * @param text_up_to_cursor The relevant text of \a line to inspect for a
+ * block-opening keyword (usually the whole line, or the part before the
+ * cursor when splitting a line).
+ * @return The indentation string to use for the new line.
+ */
+QString TextEditorWidget::compute_new_line_indent(const QTextBlock& line, const QString& text_up_to_cursor) const {
+
+  static const QRegularExpression leading_whitespace_pattern("^[ \\t]*");
+  const QString base = leading_whitespace_pattern.match(line.text()).captured(0);
+
+  if (!lua_mode) {
+    return base;
+  }
+
+  // Inside a Lua multi-line comment ("--[[ ... ]]"), don't try to
+  // interpret its content as code.
+  if (line.userState() == 1) {
+    return base;
+  }
+
+  const QString code = strip_lua_comment_and_strings(text_up_to_cursor).trimmed();
+  if (code.isEmpty()) {
+    return base;
+  }
+
+  static const QRegularExpression open_keyword_pattern("\\b(then|do|else|repeat)$");
+  static const QRegularExpression open_brace_pattern("\\{$");
+  static const QRegularExpression function_header_pattern("\\bfunction\\b.*\\)$");
+
+  if (open_keyword_pattern.match(code).hasMatch() ||
+      open_brace_pattern.match(code).hasMatch() ||
+      function_header_pattern.match(code).hasMatch()) {
+    return increase_indent(base);
+  }
+
+  return base;
+}
+
+/**
+ * @brief Returns the given indentation string with one more indent unit.
+ * @param indent An indentation string (leading spaces/tabs).
+ * @return The increased indentation string.
+ */
+QString TextEditorWidget::increase_indent(const QString& indent) const {
+
+  if (replace_tab_by_spaces) {
+    return indent + QString(" ").repeated(tab_length);
+  }
+  return indent + "\t";
+}
+
+/**
+ * @brief Returns the given indentation string with one less indent unit.
+ * @param indent An indentation string (leading spaces/tabs).
+ * @return The decreased indentation string (never shorter than empty).
+ */
+QString TextEditorWidget::decrease_indent(const QString& indent) const {
+
+  if (replace_tab_by_spaces) {
+    int remove = 0;
+    while (remove < tab_length &&
+           remove < indent.size() &&
+           indent.at(indent.size() - 1 - remove) == QLatin1Char(' ')) {
+      ++remove;
+    }
+    return indent.left(indent.size() - remove);
+  }
+
+  if (indent.endsWith(QLatin1Char('\t'))) {
+    return indent.left(indent.size() - 1);
+  }
+  return indent;
+}
+
+/**
+ * @brief Strips Lua string literals and a trailing single-line comment
+ * from a piece of text, so that keyword detection for auto-indentation
+ * is not confused by keywords appearing inside them.
+ * @param text The text to strip (a single line, or part of one).
+ * @return The text with strings and trailing comment removed.
+ */
+QString TextEditorWidget::strip_lua_comment_and_strings(const QString& text) const {
+
+  QString result = text;
+  static const QRegularExpression double_quoted_string("\"[^\"]*\"");
+  static const QRegularExpression single_quoted_string("'[^']*'");
+  result.replace(double_quoted_string, QString());
+  result.replace(single_quoted_string, QString());
+
+  const int comment_index = result.indexOf("--");
+  if (comment_index != -1) {
+    result.truncate(comment_index);
+  }
+
+  return result;
 }
 
 }

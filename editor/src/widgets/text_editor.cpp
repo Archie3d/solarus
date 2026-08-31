@@ -100,6 +100,7 @@ TextEditor::TextEditor(Quest& quest, const QString& file_path, QWidget* parent) 
   // Activate syntax coloring for Lua scripts.
   if (quest.is_script(file_path)) {
     new LuaSyntaxHighlighter(text_widget->document());
+    text_widget->set_lua_mode(true);
   }
 
   text_widget->document()->setModified(false);
