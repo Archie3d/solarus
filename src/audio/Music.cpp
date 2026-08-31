@@ -173,6 +173,30 @@ void Music::set_volume(int volume) {
 }
 
 /**
+ * \brief Returns the current pitch of music.
+ * \return the pitch (0.5 to 2.0)
+ */
+float Music::get_pitch() const {
+  return pitch;
+}
+
+/**
+ * \brief Sets the pitch of this music.
+ * \param pitch the new pitch (0.5 to 2.0)
+ */
+void Music::set_pitch(float pitch) {
+  this->pitch = pitch;
+
+  if (!this->playing) {
+    return;
+  }
+
+  if (source != AL_NONE) {
+    ALWrapper::set_source_float(source, AL_PITCH, this->pitch, file_name);
+  }
+}
+
+/**
  * \brief Returns the number of channels of the current music.
  *
  * This function is only supported for .it musics.
@@ -386,6 +410,7 @@ void Music::notify_device_reconnected() {
     ALWrapper::generate_buffers(nb_buffers, buffers, file_name);
     ALWrapper::generate_sources(1, &source, file_name);
     ALWrapper::set_source_float(source, AL_GAIN, volume * (MusicSystem::get_global_volume() / 100.0f), file_name);
+    ALWrapper::set_source_float(source, AL_PITCH, pitch, file_name);
 
     // Continue playing music.
     // Buffer data that was already decoded to buffers before the
@@ -496,6 +521,7 @@ bool Music::start() {
   ALWrapper::generate_buffers(nb_buffers, buffers, file_name);
   ALWrapper::generate_sources(1, &source, file_name);
   ALWrapper::set_source_float(source, AL_GAIN, volume * (MusicSystem::get_global_volume() / 100.0f), file_name);
+  ALWrapper::set_source_float(source, AL_PITCH, pitch, file_name);
 
   apply_auxiliary_effect_slots();
   apply_direct_filter();

@@ -59,6 +59,24 @@ Sets the volume for this music relative to the global volume (see [`sol.audio.se
 `volume` (integer)
 : The volume between 0 and 100.
 
+### `music:get_pitch()`
+
+Returns the pitch value of this music.
+
+Available since quest format 2.2.
+
+Return value (number)
+: The current pitch of this music, as a number between `0.5` and `2.0`.
+
+### `music:set_pitch(pitch)`
+
+Sets the pitch of this music. The value acts as a sample rate multiplier: it changes the playback speed and the pitch together.
+
+Available since quest format 2.2.
+
+`pitch` (number)
+: The new pitch of this music, as a number between `0.5` and `2.0`.
+
 ### `music:get_channel_volume(channel)`
 
 Returns the volume for a specified channel.

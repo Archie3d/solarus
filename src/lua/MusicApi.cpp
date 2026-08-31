@@ -163,6 +163,26 @@ static void set_volume(lua_State* l) {
 }
 
 /**
+ * \brief Implementation of music:get_pitch().
+ * \param l The Lua context that is calling this function.
+ * \return The pitch
+ */
+static float get_pitch(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  return music->get_pitch();
+}
+
+/**
+ * \brief Implementation of music:set_pitch().
+ * \param l The Lua context that is calling this function.
+ */
+static void set_pitch(lua_State* l) {
+  auto music = LuaContext::check_music(l, 1);
+  const float pitch = LuaTools::check_number(l, 2);
+  music->set_pitch(pitch);
+}
+
+/**
  * \brief Implementation of music:get_channel_volume).
  * \param l The Lua context that is calling this function.
  * \return The channel volume
@@ -213,7 +233,7 @@ void LuaContext::register_music_module() {
   };
 
   // Methods of the music type.
-  const std::vector<luaL_Reg> methods = {
+  std::vector<luaL_Reg> methods = {
     { "play", LUA_TO_C_BIND(play) },
     { "stop", LUA_TO_C_BIND(stop) },
     { "is_paused", LUA_TO_C_BIND(is_paused) },
@@ -225,6 +245,12 @@ void LuaContext::register_music_module() {
     { "get_channel_pan", LUA_TO_C_BIND(get_channel_pan) },
     { "set_channel_pan", LUA_TO_C_BIND(set_channel_pan) },
   };
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    methods.insert(methods.end(), {
+      { "get_pitch", LUA_TO_C_BIND(get_pitch) },
+      { "set_pitch", LUA_TO_C_BIND(set_pitch) },
+    });
+  }
 
   const std::vector<luaL_Reg> metamethods = {
     { "__gc", userdata_meta_gc },

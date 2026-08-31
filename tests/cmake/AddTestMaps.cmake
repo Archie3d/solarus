@@ -245,6 +245,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/2037_freeze_target_movement_no_smooth"
   "bugs/2048_reset_from_no_game"
   "features/audio/audio_api_tests"
+  "features/audio/music_pitch"
   "features/audio/speaker_api"
   "features/1457_destructible_cut"
   "features/1515_attack_item/attack_behavior"
