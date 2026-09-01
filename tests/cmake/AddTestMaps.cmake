@@ -137,6 +137,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1233_carried_object_events"
   "bugs/1236_entity_timer_not_suspended"
   "bugs/1247_hero_state_changing"
+  "bugs/1251_frozen_bad_ground_crash"
   "bugs/1260_entity_draw_override"
   "bugs/1261_entity_on_suspended"
   "bugs/1262_state_timers"

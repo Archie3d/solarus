@@ -2926,6 +2926,12 @@ void Hero::start_deep_water() {
     // (e.g. after a jump).
     set_state(std::make_shared<PlungingState>(*this));
   }
+  else if (!can_control_movement()) {
+    // The player has no control (e.g. the hero is frozen, running or being
+    // hurt): just plunge, don't hand control back to the player by starting
+    // to swim or jump over the water.
+    set_state(std::make_shared<PlungingState>(*this));
+  }
   else {
     // Entering water normally (e.g. by walking).
     if (can_swim) {

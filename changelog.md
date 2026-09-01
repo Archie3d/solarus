@@ -42,6 +42,7 @@ See the migration guide for more detailed instructions.
 * Fix `custom_entity:set_can_traverse("dynamic_tile", ...)` ignored (#737).
 * Fix animated tiles not matching between maps in a scrolling transition (#2023).
 * Fix pickables falling through ground when disabled (#2054).
+* Fix bad grounds handing control back to the player while the hero is frozen (#1251).
 
 ## Solarus 2.1.3 (2026-08-22)
 
