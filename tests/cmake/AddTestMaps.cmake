@@ -244,6 +244,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/2022_custom_state_suspended_update"
   "bugs/2037_freeze_target_movement_no_smooth"
   "bugs/2048_reset_from_no_game"
+  "bugs/2054_disabled_pickable_falls_to_lowest_layer"
   "features/audio/audio_api_tests"
   "features/audio/audio_context_tests"
   "features/audio/music_pitch"

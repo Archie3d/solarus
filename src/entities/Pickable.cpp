@@ -666,7 +666,14 @@ void Pickable::update() {
     entity_followed = nullptr;
   }
 
-  check_bad_ground();
+  if (is_enabled()) {
+    // Ground checks rely on ground_below, which is only kept up to date
+    // while the entity is enabled (see Entity::update_ground_below()).
+    // Skip them while disabled to avoid reacting to a stale (or never
+    // computed) ground, which would otherwise make the pickable fall
+    // through the map down to its lowest layer.
+    check_bad_ground();
+  }
 
   if (!is_suspended()) {
 
