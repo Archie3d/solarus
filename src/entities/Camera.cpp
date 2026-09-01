@@ -123,14 +123,34 @@ void TrackingState::update() {
     }
 
     if (finished) {
-      // Replace the camera in an okay state before handing back control to lua
-      auto to_track = camera.get_position_to_track(camera.get_center_point());
-      separator_scrolling_position.set_xy(to_track);
-
       separator_next_scrolling_date_ns = 0;
+
+      // Hand back control to normal tracking right now, using the exact
+      // same computation normal tracking will use again on the very next
+      // frame (the tracked entity's actual current position). Whatever
+      // this crossing's own target was (separator_target_position, chosen
+      // to land flush against the separator we just crossed) is now
+      // irrelevant: only one frame from now, normal tracking is going to
+      // recompute the camera position from scratch from the tracked
+      // entity's position anyway, ignoring it completely.
+      //
+      // Using anything else here - the crossing's own target, or that
+      // target re-validated against every separator via
+      // get_position_to_track() to catch a conflict with some other,
+      // unrelated separator - can only ever produce a value that either
+      // matches what normal tracking would compute anyway (a no-op), or
+      // differs from it, in which case it is silently overwritten one
+      // frame later regardless. In that second case the camera visibly
+      // moves twice in a row to two different places for what should be a
+      // single, finished transition: once to that other value right as
+      // the crossing ends, then again to the entity-tracking value on the
+      // next frame - the jiggle described in the bug report.
+      camera.track_position(tracked_entity->get_center_point() + camera.get_origin(), tracked_entity);
+
       separator_traversed->notify_activated(separator_scrolling_direction4);
       separator_traversed = nullptr;
       separator_scrolling_direction4 = 0;
+      return;
     }
 
     // Then only apply map limit constraints.

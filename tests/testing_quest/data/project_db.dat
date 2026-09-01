@@ -175,6 +175,7 @@ map{ id = "bugs/2022_custom_state_suspended_update", description = "#2022: custo
 map{ id = "bugs/2037_freeze_target_movement_no_smooth", description = "#2037: Freeze when a target movement without smooth reaches its target and its max distance at once" }
 map{ id = "bugs/2048_reset_from_no_game", description = "#2048: sol.main.reset() does not reinitialize Lua when called while no game is running" }
 map{ id = "bugs/2054_disabled_pickable_falls_to_lowest_layer", description = "#2054: Disabled pickables fall down to the lowest layer" }
+map{ id = "bugs/2055_jiggly_camera_separator", description = "#2055: jiggly camera when tracking through separators after a lot of movement" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
 map{ id = "bugs/514_allow_x_y_parameters_to_entity_is_in_same_region", description = "#514 Allow x,y parameters in entity:is_in_same_region()" }
@@ -268,8 +269,8 @@ map{ id = "features/1515_attack_item/attack_behavior", description = "#1515: her
 map{ id = "features/1515_attack_item/getter_setter", description = "#1515: hero/game-level attack item getter and setter" }
 map{ id = "features/1516_chest_on_open_failed", description = "chest:on_open_failed() event" }
 map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()" }
-map{ id = "features/1978_enemy_can_traverse_ground", description = "enemy:can_traverse_ground() and enemy:set_can_traverse_ground()" }
 map{ id = "features/1952_hero_damage_hitbox", description = "#1952: hero:get/set_hitbox_size() and hero:get/set_hitbox_offset()" }
+map{ id = "features/1978_enemy_can_traverse_ground", description = "enemy:can_traverse_ground() and enemy:set_can_traverse_ground()" }
 map{ id = "features/audio/audio_api_tests", description = "sol.audio: full API coverage" }
 map{ id = "features/audio/audio_context_tests", description = "sol.audio.create_context() and the audio_context type" }
 map{ id = "features/audio/music_pitch", description = "music:get_pitch() and music:set_pitch()" }
@@ -905,6 +906,8 @@ file{ path = "maps/bugs/2048_reset_from_no_game_step2.lua", author = "Metallizer
 file{ path = "maps/bugs/2048_reset_from_no_game_step3.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/2054_disabled_pickable_falls_to_lowest_layer.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/2054_disabled_pickable_falls_to_lowest_layer.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/2055_jiggly_camera_separator.dat", author = "Metallizer", license = "CC BY-SA" }
+file{ path = "maps/bugs/2055_jiggly_camera_separator.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/496_stream_speed_0.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -1092,10 +1095,10 @@ file{ path = "maps/features/1516_chest_on_open_failed.dat", author = "Metallizer
 file{ path = "maps/features/1516_chest_on_open_failed.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/1544_enemy_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1544_enemy_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
-file{ path = "maps/features/1978_enemy_can_traverse_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
-file{ path = "maps/features/1978_enemy_can_traverse_ground.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/1952_hero_damage_hitbox.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1952_hero_damage_hitbox.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1978_enemy_can_traverse_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1978_enemy_can_traverse_ground.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/audio/audio_api_tests.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/features/audio/audio_api_tests.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/audio/audio_context_tests.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

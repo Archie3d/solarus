@@ -1,0 +1,44 @@
+properties{
+  x = 0,
+  y = 0,
+  width = 1024,
+  height = 1024,
+  min_layer = 0,
+  max_layer = 2,
+  tileset = "castle",
+}
+
+tile{
+  layer = 0,
+  x = 0,
+  y = 0,
+  width = 1024,
+  height = 1024,
+  pattern = "3",
+}
+
+destination{
+  name = "destination",
+  layer = 0,
+  x = 552,
+  y = 150,
+  direction = 1,
+}
+
+separator{
+  name = "h_separator",
+  layer = 0,
+  x = 224,
+  y = 376,
+  width = 640,
+  height = 16,
+}
+
+separator{
+  layer = 0,
+  x = 460,
+  y = 550,
+  width = 16,
+  height = 400,
+}
+
