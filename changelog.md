@@ -2,6 +2,11 @@
 
 ## Solarus 2.2.0 (In progress)
 
+### Lua API changes
+
+Solarus 2.2 can still run quests in 1.5, 1.6, 2.0 and 2.1 format.
+See the migration guide for more detailed instructions.
+
 * Add `sol.main.get_os_language()` function (#2019).
 * Add `sol.video.set_vsync_enabled()` and `sol.video.is_vsync_enabled()` functions (#2047).
 * Add `letter_spacing` property to text surfaces (bitmap fonts only).
@@ -19,13 +24,19 @@
 * Add `block:get_required_push_ability()` and `block:set_required_push_ability()` methods.
 * Add `chest:on_open_failed()` event (#1516).
 * Add `music:get_pitch()` and `music:set_pitch()` methods.
+* Add methods to customize hero hitbox size and offset (#1952).
+
+### Engine new features
+
 * Add speaker entity type, to play a sound with a volume and panning that depend on its distance from the camera (#1956).
 * Allow up to 4 extra audio contexts using the new `sol.audio.create_context()` function (#2028).
-* Add methods to customize hero hitbox size and offset (#1952).
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).
 * Add direction4 and direction8 types for custom entity properties (#2040).
 * Stream entities can be resized (#2030).
+
+### Engine bug fixes
+
 * Fix looped sounds still playing when game is inactive.
 * Fix custom entities can traverse destructibles (#1980).
 * Fix animated tiles not matching between maps in a scrolling transition (#2023).
