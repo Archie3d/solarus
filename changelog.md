@@ -43,6 +43,7 @@ See the migration guide for more detailed instructions.
 * Fix animated tiles not matching between maps in a scrolling transition (#2023).
 * Fix pickables falling through ground when disabled (#2054).
 * Fix bad grounds handing control back to the player while the hero is frozen (#1251).
+* Fix `movement:stop()` not resetting the movement's speed, leaving `get_speed()` and other getters reporting stale values, most noticeable with straight movement speeds above 1000 (#1307).
 
 ## Solarus 2.1.3 (2026-08-22)
 

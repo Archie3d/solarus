@@ -81,7 +81,11 @@ void Drawable::start_movement(const std::shared_ptr<Movement>& movement) {
  */
 void Drawable::stop_movement() {
 
-  movement = nullptr;
+  if (movement != nullptr) {
+    movement->set_drawable(nullptr);          // Tell the movement to forget me.
+    movement->set_lua_notifications_enabled(false);  // Stop future Lua callbacks.
+    movement = nullptr;
+  }
 }
 
 /**

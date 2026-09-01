@@ -165,11 +165,21 @@ static std::tuple<int, int> get_xy(Movement& movement) {
 }
 
 /**
- * \brief Implementation of movement:stop().
+ * \brief Detaches a movement from whatever object it currently controls
+ * (a map entity, a drawable, or a point), without touching its own motion
+ * state (speed, angle, trajectory, etc.).
+ *
+ * Used both by movement:stop() (which also resets the motion state on top
+ * of this, see stop() below) and internally by movement:start() to release
+ * any previous target before attaching a new one, in which case the motion
+ * state must be left alone: a script is expected to be able to set the
+ * speed/angle of a movement and then start() it without start() wiping out
+ * what it just configured.
+ *
  * \param context The current LuaContext.
- * \param movement The movement to update.
+ * \param movement The movement to detach.
  */
-static void stop(LuaContext& context, Movement& movement) {
+static void detach(LuaContext& context, Movement& movement) {
   if (Entity* entity = movement.get_entity()) {
     // The object controlled is a map entity.
     entity->clear_movement();
@@ -185,13 +195,38 @@ static void stop(LuaContext& context, Movement& movement) {
 }
 
 /**
+ * \brief Implementation of movement:stop().
+ *
+ * Detaches the movement from its current target and also resets its own
+ * motion state (speed, x/y movement, etc.), so that is_started() becomes
+ * false and getters like get_speed() reflect that the movement is really
+ * stopped, as documented by Movement::stop(). Without this, a script
+ * calling stop() on a fast movement would see it detach from its target
+ * (so it stops actually moving anything) while still reporting its old,
+ * nonzero speed forever after (#1307).
+ *
+ * \param context The current LuaContext.
+ * \param movement The movement to update.
+ */
+static void stop(LuaContext& context, Movement& movement) {
+  // Reset the motion state first, while the movement is still attached:
+  // this lets its own on_changed notification (if any) fire normally,
+  // before detach() below disables further Lua notifications on it.
+  movement.stop();
+  detach(context, movement);
+}
+
+/**
  * \brief Implementation of movement:start().
  * \param context The current LuaContext.
  * \param movement The movement to update.
  */
 static void start(LuaContext& context, Movement& movement) {
-  // First, stop any previous movement. (This is why they are out of order.)
-  stop(context, movement);
+  // First, detach any previous movement. (This is why they are out of
+  // order.) Note: unlike movement:stop(), this must NOT reset the movement's
+  // own motion state, since a script sets the speed/angle before calling
+  // start() and expects start() to preserve it.
+  detach(context, movement);
 
   std::shared_ptr<Movement> ptr = movement.shared_from_this_cast<Movement>();
   lua_State* l = context.get_internal_state();
