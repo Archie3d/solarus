@@ -316,14 +316,20 @@ void Movement::notify_movement_changed() {
  */
 void Movement::notify_movement_finished() {
 
+  // Notify the entity first, so that any automatic behavior triggered by
+  // the movement ending (for example an NPC's sprite going back to its
+  // "stopped" animation) happens before the movement:start() callback and
+  // the movement:on_finished() event are called below. This way, a
+  // callback/event that changes the entity's animation is not immediately
+  // overridden by that automatic behavior (see issue #1359).
+  if (entity != nullptr && !entity->is_being_removed()) {
+    entity->notify_movement_finished();
+  }
+
   LuaContext* lua_context = get_lua_context();
   if (lua_context != nullptr && are_lua_notifications_enabled()) {
     finished_callback_ref.clear_and_call("movement callback");
     lua_context->movement_on_finished(*this);
-  }
-
-  if (entity != nullptr && !entity->is_being_removed()) {
-    entity->notify_movement_finished();
   }
 }
 

@@ -160,6 +160,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1351_camera_stuck_on_separator"
   "bugs/1353_water_no_flippers"
   "bugs/1356_block_on_separator"
+  "bugs/1359_movement_start_callback_before_stopped_animation"
   "bugs/1361_crash_pickable_on_stream"
   "bugs/1364_state_set_can_use_stairs_not_working"
   "bugs/1366_crash_disabled_stairs_on_dynamic_tile"

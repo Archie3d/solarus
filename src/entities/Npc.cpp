@@ -395,14 +395,17 @@ void Npc::notify_position_changed() {
  */
 void Npc::notify_movement_finished() {
 
-  Entity::notify_movement_finished();
-
   if (subtype == USUAL_NPC) {
     const SpritePtr& sprite = get_sprite();
     if (sprite != nullptr) {
       sprite->set_current_animation("stopped");
     }
   }
+
+  // Notify Lua after setting the "stopped" animation, so that a
+  // movement:start() callback is free to change the animation itself
+  // without having it immediately overridden.
+  Entity::notify_movement_finished();
 }
 
 }
