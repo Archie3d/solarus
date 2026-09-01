@@ -31,7 +31,7 @@ SpriteTreeView::SpriteTreeView(QWidget* parent) :
   QTreeView(parent),
   model(nullptr) {
 
-  setIconSize(QSize(32, 32));
+  setIconSize(QSize(16, 16));
   setSelectionMode(QAbstractItemView::SingleSelection);
   setHeaderHidden(true);
 
