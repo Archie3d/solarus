@@ -39,6 +39,7 @@ See the migration guide for more detailed instructions.
 
 * Fix looped sounds still playing when game is inactive.
 * Fix custom entities can traverse destructibles (#1980).
+* Fix `custom_entity:set_can_traverse("dynamic_tile", ...)` ignored (#737).
 * Fix animated tiles not matching between maps in a scrolling transition (#2023).
 * Fix pickables falling through ground when disabled (#2054).
 

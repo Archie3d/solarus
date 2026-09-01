@@ -52,6 +52,7 @@ class CustomEntity;
 class Destination;
 class Destructible;
 class Door;
+class DynamicTile;
 class Enemy;
 class Equipment;
 class EquipmentItem;
@@ -402,6 +403,7 @@ class SOLARUS_API Entity: public ExportableToLua {
     virtual bool is_destructible_obstacle(Destructible& destructible);
     virtual bool is_chest_obstacle(Chest& chest);
     virtual bool is_separator_obstacle(Separator& separator, const Rectangle& candidate_position);
+    virtual bool is_dynamic_tile_obstacle(DynamicTile& dynamic_tile);
     virtual bool is_sword_ignored() const;
 
     // Game loop.

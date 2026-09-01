@@ -22,6 +22,7 @@
 #include "solarus/entities/CrystalBlock.h"
 #include "solarus/entities/Destructible.h"
 #include "solarus/entities/Door.h"
+#include "solarus/entities/DynamicTile.h"
 #include "solarus/entities/Enemy.h"
 #include "solarus/entities/Entities.h"
 #include "solarus/entities/Fire.h"
@@ -611,6 +612,18 @@ bool CustomEntity::is_chest_obstacle(Chest& chest) {
     return !info.is_traversable(*this, chest);
   }
   return Entity::is_chest_obstacle(chest);
+}
+
+/**
+ * \copydoc Entity::is_dynamic_tile_obstacle
+ */
+bool CustomEntity::is_dynamic_tile_obstacle(DynamicTile& dynamic_tile) {
+
+  const TraversableInfo& info = get_can_traverse_entity_info(dynamic_tile.get_type());
+  if (!info.is_empty()) {
+    return !info.is_traversable(*this, dynamic_tile);
+  }
+  return Entity::is_dynamic_tile_obstacle(dynamic_tile);
 }
 
 /**

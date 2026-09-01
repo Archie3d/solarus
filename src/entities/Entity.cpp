@@ -27,6 +27,7 @@
 #include "solarus/entities/CustomEntity.h"
 #include "solarus/entities/Destructible.h"
 #include "solarus/entities/Door.h"
+#include "solarus/entities/DynamicTile.h"
 #include "solarus/entities/Entities.h"
 #include "solarus/entities/Entity.h"
 #include "solarus/entities/EntityState.h"
@@ -3097,6 +3098,18 @@ bool Entity::is_jumper_obstacle(Jumper& /* jumper */, const Rectangle& /* candid
  * \return true if the destructible object is currently an obstacle for this entity
  */
 bool Entity::is_destructible_obstacle(Destructible& /* destructible */) {
+  return true;
+}
+
+/**
+ * \brief Returns whether a dynamic tile is currently considered as an obstacle by this entity.
+ *
+ * By default, this function returns true.
+ *
+ * \param dynamic_tile A dynamic tile.
+ * \return \c true if the dynamic tile is currently an obstacle for this entity.
+ */
+bool Entity::is_dynamic_tile_obstacle(DynamicTile& /* dynamic_tile */) {
   return true;
 }
 

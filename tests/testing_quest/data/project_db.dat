@@ -189,6 +189,7 @@ map{ id = "bugs/699_crash_exit_surface_moving", description = "#699: Crash at ex
 map{ id = "bugs/712_npc_set_traversable", description = "#712: npc:is/set_traversable()" }
 map{ id = "bugs/716_custom_entity_set_can_traverse_door", description = "#716: Doors cannot be set traversable by custom entities" }
 map{ id = "bugs/729_switch_is_walkable", description = "#729: switch:is_walkable()" }
+map{ id = "bugs/737_custom_entity_set_can_traverse_dynamic_tile", description = "#737: custom_entity:set_can_traverse(\"dynamic_tile\") is ignored" }
 map{ id = "bugs/738_custom_entity_on_ground_below_changed", description = "#738: custom_entity:on_ground_below_changed() is not called" }
 map{ id = "bugs/748_entity_overlaps_collision_modes", description = "#748: entity:overlaps() new paramater collision_mode" }
 map{ id = "bugs/754_entity_get_max_bounding_box", description = "#754: entity:get_max_bounding_box" }
@@ -929,6 +930,8 @@ file{ path = "maps/bugs/716_custom_entity_set_can_traverse_door.dat", author = "
 file{ path = "maps/bugs/716_custom_entity_set_can_traverse_door.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/729_switch_is_walkable.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/729_switch_is_walkable.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/737_custom_entity_set_can_traverse_dynamic_tile.dat", author = "Christopho", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/737_custom_entity_set_can_traverse_dynamic_tile.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/738_custom_entity_on_ground_below_changed.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/738_custom_entity_on_ground_below_changed.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/748_entity_overlaps_collision_modes.dat", author = "Christopho", license = "CC BY-SA 4.0" }

@@ -22,6 +22,7 @@
 #include "solarus/core/Savegame.h"
 #include "solarus/entities/Destructible.h"
 #include "solarus/entities/Destination.h"
+#include "solarus/entities/DynamicTile.h"
 #include "solarus/entities/Ground.h"
 #include "solarus/entities/GroundInfo.h"
 #include "solarus/entities/Hero.h"
@@ -1250,6 +1251,12 @@ Ground Map::get_ground(
           entity_nearby.get_type() == EntityType::DESTRUCTIBLE &&
           !const_cast<Entity*>(entity_to_check)->is_destructible_obstacle(
               static_cast<Destructible&>(const_cast<Entity&>(entity_nearby)))) {
+        continue;
+      }
+      if (entity_to_check != nullptr &&
+          entity_nearby.get_type() == EntityType::DYNAMIC_TILE &&
+          !const_cast<Entity*>(entity_to_check)->is_dynamic_tile_obstacle(
+              static_cast<DynamicTile&>(const_cast<Entity&>(entity_nearby)))) {
         continue;
       }
       return get_ground_from_entity(entity_nearby, xy);

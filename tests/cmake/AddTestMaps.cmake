@@ -43,6 +43,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/712_npc_set_traversable"
   "bugs/716_custom_entity_set_can_traverse_door"
   "bugs/729_switch_is_walkable"
+  "bugs/737_custom_entity_set_can_traverse_dynamic_tile"
   "bugs/738_custom_entity_on_ground_below_changed"
   "bugs/748_entity_overlaps_collision_modes"
   "bugs/754_entity_get_max_bounding_box"

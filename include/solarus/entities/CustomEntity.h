@@ -104,6 +104,7 @@ class SOLARUS_API CustomEntity: public Entity {
     bool is_jumper_obstacle(Jumper& jumper, const Rectangle& candidate_position) override;
     bool is_destructible_obstacle(Destructible& destructible) override;
     bool is_chest_obstacle(Chest& chest) override;
+    bool is_dynamic_tile_obstacle(DynamicTile& dynamic_tile) override;
     bool is_separator_obstacle(Separator& separator, const Rectangle& candidate_position) override;
 
     bool can_traverse_ground(Ground ground) const;
