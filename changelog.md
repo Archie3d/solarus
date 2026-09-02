@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus 2.1.4 (In progress)
+
+* Fix `enemy:hurt()` not working anymore on an enemy made indefinitely invincible with `enemy:set_invincible()` (#2057).
+
 ## Solarus 2.1.3 (2026-08-22)
 
 * Fix crash with target movements when smooth was disabled (#2037).
