@@ -3,6 +3,7 @@
 ## Solarus 2.1.4 (In progress)
 
 * Fix `enemy:hurt()` not working anymore on an enemy made indefinitely invincible with `enemy:set_invincible()` (#2057).
+* Fix crash with repeating 0ms delay timers (#1246).
 
 ## Solarus 2.1.3 (2026-08-22)
 
