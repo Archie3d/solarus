@@ -242,6 +242,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/2021_side_teleporter_small_hero/1"
   "bugs/2022_custom_state_suspended_update"
   "bugs/2037_freeze_target_movement_no_smooth"
+  "bugs/2057_enemy_hurt_after_set_invincible"
   "features/audio/audio_api_tests"
   "features/1457_destructible_cut"
   "features/1544_enemy_set_invincible"
