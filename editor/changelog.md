@@ -13,6 +13,7 @@
 * Display the sprite and price of a shop treasure's treasure instead of the generic icon (#1449).
 * Simplify creating custom properties: no more dialog, just add a row and fill it in.
 * Better lua script editor colors and style.
+* Added indent guides in script editor (#1802).
 * Add speaker entity (plays a sound with a volume and panning that depend on its distance from the camera, and a gain factor to attenuate it) (#1956).
 * Improved space in sprite editor (#2056).
 

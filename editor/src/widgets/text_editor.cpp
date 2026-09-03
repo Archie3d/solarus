@@ -267,6 +267,8 @@ void TextEditor::settings_changed() {
   text_widget->set_tab_length(settings.get_value_int(EditorSettings::tab_length));
   text_widget->set_replace_tab_by_spaces(
       settings.get_value_bool(EditorSettings::replace_tab_by_spaces));
+  text_widget->set_show_indent_guides(
+      settings.get_value_bool(EditorSettings::show_indent_guides));
 }
 
 /**

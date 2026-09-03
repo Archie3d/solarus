@@ -89,6 +89,8 @@ SettingsDialog::SettingsDialog(QWidget *parent) :
           this, &SettingsDialog::change_tab_length);
   connect(ui.replace_tab_by_spaces, &QAbstractButton::toggled,
           this, &SettingsDialog::change_replace_tab_by_spaces);
+  connect(ui.show_indent_guides, &QAbstractButton::toggled,
+          this, &SettingsDialog::change_show_indent_guides);
   connect(ui.editor_group_box,&QGroupBox::toggled,
           this, &SettingsDialog::change_external_editor_enabled);
   connect(ui.editor_cmd_field,&QLineEdit::textChanged,
@@ -236,6 +238,7 @@ void SettingsDialog::update() {
   update_font_size();
   update_tab_length();
   update_replace_tab_by_spaces();
+  update_show_indent_guides();
   update_external_editor_enabled();
   update_external_editor_cmd();
 
@@ -579,6 +582,25 @@ void SettingsDialog::change_replace_tab_by_spaces() {
 
   edited_settings[EditorSettings::replace_tab_by_spaces] =
     ui.replace_tab_by_spaces->isChecked();
+}
+
+/**
+ * @brief Updates the show indent guides field.
+ */
+void SettingsDialog::update_show_indent_guides() {
+
+  ui.show_indent_guides->setChecked(
+    settings.get_value_bool(EditorSettings::show_indent_guides));
+}
+
+/**
+ * @brief Slot called when the user changes the show indent guides option.
+ */
+void SettingsDialog::change_show_indent_guides() {
+
+  edited_settings[EditorSettings::show_indent_guides] =
+    ui.show_indent_guides->isChecked();
+  update_buttons();
 }
 
 /**

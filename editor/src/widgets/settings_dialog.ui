@@ -440,6 +440,13 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="show_indent_guides">
+            <property name="text">
+             <string>Show indent guides</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <spacer name="tab_space_bar_2">
             <property name="orientation">
              <enum>Qt::Orientation::Horizontal</enum>

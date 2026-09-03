@@ -56,6 +56,7 @@ public:
   void contextMenuEvent(QContextMenuEvent* event) override;
   void keyPressEvent(QKeyEvent* event) override;
   void resizeEvent(QResizeEvent* event) override;
+  void paintEvent(QPaintEvent* event) override;
 
   int get_tab_length() const;
   void set_tab_length(int length);
@@ -64,6 +65,9 @@ public:
   void set_replace_tab_by_spaces(bool replace);
 
   void set_lua_mode(bool lua_mode);
+
+  bool get_show_indent_guides() const;
+  void set_show_indent_guides(bool show);
 
 private slots:
 
@@ -78,17 +82,20 @@ private:
   void remove_tab();
   void insert_new_line();
   void apply_electric_dedent();
+  void draw_indent_guides(QPaintEvent* event);
 
   QString compute_new_line_indent(const QTextBlock& line, const QString& text_up_to_cursor) const;
   QString increase_indent(const QString& indent) const;
   QString decrease_indent(const QString& indent) const;
   QString strip_lua_comment_and_strings(const QString& text) const;
+  int get_indent_level(const QTextBlock& block) const;
 
   QWidget* line_number_area;
   QUndoStack& undo_stack;       /**< The undo/redo history to use. */
   int tab_length;               /**< The tabulation length. */
   bool replace_tab_by_spaces;   /**< To replace tabulation by spaces. */
   bool lua_mode;                /**< Whether Lua-aware auto-indentation is enabled. */
+  bool show_indent_guides;      /**< Whether to draw indentation guide lines. */
 
 };
 

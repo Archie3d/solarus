@@ -78,6 +78,8 @@ const QString EditorSettings::font_size = "text_editor/font_size";
 const QString EditorSettings::tab_length = "text_editor/tab_length";
 const QString EditorSettings::replace_tab_by_spaces =
   "text_editor/replace_tab_by_spaces";
+const QString EditorSettings::show_indent_guides =
+  "text_editor/show_indent_guides";
 const QString EditorSettings::external_text_editor_enabled =
   "text_editor/external_text_editor_enabled";
 const QString EditorSettings::external_text_editor_cmd =
@@ -233,6 +235,7 @@ const QMap<QString, QVariant>& EditorSettings::get_default_values() {
       { EditorSettings::font_size, default_fixed_font.pointSize() },
       { EditorSettings::tab_length, 2 },
       { EditorSettings::replace_tab_by_spaces, true },
+      { EditorSettings::show_indent_guides, true },
       { EditorSettings::external_text_editor_enabled, false},
       { EditorSettings::external_text_editor_cmd, ""},
 

@@ -22,8 +22,7 @@ function format_value(value)
   return tostring(value)
 end
 
-function assert_equal(actual, expected, msg)
-
+function assert_equal(actual, expected, msg)  
   if actual ~= expected then
     local err = string.format("equality assertion failed: expected %s, got %s",
                               format_value(expected),

@@ -136,7 +136,8 @@ TextEditorWidget::TextEditorWidget(const QString& file_path, TextEditor& editor)
   undo_stack(editor.get_undo_stack()),
   tab_length(2),
   replace_tab_by_spaces(false),
-  lua_mode(false) {
+  lua_mode(false),
+  show_indent_guides(true) {
 
   // Undo/redo system.
   connect(document(), &QTextDocument::undoCommandAdded,
@@ -300,6 +301,29 @@ void TextEditorWidget::set_lua_mode(bool lua_mode) {
 }
 
 /**
+ * @brief Returns whether indentation guide lines are drawn.
+ * @return @c true if indentation guides are shown.
+ */
+bool TextEditorWidget::get_show_indent_guides() const {
+
+  return show_indent_guides;
+}
+
+/**
+ * @brief Sets whether indentation guide lines should be drawn.
+ * @param show @c true to show indentation guides.
+ */
+void TextEditorWidget::set_show_indent_guides(bool show) {
+
+  if (show_indent_guides == show) {
+    return;
+  }
+
+  show_indent_guides = show;
+  viewport()->update();
+}
+
+/**
  * @brief Highlights the current line of text.
  */
 void TextEditorWidget::highlight_current_line() {
@@ -350,6 +374,86 @@ void TextEditorWidget::line_number_area_paint_event(QPaintEvent* event) {
     top = bottom;
     bottom = top + static_cast<int>(blockBoundingRect(block).height());
     ++block_number;
+  }
+}
+
+/**
+ * @brief Receives a paint event.
+ *
+ * Reimplemented to draw indentation guide lines on top of the text.
+ *
+ * @param event The paint event to handle.
+ */
+void TextEditorWidget::paintEvent(QPaintEvent* event) {
+
+  QPlainTextEdit::paintEvent(event);
+
+  if (show_indent_guides) {
+    draw_indent_guides(event);
+  }
+}
+
+/**
+ * @brief Draws a dotted vertical line for each indentation level of every
+ * visible line.
+ *
+ * The indentation level of a line is derived only from its leading
+ * whitespace (tabs expanded to \c tab_length columns), so this works
+ * regardless of the language and does not require the code to be
+ * syntactically valid. Blank lines borrow the deeper indentation level of
+ * their surrounding non-blank lines, so that guides stay continuous
+ * through blank lines right after a block's header or right before its
+ * footer, instead of dropping out on those blank lines.
+ *
+ * Guide \c i is aligned with the leftmost column of a line indented at
+ * level \c i (i.e. the column where a block opened at that level starts),
+ * not with the column of the deeper body it introduces.
+ *
+ * @param event The paint event to handle.
+ */
+void TextEditorWidget::draw_indent_guides(QPaintEvent* event) {
+
+  if (tab_length <= 0) {
+    return;
+  }
+
+  QPainter painter(viewport());
+
+  QPen pen(EditorStyle::get_mode_info().indent_guide_color);
+  pen.setStyle(Qt::DotLine);
+  painter.setPen(pen);
+
+  const qreal indent_unit_width = fontMetrics().horizontalAdvance(QLatin1Char(' ')) * tab_length;
+  const qreal viewport_width = viewport()->width();
+
+  // Small rightward nudge so the guide doesn't sit flush against the
+  // character it lines up with.
+  const qreal guide_x_nudge = 4.0;
+
+  QTextBlock block = firstVisibleBlock();
+  QRectF block_geometry = blockBoundingGeometry(block).translated(contentOffset());
+  // Pixel x of column 0, i.e. the document's left margin: text does not
+  // start right at the viewport edge, so guides must be anchored here
+  // rather than at x = 0 to line up with the actual glyphs.
+  const qreal text_left = block_geometry.left() + guide_x_nudge;
+  qreal top = block_geometry.top();
+  qreal bottom = top + blockBoundingRect(block).height();
+
+  while (block.isValid() && top <= event->rect().bottom()) {
+    if (block.isVisible() && bottom >= event->rect().top()) {
+      const int level = get_indent_level(block);
+      for (int i = 0; i < level; ++i) {
+        const qreal x = text_left + i * indent_unit_width;
+        if (x >= viewport_width) {
+          break;
+        }
+        painter.drawLine(QPointF(x, top), QPointF(x, bottom));
+      }
+    }
+
+    block = block.next();
+    top = bottom;
+    bottom = top + blockBoundingRect(block).height();
   }
 }
 
@@ -911,6 +1015,68 @@ QString TextEditorWidget::strip_lua_comment_and_strings(const QString& text) con
   }
 
   return result;
+}
+
+/**
+ * @brief Returns the indentation level of a line, for drawing indent
+ * guides.
+ *
+ * The level is the number of full \c tab_length columns of leading
+ * whitespace (tabs are expanded to the next tab stop). A blank line has
+ * no whitespace of its own to measure, so it borrows the deeper of the
+ * indentation levels of the nearest non-blank lines around it: this keeps
+ * guides showing on blank lines right after a block's header or right
+ * before its footer, since those blank lines are still part of the
+ * block's body even though the header/footer line itself is shallower.
+ *
+ * @param block The line to inspect.
+ * @return The indentation level, or 0 if the line and its surroundings
+ * are all blank.
+ */
+int TextEditorWidget::get_indent_level(const QTextBlock& block) const {
+
+  if (!block.isValid()) {
+    return 0;
+  }
+
+  const QString text = block.text();
+  if (!text.trimmed().isEmpty()) {
+    int columns = 0;
+    for (const QChar& c : text) {
+      if (c == QLatin1Char('\t')) {
+        columns += tab_length - (columns % tab_length);
+      }
+      else if (c == QLatin1Char(' ')) {
+        ++columns;
+      }
+      else {
+        break;
+      }
+    }
+    return columns / tab_length;
+  }
+
+  // Blank line: borrow the deeper level of the surrounding non-blank
+  // lines. A blank line right after a block's header (still shallow) or
+  // right before its footer (already back to shallow) must still read as
+  // part of the block's body, not as shallow as the header/footer itself.
+  QTextBlock previous_block = block.previous();
+  while (previous_block.isValid() && previous_block.text().trimmed().isEmpty()) {
+    previous_block = previous_block.previous();
+  }
+
+  QTextBlock next_block = block.next();
+  while (next_block.isValid() && next_block.text().trimmed().isEmpty()) {
+    next_block = next_block.next();
+  }
+
+  if (!previous_block.isValid()) {
+    return get_indent_level(next_block);
+  }
+  if (!next_block.isValid()) {
+    return get_indent_level(previous_block);
+  }
+  return qMax(get_indent_level(previous_block), get_indent_level(next_block));
 }
 
 }

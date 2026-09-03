@@ -28,6 +28,7 @@ const std::map<Mode, ModeInfo> mode_info = {
             QColor(0xFF9200),     // Literal string.
             QColor(0x9486FF),     // Comment.
             QColor(0xEEEDFA),     // Current line.
+            QColor(0xafaebf),     // Indent guide.
             QColor(0x66608F),     // Debug log text.
             QColor(0x4275F6),     // Info log text.
             QColor(0xFF9749),     // Warning log text.
@@ -47,8 +48,9 @@ const std::map<Mode, ModeInfo> mode_info = {
             ":/themes/dark.json",
             QColor(0xff9197),     // Lua keyword.
             QColor(0xfbc064),     // Literal string.
-            QColor(0xABA3E8),     // Comment.
+            QColor(0x8e88c1),     // Comment.
             QColor(0x2E3149),     // Current line.
+            QColor(0x686ea0),     // Indent guide.
             QColor(0xd3d2d7),     // Debug log text.
             QColor(0x6c89ff),     // Info log text.
             QColor(0xfbc064),     // Warning log text.

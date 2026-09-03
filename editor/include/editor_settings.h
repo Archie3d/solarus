@@ -83,6 +83,7 @@ public:
   static const QString font_size;
   static const QString tab_length;
   static const QString replace_tab_by_spaces;
+  static const QString show_indent_guides;
   static const QString external_text_editor_enabled;
   static const QString external_text_editor_cmd;
   static const QString create_scripts_with_default_code;
