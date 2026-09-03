@@ -47,6 +47,11 @@ See the migration guide for more detailed instructions.
 * Fix `movement:start()` callback called before the entity's automatic animation change (#1359).
 * Fix possible jiggly camera using separators between big rooms (#2055).
 
+## Solarus 2.1.4 (In progress)
+
+* Fix `enemy:hurt()` not working anymore on an enemy made indefinitely invincible with `enemy:set_invincible()` (#2057).
+* Fix crash with repeating 0ms delay timers (#1246).
+
 ## Solarus 2.1.3 (2026-08-22)
 
 * Fix crash with target movements when smooth was disabled (#2037).

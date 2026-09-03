@@ -46,6 +46,7 @@ map{ id = "bugs/1228_crash_map_get_hero/2", description = "Map 2" }
 map{ id = "bugs/1230_entity_on_lifting", description = "#1230: entity:on_lifting" }
 map{ id = "bugs/1233_carried_object_events", description = "#1233: Carried object events" }
 map{ id = "bugs/1236_entity_timer_not_suspended", description = "#1236: Entity timer continues when the map is suspended" }
+map{ id = "bugs/1246_timer_zero_not_started", description = "#1246: sol.timer.start() with a 0ms duration" }
 map{ id = "bugs/1247_hero_state_changing", description = "#1247: hero:on_state_changing()" }
 map{ id = "bugs/1251_frozen_bad_ground_crash", description = "#1251: bad grounds should not have effects during frozen state" }
 map{ id = "bugs/1260_entity_draw_override", description = "#1260: entity:get/set_draw_override()" }
@@ -176,6 +177,7 @@ map{ id = "bugs/2037_freeze_target_movement_no_smooth", description = "#2037: Fr
 map{ id = "bugs/2048_reset_from_no_game", description = "#2048: sol.main.reset() does not reinitialize Lua when called while no game is running" }
 map{ id = "bugs/2054_disabled_pickable_falls_to_lowest_layer", description = "#2054: Disabled pickables fall down to the lowest layer" }
 map{ id = "bugs/2055_jiggly_camera_separator", description = "#2055: jiggly camera when tracking through separators after a lot of movement" }
+map{ id = "bugs/2057_enemy_hurt_after_set_invincible", description = "#2057: enemy:hurt() not working after set_invincible() with indefinite duration" }
 map{ id = "bugs/486_diagonal_dynamic_tiles", description = "#486: Wrong obstacles with diagonal dynamic tiles" }
 map{ id = "bugs/496_stream_speed_0", description = "#496: Allow streams to have a speed of zero" }
 map{ id = "bugs/514_allow_x_y_parameters_to_entity_is_in_same_region", description = "#514 Allow x,y parameters in entity:is_in_same_region()" }
@@ -641,6 +643,8 @@ file{ path = "maps/bugs/1233_carried_object_events.dat", author = "Christopho", 
 file{ path = "maps/bugs/1233_carried_object_events.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1236_entity_timer_not_suspended.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1236_entity_timer_not_suspended.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1246_timer_zero_not_started.dat", author = "Investigation", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1246_timer_zero_not_started.lua", author = "Investigation", license = "GPL v3" }
 file{ path = "maps/bugs/1247_hero_state_changing.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1247_hero_state_changing.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1251_frozen_bad_ground_crash.dat", author = "Claude", license = "CC BY-SA 4.0" }
@@ -908,6 +912,8 @@ file{ path = "maps/bugs/2054_disabled_pickable_falls_to_lowest_layer.dat", autho
 file{ path = "maps/bugs/2054_disabled_pickable_falls_to_lowest_layer.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/2055_jiggly_camera_separator.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/bugs/2055_jiggly_camera_separator.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/bugs/2057_enemy_hurt_after_set_invincible.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/2057_enemy_hurt_after_set_invincible.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/486_diagonal_dynamic_tiles.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/496_stream_speed_0.dat", author = "Christopho", license = "CC BY-SA 4.0" }
