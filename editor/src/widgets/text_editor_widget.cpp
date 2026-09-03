@@ -22,6 +22,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QRegularExpression>
+#include <QScrollBar>
 #include <QTextBlock>
 #include <QUndoStack>
 
@@ -151,6 +152,11 @@ TextEditorWidget::TextEditorWidget(const QString& file_path, TextEditor& editor)
   connect(this, &QPlainTextEdit::cursorPositionChanged,
           this, &TextEditorWidget::highlight_current_line);
 
+  // Allow scrolling past the last line, so that the last line can reach
+  // the top of the viewport instead of being stuck at the bottom.
+  connect(verticalScrollBar(), &QScrollBar::rangeChanged,
+          this, &TextEditorWidget::extend_vertical_scroll_range);
+
   const EditorStyle* style = qobject_cast<const EditorStyle*>(qApp->style());
   if (style != nullptr) {
     connect(style, &EditorStyle::actual_mode_changed,
@@ -226,6 +232,35 @@ void TextEditorWidget::update_line_number_area(const QRect& rect, int dy) {
 
   if (rect.contains(viewport()->rect())) {
     update_line_number_area_width(0);
+  }
+}
+
+/**
+ * @brief Slot called when the vertical scrollbar's range is recomputed.
+ *
+ * By default, QPlainTextEdit sets the scrollbar maximum so that scrolling
+ * all the way down shows the last line at the bottom of the viewport,
+ * with no way to scroll further. This widens the maximum, when the
+ * content overflows the viewport, so that the last line can also reach
+ * the top of the viewport, like most modern text editors do.
+ *
+ * @param min The new minimum (always 0, unused).
+ * @param max The maximum Qt just computed for the "last line at the
+ * bottom" behavior.
+ */
+void TextEditorWidget::extend_vertical_scroll_range(int min, int max) {
+
+  Q_UNUSED(min);
+
+  if (max <= 0) {
+    // The whole document already fits in the viewport: nothing to
+    // scroll past.
+    return;
+  }
+
+  const int extended_max = qMax(0, blockCount() - 1);
+  if (extended_max != max) {
+    verticalScrollBar()->setMaximum(extended_max);
   }
 }
 

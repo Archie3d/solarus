@@ -75,6 +75,7 @@ private slots:
   void update_line_number_area_width(int new_block_count);
   void highlight_current_line();
   void update_line_number_area(const QRect& rect, int dy);
+  void extend_vertical_scroll_range(int min, int max);
 
 private:
 
