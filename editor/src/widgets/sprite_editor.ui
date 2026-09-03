@@ -175,7 +175,14 @@
               <number>0</number>
              </property>
              <item>
-              <widget class="SolarusEditor::SpriteTreeView" name="sprite_tree_view"/>
+              <widget class="SolarusEditor::SpriteTreeView" name="sprite_tree_view">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>432</height>
+                </size>
+               </property>
+              </widget>
              </item>
              <item>
               <layout class="QVBoxLayout" name="verticalLayout">
