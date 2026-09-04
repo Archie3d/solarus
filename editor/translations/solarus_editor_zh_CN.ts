@@ -6,32 +6,32 @@
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="61"/>
         <source>The parent directory does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>父目录不存在。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="63"/>
         <source>This path is not a directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>此路径不是目录。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="65"/>
         <source>A quest already exists in this directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>此目录中已存在任务。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="67"/>
         <source>The path must be absolute.</source>
-        <translation type="unfinished"></translation>
+        <translation>路径必须是绝对的。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="69"/>
         <source>The path is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>路径为空。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="71"/>
         <source>The path contains invalid chars.</source>
-        <translation type="unfinished"></translation>
+        <translation>路径包含无效字符。</translation>
     </message>
 </context>
 <context>
@@ -426,65 +426,65 @@
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="119"/>
-        <source>Source and destination are the same: &apos;%1&apos;</source>
-        <translation>来源和目的地相同: &apos;%1&apos;</translation>
+        <source>Source and destination are the same: '%1'</source>
+        <translation>来源和目的地相同: '%1'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="130"/>
         <location filename="../src/widgets/import_dialog.cpp" line="380"/>
-        <source>Source file cannot be read: &apos;%1&apos;</source>
-        <translation>无法读取原始档: &apos;%1&apos;</translation>
+        <source>Source file cannot be read: '%1'</source>
+        <translation>无法读取原始档: '%1'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="134"/>
-        <source>Destination already exists: &apos;%1&apos;</source>
-        <translation>目的地已存在: &apos;%1&apos;</translation>
+        <source>Destination already exists: '%1'</source>
+        <translation>目的地已存在: '%1'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="126"/>
-        <source>No such file or folder: &apos;%1&apos;</source>
-        <translation>无此文件或资料夹: &apos;%1&apos;</translation>
+        <source>No such file or folder: '%1'</source>
+        <translation>无此文件或资料夹: '%1'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="143"/>
-        <source>No such folder: &apos;%1&apos;</source>
-        <translation>无此资料夹: &apos;%1&apos;</translation>
+        <source>No such folder: '%1'</source>
+        <translation>无此资料夹: '%1'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="150"/>
-        <source>Cannot copy folder &apos;%1&apos; to one of its own subfolders: &apos;%2&apos;</source>
-        <translation>无法将资料夹 &apos;%1&apos; 复制到自己的子资料夹: &apos;%2&apos;</translation>
+        <source>Cannot copy folder '%1' to one of its own subfolders: '%2'</source>
+        <translation>无法将资料夹 '%1' 复制到自己的子资料夹: '%2'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="154"/>
         <location filename="../src/file_tools.cpp" line="230"/>
-        <source>Cannot create folder &apos;%1&apos;</source>
-        <translation>无法建立资料夹 &apos;%1&apos;</translation>
+        <source>Cannot create folder '%1'</source>
+        <translation>无法建立资料夹 '%1'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="199"/>
-        <source>Failed to delete file &apos;%1&apos;</source>
-        <translation>删除档案 &apos;%1&apos;失败</translation>
+        <source>Failed to delete file '%1'</source>
+        <translation>删除档案 '%1'失败</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="213"/>
-        <source>Failed to delete folder &apos;%1&apos;</source>
-        <translation>删除资料夹 &apos;%1&apos;失败</translation>
+        <source>Failed to delete folder '%1'</source>
+        <translation>删除资料夹 '%1'失败</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="253"/>
-        <source>Cannot open file &apos;%1&apos;</source>
-        <translation>无法开启档案 &apos;%1&apos;</translation>
+        <source>Cannot open file '%1'</source>
+        <translation>无法开启档案 '%1'</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="276"/>
-        <source>Cannot open file &apos;%1&apos; for writing</source>
-        <translation>无法开启档案 &apos;%1&apos; 并写入</translation>
+        <source>Cannot open file '%1' for writing</source>
+        <translation>无法开启档案 '%1' 并写入</translation>
     </message>
     <message>
         <location filename="../src/file_tools.cpp" line="168"/>
-        <source>Cannot copy file &apos;%1&apos; to &apos;%2&apos;</source>
-        <translation>无法从 &apos;%1&apos; 到 &apos;%2&apos;复制档案</translation>
+        <source>Cannot copy file '%1' to '%2'</source>
+        <translation>无法从 '%1' 到 '%2'复制档案</translation>
     </message>
     <message>
         <location filename="../src/obsolete_editor_exception.cpp" line="29"/>
@@ -573,17 +573,17 @@ Please upgrade your quest  data files to Solarus %2.</source>
     <message>
         <location filename="../src/new_quest_builder.cpp" line="43"/>
         <source>Could not create data directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法创建数据目录。</translation>
     </message>
     <message>
         <location filename="../src/new_quest_builder.cpp" line="53"/>
         <source>Untitled Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>无标题任务</translation>
     </message>
     <message>
         <location filename="../src/new_quest_builder.cpp" line="56"/>
         <source>Could not create quest properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法创建任务属性。</translation>
     </message>
     <message>
         <location filename="../src/new_quest_builder.cpp" line="92"/>
@@ -659,33 +659,33 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="368"/>
-        <source>Source file does not exist: &apos;%1&apos;</source>
-        <translation>来源档案不存在: &apos;%1&apos;</translation>
+        <source>Source file does not exist: '%1'</source>
+        <translation>来源档案不存在: '%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="372"/>
-        <source>Source path is a folder: &apos;%1&apos;</source>
-        <translation>来源路径是资料夹: &apos;%1&apos;</translation>
+        <source>Source path is a folder: '%1'</source>
+        <translation>来源路径是资料夹: '%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="461"/>
-        <source>Source folder does not exist: &apos;%1&apos;</source>
-        <translation>来源资料夹不存在: &apos;%1&apos;</translation>
+        <source>Source folder does not exist: '%1'</source>
+        <translation>来源资料夹不存在: '%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="465"/>
-        <source>Source path is not a folder: &apos;%1&apos;</source>
-        <translation>来源路径不是资料夹: &apos;%1&apos;</translation>
+        <source>Source path is not a folder: '%1'</source>
+        <translation>来源路径不是资料夹: '%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="469"/>
-        <source>Source folder cannot be read: &apos;%1&apos;</source>
-        <translation>来源资料夹无法被读取: &apos;%1&apos;</translation>
+        <source>Source folder cannot be read: '%1'</source>
+        <translation>来源资料夹无法被读取: '%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="376"/>
-        <source>Source file is a symbolic link: &apos;%1&apos;</source>
-        <translation>来源档案为符号连结: &apos;%1</translation>
+        <source>Source file is a symbolic link: '%1'</source>
+        <translation>来源档案为符号连结: '%1</translation>
     </message>
     <message>
         <location filename="../src/shader_preview_mode_traits.cpp" line="46"/>
@@ -707,23 +707,96 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Swipe</source>
         <translation>Swipe</translation>
     </message>
-</context>
+<message>
+        <source>No such file or directory: '%1'</source>
+        <translation>Fichier ou dossier introuvable : '%1'</translation>
+    </message>
+    <message>
+        <source>Ctrl+E,Ctrl+Shift+T</source>
+        <translation>Ctrl+E,Ctrl+Shift+T</translation>
+    </message>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="243"/>
+        <source>Ctrl+E,Ctrl+Q</source>
+        <translation>Ctrl+E,Ctrl+Q</translation>
+    </message>
+    <message>
+        <source>Ctrl+E,Ctrl+Shift+H</source>
+        <translation>Ctrl+E,Ctrl+Shift+H</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-2-1</source>
+        <translation>Images 1-2-3-2-1</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <comment>Layer</comment>
+        <translation>Basse</translation>
+    </message>
+    <message>
+        <source>Low layer</source>
+        <translation>Couche basse</translation>
+    </message>
+    <message>
+        <source>Cannot copy directory '%1' to one of its own subdirectories: '%2'</source>
+        <translation>Impossible de copier le dossier '%1' vers l'un de ses sous-dossiers : '%2'</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-1</source>
+        <translation>Images 1-2-3-1</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <comment>Layer</comment>
+        <translation>Haute</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-1, parallax</source>
+        <translation>Images 1-2-3-1, parallax</translation>
+    </message>
+    <message>
+        <source>No such directory: '%1'</source>
+        <translation>Dossier introuvable : '%1'</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <comment>Layer</comment>
+        <translation>Intermédiaire</translation>
+    </message>
+    <message>
+        <source>Intermediate layer</source>
+        <translation>Couche intermédiaire</translation>
+    </message>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="119"/>
+        <source>Speaker</source>
+        <translation>Haut-parleur</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-2-1, parallax</source>
+        <translation>Images 1-2-3-2-1, parallax</translation>
+    </message>
+    <message>
+        <source>High layer</source>
+        <translation>Couche haute</translation>
+    </message>
+    </context>
 <context>
     <name>QMessageBox</name>
     <message>
         <location filename="../src/widgets/gui_tools.cpp" line="35"/>
         <source>Information</source>
-        <translation type="unfinished"></translation>
+        <translation>信息</translation>
     </message>
     <message>
         <location filename="../src/widgets/gui_tools.cpp" line="48"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>警告</translation>
     </message>
     <message>
         <location filename="../src/widgets/gui_tools.cpp" line="61"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>错误</translation>
     </message>
 </context>
 <context>
@@ -734,12 +807,12 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>Solarus 的整合开发环境，一款免费开源的 ARPG 2D 游戏引擎。</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;http://www.solarus-games.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Website&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;http://www.solarus-games.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;官方网站&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href="http://www.solarus-games.org"&gt;&lt;span style=" text-decoration: underline;"&gt;Website&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href="http://www.solarus-games.org"&gt;&lt;span style=" text-decoration: underline;"&gt;官方网站&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;This program licensed is under the &lt;/span&gt;&lt;a href=&quot;http://www.gnu.org/licenses/gpl-3.0.html&quot;&gt;&lt;span style=&quot; font-size:9pt; text-decoration: underline; &quot;&gt;GNU Public License, version 3&lt;/span&gt;&lt;/a&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;This program licensed is under the &lt;/span&gt;&lt;a href=&quot;http://www.gnu.org/licenses/gpl-3.0.html&quot;&gt;&lt;span style=&quot; font-size:9pt; text-decoration: underline; &quot;&gt;GNU Public License, version 3&lt;/span&gt;&lt;/a&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:9pt;"&gt;This program licensed is under the &lt;/span&gt;&lt;a href="http://www.gnu.org/licenses/gpl-3.0.html"&gt;&lt;span style=" font-size:9pt; text-decoration: underline; "&gt;GNU Public License, version 3&lt;/span&gt;&lt;/a&gt;&lt;span style=" font-size:9pt;"&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:9pt;"&gt;This program licensed is under the &lt;/span&gt;&lt;a href="http://www.gnu.org/licenses/gpl-3.0.html"&gt;&lt;span style=" font-size:9pt; text-decoration: underline; "&gt;GNU Public License, version 3&lt;/span&gt;&lt;/a&gt;&lt;span style=" font-size:9pt;"&gt;.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1532"/>
@@ -761,10 +834,18 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/change_border_set_id_dialog.cpp" line="35"/>
-        <source>New id for contour &apos;%1&apos;:</source>
-        <translation>轮廓 &apos;%1&apos; 的新id:</translation>
+        <source>New id for contour '%1':</source>
+        <translation>轮廓 '%1' 的新id:</translation>
     </message>
-</context>
+<message>
+        <source>New id for border set '%1':</source>
+        <translation>Nouvel id pour le border set '%1'</translation>
+    </message>
+    <message>
+        <source>New border set id:</source>
+        <translation>Id du nouveau border set :</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::ChangeDialogIdDialog</name>
     <message>
@@ -784,13 +865,13 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/change_dialog_id_dialog.cpp" line="41"/>
-        <source>New id for dialogs prefixed by &apos;%1&apos;:</source>
-        <translation>以&apos;%1&apos;为前缀的对话框的新 id:</translation>
+        <source>New id for dialogs prefixed by '%1':</source>
+        <translation>以'%1'为前缀的对话框的新 id:</translation>
     </message>
     <message>
         <location filename="../src/widgets/change_dialog_id_dialog.cpp" line="44"/>
-        <source>New id for dialog &apos;%1&apos;:</source>
-        <translation>对话框&apos;%1&apos;的新 id:</translation>
+        <source>New id for dialog '%1':</source>
+        <translation>对话框'%1'的新 id:</translation>
     </message>
     <message>
         <location filename="../src/widgets/change_dialog_id_dialog.cpp" line="101"/>
@@ -800,8 +881,8 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/change_dialog_id_dialog.cpp" line="110"/>
         <location filename="../src/widgets/change_dialog_id_dialog.cpp" line="115"/>
-        <source>The dialog &apos;%1&apos; already exists</source>
-        <translation>对话框 &apos;%1&apos; 已存在</translation>
+        <source>The dialog '%1' already exists</source>
+        <translation>对话框 '%1' 已存在</translation>
     </message>
 </context>
 <context>
@@ -846,8 +927,8 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/change_resource_id_dialog.cpp" line="46"/>
-        <source>New id for %1 &apos;%2&apos;:</source>
-        <translation>%1 &apos;%2&apos; 的新 ID:</translation>
+        <source>New id for %1 '%2':</source>
+        <translation>%1 '%2' 的新 ID:</translation>
     </message>
     <message>
         <location filename="../src/widgets/change_resource_id_dialog.cpp" line="52"/>
@@ -927,13 +1008,13 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/change_string_key_dialog.cpp" line="41"/>
-        <source>New key for strings prefixed by &apos;%1&apos;:</source>
-        <translation>以&apos;%1&apos;为前缀字串的新键:</translation>
+        <source>New key for strings prefixed by '%1':</source>
+        <translation>以'%1'为前缀字串的新键:</translation>
     </message>
     <message>
         <location filename="../src/widgets/change_string_key_dialog.cpp" line="44"/>
-        <source>New key for string &apos;%1&apos;:</source>
-        <translation>字串&apos;%1&apos;的新键:</translation>
+        <source>New key for string '%1':</source>
+        <translation>字串'%1'的新键:</translation>
     </message>
     <message>
         <location filename="../src/widgets/change_string_key_dialog.cpp" line="101"/>
@@ -943,10 +1024,14 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/change_string_key_dialog.cpp" line="110"/>
         <location filename="../src/widgets/change_string_key_dialog.cpp" line="115"/>
-        <source>The string &apos;%1&apos; already exists</source>
-        <translation>字串&apos;%1&apos;已存在</translation>
+        <source>The string '%1' already exists</source>
+        <translation>字串'%1'已存在</translation>
     </message>
-</context>
+<message>
+        <source>Change the key of all string with this key as prefix</source>
+        <translation>Changer la clé de tous les textes avec cette clé comme préfixe</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::ColorChooser</name>
     <message>
@@ -960,27 +1045,27 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/console.ui" line="45"/>
         <source>Run Lua code to the quest</source>
-        <translation type="unfinished"></translation>
+        <translation>对任务运行Lua代码</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="276"/>
         <source>The quest process failed to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>任务进程无法启动。</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="279"/>
         <source>The quest process crashed.</source>
-        <translation type="unfinished"></translation>
+        <translation>任务进程崩溃。</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="282"/>
         <source>The quest process timed out.</source>
-        <translation type="unfinished"></translation>
+        <translation>任务进程超时。</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="290"/>
         <source>An unknown error occurred to the quest process.</source>
-        <translation type="unfinished"></translation>
+        <translation>任务进程发生未知错误。</translation>
     </message>
 </context>
 <context>
@@ -988,7 +1073,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/console_line_edit.cpp" line="103"/>
         <source>Type a Lua command</source>
-        <translation type="unfinished"></translation>
+        <translation>输入Lua命令</translation>
     </message>
 </context>
 <context>
@@ -1200,7 +1285,7 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="487"/>
-        <source>Dialogs &apos;%1&apos; have been modified. Save changes?</source>
+        <source>Dialogs '%1' have been modified. Save changes?</source>
         <translation>对话 %1 被修改了，是否继续?</translation>
     </message>
     <message>
@@ -1231,8 +1316,8 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="740"/>
         <location filename="../src/widgets/dialogs_editor.cpp" line="757"/>
-        <source>Dialog &apos;%1&apos; already exists</source>
-        <translation>对话 &apos;%1&apos; 已存在</translation>
+        <source>Dialog '%1' already exists</source>
+        <translation>对话 '%1' 已存在</translation>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="753"/>
@@ -1246,8 +1331,8 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="832"/>
-        <source>Do you really want to delete all dialogs prefixed by &apos;%1&apos;?</source>
-        <translation>您确实要删除所有以&apos;%1&apos;为前缀的对话框吗?</translation>
+        <source>Do you really want to delete all dialogs prefixed by '%1'?</source>
+        <translation>您确实要删除所有以'%1'为前缀的对话框吗?</translation>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="965"/>
@@ -1261,18 +1346,18 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="985"/>
-        <source>The property &apos;%1&apos; already exists in the dialog &apos;%2&apos;</source>
-        <translation>对话&apos;%2&apos;中已存在属性&apos;%1&apos;</translation>
+        <source>The property '%1' already exists in the dialog '%2'</source>
+        <translation>对话'%2'中已存在属性'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="1029"/>
-        <source>Change the key of the property &apos;%1&apos;:</source>
-        <translation>更改属性&apos;%1&apos;的键:</translation>
+        <source>Change the key of the property '%1':</source>
+        <translation>更改属性'%1'的键:</translation>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="1154"/>
         <source>Invalid property key: it should be a valid Lua identifier</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的属性键：应该是有效的 Lua 标识符</translation>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="974"/>
@@ -1280,19 +1365,27 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>The property key cannot be empty</source>
         <translation>属性键不能为空</translation>
     </message>
-</context>
+<message>
+        <source>Dialogss editor</source>
+        <translation>Éditeur de dialogues</translation>
+    </message>
+    <message>
+        <source>Dialogs '%1' has been modified. Save changes?</source>
+        <translation>Les Dialogues '%1' ont été modifié. Enregistrer les changements ?</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::DialogsModel</name>
     <message>
         <location filename="../src/dialogs_model.cpp" line="47"/>
         <location filename="../src/dialogs_model.cpp" line="881"/>
-        <source>Cannot open dialogs data file &apos;%1&apos;</source>
-        <translation>无法开启对话资料档&apos;%1&apos;</translation>
+        <source>Cannot open dialogs data file '%1'</source>
+        <translation>无法开启对话资料档'%1'</translation>
     </message>
     <message>
         <location filename="../src/dialogs_model.cpp" line="85"/>
-        <source>Cannot save dialogs data file &apos;%1&apos;</source>
-        <translation>无法储存对话资料档&apos;%1&apos;</translation>
+        <source>Cannot save dialogs data file '%1'</source>
+        <translation>无法储存对话资料档'%1'</translation>
     </message>
     <message>
         <location filename="../src/dialogs_model.cpp" line="395"/>
@@ -1305,18 +1398,22 @@ Make sure that Solarus Editor is properly installed.</source>
         <location filename="../src/dialogs_model.cpp" line="497"/>
         <location filename="../src/dialogs_model.cpp" line="591"/>
         <location filename="../src/dialogs_model.cpp" line="673"/>
-        <source>Dialog &apos;%1&apos; already exists</source>
-        <translation>对话 &apos;%1&apos; 已存在</translation>
+        <source>Dialog '%1' already exists</source>
+        <translation>对话 '%1' 已存在</translation>
     </message>
     <message>
         <location filename="../src/dialogs_model.cpp" line="587"/>
-        <source>Dialog &apos;%1&apos; does not exist</source>
-        <translation>对话 &apos;%1&apos; 不存在</translation>
+        <source>Dialog '%1' does not exist</source>
+        <translation>对话 '%1' 不存在</translation>
     </message>
     <message>
         <location filename="../src/dialogs_model.cpp" line="595"/>
-        <source>Invalid dialog id: &apos;%1&apos;</source>
+        <source>Invalid dialog id: '%1'</source>
         <translation>无效对话框 id: %1</translation>
+    </message>
+<message>
+        <source>Dialog '%1' no exists</source>
+        <translation>Le dialogue '%1' n'existe pas</translation>
     </message>
 </context>
 <context>
@@ -1432,7 +1529,7 @@ Make sure that Solarus Editor is properly installed.</source>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="471"/>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="785"/>
         <source>Variable name</source>
-        <translation type="unfinished"></translation>
+        <translation>变量名称</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="360"/>
@@ -1507,7 +1604,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="964"/>
         <source>Dialog id</source>
-        <translation type="unfinished"></translation>
+        <translation>对话框 ID</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="1016"/>
@@ -1743,8 +1840,8 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="315"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/>
-        <source>The property &apos;%1&apos; already exists</source>
-        <translation>属性&apos;%1&apos;已存在</translation>
+        <source>The property '%1' already exists</source>
+        <translation>属性'%1'已存在</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="300"/>
@@ -1753,8 +1850,8 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="301"/>
-        <source>Change the key of the property &apos;%1&apos;:</source>
-        <translation>更改属性&apos;%1&apos;的键:</translation>
+        <source>Change the key of the property '%1':</source>
+        <translation>更改属性'%1'的键:</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="309"/>
@@ -1764,8 +1861,8 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="321"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2436"/>
-        <source>The key &apos;%1&apos; is invalid</source>
-        <translation>键&apos;%1&apos;无效</translation>
+        <source>The key '%1' is invalid</source>
+        <translation>键'%1'无效</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="634"/>
@@ -2075,7 +2172,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2366"/>
         <source>Invalid number value</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的数值</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="643"/>
@@ -2092,13 +2189,115 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Vertically</source>
         <translation>垂直的</translation>
     </message>
-</context>
+<message>
+        <source>Miniboss</source>
+        <translation>Mini-boss</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>Ennemi</translation>
+    </message>
+    <message>
+        <source>Savegame variable</source>
+        <translation>Variable de sauvegarde</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/>
+        <source>Inner radius</source>
+        <translation>Rayon intérieur</translation>
+    </message>
+    <message>
+        <source>Infinite moves</source>
+        <translation>Déplacement illimités</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/>
+        <source>Required push ability</source>
+        <translation>Capacité de poussée requise</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Stay on switch</source>
+        <translation>Quitter l'interrupteur</translation>
+    </message>
+    <message>
+        <source>Rank</source>
+        <translation>Grade</translation>
+    </message>
+    <message>
+        <source>Unlimited</source>
+        <translation>Illimité</translation>
+    </message>
+    <message>
+        <source>Unlimited moves</source>
+        <translation>Illimité</translation>
+    </message>
+    <message>
+        <source>Cannot move</source>
+        <translation>Aucun déplacement</translation>
+    </message>
+    <message>
+        <source>One move only</source>
+        <translation>Un déplacement uniquement</translation>
+    </message>
+    <message>
+        <source>Damage on enemies</source>
+        <translation>Dégâts sur les ennemis</translation>
+    </message>
+    <message>
+        <source>Call a custom entity script</source>
+        <translation>Appeler un script d'entité custom</translation>
+    </message>
+    <message>
+        <source>Boss</source>
+        <translation>Boss</translation>
+    </message>
+    <message>
+        <source>Inactivate the switch when leaving</source>
+        <translation>Réenclenche si le héros s'éloigne</translation>
+    </message>
+    <message>
+        <source>1 move only</source>
+        <translation>1 déplacement uniquement</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/>
+        <source>Gain (%)</source>
+        <translation>Gain (%)</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/>
+        <source>Outer radius</source>
+        <translation>Rayon extérieur</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Playback</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Play in a loop</source>
+        <translation>Jouer en boucle</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::Editor</name>
     <message>
         <location filename="../src/widgets/editor.cpp" line="158"/>
-        <source>File &apos;%1&apos; has been modified. Save changes?</source>
-        <translation>文件&apos;%1&apos;已被修改。 储存变更?</translation>
+        <source>File '%1' has been modified. Save changes?</source>
+        <translation>文件'%1'已被修改。 储存变更?</translation>
     </message>
     <message>
         <location filename="../src/widgets/editor.cpp" line="450"/>
@@ -2111,7 +2310,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/editor_tabs.cpp" line="1027"/>
         <source>Close</source>
-        <translation type="unfinished">关闭</translation>
+        <translation>关闭</translation>
     </message>
 </context>
 <context>
@@ -2139,13 +2338,13 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/external_script_dialog.cpp" line="56"/>
-        <source>Cannot determine the directory of script &apos;%1&apos;</source>
-        <translation>无法确定脚本&apos;%1&apos;的目录</translation>
+        <source>Cannot determine the directory of script '%1'</source>
+        <translation>无法确定脚本'%1'的目录</translation>
     </message>
     <message>
         <location filename="../src/widgets/external_script_dialog.cpp" line="201"/>
-        <source>Cannot open file &apos;%1&apos;</source>
-        <translation>无法开启档案&apos;%1&apos;</translation>
+        <source>Cannot open file '%1'</source>
+        <translation>无法开启档案'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/external_script_dialog.cpp" line="246"/>
@@ -2179,12 +2378,12 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/find_text_dialog.cpp" line="39"/>
         <source>Find Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>查找上一个</translation>
     </message>
     <message>
         <location filename="../src/widgets/find_text_dialog.cpp" line="42"/>
         <source>Find Next</source>
-        <translation type="unfinished"></translation>
+        <translation>查找下一个</translation>
     </message>
 </context>
 <context>
@@ -2206,8 +2405,8 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/get_animation_name_dialog.cpp" line="91"/>
-        <source>Animation &apos;%1&apos; already exists</source>
-        <translation>动画&apos;%1&apos;已存在</translation>
+        <source>Animation '%1' already exists</source>
+        <translation>动画'%1'已存在</translation>
     </message>
     <message>
         <location filename="../src/widgets/get_animation_name_dialog.cpp" line="105"/>
@@ -2219,8 +2418,8 @@ Make sure that Solarus Editor is properly installed.</source>
     <name>SolarusEditor::ImageView</name>
     <message>
         <location filename="../src/widgets/image_view.cpp" line="41"/>
-        <source>Failed to load image &apos;%1&apos;</source>
-        <translation>无法载入图片&apos;%1&apos;</translation>
+        <source>Failed to load image '%1'</source>
+        <translation>无法载入图片'%1'</translation>
     </message>
 </context>
 <context>
@@ -2302,19 +2501,19 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="349"/>
-        <source>Cannot import symbolic link &apos;%1&apos;</source>
-        <translation>无法导入符号连结&apos;%1&apos;</translation>
+        <source>Cannot import symbolic link '%1'</source>
+        <translation>无法导入符号连结'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="387"/>
-        <source>Destination path already exists and is a folder: &apos;%1&apos;</source>
-        <translation>目标路径已存在并且是资料夹:&apos;%1&apos;</translation>
+        <source>Destination path already exists and is a folder: '%1'</source>
+        <translation>目标路径已存在并且是资料夹:'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="488"/>
-        <source>The destination directory &apos;%1&apos; already exists.
+        <source>The destination directory '%1' already exists.
 Do you want to overwrite its content?</source>
-        <translation>目标目录&apos;%1&apos;已存在。
+        <translation>目标目录'%1'已存在。
 您想覆盖其内容吗?</translation>
     </message>
     <message>
@@ -2338,15 +2537,15 @@ Do you want to overwrite its content?</source>
         <translation>跳过</translation>
     </message>
     <message>
-        <source>The destination folder &apos;%1&apos; already exists.
+        <source>The destination folder '%1' already exists.
 Do you want to merge it with the contents from the source folder?</source>
-        <translation type="vanished">Le dossier destination &apos;%1&apos; existe déjà.
+        <translation type="vanished">Le dossier destination '%1' existe déjà.
 Voulez-vous le fusionner avec le contenu du dossier source ?</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="148"/>
-        <source>No source quest was not found in folder &apos;%1&apos;</source>
-        <translation>在资料夹&apos;%1&apos;中未找到来源任务</translation>
+        <source>No source quest was not found in folder '%1'</source>
+        <translation>在资料夹'%1'中未找到来源任务</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="396"/>
@@ -2356,9 +2555,9 @@ Voulez-vous le fusionner avec le contenu du dossier source ?</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="397"/>
-        <source>The destination file &apos;%1&apos; already exists.
+        <source>The destination file '%1' already exists.
 Do you want to overwrite it?</source>
-        <translation>目标档案&apos;%1&apos;已存在。
+        <translation>目标档案'%1'已存在。
 您想覆盖它吗?</translation>
     </message>
     <message>
@@ -2368,20 +2567,36 @@ Do you want to overwrite it?</source>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="425"/>
-        <source>Failed to remove existing file &apos;%1&apos;</source>
-        <translation>无法删除现有档案&apos;%1&apos;</translation>
+        <source>Failed to remove existing file '%1'</source>
+        <translation>无法删除现有档案'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="441"/>
-        <source>Failed to copy file &apos;%1&apos; to &apos;%2&apos;</source>
-        <translation>无法将档案&apos;%1&apos;复制到&apos;%2&apos;</translation>
+        <source>Failed to copy file '%1' to '%2'</source>
+        <translation>无法将档案'%1'复制到'%2'</translation>
     </message>
     <message>
         <location filename="../src/widgets/import_dialog.cpp" line="476"/>
-        <source>Destination path already exists and is not a directory: &apos;%1&apos;</source>
-        <translation>目标路径已存在且不是目录:&apos;%1&apos;</translation>
+        <source>Destination path already exists and is not a directory: '%1'</source>
+        <translation>目标路径已存在且不是目录:'%1'</translation>
     </message>
-</context>
+<message>
+        <source>Find missing</source>
+        <translation>Trouver manquants</translation>
+    </message>
+    <message>
+        <source>Destination folder already exists</source>
+        <translation>Le dossier destination existe déjà</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importer</translation>
+    </message>
+    <message>
+        <source>Destination file already exists</source>
+        <translation>Le fichier destination existe déjà</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::InputDialogWithCheckBox</name>
     <message>
@@ -2534,7 +2749,7 @@ Do you want to overwrite it?</source>
     <message>
         <location filename="../src/widgets/main_window.ui" line="464"/>
         <source>F6</source>
-        <translation type="unfinished">F6</translation>
+        <translation>F6</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="475"/>
@@ -2623,69 +2838,69 @@ Do you want to overwrite it?</source>
         <location filename="../src/widgets/main_window.ui" line="584"/>
         <location filename="../src/widgets/main_window.ui" line="587"/>
         <source>Run current map</source>
-        <translation type="unfinished"></translation>
+        <translation>运行当前地图</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="590"/>
         <source>Shift+F5</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+F5</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="595"/>
         <source>Re-open closed tab</source>
-        <translation type="unfinished"></translation>
+        <translation>重新打开关闭的标签页</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="598"/>
         <source>Ctrl+Shift+T</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+T</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="607"/>
         <location filename="../src/widgets/main_window.ui" line="610"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>分组</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="613"/>
         <source>G</source>
-        <translation type="unfinished"></translation>
+        <translation>G</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="625"/>
         <location filename="../src/widgets/main_window.ui" line="628"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>取消分组</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="631"/>
         <source>Shift+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+G</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="643"/>
         <source>Welcome</source>
-        <translation type="unfinished">欢迎</translation>
+        <translation>欢迎</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="655"/>
         <source>Selection Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>选择工具</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="658"/>
         <source>Rectangle Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>矩形工具</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="673"/>
         <source>Brush Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>笔刷工具</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="676"/>
         <source>Brush Tool (Shift)</source>
-        <translation type="unfinished"></translation>
+        <translation>笔刷工具 (Shift)</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="428"/>
@@ -2754,14 +2969,14 @@ The next step is to manually edit your quest properties in quest.dat
 </source>
         <translation type="vanished">Quête créée avec succès !
 La prochaine étape est de modifier manuellement les propriétés de votre quête dans quest.dat
-(désolé, l&apos;éditeur ne sait pas encore le faire interactivement).</translation>
+(désolé, l'éditeur ne sait pas encore le faire interactivement).</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="768"/>
         <source>No quest was found in directory
-&apos;%1&apos;</source>
+'%1'</source>
         <translation>目录中找不到任务
-&apos;%1&apos;</translation>
+'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="144"/>
@@ -2827,12 +3042,12 @@ Please make sure that Solarus Editor is correctly installed.</source>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="453"/>
         <source>Ctrl++</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl++</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="464"/>
         <source>Ctrl+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+-</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="512"/>
@@ -2948,33 +3163,36 @@ Do you want to save them now?</source>
         <source>The format of this quest (%1) is outdated.
 Your data files will be automatically updated to Solarus %2.
 Would you like to update this quest?</source>
-        <translation type="unfinished"></translation>
+        <translation>此任务 (%1) 的格式已过时。
+您的数据文件将自动更新到 Solarus %2。
+您想更新此任务吗？</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="849"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>更新</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="890"/>
         <source>An error occurred while upgrading the quest.
 Your quest was kept unchanged in format %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>升级任务时发生错误。
+您的任务保持不变，格式为 %1。</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1538"/>
         <source>All rights reserved.</source>
-        <translation type="unfinished"></translation>
+        <translation>版权所有。</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1561"/>
         <source>Local documentation not found</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到本地文档</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1562"/>
         <source>The local copy of Solarus Documentation could not be found. Would you like to try going online to find the documentation?</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到 Solarus 文档的本地副本。您想尝试在线查找文档吗？</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="2228"/>
@@ -2992,8 +3210,8 @@ Please save it or close it before renaming.</source>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="2293"/>
         <location filename="../src/widgets/main_window.cpp" line="2319"/>
-        <source>New name for file &apos;%1&apos;:</source>
-        <translation>档案&apos;%1&apos;的新名称:</translation>
+        <source>New name for file '%1':</source>
+        <translation>档案'%1'的新名称:</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1967"/>
@@ -3005,7 +3223,125 @@ Please save it or close it before renaming.</source>
         <source>Play selected music</source>
         <translation>播放选定的音乐</translation>
     </message>
-</context>
+<message>
+        <source>Show all</source>
+        <translation>Afficher tout</translation>
+    </message>
+    <message>
+        <source>Ctrl+3</source>
+        <translation>Ctrl+3</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="369"/>
+        <source>Split the view into several panes</source>
+        <translation>Diviser la vue en plusieurs volets</translation>
+    </message>
+    <message>
+        <source>Quest</source>
+        <translation>Quête</translation>
+    </message>
+<message>
+        <source>Invalid layer: %1</source>
+        <translation>Couche invalide : %1</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1255"/>
+        <source>2×2 grid</source>
+        <translation>Grille 2×2</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1252"/>
+        <source>Single view</source>
+        <translation>Vue simple</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Paramètres</translation>
+    </message>
+    <message>
+        <source>Show high layer</source>
+        <translation>Afficher la couche haute</translation>
+    </message>
+    <message>
+        <source>Hide all</source>
+        <translation>Cacher tout</translation>
+    </message>
+    <message>
+        <source>Ctrl+B</source>
+        <translation>Ctrl+B</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1254"/>
+        <source>Split top/bottom</source>
+        <translation>Diviser haut/bas</translation>
+    </message>
+    <message>
+        <source>Quest created</source>
+        <translation>Quête créée</translation>
+    </message>
+    <message>
+        <source>New id for %1 '%2':</source>
+        <translation>Nouvel id pour %1 '%2' :</translation>
+    </message>
+    <message>
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <source>Rename resource</source>
+        <translation>Renommer la ressource</translation>
+    </message>
+    <message>
+        <source>Show low layer</source>
+        <translation>Afficher la couche basse</translation>
+    </message>
+    <message>
+        <source>Find...</source>
+        <translation>Rechercher...</translation>
+    </message>
+    <message>
+        <source>Show entity types</source>
+        <translation>Afficher les types d'entités</translation>
+    </message>
+    <message>
+        <source>Quest terminated unexpectedly: %1</source>
+        <translation>La quête s'est terminée avec une erreur : %1</translation>
+    </message>
+    <message>
+        <source>Solarus Editor %1</source>
+        <translation>Solarus Editor %1</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1236"/>
+        <source>Layout</source>
+        <translation>Disposition</translation>
+    </message>
+    <message>
+        <source>Ctrl+O</source>
+        <translation>Ctrl+O</translation>
+    </message>
+    <message>
+        <source>Ctrl+2</source>
+        <translation>Ctrl+2</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1253"/>
+        <source>Split left/right</source>
+        <translation>Diviser gauche/droite</translation>
+    </message>
+    <message>
+        <source>Show intermediate layer</source>
+        <translation>Afficher la couche intermédiaire</translation>
+    </message>
+    <message>
+        <source>Ctrl+1</source>
+        <translation>Ctrl+1</translation>
+    </message>
+    <message>
+        <source>Ctrl+Q</source>
+        <translation>Ctrl+Q</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::MapEditor</name>
     <message>
@@ -3047,7 +3383,7 @@ Please save it or close it before renaming.</source>
     <message>
         <location filename="../src/widgets/map_editor.ui" line="304"/>
         <source>World</source>
-        <translation type="unfinished"></translation>
+        <translation>世界</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.ui" line="474"/>
@@ -3269,22 +3605,22 @@ Please save it or close it before renaming.</source>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Lock</source>
-        <translation type="unfinished"></translation>
+        <translation>锁定</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Unlock</source>
-        <translation type="unfinished"></translation>
+        <translation>解锁</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1151"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>分组</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1189"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>取消分组</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1226"/>
@@ -3298,8 +3634,8 @@ Please save it or close it before renaming.</source>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1349"/>
-        <source>File &apos;%1&apos; is not a map</source>
-        <translation>文件&apos;%1&apos;不是地图</translation>
+        <source>File '%1' is not a map</source>
+        <translation>文件'%1'不是地图</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1354"/>
@@ -3308,8 +3644,8 @@ Please save it or close it before renaming.</source>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1357"/>
-        <source>Map &apos;%1&apos; has been modified. Save changes?</source>
-        <translation>地图&apos;%1&apos;已被修改。 储存变更?</translation>
+        <source>Map '%1' has been modified. Save changes?</source>
+        <translation>地图'%1'已被修改。 储存变更?</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1372"/>
@@ -3462,7 +3798,7 @@ Please save it or close it before renaming.</source>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="2511"/>
         <source>%1,%2,%3</source>
-        <translation type="unfinished">%1,%2,%3  {1,%2,%3?}</translation>
+        <translation>%1,%2,%3</translation>
     </message>
     <message>
         <source>%1,%2,%3 </source>
@@ -3470,9 +3806,9 @@ Please save it or close it before renaming.</source>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="2901"/>
-        <source>Cannot generate tiles: some patterns of the contour &apos;%1&apos; are missing.
+        <source>Cannot generate tiles: some patterns of the contour '%1' are missing.
 Please fix it in the tileset.</source>
-        <translation>无法产生图块:轮廓&apos;%1&apos;的某些图案遗失。
+        <translation>无法产生图块:轮廓'%1'的某些图案遗失。
 请在图块集中修复它。</translation>
     </message>
     <message>
@@ -3500,18 +3836,125 @@ Please fix it in the tileset.</source>
         <source>Flip vertically</source>
         <translation>垂直翻转</translation>
     </message>
-</context>
+<message>
+        <source>Autotiles</source>
+        <translation>Autotiles</translation>
+    </message>
+    <message>
+        <source>Background music of the map</source>
+        <translation>Musique de fond de la map</translation>
+    </message>
+    <message>
+        <source>Refresh tileset</source>
+        <translation>Recharger le tileset</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="75"/>
+        <source>Drag to dock this panel to the left or right</source>
+        <translation>Faites glisser pour ancrer ce panneau à gauche ou à droite</translation>
+    </message>
+    <message>
+        <source>Generate borders around the selection</source>
+        <translation>Générer des bordures autour de la sélection</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3178"/>
+        <source>Dock panel to the left</source>
+        <translation>Ancrer le panneau à gauche</translation>
+    </message>
+    <message>
+        <source>Border generator</source>
+        <translation>Générateur de bordures</translation>
+    </message>
+    <message>
+        <source>Current border set</source>
+        <translation>Border set actif</translation>
+    </message>
+    <message>
+        <source>Countour</source>
+        <translation>Contour</translation>
+    </message>
+    <message>
+        <source>Generate borders</source>
+        <translation>Générer des bordures</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3181"/>
+        <source>Dock panel to the right</source>
+        <translation>Ancrer le panneau à droite</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Tiles</translation>
+    </message>
+    <message>
+        <source>Open map script</source>
+        <translation>Ouvrir le script de la map</translation>
+    </message>
+    <message>
+        <source>Number of layers</source>
+        <translation>Nombre de couches</translation>
+    </message>
+    <message>
+        <source>Border set</source>
+        <translation>Border set</translation>
+    </message>
+    <message>
+        <source>%1,%2</source>
+        <translation>%1,%2</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="538"/>
+        <source>Change entity property</source>
+        <translation>Changer la propriété d'une entité</translation>
+    </message>
+    <message>
+        <source>%1,%2 </source>
+        <translation>%1,%2 </translation>
+    </message>
+    <message>
+        <source>Generate contour tiles</source>
+        <translation>Générer les tiles de contour</translation>
+    </message>
+    <message>
+        <source>Edit tileset</source>
+        <translation>Modifier le tileset</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="1774"/>
+        <source>Add speaker</source>
+        <translation>Ajouter un haut-parleur</translation>
+    </message>
+    <message>
+        <source>Generate border tiles around the selection (Ctrl+B)</source>
+        <translation>Générer des tiles de bordures autour de la sélection (Ctrl+B)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="78"/>
+        <location filename="../src/widgets/map_editor.cpp" line="3330"/>
+        <source>Map properties</source>
+        <translation>Propriétés de la map</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::MapModel</name>
     <message>
         <location filename="../src/map_model.cpp" line="51"/>
-        <source>Cannot open map data file &apos;%1&apos;</source>
-        <translation>无法开启地图档案 &apos;%1&apos;</translation>
+        <source>Cannot open map data file '%1'</source>
+        <translation>无法开启地图档案 '%1'</translation>
     </message>
     <message>
         <location filename="../src/map_model.cpp" line="108"/>
-        <source>Cannot save map data file &apos;%1&apos;</source>
-        <translation>无法储存地图资料档&apos;%1&apos;</translation>
+        <source>Cannot save map data file '%1'</source>
+        <translation>无法储存地图资料档'%1'</translation>
     </message>
     <message>
         <location filename="../src/entities/entity_model.cpp" line="70"/>
@@ -3594,7 +4037,55 @@ Please fix it in the tileset.</source>
         <source>Solid</source>
         <translation>固体</translation>
     </message>
-</context>
+<message>
+        <source>Entity exists in the data but not in the editor</source>
+        <translation>L'entité existe dans les données mais pas dans l'éditeur</translation>
+    </message>
+    <message>
+        <source>Entity exists in the editor but not in the data</source>
+        <translation>L'entité existe dans l'éditeur mais pas dans les données</translation>
+    </message>
+    <message>
+        <source>Missing entity</source>
+        <translation>Entité manquante</translation>
+    </message>
+    <message>
+        <source>Inside a single floor</source>
+        <translation>Escalier de plate-forme</translation>
+    </message>
+    <message>
+        <source>This entity is already on the map</source>
+        <translation>Cette entité est déjà sur la map</translation>
+    </message>
+    <message>
+        <source>Missing index of entity added</source>
+        <translation>Index de l'entité à ajouter manquant</translation>
+    </message>
+    <message>
+        <source>Cannot find entity to remove</source>
+        <translation>Impossible de trouver l'entité à supprimer</translation>
+    </message>
+    <message>
+        <source>This entity already has a map index</source>
+        <translation>Cette entité a déjà un index</translation>
+    </message>
+    <message>
+        <source>This entity is not on the map</source>
+        <translation>Cette entité n'est pas sur la map</translation>
+    </message>
+    <message>
+        <source>Invalid index of entity to add</source>
+        <translation>Index invalide pour l'entité à ajouter</translation>
+    </message>
+    <message>
+        <source>Missing new index of entity</source>
+        <translation>Nouvel index manquant pour l'entité</translation>
+    </message>
+    <message>
+        <source>Entity being removed is not on the map</source>
+        <translation>L'entité à supprimer n'est pas sur la map</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::MapView</name>
     <message>
@@ -3615,12 +4106,12 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="601"/>
         <source>Brush</source>
-        <translation type="unfinished"></translation>
+        <translation>笔刷</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="602"/>
         <source>Shift+R</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+R</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="610"/>
@@ -3655,7 +4146,7 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="664"/>
         <source>Generate contours around selection</source>
-        <translation type="unfinished"></translation>
+        <translation>在选择周围生成轮廓</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="665"/>
@@ -3705,12 +4196,12 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="718"/>
         <source>Lock</source>
-        <translation type="unfinished"></translation>
+        <translation>锁定</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="725"/>
         <source>Unlock</source>
-        <translation type="unfinished"></translation>
+        <translation>解锁</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="732"/>
@@ -3816,14 +4307,30 @@ Please fix it in the tileset.</source>
         <source>Shift+V</source>
         <translation>Shift+V</translation>
     </message>
-</context>
+<message>
+        <source>Return</source>
+        <translation>Entrée</translation>
+    </message>
+    <message>
+        <source>Add border tiles</source>
+        <translation>Générer des tiles de bordure</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::MovingPatternsState</name>
     <message>
         <source>Cancel</source>
         <translation type="obsolete">取消</translation>
     </message>
-</context>
+<message>
+        <source>Duplicate here</source>
+        <translation>Dupliquer ici</translation>
+    </message>
+    <message>
+        <source>Move here</source>
+        <translation>Déplacer ici</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::MusicChooser</name>
     <message>
@@ -3842,53 +4349,53 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="14"/>
         <source>New element</source>
-        <translation type="unfinished"></translation>
+        <translation>新元素</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="56"/>
         <source>Ownership</source>
-        <translation type="unfinished">所有权</translation>
+        <translation>所有权</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="72"/>
         <source>License:</source>
-        <translation type="unfinished">授权许可证:</translation>
+        <translation>许可证：</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <location filename="../src/widgets/new_element_dialog.cpp" line="57"/>
         <source>Script name:</source>
-        <translation type="unfinished"></translation>
+        <translation>脚本名称：</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="62"/>
         <source>Author:</source>
-        <translation type="unfinished">作者:</translation>
+        <translation>作者：</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="53"/>
         <source>New GLSL file</source>
-        <translation type="unfinished">新的 GLSL 档案</translation>
+        <translation>新 GLSL 文件</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="54"/>
         <source>GLSL file name:</source>
-        <translation type="unfinished"></translation>
+        <translation>GLSL 文件名：</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="56"/>
         <source>New Lua script</source>
-        <translation type="unfinished">新Lua脚本</translation>
+        <translation>新 Lua 脚本</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="59"/>
         <source>New folder</source>
-        <translation type="unfinished">新的资料夹</translation>
+        <translation>新文件夹</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="60"/>
         <source>Folder name:</source>
-        <translation type="unfinished">资料夹名称:</translation>
+        <translation>文件夹名称：</translation>
     </message>
 </context>
 <context>
@@ -3905,109 +4412,117 @@ Please fix it in the tileset.</source>
         <source>Value:</source>
         <translation type="vanished">值:</translation>
     </message>
-</context>
+<message>
+        <source>New property value:</source>
+        <translation>Valeur :</translation>
+    </message>
+<message>
+        <source>New property key:</source>
+        <translation>Clé :</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::NewQuestDialog</name>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="17"/>
         <source>Create New Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>创建新任务</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="66"/>
         <location filename="../src/widgets/new_quest_dialog.ui" line="111"/>
         <source>Quest Title</source>
-        <translation type="unfinished"></translation>
+        <translation>任务标题</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="76"/>
         <source>Enter the title of the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>输入新任务的标题。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="153"/>
         <source>Quest Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>任务目录</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="163"/>
         <source>Choose a location on disk for the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>为新任务选择磁盘上的位置。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="209"/>
         <source>Quest location on disk</source>
-        <translation type="unfinished"></translation>
+        <translation>磁盘上的任务位置</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="219"/>
         <source>Browse</source>
-        <translation type="unfinished">浏览</translation>
+        <translation>浏览</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="341"/>
         <source>Initial Quest Contents</source>
-        <translation type="unfinished"></translation>
+        <translation>初始任务内容</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="351"/>
         <source>Choose the initial set of files for your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>为您的任务选择初始文件集。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="400"/>
         <source>Community Resources</source>
-        <translation type="unfinished"></translation>
+        <translation>社区资源</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="420"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start with default free resources and scripts.&lt;br/&gt;Uses GPL and Creative Commons licenses.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;从默认的免费资源和脚本开始。&lt;br/&gt;使用 GPL 和 Creative Commons 许可证。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="471"/>
         <source>Empty Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>空任务</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="488"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start from no quest data.&lt;br/&gt;You will have to create data files from scratch.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;从没有任务数据开始。&lt;br/&gt;您必须从头创建数据文件。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="551"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="581"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>返回</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>确定</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>Next</source>
-        <translation type="unfinished">下一个</translation>
+        <translation>下一步</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="386"/>
         <source>Select quest directory</source>
-        <translation type="unfinished">选择任务目录</translation>
+        <translation>选择任务目录</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="407"/>
         <source>Directory not empty</source>
-        <translation type="unfinished"></translation>
+        <translation>目录不为空</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="408"/>
         <source>The quest directory is not empty, are you sure you wish to continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>任务目录不为空，您确定要继续吗？</translation>
     </message>
 </context>
 <context>
@@ -4015,70 +4530,102 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="29"/>
         <source>Initial Quest Contents</source>
-        <translation type="unfinished"></translation>
+        <translation>初始任务内容</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="36"/>
         <source>Choose the initial set of files for your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>为您的任务选择初始文件集。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="62"/>
         <source>Community Resources</source>
-        <translation type="unfinished"></translation>
+        <translation>社区资源</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="104"/>
         <source>Empty Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>空任务</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="78"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start with default free resources and scripts.&lt;br/&gt;Uses GPL and Creative Commons licenses.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;从默认的免费资源和脚本开始。&lt;br/&gt;使用 GPL 和 Creative Commons 许可证。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="117"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start from no quest data.&lt;br/&gt;You will have to create data files from scratch.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;从没有任务数据开始。&lt;br/&gt;您必须从头创建数据文件。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
-</context>
+<message>
+        <source>WizardPage</source>
+        <translation>Page d'assistant</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::NewQuestDialogDirectoryPage</name>
     <message>
         <location filename="../src/widgets/new_quest_dialog_directory_page.ui" line="29"/>
         <source>Quest Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>任务目录</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_directory_page.ui" line="36"/>
         <source>Choose a location on disk for the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>为新任务选择磁盘上的位置。</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_directory_page.ui" line="92"/>
         <source>Browse</source>
-        <translation type="unfinished">浏览</translation>
+        <translation>浏览</translation>
     </message>
     <message>
         <source>Select quest directory</source>
         <translation type="obsolete">选择任务目录</translation>
     </message>
-</context>
+<message>
+        <source>Error Message</source>
+        <translation>Message d'erreur</translation>
+    </message>
+    <message>
+        <source>WizardPage</source>
+        <translation>Page d'assistant</translation>
+    </message>
+    <message>
+        <source>A quest already exists in this directory.</source>
+        <translation>Une quête existe déjà dans ce dossier.</translation>
+    </message>
+    <message>
+        <source>Parent directory does not exist.</source>
+        <translation>Le dossier parent n'existe pas.</translation>
+    </message>
+<message>
+        <source>The quest directory is not empty, are you sure you wish to continue?</source>
+        <translation>Le dossier de la quête n'est pas vide, voulez-vous vraiment continuer ?</translation>
+    </message>
+    <message>
+        <source>Directory not empty</source>
+        <translation>Dossier existant</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::NewQuestDialogTitlePage</name>
     <message>
         <location filename="../src/widgets/new_quest_dialog_title_page.ui" line="29"/>
         <location filename="../src/widgets/new_quest_dialog_title_page.ui" line="68"/>
         <source>Quest Title</source>
-        <translation type="unfinished"></translation>
+        <translation>任务标题</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_title_page.ui" line="36"/>
         <source>Enter the title of the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>输入新任务的标题。</translation>
     </message>
-</context>
+<message>
+        <source>WizardPage</source>
+        <translation>Page d'assistant</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::NewResourceElementDialog</name>
     <message>
@@ -4089,17 +4636,17 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="43"/>
         <source>Resource id (filename)</source>
-        <translation type="unfinished"></translation>
+        <translation>资源 ID（文件名）</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="53"/>
         <source>[required]</source>
-        <translation type="unfinished"></translation>
+        <translation>[必需]</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="60"/>
         <source>Description</source>
-        <translation type="unfinished">描述</translation>
+        <translation>描述</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="67"/>
@@ -4107,32 +4654,32 @@ Please fix it in the tileset.</source>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="116"/>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="130"/>
         <source>[optional]</source>
-        <translation type="unfinished"></translation>
+        <translation>[可选]</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="74"/>
         <source>Create with default code</source>
-        <translation type="unfinished"></translation>
+        <translation>使用默认代码创建</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="86"/>
         <source>Ownership</source>
-        <translation type="unfinished">所有权</translation>
+        <translation>所有权</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="95"/>
         <source>Author</source>
-        <translation type="unfinished">作者</translation>
+        <translation>作者</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="109"/>
         <source>License (data file)</source>
-        <translation type="unfinished"></translation>
+        <translation>许可证（数据文件）</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="123"/>
         <source>License (script file)</source>
-        <translation type="unfinished"></translation>
+        <translation>许可证（脚本文件）</translation>
     </message>
     <message>
         <source>Resource id (filename):</source>
@@ -4264,7 +4811,7 @@ Please fix it in the tileset.</source>
         <location filename="../src/widgets/new_resource_element_dialog.cpp" line="129"/>
         <location filename="../src/widgets/new_resource_element_dialog.cpp" line="140"/>
         <source>License</source>
-        <translation type="unfinished">授权许可证</translation>
+        <translation>许可证</translation>
     </message>
 </context>
 <context>
@@ -4372,28 +4919,28 @@ Please fix it in the tileset.</source>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1198"/>
-        <source>Invalid file name: &apos;%1&apos;</source>
-        <translation>档案名称无效:&apos;%1&apos;</translation>
+        <source>Invalid file name: '%1'</source>
+        <translation>档案名称无效:'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1256"/>
-        <source>File &apos;%1&apos; does not exist</source>
-        <translation>文件&apos;%1&apos;不存在</translation>
+        <source>File '%1' does not exist</source>
+        <translation>文件'%1'不存在</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1269"/>
-        <source>File &apos;%1&apos; already exists</source>
-        <translation>文件&apos;%1&apos;已存在</translation>
+        <source>File '%1' already exists</source>
+        <translation>文件'%1'已存在</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1330"/>
-        <source>Wrong script name: &apos;%1&apos; (should end with &apos;.lua&apos;)</source>
-        <translation>错误的脚本名称:&apos;%1&apos;(应以&apos;.lua&apos;结尾)</translation>
+        <source>Wrong script name: '%1' (should end with '.lua')</source>
+        <translation>错误的脚本名称:'%1'(应以'.lua'结尾)</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1406"/>
-        <source>Cannot create file &apos;%1&apos;</source>
-        <translation>无法建立档案&apos;%1&apos;</translation>
+        <source>Cannot create file '%1'</source>
+        <translation>无法建立档案'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1195"/>
@@ -4412,86 +4959,86 @@ Please fix it in the tileset.</source>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1292"/>
-        <source>File &apos;%1&apos; is not a folder</source>
-        <translation>档案&apos;%1&apos;不是资料夹</translation>
+        <source>File '%1' is not a folder</source>
+        <translation>档案'%1'不是资料夹</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1305"/>
-        <source>File &apos;%1&apos; is a folder</source>
-        <translation>档案&apos;%1&apos;是资料夹</translation>
+        <source>File '%1' is a folder</source>
+        <translation>档案'%1'是资料夹</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1455"/>
-        <source>Cannot read file &apos;%1&apos;</source>
-        <translation>无法读取档案&apos;%1&apos;</translation>
+        <source>Cannot read file '%1'</source>
+        <translation>无法读取档案'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1426"/>
         <location filename="../src/quest.cpp" line="1463"/>
-        <source>Cannot write file &apos;%1&apos;</source>
-        <translation>无法写入档案&apos;%1&apos;</translation>
+        <source>Cannot write file '%1'</source>
+        <translation>无法写入档案'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1356"/>
-        <source>Wrong GLSL shader file name: &apos;%1&apos; (should end with &apos;.glsl&apos;)</source>
-        <translation>GLSL 着色器档案名称错误:&apos;%1&apos;(应以&apos;.glsl&apos;结尾)</translation>
+        <source>Wrong GLSL shader file name: '%1' (should end with '.glsl')</source>
+        <translation>GLSL 着色器档案名称错误:'%1'(应以'.glsl'结尾)</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1391"/>
-        <source>Wrong image file name: &apos;%1&apos; (should end with &apos;.png&apos;)</source>
-        <translation type="unfinished"></translation>
+        <source>Wrong image file name: '%1' (should end with '.png')</source>
+        <translation>错误的图像文件名：'%1'（应以 '.png' 结尾）</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1778"/>
-        <source>Cannot load image file: &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <source>Cannot load image file: '%1'</source>
+        <translation>无法加载图像文件：'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1783"/>
-        <source>This sprite already exists: &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <source>This sprite already exists: '%1'</source>
+        <translation>此精灵图已存在：'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1805"/>
-        <source>Cannot create folder &apos;%1&apos;: parent folder does not exist</source>
-        <translation>无法建立资料夹&apos;%1&apos;:父资料夹不存在</translation>
+        <source>Cannot create folder '%1': parent folder does not exist</source>
+        <translation>无法建立资料夹'%1':父资料夹不存在</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1811"/>
         <location filename="../src/quest.cpp" line="1848"/>
-        <source>Cannot create folder &apos;%1&apos;</source>
-        <translation>无法建立资料夹 &apos;%1&apos;</translation>
+        <source>Cannot create folder '%1'</source>
+        <translation>无法建立资料夹 '%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1981"/>
-        <source>Resource &apos;%1&apos; already exists</source>
-        <translation>资源&apos;%1&apos;已存在</translation>
+        <source>Resource '%1' already exists</source>
+        <translation>资源'%1'已存在</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1998"/>
         <location filename="../src/quest.cpp" line="2052"/>
-        <source>Cannot rename file &apos;%1&apos;</source>
-        <translation>无法重新命名档案&apos;%1&apos;</translation>
+        <source>Cannot rename file '%1'</source>
+        <translation>无法重新命名档案'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2190"/>
-        <source>Cannot delete file &apos;%1&apos;</source>
-        <translation>无法删除档案&apos;%1&apos;</translation>
+        <source>Cannot delete file '%1'</source>
+        <translation>无法删除档案'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2230"/>
-        <source>Cannot delete folder &apos;%1&apos;</source>
-        <translation>无法删除资料夹&apos;%1&apos;</translation>
+        <source>Cannot delete folder '%1'</source>
+        <translation>无法删除资料夹'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2267"/>
-        <source>Failed to delete file &apos;%1&apos;</source>
-        <translation>删除档案 &apos;%1&apos;失败</translation>
+        <source>Failed to delete file '%1'</source>
+        <translation>删除档案 '%1'失败</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2273"/>
-        <source>Failed to delete folder &apos;%1&apos;</source>
-        <translation>删除资料夹 &apos;%1&apos;失败</translation>
+        <source>Failed to delete folder '%1'</source>
+        <translation>删除资料夹 '%1'失败</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2120"/>
@@ -4500,19 +5047,19 @@ Please fix it in the tileset.</source>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2127"/>
-        <source>A resource with id &apos;%1&apos; already exists</source>
-        <translation>ID 为&apos;%1&apos;的资源已存在</translation>
+        <source>A resource with id '%1' already exists</source>
+        <translation>ID 为'%1'的资源已存在</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2132"/>
         <location filename="../src/quest.cpp" line="2176"/>
-        <source>No such resource: &apos;%1&apos;</source>
-        <translation>没有这样的资源:&apos;%1&apos;</translation>
+        <source>No such resource: '%1'</source>
+        <translation>没有这样的资源:'%1'</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1233"/>
-        <source>File &apos;%1&apos; is not in this quest</source>
-        <translation>文件&apos;%1&apos;不在此任务中</translation>
+        <source>File '%1' is not in this quest</source>
+        <translation>文件'%1'不在此任务中</translation>
     </message>
 </context>
 <context>
@@ -4768,8 +5315,8 @@ Please fix it in the tileset.</source>
     </message>
     <message>
         <location filename="../src/quest_database.cpp" line="130"/>
-        <source>Cannot write file &apos;%1&apos;</source>
-        <translation>无法写入档案 &apos;%1&apos;</translation>
+        <source>Cannot write file '%1'</source>
+        <translation>无法写入档案 '%1'</translation>
     </message>
 </context>
 <context>
@@ -4864,13 +5411,25 @@ Please fix it in the tileset.</source>
         <source>%1 (not in the quest)</source>
         <translation>%1(不在任务中)</translation>
     </message>
-</context>
+<message>
+        <source>Lua script</source>
+        <translation>Script Lua</translation>
+    </message>
+    <message>
+        <source>Resource description</source>
+        <translation>Description de la resource</translation>
+    </message>
+    <message>
+        <source>Resource</source>
+        <translation>Ressource</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::QuestProperties</name>
     <message>
         <location filename="../src/quest_properties.cpp" line="79"/>
-        <source>Cannot open file &apos;%1&apos;</source>
-        <translation>无法开启档案 &apos;%1&apos;</translation>
+        <source>Cannot open file '%1'</source>
+        <translation>无法开启档案 '%1'</translation>
     </message>
     <message>
         <location filename="../src/quest_properties.cpp" line="90"/>
@@ -4879,8 +5438,8 @@ Please fix it in the tileset.</source>
     </message>
     <message>
         <location filename="../src/quest_properties.cpp" line="95"/>
-        <source>Cannot write file &apos;%1&apos;</source>
-        <translation>无法写入档案&apos;%1&apos;</translation>
+        <source>Cannot write file '%1'</source>
+        <translation>无法写入档案'%1'</translation>
     </message>
 </context>
 <context>
@@ -4907,13 +5466,13 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="148"/>
         <source>your_quest_title</source>
-        <translation type="unfinished"></translation>
+        <translation>your_quest_title</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="155"/>
-        <source>Folder where to write savegames, relative to &quot;$HOME/.solarus/&quot;.
+        <source>Folder where to write savegames, relative to "$HOME/.solarus/".
 Must identify your quest to avoid confusion with other quests.</source>
-        <translation>写入保存游戏的资料夹，相对于&quot;$HOME/.solarus/&quot;。
+        <translation>写入保存游戏的资料夹，相对于"$HOME/.solarus/"。
 必须明确标示您的任务以避免与其他任务混淆。</translation>
     </message>
     <message>
@@ -4924,7 +5483,7 @@ Must identify your quest to avoid confusion with other quests.</source>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="197"/>
         <source>Your Quest Title</source>
-        <translation type="unfinished"></translation>
+        <translation>您的任务标题</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="204"/>
@@ -4964,7 +5523,7 @@ Must identify your quest to avoid confusion with other quests.</source>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="384"/>
         <source>0.0.1</source>
-        <translation type="unfinished">0.0.1</translation>
+        <translation>0.0.1</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="391"/>
@@ -4974,28 +5533,28 @@ Must identify your quest to avoid confusion with other quests.</source>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="400"/>
         <source>Initial release date</source>
-        <translation type="unfinished"></translation>
+        <translation>初始发布日期</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="441"/>
         <location filename="../src/widgets/quest_properties_editor.ui" line="554"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>无</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="499"/>
         <source>Status and date of the initial release.</source>
-        <translation type="unfinished"></translation>
+        <translation>初始版本的状态和日期。</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="513"/>
         <source>Latest release date</source>
-        <translation type="unfinished"></translation>
+        <translation>最新发布日期</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="612"/>
         <source>Status and date of the current latest release.</source>
-        <translation type="unfinished"></translation>
+        <translation>当前最新版本的状态和日期。</translation>
     </message>
     <message>
         <source>Release date</source>
@@ -5023,7 +5582,7 @@ Must identify your quest to avoid confusion with other quests.</source>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="650"/>
         <source>https://www.example.com</source>
-        <translation type="unfinished"></translation>
+        <translation>https://www.example.com</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="657"/>
@@ -5033,92 +5592,92 @@ Must identify your quest to avoid confusion with other quests.</source>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="666"/>
         <source>License</source>
-        <translation type="unfinished">授权许可证</translation>
+        <translation>许可证</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="690"/>
         <source>GPL v3</source>
-        <translation type="unfinished"></translation>
+        <translation>GPL v3</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="697"/>
         <source>License of your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>您的任务许可证。</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="723"/>
         <source>en,fr,es</source>
-        <translation type="unfinished"></translation>
+        <translation>en,fr,es</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="730"/>
-        <source>The languages your quest supports. Use standard ISO 639-1 codes, separated by a comma (&quot;,&quot;).</source>
-        <translation type="unfinished"></translation>
+        <source>The languages your quest supports. Use standard ISO 639-1 codes, separated by a comma (",").</source>
+        <translation>您的任务支持的语言。使用标准 ISO 639-1 代码，用逗号 (",") 分隔。</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="742"/>
         <source>Languages</source>
-        <translation type="unfinished"></translation>
+        <translation>语言</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="749"/>
         <source>Number of players</source>
-        <translation type="unfinished"></translation>
+        <translation>玩家数量</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="803"/>
         <source>to</source>
-        <translation type="unfinished">至</translation>
+        <translation>到</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="841"/>
         <source>Minimum and maximum number of players who can play together your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>可以一起玩您的任务的最小和最大玩家数。</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="853"/>
         <source>Genres</source>
-        <translation type="unfinished"></translation>
+        <translation>类型</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="877"/>
         <source>Action/Adventure,RPG,FPS</source>
-        <translation type="unfinished"></translation>
+        <translation>动作/冒险,RPG,FPS</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="884"/>
-        <source>How your quest could be classified. Use English genre names, separated by a comma (&quot;,&quot;).</source>
-        <translation type="unfinished"></translation>
+        <source>How your quest could be classified. Use English genre names, separated by a comma (",").</source>
+        <translation>您的任务如何分类。使用英文类型名称，用逗号 (",") 分隔。</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="907"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>视频</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="930"/>
         <source>Video options</source>
-        <translation type="unfinished"></translation>
+        <translation>视频选项</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="954"/>
         <source>Smooth camera scrolling</source>
-        <translation type="unfinished"></translation>
+        <translation>平滑相机滚动</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="961"/>
         <source>Enables subpixel smoothing of camera scrolling movement.</source>
-        <translation type="unfinished"></translation>
+        <translation>启用相机滚动运动的子像素平滑。</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="987"/>
         <source>Synchronize update rate with video</source>
-        <translation type="unfinished"></translation>
+        <translation>将更新速率与视频同步</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="994"/>
         <source>Keeps the main loop update rate the same as the video refresh rate.</source>
-        <translation type="unfinished"></translation>
+        <translation>保持主循环更新速率与视频刷新速率相同。</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="305"/>
@@ -5137,10 +5696,10 @@ This will be the visible space of the current map.</source>
 这将是目前地图的可见空间。</translation>
     </message>
     <message>
-        <source>Folder where to write savegames, relative to &quot;$HOME/.solarus/&quot;.
+        <source>Folder where to write savegames, relative to "$HOME/.solarus/".
 Should identify your quest to avoid confusion with other quests.</source>
-        <translation type="vanished">Dossier où écrire les sauvegardes, par rapport à &quot;$HOME/.solarus/&quot;.
-Permet d&apos;identifier votre quête pour éviter toute confusion avec d&apos;autres quêtes.</translation>
+        <translation type="vanished">Dossier où écrire les sauvegardes, par rapport à "$HOME/.solarus/".
+Permet d'identifier votre quête pour éviter toute confusion avec d'autres quêtes.</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="1087"/>
@@ -5173,17 +5732,17 @@ Permet d&apos;identifier votre quête pour éviter toute confusion avec d&apos;a
     <message>
         <source># Write directory #
 Directory where your quest will write its savegames and setting files.
-It will be a subdirectory of &apos;$HOME/.solarus/&apos;, automatically created by the engine. 
-Its name should identify your quest, to avoid confusion with other Solarus quests that might also be installed on the user&apos;s machine. 
+It will be a subdirectory of '$HOME/.solarus/', automatically created by the engine. 
+Its name should identify your quest, to avoid confusion with other Solarus quests that might also be installed on the user's machine. 
 You must define it before you can use savegames or setting files.
 
 # Title bar #
 Title of the window. You should probably put the title of your game here.
 </source>
-        <translation type="vanished"># Dossier d&apos;écriture #
+        <translation type="vanished"># Dossier d'écriture #
 Dossier dans lequel votre quête va enregistrer ses sauvegardes de jeu et fichiers de configuration.
-Il sera un sous-dossier de &apos;$HOME/.solarus/&apos;, crée automatiquement par le moteur.
-Son nom devrait identifier votre quête, pour éviter la confusion avec d&apos;autres quête de Solarus qui pourrait aussi être installé sur la machine de l&apos;utilisateur.
+Il sera un sous-dossier de '$HOME/.solarus/', crée automatiquement par le moteur.
+Son nom devrait identifier votre quête, pour éviter la confusion avec d'autres quête de Solarus qui pourrait aussi être installé sur la machine de l'utilisateur.
 Vous devez le définir avant de pouvoir utiliser les sauvegardes de jeu ou les fichiers de configuration.
 
 # Barre de titre #
@@ -5248,12 +5807,12 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="398"/>
         <source>Set subpixel camera</source>
-        <translation type="unfinished"></translation>
+        <translation>设置子像素相机</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="425"/>
         <source>Set dynamic timestep</source>
-        <translation type="unfinished"></translation>
+        <translation>设置动态时间步</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="1003"/>
@@ -5278,28 +5837,28 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="479"/>
         <source>Change initial release date</source>
-        <translation type="unfinished"></translation>
+        <translation>更改初始发布日期</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="507"/>
         <source>Change license</source>
-        <translation type="unfinished"></translation>
+        <translation>更改许可证</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="537"/>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="567"/>
         <source>Change maximum players</source>
-        <translation type="unfinished"></translation>
+        <translation>更改最大玩家数</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="597"/>
         <source>Change languages</source>
-        <translation type="unfinished"></translation>
+        <translation>更改语言</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="627"/>
         <source>Change genres</source>
-        <translation type="unfinished"></translation>
+        <translation>更改类型</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="692"/>
@@ -5311,7 +5870,56 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <source>Quest properties have been modified. Save changes?</source>
         <translation>任务属性已被修改。 储存变更?</translation>
     </message>
-</context>
+<message>
+        <source>Size of the logical game area (before any scaling).
+This is the visible space of the current map.</source>
+        <translation>Taille de l'espace logique de jeu (avant tout agrandissement).</translation>
+    </message>
+    <message>
+        <source>Window title</source>
+        <translation>Titre de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Directory where your quest will write its savegames and setting files</source>
+        <translation>Dossier dans lequel votre quête va enregistrer ses sauvegardes de jeu et fichiers de configuration</translation>
+    </message>
+    <message>
+        <source>Title of the window</source>
+        <translation>Titre de la fenêtre</translation>
+    </message>
+    <message>
+        <source>Yout Quest Title</source>
+        <translation>Votre Titre de Quête</translation>
+    </message>
+    <message>
+        <source>Title bar</source>
+        <translation>Barre de titre</translation>
+    </message>
+    <message>
+        <source>Usually the title of your game.</source>
+        <translation>En général le titre de votre jeu.</translation>
+    </message>
+    <message>
+        <source>Change title bar</source>
+        <translation>Changer barre de titre</translation>
+    </message>
+    <message>
+        <source>Usual size of the game screen in pixels</source>
+        <translation>Taille courante de l'écran de jeu en pixels</translation>
+    </message>
+    <message>
+        <source>Maximum size of the game screen in pixels</source>
+        <translation>Taille maximum de l'écran de jeu en pixels</translation>
+    </message>
+    <message>
+        <source>Quest properties has been modified. Save changes?</source>
+        <translation>Les propriétés de la quête ont été modifié. Enregistrer les changements ?</translation>
+    </message>
+<message>
+        <source>Minimum size of the game screen in pixels</source>
+        <translation>Taille minimum de l'écran de jeu en pixels</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::QuestTreeView</name>
     <message>
@@ -5385,7 +5993,7 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="439"/>
         <source>New sprite from image...</source>
-        <translation type="unfinished"></translation>
+        <translation>从图像创建新精灵图...</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="453"/>
@@ -5439,13 +6047,13 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     </message>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="1127"/>
-        <source>New description for %1 &apos;%2&apos;:</source>
-        <translation>%1 &apos;%2&apos; 的新 描述:</translation>
+        <source>New description for %1 '%2':</source>
+        <translation>%1 '%2' 的新 描述:</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="1164"/>
-        <source>File information for &apos;%1&apos;</source>
-        <translation>&apos;%1&apos;的文件资讯</translation>
+        <source>File information for '%1'</source>
+        <translation>'%1'的文件资讯</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="1166"/>
@@ -5454,8 +6062,8 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     </message>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="1247"/>
-        <source>Do you really want to delete &apos;%1&apos;?</source>
-        <translation>您确定要删除&apos;%1&apos;吗?</translation>
+        <source>Do you really want to delete '%1'?</source>
+        <translation>您确定要删除'%1'吗?</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="1248"/>
@@ -5472,7 +6080,43 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <source>No tileset present. Create a tileset before creating a new map.</source>
         <translation>当前没有图块集。请先创建图块集，然后再创建地图。</translation>
     </message>
-</context>
+<message>
+        <source>Rename resource</source>
+        <translation>Renommer la ressource</translation>
+    </message>
+    <message>
+        <source>Rename file</source>
+        <translation>Renommer le fichier</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete file '%1'?</source>
+        <translation>Voulez-vous vraiment supprimer le fichier '%1' ?</translation>
+    </message>
+    <message>
+        <source>Folder is not empty</source>
+        <translation>Le dossier n'est pas vide</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete folder '%1'?</source>
+        <translation>Voulez-vous vraiment supprimer le dossier '%1' ?</translation>
+    </message>
+    <message>
+        <source>New name for file '%1':</source>
+        <translation>Nouveau nom pour le fichier '%1' :</translation>
+    </message>
+    <message>
+        <source>Return</source>
+        <translation>Entrée</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete %1 '%2'?</source>
+        <translation>Voulez-vous vraiment supprimer %1 '%2' ?</translation>
+    </message>
+    <message>
+        <source>New id for %1 '%2':</source>
+        <translation>Nouvel id pour %1 '%2' :</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::SettingsDialog</name>
     <message>
@@ -5488,27 +6132,27 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="54"/>
         <source>Appearance</source>
-        <translation type="unfinished"></translation>
+        <translation>外观</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="60"/>
         <source>Theme:</source>
-        <translation type="unfinished"></translation>
+        <translation>主题：</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="74"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>自动</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="79"/>
         <source>Light mode</source>
-        <translation type="unfinished"></translation>
+        <translation>浅色模式</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="84"/>
         <source>Dark mode</source>
-        <translation type="unfinished"></translation>
+        <translation>深色模式</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="114"/>
@@ -5694,7 +6338,7 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="230"/>
         <source>Audio</source>
-        <translation type="unfinished">音效</translation>
+        <translation>音频</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="324"/>
@@ -5775,7 +6419,40 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <source>400 %</source>
         <translation>400 %</translation>
     </message>
-</context>
+<message>
+        <source>Settings</source>
+        <translation>Paramètres</translation>
+    </message>
+    <message>
+        <source>Select background color</source>
+        <translation>Sélectionnez une couleur de fond</translation>
+    </message>
+<message>
+        <source>Show console (only needed on Windows)</source>
+        <translation>Afficher une console (nécéssaire uniquement sous Windows)</translation>
+    </message>
+    <message>
+        <source>Default grid size:</source>
+        <translation>Taille de grille par défaut :</translation>
+    </message>
+    <message>
+        <source>Directory</source>
+        <translation>Répertoire</translation>
+    </message>
+    <message>
+        <source>Video acceleration</source>
+        <translation>Accélération vidéo</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="445"/>
+        <source>Show indent guides</source>
+        <translation>Afficher les guides d'indentation</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::ShaderEditor</name>
     <message>
@@ -5906,8 +6583,8 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     </message>
     <message>
         <location filename="../src/widgets/shader_editor.cpp" line="159"/>
-        <source>File &apos;%1&apos; is not a shader</source>
-        <translation>文件&apos;%1&apos;不是着色器</translation>
+        <source>File '%1' is not a shader</source>
+        <translation>文件'%1'不是着色器</translation>
     </message>
     <message>
         <location filename="../src/widgets/shader_editor.cpp" line="164"/>
@@ -5916,8 +6593,8 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     </message>
     <message>
         <location filename="../src/widgets/shader_editor.cpp" line="167"/>
-        <source>Shader &apos;%1&apos; has been modified. Save changes?</source>
-        <translation>着色器 &apos;%1&apos; 已被修改。 储存变更?</translation>
+        <source>Shader '%1' has been modified. Save changes?</source>
+        <translation>着色器 '%1' 已被修改。 储存变更?</translation>
     </message>
     <message>
         <location filename="../src/widgets/shader_editor.cpp" line="458"/>
@@ -5964,13 +6641,13 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     <name>SolarusEditor::ShaderModel</name>
     <message>
         <location filename="../src/shader_model.cpp" line="44"/>
-        <source>Cannot open shader data file &apos;%1&apos;</source>
-        <translation>无法开启着色器档&apos;%1&apos;</translation>
+        <source>Cannot open shader data file '%1'</source>
+        <translation>无法开启着色器档'%1'</translation>
     </message>
     <message>
         <location filename="../src/shader_model.cpp" line="166"/>
-        <source>Cannot save shader &apos;%1&apos;</source>
-        <translation>无法储存着色器&apos;%1&apos;</translation>
+        <source>Cannot save shader '%1'</source>
+        <translation>无法储存着色器'%1'</translation>
     </message>
 </context>
 <context>
@@ -6296,8 +6973,8 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     </message>
     <message>
         <location filename="../src/widgets/sprite_editor.cpp" line="750"/>
-        <source>File &apos;%1&apos; is not a sprite</source>
-        <translation>文件&apos;%1&apos;不是精灵图</translation>
+        <source>File '%1' is not a sprite</source>
+        <translation>文件'%1'不是精灵图</translation>
     </message>
     <message>
         <location filename="../src/widgets/sprite_editor.cpp" line="755"/>
@@ -6306,8 +6983,8 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
     </message>
     <message>
         <location filename="../src/widgets/sprite_editor.cpp" line="758"/>
-        <source>Sprite &apos;%1&apos; has been modified. Save changes?</source>
-        <translation>精灵图 &apos;%1&apos; 已被修改。 储存变更?</translation>
+        <source>Sprite '%1' has been modified. Save changes?</source>
+        <translation>精灵图 '%1' 已被修改。 储存变更?</translation>
     </message>
     <message>
         <location filename="../src/widgets/sprite_editor.cpp" line="810"/>
@@ -6319,18 +6996,30 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <source>Invalid description</source>
         <translation>描述无效</translation>
     </message>
-</context>
+<message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>Change direction num frames</source>
+        <translation>Changer nombre de frames de direction</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::SpriteModel</name>
     <message>
         <location filename="../src/sprite_model.cpp" line="51"/>
-        <source>Cannot open sprite &apos;%1&apos;</source>
-        <translation>无法开启精灵图&apos;%1&apos;</translation>
+        <source>Cannot open sprite '%1'</source>
+        <translation>无法开启精灵图'%1'</translation>
     </message>
     <message>
         <location filename="../src/sprite_model.cpp" line="205"/>
-        <source>Cannot save sprite &apos;%1&apos;</source>
-        <translation>无法保存精灵图&apos;%1&apos;</translation>
+        <source>Cannot save sprite '%1'</source>
+        <translation>无法保存精灵图'%1'</translation>
     </message>
     <message>
         <location filename="../src/sprite_model.cpp" line="328"/>
@@ -6373,22 +7062,30 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <location filename="../src/sprite_model.cpp" line="435"/>
         <location filename="../src/sprite_model.cpp" line="494"/>
         <location filename="../src/sprite_model.cpp" line="617"/>
-        <source>Animation &apos;%1&apos; already exists</source>
-        <translation>动画&apos;%1&apos;已存在</translation>
+        <source>Animation '%1' already exists</source>
+        <translation>动画'%1'已存在</translation>
     </message>
     <message>
         <location filename="../src/sprite_model.cpp" line="551"/>
         <location filename="../src/sprite_model.cpp" line="609"/>
         <location filename="../src/sprite_model.cpp" line="878"/>
         <location filename="../src/sprite_model.cpp" line="933"/>
-        <source>Animation &apos;%1&apos; does not exist</source>
-        <translation>动画&apos;%1&apos;不存在</translation>
+        <source>Animation '%1' does not exist</source>
+        <translation>动画'%1'不存在</translation>
     </message>
     <message>
         <location filename="../src/sprite_model.cpp" line="986"/>
         <location filename="../src/sprite_model.cpp" line="1049"/>
-        <source>Direction %1 does not exist in animation &apos;%2&apos;</source>
-        <translation>动画&apos;%2&apos;中不存在方位 %1</translation>
+        <source>Direction %1 does not exist in animation '%2'</source>
+        <translation>动画'%2'中不存在方位 %1</translation>
+    </message>
+<message>
+        <source>Animation '%1' don't exists</source>
+        <translation>L'animation '%1' n'existe pas</translation>
+    </message>
+    <message>
+        <source>Direction %1 don't exists in animation '%2'</source>
+        <translation>La direction %1 n'existe pas dans l'animation '%2'</translation>
     </message>
 </context>
 <context>
@@ -6481,8 +7178,8 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/sprite_scene.cpp" line="207"/>
-        <source>Missing source image &apos;%1&apos;</source>
-        <translation>缺少来源影像&apos;%1&apos;</translation>
+        <source>Missing source image '%1'</source>
+        <translation>缺少来源影像'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/sprite_scene.cpp" line="371"/>
@@ -6532,7 +7229,23 @@ Please select another tileset.</source>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
-</context>
+<message>
+        <source>Move down...</source>
+        <translation>Déplacer vers le bas...</translation>
+    </message>
+    <message>
+        <source>Move up...</source>
+        <translation>Déplacer vers le haut...</translation>
+    </message>
+    <message>
+        <source>Delete...</source>
+        <translation>Supprimer...</translation>
+    </message>
+<message>
+        <source>Duplicate...</source>
+        <translation>Dupliquer...</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::SpriteView</name>
     <message>
@@ -6701,7 +7414,7 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/strings_editor.cpp" line="316"/>
-        <source>Strings &apos;%1&apos; have been modified. Save changes?</source>
+        <source>Strings '%1' have been modified. Save changes?</source>
         <translation>字串 %1 被修改了，是否储存?</translation>
     </message>
     <message>
@@ -6721,8 +7434,8 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/strings_editor.cpp" line="512"/>
-        <source>String &apos;%1&apos; already exists</source>
-        <translation>字串&apos;%1&apos;已存在</translation>
+        <source>String '%1' already exists</source>
+        <translation>字串'%1'已存在</translation>
     </message>
     <message>
         <location filename="../src/widgets/strings_editor.cpp" line="586"/>
@@ -6731,22 +7444,26 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/strings_editor.cpp" line="587"/>
-        <source>Do you really want to delete all strings prefixed by &apos;%1&apos;?</source>
-        <translation>您确实要删除所有以&apos;%1&apos;为前缀的字串吗?</translation>
+        <source>Do you really want to delete all strings prefixed by '%1'?</source>
+        <translation>您确实要删除所有以'%1'为前缀的字串吗?</translation>
     </message>
-</context>
+<message>
+        <source>Strings '%1' has been modified. Save changes?</source>
+        <translation>Les textes '%1' ont été modifié. Enregistrer les changements ?</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::StringsModel</name>
     <message>
         <location filename="../src/strings_model.cpp" line="46"/>
         <location filename="../src/strings_model.cpp" line="793"/>
-        <source>Cannot open strings data file &apos;%1&apos;</source>
-        <translation>无法开启字串资料档&apos;%1&apos;</translation>
+        <source>Cannot open strings data file '%1'</source>
+        <translation>无法开启字串资料档'%1'</translation>
     </message>
     <message>
         <location filename="../src/strings_model.cpp" line="84"/>
-        <source>Cannot save strings data file &apos;%1&apos;</source>
-        <translation>无法保存字串资料档&apos;%1&apos;</translation>
+        <source>Cannot save strings data file '%1'</source>
+        <translation>无法保存字串资料档'%1'</translation>
     </message>
     <message>
         <location filename="../src/strings_model.cpp" line="237"/>
@@ -6772,23 +7489,35 @@ Please select another tileset.</source>
         <location filename="../src/strings_model.cpp" line="393"/>
         <location filename="../src/strings_model.cpp" line="531"/>
         <location filename="../src/strings_model.cpp" line="644"/>
-        <source>Invalid string id: &apos;%1&apos;</source>
-        <translation>无效的字串 ID:&apos;%1&apos;</translation>
+        <source>Invalid string id: '%1'</source>
+        <translation>无效的字串 ID:'%1'</translation>
     </message>
     <message>
         <location filename="../src/strings_model.cpp" line="397"/>
         <location filename="../src/strings_model.cpp" line="460"/>
         <location filename="../src/strings_model.cpp" line="527"/>
         <location filename="../src/strings_model.cpp" line="607"/>
-        <source>String &apos;%1&apos; already exists</source>
-        <translation>字串&apos;%1&apos;已存在</translation>
+        <source>String '%1' already exists</source>
+        <translation>字串'%1'已存在</translation>
     </message>
     <message>
         <location filename="../src/strings_model.cpp" line="523"/>
-        <source>String &apos;%1&apos; does not exist</source>
-        <translation>字串&apos;%1&apos;不存在</translation>
+        <source>String '%1' does not exist</source>
+        <translation>字串'%1'不存在</translation>
     </message>
-</context>
+<message>
+        <source>Invalid string Key: %1</source>
+        <translation>Clé de texte invalide: %1</translation>
+    </message>
+    <message>
+        <source>Invalid string key: %1</source>
+        <translation>Clé de texte invalide: %1</translation>
+    </message>
+<message>
+        <source>String '%1' no exists</source>
+        <translation>Le texte '%1' n'existe pas</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::StringsTreeView</name>
     <message>
@@ -6826,13 +7555,13 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/text_editor.cpp" line="124"/>
-        <source>Cannot open file &apos;%1&apos;</source>
-        <translation>无法开启档案 &apos;%1&apos;</translation>
+        <source>Cannot open file '%1'</source>
+        <translation>无法开启档案 '%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/text_editor.cpp" line="151"/>
-        <source>Cannot open file &apos;%1&apos; for writing</source>
-        <translation>无法开启档案 &apos;%1&apos; 并写入</translation>
+        <source>Cannot open file '%1' for writing</source>
+        <translation>无法开启档案 '%1' 并写入</translation>
     </message>
 </context>
 <context>
@@ -7124,8 +7853,8 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="966"/>
-        <source>File &apos;%1&apos; is not a tileset</source>
-        <translation>文件&apos;%1&apos;不是图块集</translation>
+        <source>File '%1' is not a tileset</source>
+        <translation>文件'%1'不是图块集</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="971"/>
@@ -7134,8 +7863,8 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="974"/>
-        <source>Tileset &apos;%1&apos; has been modified. Save changes?</source>
-        <translation>图块集 &apos;%1&apos; 已被修改。 储存变更?</translation>
+        <source>Tileset '%1' has been modified. Save changes?</source>
+        <translation>图块集 '%1' 已被修改。 储存变更?</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="1278"/>
@@ -7150,7 +7879,7 @@ Please select another tileset.</source>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="138"/>
         <source>Resize pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>调整图案大小</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="750"/>
@@ -7169,28 +7898,28 @@ Please select another tileset.</source>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="1459"/>
-        <source>Cannot open map file &apos;%1&apos;</source>
-        <translation>无法开启地图档案 &apos;%1&apos;</translation>
+        <source>Cannot open map file '%1'</source>
+        <translation>无法开启地图档案 '%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="1467"/>
-        <source>Invalid map file: &apos;%1&apos;</source>
+        <source>Invalid map file: '%1'</source>
         <translation>无效的地图档:%1</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="1492"/>
-        <source>Failed to export map after changing pattern id: &apos;%1&apos;</source>
-        <translation>更改模式 ID 后汇出地图失败:&apos;%1&apos;</translation>
+        <source>Failed to export map after changing pattern id: '%1'</source>
+        <translation>更改模式 ID 后汇出地图失败:'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="1500"/>
-        <source>Cannot open map file &apos;%1&apos; for writing</source>
-        <translation>无法开启地图档&apos;%1&apos;进行写入</translation>
+        <source>Cannot open map file '%1' for writing</source>
+        <translation>无法开启地图档'%1'进行写入</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="1913"/>
-        <source>Do you really want to delete pattern &apos;%1&apos;?</source>
-        <translation>您确实要删除图案&apos;%1&apos;吗?</translation>
+        <source>Do you really want to delete pattern '%1'?</source>
+        <translation>您确实要删除图案'%1'吗?</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="1917"/>
@@ -7215,26 +7944,70 @@ Please select another tileset.</source>
     <message>
         <source>The tileset image was modified.
 Do you want to refresh the tileset?</source>
-        <translation type="vanished">L&apos;image du tileset a été modifée.
-Voulez-vous recharger l&apos;image ?</translation>
+        <translation type="vanished">L'image du tileset a été modifée.
+Voulez-vous recharger l'image ?</translation>
     </message>
-</context>
+<message>
+        <source>Number of existing tile patterns in the tileset</source>
+        <translation>Nombre total de motifs dans le tileset</translation>
+    </message>
+    <message>
+        <source>Image was modified externally</source>
+        <translation>L'image a été modifée</translation>
+    </message>
+    <message>
+        <source>Borders</source>
+        <translation>Bordures</translation>
+    </message>
+    <message>
+        <source>Delete border set pattern</source>
+        <translation>Supprimer un motif de border set</translation>
+    </message>
+    <message>
+        <source>Border set properties</source>
+        <translation>Propriétés du border set</translation>
+    </message>
+    <message>
+        <source>Create border set</source>
+        <translation>Créer un border set</translation>
+    </message>
+    <message>
+        <source>Delete border set</source>
+        <translation>Supprimer le border set</translation>
+    </message>
+    <message>
+        <source>Layer to initially apply to tiles using this pattern on maps</source>
+        <translation>Couche initialement appliquée aux tiles créés avec ce motif</translation>
+    </message>
+    <message>
+        <source>Countours</source>
+        <translation>Contours</translation>
+    </message>
+    <message>
+        <source>Please close all maps before updating tile pattern references.</source>
+        <translation>Veuillez fermer toutes les maps avant de mettre à jour les références des motifs.</translation>
+    </message>
+    <message>
+        <source>Tileset properties</source>
+        <translation>Propriétés du tileset</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::TilesetModel</name>
     <message>
         <location filename="../src/tileset_model.cpp" line="118"/>
-        <source>Cannot open tileset data file &apos;%1&apos;</source>
-        <translation>无法开启图块集资料档&apos;%1&apos;</translation>
+        <source>Cannot open tileset data file '%1'</source>
+        <translation>无法开启图块集资料档'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="165"/>
-        <source>Cannot save tileset data file &apos;%1&apos;</source>
-        <translation>无法储存图块集资料档&apos;%1&apos;</translation>
+        <source>Cannot save tileset data file '%1'</source>
+        <translation>无法储存图块集资料档'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="168"/>
-        <source>Cannot open tileset data file &apos;%1&apos; for writing</source>
-        <translation type="unfinished"></translation>
+        <source>Cannot open tileset data file '%1' for writing</source>
+        <translation>无法打开图块集数据文件 '%1' 以进行写入</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="187"/>
@@ -7250,19 +8023,19 @@ Voulez-vous recharger l&apos;image ?</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="1799"/>
-        <source>Contour already exists: &apos;%1&apos;</source>
-        <translation>轮廓已存在:&apos;%1&apos;</translation>
+        <source>Contour already exists: '%1'</source>
+        <translation>轮廓已存在:'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="1803"/>
         <location filename="../src/tileset_model.cpp" line="1854"/>
-        <source>Invalid contour id: &apos;%1&apos;</source>
-        <translation>无效轮廓 ID:&apos;%1&apos;</translation>
+        <source>Invalid contour id: '%1'</source>
+        <translation>无效轮廓 ID:'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="1809"/>
-        <source>Failed to create contour &apos;%1&apos;</source>
-        <translation>无法建立轮廓&apos;%1&apos;</translation>
+        <source>Failed to create contour '%1'</source>
+        <translation>无法建立轮廓'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="1826"/>
@@ -7274,43 +8047,83 @@ Voulez-vous recharger l&apos;image ?</translation>
         <location filename="../src/tileset_model.cpp" line="1969"/>
         <location filename="../src/tileset_model.cpp" line="1990"/>
         <location filename="../src/tileset_model.cpp" line="2008"/>
-        <source>No such contour: &apos;%1&apos;</source>
-        <translation>没有这样的轮廓:&apos;%1&apos;</translation>
+        <source>No such contour: '%1'</source>
+        <translation>没有这样的轮廓:'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="1832"/>
-        <source>Failed to delete contour &apos;%1&apos;</source>
-        <translation>无法删除轮廓&apos;%1&apos;</translation>
+        <source>Failed to delete contour '%1'</source>
+        <translation>无法删除轮廓'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="1858"/>
-        <source>Contour id already in use: &apos;%1&apos;</source>
-        <translation>轮廓 ID 已在使用:&apos;%1&apos;</translation>
+        <source>Contour id already in use: '%1'</source>
+        <translation>轮廓 ID 已在使用:'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="1864"/>
-        <source>Failed to rename contour &apos;%1&apos;</source>
-        <translation>无法重命名轮廓&apos;%1&apos;</translation>
+        <source>Failed to rename contour '%1'</source>
+        <translation>无法重命名轮廓'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="435"/>
         <location filename="../src/tileset_model.cpp" line="641"/>
-        <source>Invalid tile pattern id: &apos;%1&apos;</source>
-        <translation>无效的图块图案 ID:&apos;%1&apos;</translation>
+        <source>Invalid tile pattern id: '%1'</source>
+        <translation>无效的图块图案 ID:'%1'</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="439"/>
         <location filename="../src/tileset_model.cpp" line="645"/>
-        <source>Tile pattern &apos;%1&apos; already exists</source>
-        <translation>图块图案&apos;%1&apos;已存在</translation>
+        <source>Tile pattern '%1' already exists</source>
+        <translation>图块图案'%1'已存在</translation>
     </message>
-</context>
+<message>
+        <source>Border set already exists: '%1'</source>
+        <translation>Le border set existe déjà : '%1'</translation>
+    </message>
+    <message>
+        <source>Failed to delete border set '%1'</source>
+        <translation>Impossible de supprimer le border set '%1'</translation>
+    </message>
+    <message>
+        <source>No such border set: '%1'</source>
+        <translation>Border set introuvable : '%1'</translation>
+    </message>
+    <message>
+        <source>Cannot divide the pattern in 3 frames : the size of each frame must be a multiple of 8 pixels</source>
+        <translation>Impossible de diviser le motif en 3 images : la taille de chaque image doit être un multiple de 8 pixels</translation>
+    </message>
+    <message>
+        <source>Countour already exists: '%1'</source>
+        <translation>Le contour existe déjà : '%1'</translation>
+    </message>
+    <message>
+        <source>Failed to create border set '%1'</source>
+        <translation>Impossible de créer le border set '%1'</translation>
+    </message>
+    <message>
+        <source>Invalid border set id: '%1'</source>
+        <translation>Id de border set non valide : '%1'</translation>
+    </message>
+    <message>
+        <source>Border set id already in use: '%1'</source>
+        <translation>Id de border set déjà utilisé : '%1'</translation>
+    </message>
+    <message>
+        <source>Failed to rename border set '%1'</source>
+        <translation>Impossible de renommer le border set '%1'</translation>
+    </message>
+<message>
+        <source>No such tile pattern: %1</source>
+        <translation>Motif de tile introuvable : %1</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::TilesetScene</name>
     <message>
         <location filename="../src/widgets/tileset_scene.cpp" line="177"/>
-        <source>Missing tileset image &apos;%1&apos;</source>
-        <translation>缺少图块集影像&apos;%1&apos;</translation>
+        <source>Missing tileset image '%1'</source>
+        <translation>缺少图块集影像'%1'</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_scene.cpp" line="455"/>
@@ -7343,12 +8156,12 @@ Voulez-vous recharger l&apos;image ?</translation>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="180"/>
         <source>Resize</source>
-        <translation type="unfinished">调整大小</translation>
+        <translation>调整大小</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="183"/>
         <source>R</source>
-        <translation type="unfinished">R</translation>
+        <translation>R</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="194"/>
@@ -7378,7 +8191,7 @@ Voulez-vous recharger l&apos;image ?</translation>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="698"/>
         <source>Ground</source>
-        <translation type="unfinished">地面</translation>
+        <translation>地面</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="704"/>
@@ -7426,7 +8239,15 @@ Voulez-vous recharger l&apos;image ?</translation>
         <source>Duplicate here</source>
         <translation>复制到这</translation>
     </message>
-</context>
+<message>
+        <source>Create border set...</source>
+        <translation>Créer un border set...</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation>Animation</translation>
+    </message>
+    </context>
 <context>
     <name>SolarusEditor::WelcomeEditor</name>
     <message>
@@ -7470,4 +8291,203 @@ Voulez-vous recharger l&apos;image ?</translation>
         <translation>网站</translation>
     </message>
 </context>
-</TS>
+<context><name>SolarusEditor::QuestResources</name><message>
+        <source>New custom entity model...</source>
+        <translation>Nouveau modèle d'entité custom...</translation>
+    </message>
+    <message>
+        <source>No quest</source>
+        <translation>Pas de quête</translation>
+    </message>
+    <message>
+        <source>Tileset</source>
+        <comment>resource_element</comment>
+        <translation>le Tileset</translation>
+    </message>
+    <message>
+        <source>Sprite</source>
+        <comment>resource_element</comment>
+        <translation>le Sprite</translation>
+    </message>
+    <message>
+        <source>New sound...</source>
+        <translation>Nouveau son...</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <comment>resource_element</comment>
+        <translation>la Langue</translation>
+    </message>
+    <message>
+        <source>New map...</source>
+        <translation>Nouvelle map...</translation>
+    </message>
+    <message>
+        <source>New sprite...</source>
+        <translation>Nouveau sprite...</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <comment>resource_element</comment>
+        <translation>l'Item</translation>
+    </message>
+    <message>
+        <source>New item...</source>
+        <translation>Nouvel item...</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <comment>resource_element</comment>
+        <translation>le Son</translation>
+    </message>
+    <message>
+        <source>New enemy breed...</source>
+        <translation>Nouveau modèle d'ennemi...</translation>
+    </message>
+    <message>
+        <source>Enemy folder</source>
+        <translation>Dossier des Ennemis</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <comment>resource_element</comment>
+        <translation>l'Ennemi</translation>
+    </message>
+    <message>
+        <source>Cannot write file '%1'</source>
+        <translation>Impossible d'écrire le fichier '%1'</translation>
+    </message>
+<message>
+        <source>Sprite folder</source>
+        <translation>Dossier des Sprites</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <comment>resource_element</comment>
+        <translation>la Police</translation>
+    </message>
+    <message>
+        <source>Music folder</source>
+        <translation>Dossier des Musiques</translation>
+    </message>
+    <message>
+        <source>Sound folder</source>
+        <translation>Dossier des Sons</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <comment>resource_element</comment>
+        <extracomment>To be used with a specific element id like: Rename Map X.</extracomment>
+        <translation>la Map</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <comment>resource_element</comment>
+        <translation>la Musique</translation>
+    </message>
+    <message>
+        <source>Item folder</source>
+        <translation>Dossier des Items</translation>
+    </message>
+    <message>
+        <source>New font...</source>
+        <translation>Nouvelle police...</translation>
+    </message>
+    <message>
+        <source>Tileset folder</source>
+        <translation>Dossier des Tilesets</translation>
+    </message>
+    <message>
+        <source>Font folder</source>
+        <translation>Dossier des Polices</translation>
+    </message>
+    <message>
+        <source>New tileset...</source>
+        <translation>Nouveau tileset...</translation>
+    </message>
+    <message>
+        <source>Custom entity folder</source>
+        <translation>Dossier des Entités custom</translation>
+    </message>
+    <message>
+        <source>Custom entity</source>
+        <comment>resource_element</comment>
+        <translation>l'Entité custom</translation>
+    </message>
+    <message>
+        <source>New language...</source>
+        <translation>Nouvelle langue...</translation>
+    </message>
+    <message>
+        <source>Map folder</source>
+        <translation>Dossier des Maps</translation>
+    </message>
+    <message>
+        <source>New music...</source>
+        <translation>Nouvelle musique...</translation>
+    </message>
+    <message>
+        <source>Language folder</source>
+        <translation>Dossier des Langues</translation>
+    </message>
+    </context><context><name>SolarusEditor::MapScene</name><message>
+        <source>Inconsistent index of entity being removed</source>
+        <translation>L'index de l'entité à supprimer est incohérent</translation>
+    </message>
+    <message>
+        <source>Wrong entity item at this index</source>
+        <translation>L'entité à cet index a un index incorrect</translation>
+    </message>
+<message>
+        <source>Inconsistent index of entity added</source>
+        <translation>L'index de l'entité ajoutée est incohérent</translation>
+    </message>
+    <message>
+        <source>This entity is not on the map</source>
+        <translation>Cette entité n'est pas sur la map</translation>
+    </message>
+    <message>
+        <source>Missing entity graphics item</source>
+        <translation>Item graphique d'entité manquant</translation>
+    </message>
+    <message>
+        <source>Cannot find added entity</source>
+        <translation>L'entité ajoutée est introuvable</translation>
+    </message>
+    </context><context><name>SolarusEditor::ChangePatternIdDialog</name><message>
+        <source>New id for pattern '%1':</source>
+        <translation>Nouvel id du motif '%1' :</translation>
+    </message>
+<message>
+        <source>New pattern id:</source>
+        <translation>Nouvel id du motif :</translation>
+    </message>
+    <message>
+        <source>Update references in existing maps</source>
+        <translation>Mettre à jour les références dans les maps existantes</translation>
+    </message>
+    <message>
+        <source>Rename tile pattern</source>
+        <translation>Renommer un motif</translation>
+    </message>
+    </context><context><name>SolarusEditor::QuestRunner</name><message>
+        <source>Cannot start quest process: no program name</source>
+        <translation>Impossible de démarrer le processus de la quête : nom du programme manquant</translation>
+    </message>
+<message>
+        <source>Failed to run quest</source>
+        <translation>Impossible d'exécuter la quête</translation>
+    </message>
+    </context><context><name>SolarusEditor::DocWidget</name><message>
+        <source>toolBar</source>
+        <translation>toolBar</translation>
+    </message>
+<message>
+        <source>MainWindow</source>
+        <translation>MainWindow</translation>
+    </message>
+    </context><context><name>SolarusEditor::ColorPicker</name><message>
+        <source>Select color</source>
+        <translation>Choix d'une couleur</translation>
+    </message>
+</context></TS>

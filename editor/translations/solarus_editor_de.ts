@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="fr_FR">
+<TS version="2.1" language="de_DE">
 <context>
     <name>NewQuestDialog</name>
     <message>
@@ -773,6 +773,16 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <location filename="../src/shader_preview_mode_traits.cpp" line="55"/>
         <source>Swipe</source>
         <translation>Wischen</translation>
+    </message>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="119"/>
+        <source>Speaker</source>
+        <translation>Lautsprecher</translation>
+    </message>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="243"/>
+        <source>Ctrl+E,Ctrl+Q</source>
+        <translation>Strg+E,Strg+Q</translation>
     </message>
 </context>
 <context>
@@ -2219,7 +2229,7 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2366"/>
         <source>Invalid number value</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungültiger Zahlenwert</translation>
     </message>
     <message>
         <source>Cannot move</source>
@@ -2291,6 +2301,36 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="644"/>
         <source>Vertically</source>
         <translation>Vertikal</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Playback</source>
+        <translation>Wiedergabe</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Play in a loop</source>
+        <translation>In Schleife abspielen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/>
+        <source>Inner radius</source>
+        <translation>Innerer Radius</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/>
+        <source>Outer radius</source>
+        <translation>Äußerer Radius</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/>
+        <source>Gain (%)</source>
+        <translation>Verstärkung (%)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/>
+        <source>Required push ability</source>
+        <translation>Erforderliche Schiebefähigkeit</translation>
     </message>
 </context>
 <context>
@@ -2750,7 +2790,7 @@ Möchten Sie sie überschreiben?</translation>
     <message>
         <location filename="../src/widgets/main_window.ui" line="464"/>
         <source>F6</source>
-        <translation type="unfinished">F6</translation>
+        <translation>F6</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="475"/>
@@ -2866,27 +2906,27 @@ Möchten Sie sie überschreiben?</translation>
     <message>
         <location filename="../src/widgets/main_window.ui" line="643"/>
         <source>Welcome</source>
-        <translation type="unfinished">Willkommen</translation>
+        <translation>Willkommen</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="655"/>
         <source>Selection Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Auswahlwerkzeug</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="658"/>
         <source>Rectangle Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechteckwerkzeug</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="673"/>
         <source>Brush Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Pinselwerkzeug</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="676"/>
         <source>Brush Tool (Shift)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pinselwerkzeug (Umschalt)</translation>
     </message>
     <message>
         <source>Ctrl+B</source>
@@ -3095,12 +3135,12 @@ Bitte stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translat
     <message>
         <location filename="../src/widgets/main_window.cpp" line="453"/>
         <source>Ctrl++</source>
-        <translation type="unfinished"></translation>
+        <translation>Strg++</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="464"/>
         <source>Ctrl+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Strg+-</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="512"/>
@@ -3176,7 +3216,7 @@ Ihr Quest wurde unverändert im Format %1 belassen.</translation>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1562"/>
         <source>The local copy of Solarus Documentation could not be found. Would you like to try going online to find the documentation?</source>
-        <translation type="unfinished"></translation>
+        <translation>Die lokale Kopie der Solarus-Dokumentation konnte nicht gefunden werden. Möchten Sie versuchen, die Dokumentation online zu finden?</translation>
     </message>
     <message>
         <source>The format of this quest (%1) is outdated.
@@ -3311,6 +3351,36 @@ Bitte speichern oder schließen Sie sie, bevor Sie sie umbenennen.</translation>
     <message>
         <source>Quest</source>
         <translation type="vanished">Quest</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="369"/>
+        <source>Split the view into several panes</source>
+        <translation>Die Ansicht in mehrere Bereiche aufteilen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1236"/>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1252"/>
+        <source>Single view</source>
+        <translation>Einzelansicht</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1253"/>
+        <source>Split left/right</source>
+        <translation>Links/rechts teilen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1254"/>
+        <source>Split top/bottom</source>
+        <translation>Oben/unten teilen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1255"/>
+        <source>2×2 grid</source>
+        <translation>2×2-Raster</translation>
     </message>
 </context>
 <context>
@@ -3883,6 +3953,37 @@ Bitte korrigieren Sie dies im Tileset.</translation>
         <source>Flip vertically</source>
         <translation>Vertikal spiegeln</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="75"/>
+        <source>Drag to dock this panel to the left or right</source>
+        <translation>Ziehen, um dieses Bedienfeld links oder rechts anzudocken</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="78"/>
+        <location filename="../src/widgets/map_editor.cpp" line="3330"/>
+        <source>Map properties</source>
+        <translation>Karteneigenschaften</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="538"/>
+        <source>Change entity property</source>
+        <translation>Entitätseigenschaft ändern</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="1774"/>
+        <source>Add speaker</source>
+        <translation>Lautsprecher hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3178"/>
+        <source>Dock panel to the left</source>
+        <translation>Bedienfeld links andocken</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3181"/>
+        <source>Dock panel to the right</source>
+        <translation>Bedienfeld rechts andocken</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapModel</name>
@@ -4077,12 +4178,12 @@ Bitte korrigieren Sie dies im Tileset.</translation>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="601"/>
         <source>Brush</source>
-        <translation type="unfinished"></translation>
+        <translation>Pinsel</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="602"/>
         <source>Shift+R</source>
-        <translation type="unfinished"></translation>
+        <translation>Umschalt+R</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="610"/>
@@ -4121,7 +4222,7 @@ Bitte korrigieren Sie dies im Tileset.</translation>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="664"/>
         <source>Generate contours around selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Konturen um die Auswahl generieren</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="665"/>
@@ -6617,6 +6718,11 @@ Titel des Fensters. Sie sollten hier wahrscheinlich den Titel Ihres Spiels einf�
         <source>Select background color</source>
         <translation type="vanished">Hintergrundfarbe auswählen</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="445"/>
+        <source>Show indent guides</source>
+        <translation>Einzugslinien anzeigen</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::ShaderEditor</name>
@@ -8172,7 +8278,7 @@ Möchten Sie das Tileset aktualisieren?</translation>
     <message>
         <location filename="../src/tileset_model.cpp" line="168"/>
         <source>Cannot open tileset data file &apos;%1&apos; for writing</source>
-        <translation type="unfinished"></translation>
+        <translation>Tileset-Datendatei &apos;%1&apos; kann nicht zum Schreiben geöffnet werden</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="187"/>

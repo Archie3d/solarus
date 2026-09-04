@@ -6,32 +6,32 @@
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="61"/>
         <source>The parent directory does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>El directorio padre no existe.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="63"/>
         <source>This path is not a directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta ruta no es un directorio.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="65"/>
         <source>A quest already exists in this directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ya existe un proyecto en este directorio.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="67"/>
         <source>The path must be absolute.</source>
-        <translation type="unfinished"></translation>
+        <translation>La ruta debe ser absoluta.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="69"/>
         <source>The path is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>La ruta está vacía.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="71"/>
         <source>The path contains invalid chars.</source>
-        <translation type="unfinished"></translation>
+        <translation>La ruta contiene caracteres no válidos.</translation>
     </message>
 </context>
 <context>
@@ -490,17 +490,17 @@
     <message>
         <location filename="../src/new_quest_builder.cpp" line="43"/>
         <source>Could not create data directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo crear el directorio de la partida.</translation>
     </message>
     <message>
         <location filename="../src/new_quest_builder.cpp" line="53"/>
         <source>Untitled Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>Proyecto sin título</translation>
     </message>
     <message>
         <location filename="../src/new_quest_builder.cpp" line="56"/>
         <source>Could not create quest properties.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudieron crear las propiedades del proyecto.</translation>
     </message>
     <message>
         <location filename="../src/new_quest_builder.cpp" line="92"/>
@@ -736,23 +736,69 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <source>Source folder cannot be read: &apos;%1&apos;</source>
         <translation>El directorio de origen no se puede leer: &apos;%1&apos;</translation>
     </message>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="119"/>
+        <source>Speaker</source>
+        <translation>Altavoz</translation>
+    </message>
+    <message>
+        <source>Ctrl+E,Ctrl+Shift+T</source>
+        <translation>Ctrl+E,Ctrl+Shift+T</translation>
+    </message>
+    <message>
+        <source>Ctrl+E,Ctrl+Shift+H</source>
+        <translation>Ctrl+E,Ctrl+Shift+H</translation>
+    </message>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="243"/>
+        <source>Ctrl+E,Ctrl+Q</source>
+        <translation>Ctrl+E,Ctrl+Q</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Baja</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>Intermedia</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Alta</translation>
+    </message>
+    <message>
+        <source>Cannot copy directory &apos;%1&apos; to one of its own subdirectories: &apos;%2&apos;</source>
+        <translation>No se puede copiar el directorio &apos;%1&apos; a uno de sus propios subdirectorios: &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <source>Low layer</source>
+        <translation>Capa baja</translation>
+    </message>
+    <message>
+        <source>Intermediate layer</source>
+        <translation>Capa intermedia</translation>
+    </message>
+    <message>
+        <source>High layer</source>
+        <translation>Capa alta</translation>
+    </message>
 </context>
 <context>
     <name>QMessageBox</name>
     <message>
         <location filename="../src/widgets/gui_tools.cpp" line="35"/>
         <source>Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Información</translation>
     </message>
     <message>
         <location filename="../src/widgets/gui_tools.cpp" line="48"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Advertencia</translation>
     </message>
     <message>
         <location filename="../src/widgets/gui_tools.cpp" line="61"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Error</translation>
     </message>
 </context>
 <context>
@@ -792,6 +838,14 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <location filename="../src/widgets/change_border_set_id_dialog.cpp" line="35"/>
         <source>New id for contour &apos;%1&apos;:</source>
         <translation>Nuevo id para contorno &apos;%1&apos;:</translation>
+    </message>
+    <message>
+        <source>New border set id:</source>
+        <translation>Nuevo id de conjunto de bordes:</translation>
+    </message>
+    <message>
+        <source>New id for border set &apos;%1&apos;:</source>
+        <translation>Nuevo id para el conjunto de bordes &apos;%1&apos;:</translation>
     </message>
 </context>
 <context>
@@ -1019,27 +1073,27 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/console.ui" line="45"/>
         <source>Run Lua code to the quest</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar código Lua en el proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="276"/>
         <source>The quest process failed to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>El proceso del proyecto no pudo iniciarse.</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="279"/>
         <source>The quest process crashed.</source>
-        <translation type="unfinished"></translation>
+        <translation>El proceso del proyecto ha fallado.</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="282"/>
         <source>The quest process timed out.</source>
-        <translation type="unfinished"></translation>
+        <translation>El proceso del proyecto ha dejado de responder.</translation>
     </message>
     <message>
         <location filename="../src/widgets/console.cpp" line="290"/>
         <source>An unknown error occurred to the quest process.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ha ocurrido un error desconocido en el proceso del proyecto.</translation>
     </message>
 </context>
 <context>
@@ -1047,7 +1101,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/console_line_edit.cpp" line="103"/>
         <source>Type a Lua command</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe un comando Lua</translation>
     </message>
 </context>
 <context>
@@ -1339,7 +1393,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="1154"/>
         <source>Invalid property key: it should be a valid Lua identifier</source>
-        <translation type="unfinished"></translation>
+        <translation>Clave de propiedad no válida: debe ser un identificador Lua válido</translation>
     </message>
     <message>
         <location filename="../src/widgets/dialogs_editor.cpp" line="974"/>
@@ -1598,7 +1652,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <location filename="../src/widgets/edit_entity_dialog.ui" line="471"/>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="785"/>
         <source>Variable name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de la variable</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="616"/>
@@ -1653,7 +1707,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="964"/>
         <source>Dialog id</source>
-        <translation type="unfinished"></translation>
+        <translation>Id de diálogo</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="973"/>
@@ -2130,7 +2184,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2366"/>
         <source>Invalid number value</source>
-        <translation type="unfinished"></translation>
+        <translation>Valor numérico no válido</translation>
     </message>
     <message>
         <source>Cannot move</source>
@@ -2179,6 +2233,92 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <source>Vertically</source>
         <translation>Verticalmente</translation>
     </message>
+    <message>
+        <source>Enemy</source>
+        <translation>Enemigo</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>Rank</source>
+        <translation>Rango</translation>
+    </message>
+    <message>
+        <source>Call a custom entity script</source>
+        <translation>Llamar a un script de entidad custom</translation>
+    </message>
+    <message>
+        <source>Savegame variable</source>
+        <translation>Variable de partida guardada</translation>
+    </message>
+    <message>
+        <source>Stay on switch</source>
+        <translation>Permanecer sobre el interruptor</translation>
+    </message>
+    <message>
+        <source>Inactivate the switch when leaving</source>
+        <translation>Desactivar el interruptor al salir</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Playback</source>
+        <translation>Reproducción</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Play in a loop</source>
+        <translation>Reproducir en bucle</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/>
+        <source>Inner radius</source>
+        <translation>Radio interior</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/>
+        <source>Outer radius</source>
+        <translation>Radio exterior</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/>
+        <source>Gain (%)</source>
+        <translation>Ganancia (%)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/>
+        <source>Required push ability</source>
+        <translation>Habilidad de empuje necesaria</translation>
+    </message>
+    <message>
+        <source>Unlimited moves</source>
+        <translation>Movimientos ilimitados</translation>
+    </message>
+    <message>
+        <source>One move only</source>
+        <translation>Un solo movimiento</translation>
+    </message>
+    <message>
+        <source>Infinite moves</source>
+        <translation>Movimientos infinitos</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Miniboss</source>
+        <translation>Minijefe</translation>
+    </message>
+    <message>
+        <source>Boss</source>
+        <translation>Jefe</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>
@@ -2198,7 +2338,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/editor_tabs.cpp" line="1027"/>
         <source>Close</source>
-        <translation type="unfinished">Cerrar</translation>
+        <translation>Cerrar</translation>
     </message>
 </context>
 <context>
@@ -2266,12 +2406,12 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/find_text_dialog.cpp" line="39"/>
         <source>Find Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar anterior</translation>
     </message>
     <message>
         <location filename="../src/widgets/find_text_dialog.cpp" line="42"/>
         <source>Find Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar siguiente</translation>
     </message>
 </context>
 <context>
@@ -2462,6 +2602,28 @@ Do you want to overwrite its content?</source>
         <source>Skip</source>
         <translation>Saltar</translation>
     </message>
+    <message>
+        <source>Find missing</source>
+        <translation>Buscar faltantes</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
+    </message>
+    <message>
+        <source>Destination folder already exists</source>
+        <translation>La carpeta de destino ya existe</translation>
+    </message>
+    <message>
+        <source>The destination folder &apos;%1&apos; already exists.
+Do you want to merge it with the contents from the source folder?</source>
+        <translation>La carpeta de destino &apos;%1&apos; ya existe.
+¿Quieres combinarla con el contenido de la carpeta de origen?</translation>
+    </message>
+    <message>
+        <source>Destination file already exists</source>
+        <translation>El archivo de destino ya existe</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::InputDialogWithCheckBox</name>
@@ -2635,7 +2797,7 @@ Do you want to overwrite its content?</source>
     <message>
         <location filename="../src/widgets/main_window.ui" line="464"/>
         <source>F6</source>
-        <translation type="unfinished">F6</translation>
+        <translation>F6</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="546"/>
@@ -2671,69 +2833,69 @@ Do you want to overwrite its content?</source>
         <location filename="../src/widgets/main_window.ui" line="584"/>
         <location filename="../src/widgets/main_window.ui" line="587"/>
         <source>Run current map</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar el mapa actual</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="590"/>
         <source>Shift+F5</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+F5</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="595"/>
         <source>Re-open closed tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Reabrir la última pestaña cerrada</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="598"/>
         <source>Ctrl+Shift+T</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+T</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="607"/>
         <location filename="../src/widgets/main_window.ui" line="610"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Agrupar</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="613"/>
         <source>G</source>
-        <translation type="unfinished"></translation>
+        <translation>G</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="625"/>
         <location filename="../src/widgets/main_window.ui" line="628"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>Desagrupar</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="631"/>
         <source>Shift+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+G</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="643"/>
         <source>Welcome</source>
-        <translation type="unfinished">Bienvenido</translation>
+        <translation>Bienvenido</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="655"/>
         <source>Selection Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramienta de selección</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="658"/>
         <source>Rectangle Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramienta de rectángulo</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="673"/>
         <source>Brush Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramienta de pincel</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.ui" line="676"/>
         <source>Brush Tool (Shift)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramienta de pincel (Shift)</translation>
     </message>
     <message>
         <source>Find...</source>
@@ -2866,12 +3028,12 @@ Por favor, asegúrate de que Solarus Editor está bien instalado.</translation>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="453"/>
         <source>Ctrl++</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl++</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="464"/>
         <source>Ctrl+-</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+-</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="474"/>
@@ -2950,33 +3112,36 @@ Por favor, asegúrate de que Solarus Editor está bien instalado.</translation>
         <source>The format of this quest (%1) is outdated.
 Your data files will be automatically updated to Solarus %2.
 Would you like to update this quest?</source>
-        <translation type="unfinished"></translation>
+        <translation>El formato de este proyecto (%1) está obsoleto.
+Tus archivos de datos serán actualizados automáticamente a Solarus %2.
+¿Quieres actualizar este proyecto?</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="849"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="890"/>
         <source>An error occurred while upgrading the quest.
 Your quest was kept unchanged in format %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ha ocurrido un error al actualizar el proyecto.
+Tu proyecto se ha mantenido sin cambios en formato %1.</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1538"/>
         <source>All rights reserved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos los derechos reservados.</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1561"/>
         <source>Local documentation not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Documentación local no encontrada</translation>
     </message>
     <message>
         <location filename="../src/widgets/main_window.cpp" line="1562"/>
         <source>The local copy of Solarus Documentation could not be found. Would you like to try going online to find the documentation?</source>
-        <translation type="unfinished"></translation>
+        <translation>No se ha podido encontrar la copia local de la documentación de Solarus. ¿Quieres intentar buscar la documentación en línea?</translation>
     </message>
     <message>
         <source>The format of this quest (%1) is outdated.
@@ -3085,6 +3250,126 @@ Do you want to save them now?</source>
         <translation>Todos los archivos deben ser guardados antes de esta operación.
 ¿Quieres guardarlos ahora?</translation>
     </message>
+    <message>
+        <source>Ctrl+B</source>
+        <translation>Ctrl+B</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Configuración</translation>
+    </message>
+    <message>
+        <source>Show low layer</source>
+        <translation>Mostrar capa baja</translation>
+    </message>
+    <message>
+        <source>Ctrl+1</source>
+        <translation>Ctrl+1</translation>
+    </message>
+    <message>
+        <source>Show intermediate layer</source>
+        <translation>Mostrar capa intermedia</translation>
+    </message>
+    <message>
+        <source>Ctrl+2</source>
+        <translation>Ctrl+2</translation>
+    </message>
+    <message>
+        <source>Show high layer</source>
+        <translation>Mostrar capa alta</translation>
+    </message>
+    <message>
+        <source>Ctrl+3</source>
+        <translation>Ctrl+3</translation>
+    </message>
+    <message>
+        <source>Quest created</source>
+        <translation>Proyecto creado</translation>
+    </message>
+    <message>
+        <source>Quest successfully created!
+The next step is to manually edit your quest properties in quest.dat
+(sorry, this is not fully supported by the editor yet).
+</source>
+        <translation>¡Proyecto creado con éxito!
+El siguiente paso es editar manualmente las propiedades de tu proyecto en quest.dat
+(lo sentimos, el editor todavía no soporta esto completamente).
+</translation>
+    </message>
+    <message>
+        <source>Show entity types</source>
+        <translation>Mostrar tipos de entidades</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Mostrar todo</translation>
+    </message>
+    <message>
+        <source>Hide all</source>
+        <translation>Ocultar todo</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="369"/>
+        <source>Split the view into several panes</source>
+        <translation>Dividir la vista en varios paneles</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1236"/>
+        <source>Layout</source>
+        <translation>Disposición</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1252"/>
+        <source>Single view</source>
+        <translation>Vista única</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1253"/>
+        <source>Split left/right</source>
+        <translation>Dividir izquierda/derecha</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1254"/>
+        <source>Split top/bottom</source>
+        <translation>Dividir arriba/abajo</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1255"/>
+        <source>2×2 grid</source>
+        <translation>Cuadrícula 2×2</translation>
+    </message>
+    <message>
+        <source>Quest terminated unexpectedly: %1</source>
+        <translation>El proyecto se ha cerrado inesperadamente: %1</translation>
+    </message>
+    <message>
+        <source>Rename resource</source>
+        <translation>Renombrar recurso</translation>
+    </message>
+    <message>
+        <source>New id for %1 &apos;%2&apos;:</source>
+        <translation>Nuevo id para %1 &apos;%2&apos;:</translation>
+    </message>
+    <message>
+        <source>Invalid layer: %1</source>
+        <translation>Capa no válida: %1</translation>
+    </message>
+    <message>
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <source>Ctrl+O</source>
+        <translation>Ctrl+O</translation>
+    </message>
+    <message>
+        <source>Ctrl+Q</source>
+        <translation>Ctrl+Q</translation>
+    </message>
+    <message>
+        <source>Quest</source>
+        <translation>Proyecto</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapEditor</name>
@@ -3159,7 +3444,7 @@ Do you want to save them now?</source>
     <message>
         <location filename="../src/widgets/map_editor.ui" line="304"/>
         <source>World</source>
-        <translation type="unfinished"></translation>
+        <translation>Mundo</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.ui" line="320"/>
@@ -3345,22 +3630,22 @@ Do you want to save them now?</source>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Lock</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloquear</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1112"/>
         <source>Unlock</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1151"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Agrupar</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1189"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>Desagrupar</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="1226"/>
@@ -3559,7 +3844,7 @@ Do you want to save them now?</source>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="2511"/>
         <source>%1,%2,%3</source>
-        <translation type="unfinished">%1,%2  {1,%2,%3?}</translation>
+        <translation>%1,%2,%3</translation>
     </message>
     <message>
         <source>%1,%2,%3 </source>
@@ -3569,7 +3854,8 @@ Do you want to save them now?</source>
         <location filename="../src/widgets/map_editor.cpp" line="2901"/>
         <source>Cannot generate tiles: some patterns of the contour &apos;%1&apos; are missing.
 Please fix it in the tileset.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pueden generar los tiles: faltan algunos patrones del contorno &apos;%1&apos;.
+Por favor, corrígelo en el tileset.</translation>
     </message>
     <message>
         <source>%1,%2 </source>
@@ -3594,6 +3880,97 @@ Please fix it in the tileset.</source>
         <location filename="../src/widgets/map_editor.cpp" line="683"/>
         <source>Flip vertically</source>
         <translation>Voltear verticalmente</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="75"/>
+        <source>Drag to dock this panel to the left or right</source>
+        <translation>Arrastra para anclar este panel a la izquierda o a la derecha</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="78"/>
+        <location filename="../src/widgets/map_editor.cpp" line="3330"/>
+        <source>Map properties</source>
+        <translation>Propiedades del mapa</translation>
+    </message>
+    <message>
+        <source>Countour</source>
+        <translation>Contorno</translation>
+    </message>
+    <message>
+        <source>Generate contour tiles</source>
+        <translation>Generar tiles de contorno</translation>
+    </message>
+    <message>
+        <source>Border generator</source>
+        <translation>Generador de bordes</translation>
+    </message>
+    <message>
+        <source>Generate borders around the selection</source>
+        <translation>Generar bordes alrededor de la selección</translation>
+    </message>
+    <message>
+        <source>Border set</source>
+        <translation>Conjunto de bordes</translation>
+    </message>
+    <message>
+        <source>Generate border tiles around the selection (Ctrl+B)</source>
+        <translation>Generar tiles de bordes alrededor de la selección (Ctrl+B)</translation>
+    </message>
+    <message>
+        <source>Generate borders</source>
+        <translation>Generar bordes</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>Tiles</translation>
+    </message>
+    <message>
+        <source>Autotiles</source>
+        <translation>Autotiles</translation>
+    </message>
+    <message>
+        <source>Current border set</source>
+        <translation>Conjunto de bordes actual</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>Background music of the map</source>
+        <translation>Música de fondo del mapa</translation>
+    </message>
+    <message>
+        <source>Number of layers</source>
+        <translation>Número de capas</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="538"/>
+        <source>Change entity property</source>
+        <translation>Cambiar propiedad de la entidad</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="1774"/>
+        <source>Add speaker</source>
+        <translation>Añadir altavoz</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3178"/>
+        <source>Dock panel to the left</source>
+        <translation>Anclar panel a la izquierda</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3181"/>
+        <source>Dock panel to the right</source>
+        <translation>Anclar panel a la derecha</translation>
+    </message>
+    <message>
+        <source>%1,%2</source>
+        <translation>%1,%2</translation>
     </message>
 </context>
 <context>
@@ -3689,6 +4066,54 @@ Please fix it in the tileset.</source>
         <source>Cannot save map data file &apos;%1&apos;</source>
         <translation>No se puede guardar archivo de mapa &apos;%1&apos;</translation>
     </message>
+    <message>
+        <source>Entity exists in the editor but not in the data</source>
+        <translation>La entidad existe en el editor pero no en los datos</translation>
+    </message>
+    <message>
+        <source>Entity exists in the data but not in the editor</source>
+        <translation>La entidad existe en los datos pero no en el editor</translation>
+    </message>
+    <message>
+        <source>Missing entity</source>
+        <translation>Entidad faltante</translation>
+    </message>
+    <message>
+        <source>This entity is already on the map</source>
+        <translation>Esta entidad ya está en el mapa</translation>
+    </message>
+    <message>
+        <source>Invalid index of entity to add</source>
+        <translation>Índice no válido para la entidad a añadir</translation>
+    </message>
+    <message>
+        <source>Cannot find entity to remove</source>
+        <translation>No se puede encontrar la entidad a eliminar</translation>
+    </message>
+    <message>
+        <source>Missing index of entity added</source>
+        <translation>Falta el índice de la entidad añadida</translation>
+    </message>
+    <message>
+        <source>This entity already has a map index</source>
+        <translation>Esta entidad ya tiene un índice de mapa</translation>
+    </message>
+    <message>
+        <source>Entity being removed is not on the map</source>
+        <translation>La entidad que se está eliminando no está en el mapa</translation>
+    </message>
+    <message>
+        <source>This entity is not on the map</source>
+        <translation>Esta entidad no está en el mapa</translation>
+    </message>
+    <message>
+        <source>Missing new index of entity</source>
+        <translation>Falta el nuevo índice de la entidad</translation>
+    </message>
+    <message>
+        <source>Inside a single floor</source>
+        <translation>Dentro de un solo piso</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapView</name>
@@ -3710,12 +4135,12 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="601"/>
         <source>Brush</source>
-        <translation type="unfinished"></translation>
+        <translation>Pincel</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="602"/>
         <source>Shift+R</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift+R</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="610"/>
@@ -3750,7 +4175,7 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="664"/>
         <source>Generate contours around selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Generar contornos alrededor de la selección</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="665"/>
@@ -3800,12 +4225,12 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="718"/>
         <source>Lock</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloquear</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="725"/>
         <source>Unlock</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear</translation>
     </message>
     <message>
         <location filename="../src/widgets/map_view.cpp" line="732"/>
@@ -3911,6 +4336,14 @@ Please fix it in the tileset.</source>
         <source>Shift+V</source>
         <translation>Shift+V</translation>
     </message>
+    <message>
+        <source>Return</source>
+        <translation>Intro</translation>
+    </message>
+    <message>
+        <source>Add border tiles</source>
+        <translation>Añadir tiles de borde</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MovingPatternsState</name>
@@ -3945,53 +4378,53 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="14"/>
         <source>New element</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuevo elemento</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="56"/>
         <source>Ownership</source>
-        <translation type="unfinished">Autoría</translation>
+        <translation>Autoría</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="72"/>
         <source>License:</source>
-        <translation type="unfinished">Licencia:</translation>
+        <translation>Licencia:</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="44"/>
         <location filename="../src/widgets/new_element_dialog.cpp" line="57"/>
         <source>Script name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del script:</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.ui" line="62"/>
         <source>Author:</source>
-        <translation type="unfinished">Autor:</translation>
+        <translation>Autor:</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="53"/>
         <source>New GLSL file</source>
-        <translation type="unfinished">Nuevo archivo GLSL</translation>
+        <translation>Nuevo archivo GLSL</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="54"/>
         <source>GLSL file name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de archivo GLSL:</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="56"/>
         <source>New Lua script</source>
-        <translation type="unfinished">Nuevo script Lua</translation>
+        <translation>Nuevo script Lua</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="59"/>
         <source>New folder</source>
-        <translation type="unfinished">Nueva carpeta</translation>
+        <translation>Nueva carpeta</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_element_dialog.cpp" line="60"/>
         <source>Folder name:</source>
-        <translation type="unfinished">Nombre de la carpeta:</translation>
+        <translation>Nombre de la carpeta:</translation>
     </message>
 </context>
 <context>
@@ -4008,109 +4441,117 @@ Please fix it in the tileset.</source>
         <source>Value:</source>
         <translation type="vanished">Valor:</translation>
     </message>
+    <message>
+        <source>New property key:</source>
+        <translation>Nueva clave de propiedad:</translation>
+    </message>
+    <message>
+        <source>New property value:</source>
+        <translation>Nuevo valor de propiedad:</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::NewQuestDialog</name>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="17"/>
         <source>Create New Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear nuevo proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="66"/>
         <location filename="../src/widgets/new_quest_dialog.ui" line="111"/>
         <source>Quest Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Título del proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="76"/>
         <source>Enter the title of the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduce el título del nuevo proyecto.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="153"/>
         <source>Quest Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Directorio del proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="163"/>
         <source>Choose a location on disk for the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige una ubicación en el disco para el nuevo proyecto.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="209"/>
         <source>Quest location on disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Ubicación del proyecto en el disco</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="219"/>
         <source>Browse</source>
-        <translation type="unfinished">Navegar</translation>
+        <translation>Explorar</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="341"/>
         <source>Initial Quest Contents</source>
-        <translation type="unfinished"></translation>
+        <translation>Contenido inicial del proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="351"/>
         <source>Choose the initial set of files for your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige el conjunto inicial de archivos para tu proyecto.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="400"/>
         <source>Community Resources</source>
-        <translation type="unfinished"></translation>
+        <translation>Recursos de la comunidad</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="420"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start with default free resources and scripts.&lt;br/&gt;Uses GPL and Creative Commons licenses.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Empieza con los recursos y scripts gratuitos por defecto.&lt;br/&gt;Usa licencias GPL y Creative Commons.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="471"/>
         <source>Empty Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>Proyecto vacío</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="488"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start from no quest data.&lt;br/&gt;You will have to create data files from scratch.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Empieza sin datos de proyecto.&lt;br/&gt;Tendrás que crear los archivos de datos desde cero.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="551"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancelar</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.ui" line="581"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Anterior</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceptar</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="240"/>
         <source>Next</source>
-        <translation type="unfinished">Siguiente</translation>
+        <translation>Siguiente</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="386"/>
         <source>Select quest directory</source>
-        <translation type="unfinished">Seleccionar directorio del proyecto</translation>
+        <translation>Seleccionar directorio del proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="407"/>
         <source>Directory not empty</source>
-        <translation type="unfinished"></translation>
+        <translation>Directorio no vacío</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog.cpp" line="408"/>
         <source>The quest directory is not empty, are you sure you wish to continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>El directorio del proyecto no está vacío, ¿estás seguro de que quieres continuar?</translation>
     </message>
 </context>
 <context>
@@ -4118,32 +4559,36 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="29"/>
         <source>Initial Quest Contents</source>
-        <translation type="unfinished"></translation>
+        <translation>Contenido inicial del proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="36"/>
         <source>Choose the initial set of files for your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige el conjunto inicial de archivos para tu proyecto.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="62"/>
         <source>Community Resources</source>
-        <translation type="unfinished"></translation>
+        <translation>Recursos de la comunidad</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="104"/>
         <source>Empty Quest</source>
-        <translation type="unfinished"></translation>
+        <translation>Proyecto vacío</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="78"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start with default free resources and scripts.&lt;br/&gt;Uses GPL and Creative Commons licenses.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Empieza con los recursos y scripts gratuitos por defecto.&lt;br/&gt;Usa licencias GPL y Creative Commons.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_contents_page.ui" line="117"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start from no quest data.&lt;br/&gt;You will have to create data files from scratch.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Empieza sin datos de proyecto.&lt;br/&gt;Tendrás que crear los archivos de datos desde cero.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <source>WizardPage</source>
+        <translation>Página del asistente</translation>
     </message>
 </context>
 <context>
@@ -4151,21 +4596,45 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_quest_dialog_directory_page.ui" line="29"/>
         <source>Quest Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Directorio del proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_directory_page.ui" line="36"/>
         <source>Choose a location on disk for the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige una ubicación en el disco para el nuevo proyecto.</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_directory_page.ui" line="92"/>
         <source>Browse</source>
-        <translation type="unfinished">Navegar</translation>
+        <translation>Explorar</translation>
     </message>
     <message>
         <source>Select quest directory</source>
         <translation type="obsolete">Seleccionar directorio del proyecto</translation>
+    </message>
+    <message>
+        <source>WizardPage</source>
+        <translation>Página del asistente</translation>
+    </message>
+    <message>
+        <source>Error Message</source>
+        <translation>Mensaje de error</translation>
+    </message>
+    <message>
+        <source>Directory not empty</source>
+        <translation>Directorio no vacío</translation>
+    </message>
+    <message>
+        <source>The quest directory is not empty, are you sure you wish to continue?</source>
+        <translation>El directorio del proyecto no está vacío, ¿estás seguro de que quieres continuar?</translation>
+    </message>
+    <message>
+        <source>A quest already exists in this directory.</source>
+        <translation>Ya existe un proyecto en este directorio.</translation>
+    </message>
+    <message>
+        <source>Parent directory does not exist.</source>
+        <translation>El directorio padre no existe.</translation>
     </message>
 </context>
 <context>
@@ -4174,12 +4643,16 @@ Please fix it in the tileset.</source>
         <location filename="../src/widgets/new_quest_dialog_title_page.ui" line="29"/>
         <location filename="../src/widgets/new_quest_dialog_title_page.ui" line="68"/>
         <source>Quest Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Título del proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_quest_dialog_title_page.ui" line="36"/>
         <source>Enter the title of the new quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduce el título del nuevo proyecto.</translation>
+    </message>
+    <message>
+        <source>WizardPage</source>
+        <translation>Página del asistente</translation>
     </message>
 </context>
 <context>
@@ -4192,17 +4665,17 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="43"/>
         <source>Resource id (filename)</source>
-        <translation type="unfinished"></translation>
+        <translation>Id del recurso (nombre de archivo)</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="53"/>
         <source>[required]</source>
-        <translation type="unfinished"></translation>
+        <translation>[obligatorio]</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="60"/>
         <source>Description</source>
-        <translation type="unfinished">Descripción</translation>
+        <translation>Descripción</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="67"/>
@@ -4210,32 +4683,32 @@ Please fix it in the tileset.</source>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="116"/>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="130"/>
         <source>[optional]</source>
-        <translation type="unfinished"></translation>
+        <translation>[opcional]</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="74"/>
         <source>Create with default code</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear con el código por defecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="86"/>
         <source>Ownership</source>
-        <translation type="unfinished">Autoría</translation>
+        <translation>Autoría</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="95"/>
         <source>Author</source>
-        <translation type="unfinished">Autor</translation>
+        <translation>Autor</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="109"/>
         <source>License (data file)</source>
-        <translation type="unfinished"></translation>
+        <translation>Licencia (archivo de datos)</translation>
     </message>
     <message>
         <location filename="../src/widgets/new_resource_element_dialog.ui" line="123"/>
         <source>License (script file)</source>
-        <translation type="unfinished"></translation>
+        <translation>Licencia (archivo de script)</translation>
     </message>
     <message>
         <source>Resource id (filename):</source>
@@ -4367,7 +4840,7 @@ Please fix it in the tileset.</source>
         <location filename="../src/widgets/new_resource_element_dialog.cpp" line="129"/>
         <location filename="../src/widgets/new_resource_element_dialog.cpp" line="140"/>
         <source>License</source>
-        <translation type="unfinished">Licencia</translation>
+        <translation>Licencia</translation>
     </message>
 </context>
 <context>
@@ -4531,7 +5004,7 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/quest.cpp" line="1391"/>
         <source>Wrong image file name: &apos;%1&apos; (should end with &apos;.png&apos;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de archivo de imagen incorrecto: &apos;%1&apos; (debería acabar en &apos;.png&apos;)</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1406"/>
@@ -4546,12 +5019,12 @@ Please fix it in the tileset.</source>
     <message>
         <location filename="../src/quest.cpp" line="1778"/>
         <source>Cannot load image file: &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>No se puede cargar el archivo de imagen: &apos;%1&apos;</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="1783"/>
         <source>This sprite already exists: &apos;%1&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Este sprite ya existe: &apos;%1&apos;</translation>
     </message>
     <message>
         <location filename="../src/quest.cpp" line="2267"/>
@@ -4999,6 +5472,10 @@ Para ser usado con un id de elemento específico como: Renombrar Mapa X.</transl
         <source>%1 (not in the quest)</source>
         <translation>%1 (no está en el proyecto)</translation>
     </message>
+    <message>
+        <source>Resource description</source>
+        <translation>Descripción del recurso</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::QuestProperties</name>
@@ -5042,7 +5519,7 @@ Para ser usado con un id de elemento específico como: Renombrar Mapa X.</transl
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="148"/>
         <source>your_quest_title</source>
-        <translation type="unfinished"></translation>
+        <translation>tu_titulo_de_proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="155"/>
@@ -5059,7 +5536,7 @@ Debe identificar tu proyecto para evitar confusión con otros proyectos.</transl
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="197"/>
         <source>Your Quest Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Título de Tu Proyecto</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="204"/>
@@ -5099,7 +5576,7 @@ Debe identificar tu proyecto para evitar confusión con otros proyectos.</transl
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="384"/>
         <source>0.0.1</source>
-        <translation type="unfinished">0.0.1</translation>
+        <translation>0.0.1</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="391"/>
@@ -5109,28 +5586,28 @@ Debe identificar tu proyecto para evitar confusión con otros proyectos.</transl
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="400"/>
         <source>Initial release date</source>
-        <translation type="unfinished"></translation>
+        <translation>Fecha de lanzamiento inicial</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="441"/>
         <location filename="../src/widgets/quest_properties_editor.ui" line="554"/>
         <source>None</source>
-        <translation type="unfinished">Ninguno</translation>
+        <translation>Ninguna</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="499"/>
         <source>Status and date of the initial release.</source>
-        <translation type="unfinished"></translation>
+        <translation>Estado y fecha del lanzamiento inicial.</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="513"/>
         <source>Latest release date</source>
-        <translation type="unfinished"></translation>
+        <translation>Fecha del último lanzamiento</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="612"/>
         <source>Status and date of the current latest release.</source>
-        <translation type="unfinished"></translation>
+        <translation>Estado y fecha del último lanzamiento actual.</translation>
     </message>
     <message>
         <source>Release date</source>
@@ -5158,7 +5635,7 @@ Debe identificar tu proyecto para evitar confusión con otros proyectos.</transl
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="650"/>
         <source>https://www.example.com</source>
-        <translation type="unfinished"></translation>
+        <translation>https://www.example.com</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="657"/>
@@ -5168,92 +5645,92 @@ Debe identificar tu proyecto para evitar confusión con otros proyectos.</transl
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="666"/>
         <source>License</source>
-        <translation type="unfinished">Licencia</translation>
+        <translation>Licencia</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="690"/>
         <source>GPL v3</source>
-        <translation type="unfinished"></translation>
+        <translation>GPL v3</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="697"/>
         <source>License of your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Licencia de tu proyecto.</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="723"/>
         <source>en,fr,es</source>
-        <translation type="unfinished"></translation>
+        <translation>en,fr,es</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="730"/>
         <source>The languages your quest supports. Use standard ISO 639-1 codes, separated by a comma (&quot;,&quot;).</source>
-        <translation type="unfinished"></translation>
+        <translation>Los idiomas que soporta tu proyecto. Usa códigos ISO 639-1 estándar, separados por una coma (&quot;,&quot;).</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="742"/>
         <source>Languages</source>
-        <translation type="unfinished"></translation>
+        <translation>Idiomas</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="749"/>
         <source>Number of players</source>
-        <translation type="unfinished"></translation>
+        <translation>Número de jugadores</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="803"/>
         <source>to</source>
-        <translation type="unfinished">a</translation>
+        <translation>a</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="841"/>
         <source>Minimum and maximum number of players who can play together your quest.</source>
-        <translation type="unfinished"></translation>
+        <translation>Número mínimo y máximo de jugadores que pueden jugar juntos a tu proyecto.</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="853"/>
         <source>Genres</source>
-        <translation type="unfinished"></translation>
+        <translation>Géneros</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="877"/>
         <source>Action/Adventure,RPG,FPS</source>
-        <translation type="unfinished"></translation>
+        <translation>Action/Adventure,RPG,FPS</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="884"/>
         <source>How your quest could be classified. Use English genre names, separated by a comma (&quot;,&quot;).</source>
-        <translation type="unfinished"></translation>
+        <translation>Cómo se podría clasificar tu proyecto. Usa nombres de género en inglés, separados por una coma (&quot;,&quot;).</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="907"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Vídeo</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="930"/>
         <source>Video options</source>
-        <translation type="unfinished"></translation>
+        <translation>Opciones de vídeo</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="954"/>
         <source>Smooth camera scrolling</source>
-        <translation type="unfinished"></translation>
+        <translation>Desplazamiento suave de la cámara</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="961"/>
         <source>Enables subpixel smoothing of camera scrolling movement.</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa el suavizado subpíxel del movimiento de desplazamiento de la cámara.</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="987"/>
         <source>Synchronize update rate with video</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronizar tasa de actualización con el vídeo</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="994"/>
         <source>Keeps the main loop update rate the same as the video refresh rate.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mantiene la tasa de actualización del bucle principal igual a la tasa de refresco del vídeo.</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="305"/>
@@ -5357,12 +5834,12 @@ Esto será el espacio visible del mapa actual.</translation>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="398"/>
         <source>Set subpixel camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar cámara subpíxel</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="425"/>
         <source>Set dynamic timestep</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar paso de tiempo dinámico</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.ui" line="1003"/>
@@ -5387,28 +5864,28 @@ Esto será el espacio visible del mapa actual.</translation>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="479"/>
         <source>Change initial release date</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar fecha de lanzamiento inicial</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="507"/>
         <source>Change license</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar licencia</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="537"/>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="567"/>
         <source>Change maximum players</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar máximo de jugadores</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="597"/>
         <source>Change languages</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar idiomas</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="627"/>
         <source>Change genres</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar géneros</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="692"/>
@@ -5418,6 +5895,82 @@ Esto será el espacio visible del mapa actual.</translation>
     <message>
         <location filename="../src/widgets/quest_properties_editor.cpp" line="695"/>
         <source>Quest properties have been modified. Save changes?</source>
+        <translation>Las propiedades del proyecto han sido modificadas. ¿Guardar cambios?</translation>
+    </message>
+    <message>
+        <source>Yout Quest Title</source>
+        <translation>Título de Tu Proyecto</translation>
+    </message>
+    <message>
+        <source>Window title</source>
+        <translation>Título de la ventana</translation>
+    </message>
+    <message>
+        <source>Usually the title of your game.</source>
+        <translation>Normalmente el título de tu juego.</translation>
+    </message>
+    <message>
+        <source>Directory where your quest will write its savegames and setting files</source>
+        <translation>Directorio donde tu proyecto escribirá sus partidas guardadas y archivos de configuración</translation>
+    </message>
+    <message>
+        <source>Title bar</source>
+        <translation>Barra de título</translation>
+    </message>
+    <message>
+        <source>Title of the window</source>
+        <translation>Título de la ventana</translation>
+    </message>
+    <message>
+        <source>Folder where to write savegames, relative to "$HOME/.solarus/".
+Should identify your quest to avoid confusion with other quests.</source>
+        <translation>Carpeta donde escribir las partidas guardadas, relativa a "$HOME/.solarus/".
+Debería identificar tu proyecto para evitar confusión con otros proyectos.</translation>
+    </message>
+    <message>
+        <source>Size of the logical game area (before any scaling).
+This is the visible space of the current map.</source>
+        <translation>Tamaño del área lógica de juego (antes de cualquier escalado).
+Este es el espacio visible del mapa actual.</translation>
+    </message>
+    <message>
+        <source>Usual size of the game screen in pixels</source>
+        <translation>Tamaño habitual de la pantalla de juego en píxeles</translation>
+    </message>
+    <message>
+        <source>Minimum size of the game screen in pixels</source>
+        <translation>Tamaño mínimo de la pantalla de juego en píxeles</translation>
+    </message>
+    <message>
+        <source>Maximum size of the game screen in pixels</source>
+        <translation>Tamaño máximo de la pantalla de juego en píxeles</translation>
+    </message>
+    <message>
+        <source># Write directory #
+Directory where your quest will write its savegames and setting files.
+It will be a subdirectory of &apos;$HOME/.solarus/&apos;, automatically created by the engine. 
+Its name should identify your quest, to avoid confusion with other Solarus quests that might also be installed on the user&apos;s machine. 
+You must define it before you can use savegames or setting files.
+
+# Title bar #
+Title of the window. You should probably put the title of your game here.
+</source>
+        <translation># Directorio de guardado #
+Directorio donde tu proyecto escribirá sus partidas guardadas y archivos de configuración.
+Será un subdirectorio de &apos;$HOME/.solarus/&apos;, creado automáticamente por el motor. 
+Su nombre debería identificar tu proyecto, para evitar confusión con otros proyectos de Solarus que también puedan estar instalados en la máquina del usuario. 
+Debes definirlo antes de poder usar partidas guardadas o archivos de configuración.
+
+# Barra de título #
+Título de la ventana. Probablemente deberías poner aquí el título de tu juego.
+</translation>
+    </message>
+    <message>
+        <source>Change title bar</source>
+        <translation>Cambiar barra de título</translation>
+    </message>
+    <message>
+        <source>Quest properties has been modified. Save changes?</source>
         <translation>Las propiedades del proyecto han sido modificadas. ¿Guardar cambios?</translation>
     </message>
 </context>
@@ -5662,7 +6215,7 @@ Esto será el espacio visible del mapa actual.</translation>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="439"/>
         <source>New sprite from image...</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuevo sprite a partir de imagen...</translation>
     </message>
     <message>
         <location filename="../src/widgets/quest_tree_view.cpp" line="453"/>
@@ -5790,6 +6343,26 @@ Esto será el espacio visible del mapa actual.</translation>
         <source>No tileset present. Create a tileset before creating a new map.</source>
         <translation>No hay ningún tileset. Crees un tileset antes de crear un mapa.</translation>
     </message>
+    <message>
+        <source>Return</source>
+        <translation>Intro</translation>
+    </message>
+    <message>
+        <source>Rename resource</source>
+        <translation>Renombrar recurso</translation>
+    </message>
+    <message>
+        <source>New id for %1 &apos;%2&apos;:</source>
+        <translation>Nuevo id para %1 &apos;%2&apos;:</translation>
+    </message>
+    <message>
+        <source>Rename file</source>
+        <translation>Renombrar archivo</translation>
+    </message>
+    <message>
+        <source>New name for file &apos;%1&apos;:</source>
+        <translation>Nuevo nombre para el archivo &apos;%1&apos;:</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::SettingsDialog</name>
@@ -5806,27 +6379,27 @@ Esto será el espacio visible del mapa actual.</translation>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="54"/>
         <source>Appearance</source>
-        <translation type="unfinished"></translation>
+        <translation>Apariencia</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="60"/>
         <source>Theme:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema:</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="74"/>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Automático</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="79"/>
         <source>Light mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo claro</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="84"/>
         <source>Dark mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo oscuro</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="114"/>
@@ -5876,7 +6449,7 @@ Esto será el espacio visible del mapa actual.</translation>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="230"/>
         <source>Audio</source>
-        <translation type="unfinished">Audio</translation>
+        <translation>Audio</translation>
     </message>
     <message>
         <source>No audio</source>
@@ -5899,7 +6472,7 @@ Esto será el espacio visible del mapa actual.</translation>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="276"/>
         <source>Suspend when unfocused</source>
-        <translation type="unfinished"></translation>
+        <translation>Suspender cuando pierda el foco</translation>
     </message>
     <message>
         <location filename="../src/widgets/settings_dialog.ui" line="300"/>
@@ -6096,6 +6669,35 @@ Esto será el espacio visible del mapa actual.</translation>
         <location filename="../src/widgets/settings_dialog.cpp" line="1008"/>
         <source>400 %</source>
         <translation>400 %</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Configuración</translation>
+    </message>
+    <message>
+        <source>Directory</source>
+        <translation>Directorio</translation>
+    </message>
+    <message>
+        <source>Show console (only needed on Windows)</source>
+        <translation>Mostrar consola (solo necesario en Windows)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="445"/>
+        <source>Show indent guides</source>
+        <translation>Mostrar guías de sangría</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>Default grid size:</source>
+        <translation>Tamaño de cuadrícula por defecto:</translation>
+    </message>
+    <message>
+        <source>Select background color</source>
+        <translation>Seleccionar color de fondo</translation>
     </message>
 </context>
 <context>
@@ -6645,6 +7247,14 @@ Esto será el espacio visible del mapa actual.</translation>
         <source>Invalid description</source>
         <translation>Descripción inválida</translation>
     </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::SpriteModel</name>
@@ -6714,6 +7324,14 @@ Esto será el espacio visible del mapa actual.</translation>
         <location filename="../src/sprite_model.cpp" line="986"/>
         <location filename="../src/sprite_model.cpp" line="1049"/>
         <source>Direction %1 does not exist in animation &apos;%2&apos;</source>
+        <translation>La dirección %1 no existe en la animación &apos;%2&apos;</translation>
+    </message>
+    <message>
+        <source>Animation &apos;%1&apos; don&apos;t exists</source>
+        <translation>La animación &apos;%1&apos; no existe</translation>
+    </message>
+    <message>
+        <source>Direction %1 don&apos;t exists in animation &apos;%2&apos;</source>
         <translation>La dirección %1 no existe en la animación &apos;%2&apos;</translation>
     </message>
 </context>
@@ -6865,6 +7483,14 @@ Por favor, selecciona otro tileset.</translation>
     <message>
         <source>Delete...</source>
         <translation type="vanished">Eliminar...</translation>
+    </message>
+    <message>
+        <source>Move up...</source>
+        <translation>Subir...</translation>
+    </message>
+    <message>
+        <source>Move down...</source>
+        <translation>Bajar...</translation>
     </message>
 </context>
 <context>
@@ -7422,7 +8048,7 @@ Por favor, selecciona otro tileset.</translation>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="138"/>
         <source>Resize pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Redimensionar patrón</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_editor.cpp" line="172"/>
@@ -7576,6 +8202,42 @@ Do you want to refresh the tileset?</source>
         <translation type="vanished">La imagen del tileset ha sido modificada.
 ¿Quieres recargar el tileset?</translation>
     </message>
+    <message>
+        <source>Layer to initially apply to tiles using this pattern on maps</source>
+        <translation>Capa a aplicar inicialmente a los tiles que usan este patrón en los mapas</translation>
+    </message>
+    <message>
+        <source>Countours</source>
+        <translation>Contornos</translation>
+    </message>
+    <message>
+        <source>Borders</source>
+        <translation>Bordes</translation>
+    </message>
+    <message>
+        <source>Create border set</source>
+        <translation>Crear conjunto de bordes</translation>
+    </message>
+    <message>
+        <source>Border set properties</source>
+        <translation>Propiedades del conjunto de bordes</translation>
+    </message>
+    <message>
+        <source>Update references in existing maps</source>
+        <translation>Actualizar referencias en los mapas existentes</translation>
+    </message>
+    <message>
+        <source>Please close all maps before updating tile pattern references.</source>
+        <translation>Por favor, cierra todos los mapas antes de actualizar las referencias de patrones de tile.</translation>
+    </message>
+    <message>
+        <source>Delete border set</source>
+        <translation>Eliminar conjunto de bordes</translation>
+    </message>
+    <message>
+        <source>Delete border set pattern</source>
+        <translation>Eliminar patrón de conjunto de bordes</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::TilesetModel</name>
@@ -7592,7 +8254,7 @@ Do you want to refresh the tileset?</source>
     <message>
         <location filename="../src/tileset_model.cpp" line="168"/>
         <source>Cannot open tileset data file &apos;%1&apos; for writing</source>
-        <translation type="unfinished"></translation>
+        <translation>No se puede abrir el archivo de datos del tileset &apos;%1&apos; para escritura</translation>
     </message>
     <message>
         <location filename="../src/tileset_model.cpp" line="187"/>
@@ -7670,6 +8332,38 @@ Do you want to refresh the tileset?</source>
         <source>Cannot divide the pattern in 3 frames : the size of each frame must be a multiple of 8 pixels</source>
         <translation type="vanished">No se puede dividir el patrón en 3 frames: el tamaño de cada frame debe ser un múltiplo de 8 píxeles</translation>
     </message>
+    <message>
+        <source>Countour already exists: &apos;%1&apos;</source>
+        <translation>El contorno ya existe: &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <source>Border set already exists: &apos;%1&apos;</source>
+        <translation>El conjunto de bordes ya existe: &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <source>Invalid border set id: &apos;%1&apos;</source>
+        <translation>Id de conjunto de bordes no válido: &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <source>Failed to create border set &apos;%1&apos;</source>
+        <translation>No se pudo crear el conjunto de bordes &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <source>No such border set: &apos;%1&apos;</source>
+        <translation>No existe el conjunto de bordes: &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <source>Failed to delete border set &apos;%1&apos;</source>
+        <translation>No se pudo eliminar el conjunto de bordes &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <source>Border set id already in use: &apos;%1&apos;</source>
+        <translation>El id del conjunto de bordes ya está en uso: &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <source>Failed to rename border set &apos;%1&apos;</source>
+        <translation>No se pudo renombrar el conjunto de bordes &apos;%1&apos;</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::TilesetScene</name>
@@ -7709,7 +8403,7 @@ Do you want to refresh the tileset?</source>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="180"/>
         <source>Resize</source>
-        <translation type="unfinished">Redimensionar</translation>
+        <translation>Redimensionar</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="191"/>
@@ -7744,7 +8438,7 @@ Do you want to refresh the tileset?</source>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="698"/>
         <source>Ground</source>
-        <translation type="unfinished">Suelo</translation>
+        <translation>Terreno</translation>
     </message>
     <message>
         <location filename="../src/widgets/tileset_view.cpp" line="704"/>
@@ -7796,6 +8490,10 @@ Do you want to refresh the tileset?</source>
         <source>Move here</source>
         <translation>Mover aquí</translation>
     </message>
+    <message>
+        <source>Create border set...</source>
+        <translation>Crear conjunto de bordes...</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::WelcomeEditor</name>
@@ -7838,6 +8536,55 @@ Do you want to refresh the tileset?</source>
         <location filename="../src/widgets/welcome_editor.cpp" line="124"/>
         <source>Website</source>
         <translation>Sitio web de Solarus</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::DocWidget</name>
+    <message>
+        <source>MainWindow</source>
+        <translation>MainWindow</translation>
+    </message>
+    <message>
+        <source>toolBar</source>
+        <translation>toolBar</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::MapScene</name>
+    <message>
+        <source>This entity is not on the map</source>
+        <translation>Esta entidad no está en el mapa</translation>
+    </message>
+    <message>
+        <source>Cannot find added entity</source>
+        <translation>No se puede encontrar la entidad añadida</translation>
+    </message>
+    <message>
+        <source>Inconsistent index of entity added</source>
+        <translation>Índice inconsistente de la entidad añadida</translation>
+    </message>
+    <message>
+        <source>Missing entity graphics item</source>
+        <translation>Falta el elemento gráfico de la entidad</translation>
+    </message>
+    <message>
+        <source>Inconsistent index of entity being removed</source>
+        <translation>Índice inconsistente de la entidad que se está eliminando</translation>
+    </message>
+    <message>
+        <source>Wrong entity item at this index</source>
+        <translation>Elemento de entidad incorrecto en este índice</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::QuestRunner</name>
+    <message>
+        <source>Failed to run quest</source>
+        <translation>No se pudo ejecutar el proyecto</translation>
+    </message>
+    <message>
+        <source>Cannot start quest process: no program name</source>
+        <translation>No se puede iniciar el proceso del proyecto: falta el nombre del programa</translation>
     </message>
 </context>
 </TS>
