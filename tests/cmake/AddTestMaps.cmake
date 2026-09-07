@@ -155,6 +155,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1297_target_movement_speed"
   "bugs/1301_state_set_can_be_hurt_function"
   "bugs/1319_disabled_entity_timer_unsuspended"
+  "bugs/1335_ground_detection_before_map_started"
   "bugs/1348_hero_sprite_stuck"
   "bugs/1350_changing_speed_movement_makes_entity_still"
   "bugs/1354_crash_start_movement"
