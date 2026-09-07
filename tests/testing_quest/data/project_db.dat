@@ -220,6 +220,7 @@ map{ id = "bugs/845_game_set_suspended", description = "#845: game:set_suspended
 map{ id = "bugs/851_entity_get_sprites", description = "#851: entity:get_sprites()" }
 map{ id = "bugs/852_entity_create_sprite", description = "#852: entity:create/remove_sprite()" }
 map{ id = "bugs/855_hero_get_sprite_wrong", description = "#855: hero:get_sprite() returns the wrong sprite" }
+map{ id = "bugs/856_sprite_set_frame_delay_next_frame", description = "#856: sprite:set_frame_delay() only took effect on the next frame" }
 map{ id = "bugs/858_movement_get_set_ignore_suspend", description = "#858: movement:get/set_ignore_suspend()" }
 map{ id = "bugs/859_crash_game_start", description = "#859: Crash when restarting game" }
 map{ id = "bugs/860_crash_remove_sprite", description = "#860: Crash when removing secondary sprite" }
@@ -967,6 +968,8 @@ file{ path = "maps/bugs/852_entity_create_sprite.dat", author = "Christopho", li
 file{ path = "maps/bugs/852_entity_create_sprite.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/855_hero_get_sprite_wrong.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/855_hero_get_sprite_wrong.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/856_sprite_set_frame_delay_next_frame.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/856_sprite_set_frame_delay_next_frame.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/858_movement_get_set_ignore_suspend.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/858_movement_get_set_ignore_suspend.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/859_crash_game_start.dat", author = "Christopho", license = "CC BY-SA 4.0" }
