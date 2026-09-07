@@ -38,6 +38,12 @@ const std::string Savegame::KEY_KEYBOARD_ACTION = "_keyboard_action";  /**< Keyb
 const std::string Savegame::KEY_KEYBOARD_ATTACK = "_keyboard_attack";  /**< Keyboard key mapped to the attack command. */
 const std::string Savegame::KEY_KEYBOARD_ITEM_1 = "_keyboard_item_1";  /**< Keyboard key mapped to the item 1 command. */
 const std::string Savegame::KEY_KEYBOARD_ITEM_2 = "_keyboard_item_2";  /**< Keyboard key mapped to the item 2 command. */
+const std::string Savegame::KEY_KEYBOARD_ITEM_3 = "_keyboard_item_3";  /**< Keyboard key mapped to the item 3 command. */
+const std::string Savegame::KEY_KEYBOARD_ITEM_4 = "_keyboard_item_4";  /**< Keyboard key mapped to the item 4 command. */
+const std::string Savegame::KEY_KEYBOARD_ITEM_5 = "_keyboard_item_5";  /**< Keyboard key mapped to the item 5 command. */
+const std::string Savegame::KEY_KEYBOARD_ITEM_6 = "_keyboard_item_6";  /**< Keyboard key mapped to the item 6 command. */
+const std::string Savegame::KEY_KEYBOARD_ITEM_7 = "_keyboard_item_7";  /**< Keyboard key mapped to the item 7 command. */
+const std::string Savegame::KEY_KEYBOARD_ITEM_8 = "_keyboard_item_8";  /**< Keyboard key mapped to the item 8 command. */
 const std::string Savegame::KEY_KEYBOARD_PAUSE = "_keyboard_pause";    /**< Keyboard key mapped to the pause command. */
 const std::string Savegame::KEY_KEYBOARD_RIGHT = "_keyboard_right";    /**< Keyboard key mapped to the right command. */
 const std::string Savegame::KEY_KEYBOARD_UP = "_keyboard_up";          /**< Keyboard key mapped to the up command. */
@@ -47,6 +53,12 @@ const std::string Savegame::KEY_JOYPAD_ACTION = "_joypad_action";      /**< Joyp
 const std::string Savegame::KEY_JOYPAD_ATTACK = "_joypad_attack";      /**< Joypad string mapped to the attack command. */
 const std::string Savegame::KEY_JOYPAD_ITEM_1 = "_joypad_item_1";      /**< Joypad string mapped to the item 1 command. */
 const std::string Savegame::KEY_JOYPAD_ITEM_2 = "_joypad_item_2";      /**< Joypad string mapped to the item 2 command. */
+const std::string Savegame::KEY_JOYPAD_ITEM_3 = "_joypad_item_3";      /**< Joypad string mapped to the item 3 command. */
+const std::string Savegame::KEY_JOYPAD_ITEM_4 = "_joypad_item_4";      /**< Joypad string mapped to the item 4 command. */
+const std::string Savegame::KEY_JOYPAD_ITEM_5 = "_joypad_item_5";      /**< Joypad string mapped to the item 5 command. */
+const std::string Savegame::KEY_JOYPAD_ITEM_6 = "_joypad_item_6";      /**< Joypad string mapped to the item 6 command. */
+const std::string Savegame::KEY_JOYPAD_ITEM_7 = "_joypad_item_7";      /**< Joypad string mapped to the item 7 command. */
+const std::string Savegame::KEY_JOYPAD_ITEM_8 = "_joypad_item_8";      /**< Joypad string mapped to the item 8 command. */
 const std::string Savegame::KEY_JOYPAD_PAUSE = "_joypad_pause";        /**< Joypad string mapped to the pause command. */
 const std::string Savegame::KEY_JOYPAD_RIGHT = "_joypad_right";        /**< Joypad string mapped to the right command. */
 const std::string Savegame::KEY_JOYPAD_UP = "_joypad_up";              /**< Joypad string mapped to the up command. */
@@ -60,6 +72,12 @@ const std::string Savegame::KEY_MAX_MONEY = "_max_money";              /**< Maxi
 const std::string Savegame::KEY_MAX_MAGIC = "_max_magic";              /**< Maximum allowed magic points. */
 const std::string Savegame::KEY_ITEM_SLOT_1 = "_item_slot_1";          /**< Name of the equipment item in slot 1. */
 const std::string Savegame::KEY_ITEM_SLOT_2 = "_item_slot_2";          /**< Name of the equipment item in slot 2. */
+const std::string Savegame::KEY_ITEM_SLOT_3 = "_item_slot_3";          /**< Name of the equipment item in slot 3. */
+const std::string Savegame::KEY_ITEM_SLOT_4 = "_item_slot_4";          /**< Name of the equipment item in slot 4. */
+const std::string Savegame::KEY_ITEM_SLOT_5 = "_item_slot_5";          /**< Name of the equipment item in slot 5. */
+const std::string Savegame::KEY_ITEM_SLOT_6 = "_item_slot_6";          /**< Name of the equipment item in slot 6. */
+const std::string Savegame::KEY_ITEM_SLOT_7 = "_item_slot_7";          /**< Name of the equipment item in slot 7. */
+const std::string Savegame::KEY_ITEM_SLOT_8 = "_item_slot_8";          /**< Name of the equipment item in slot 8. */
 const std::string Savegame::KEY_ITEM_ATTACK_SLOT = "_item_attack_slot"; /**< Name of the equipment item assigned to the attack command. */
 const std::string Savegame::KEY_ABILITY_TUNIC = "_ability_tunic";      /**< Resistance level. */
 const std::string Savegame::KEY_ABILITY_SWORD = "_ability_sword";      /**< Attack level. */
@@ -181,6 +199,12 @@ void Savegame::set_default_keyboard_controls() {
   set_string(KEY_KEYBOARD_ATTACK, enum_to_name(InputEvent::KeyboardKey::c));
   set_string(KEY_KEYBOARD_ITEM_1, enum_to_name(InputEvent::KeyboardKey::x));
   set_string(KEY_KEYBOARD_ITEM_2, enum_to_name(InputEvent::KeyboardKey::v));
+  set_string(KEY_KEYBOARD_ITEM_3, enum_to_name(InputEvent::KeyboardKey::b));
+  set_string(KEY_KEYBOARD_ITEM_4, enum_to_name(InputEvent::KeyboardKey::n));
+  set_string(KEY_KEYBOARD_ITEM_5, enum_to_name(InputEvent::KeyboardKey::m));
+  set_string(KEY_KEYBOARD_ITEM_6, enum_to_name(InputEvent::KeyboardKey::g));
+  set_string(KEY_KEYBOARD_ITEM_7, enum_to_name(InputEvent::KeyboardKey::h));
+  set_string(KEY_KEYBOARD_ITEM_8, enum_to_name(InputEvent::KeyboardKey::j));
   set_string(KEY_KEYBOARD_PAUSE, enum_to_name(InputEvent::KeyboardKey::d));
 #endif
   set_string(KEY_KEYBOARD_RIGHT, enum_to_name(InputEvent::KeyboardKey::RIGHT));
@@ -198,6 +222,8 @@ void Savegame::set_default_joypad_controls() {
   set_string(KEY_JOYPAD_ATTACK, "a");
   set_string(KEY_JOYPAD_ITEM_1, "x");
   set_string(KEY_JOYPAD_ITEM_2, "y");
+  set_string(KEY_JOYPAD_ITEM_3, "left_shoulder");
+  set_string(KEY_JOYPAD_ITEM_4, "right_shoulder");
   set_string(KEY_JOYPAD_PAUSE, "start");
   set_string(KEY_JOYPAD_RIGHT,  "left_x +");
   set_string(KEY_JOYPAD_UP, "left_y -");

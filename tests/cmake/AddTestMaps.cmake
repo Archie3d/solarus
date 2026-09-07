@@ -266,6 +266,8 @@ list(APPEND LUA_TEST_MAPS
   "features/1544_enemy_set_invincible"
   "features/1978_enemy_can_traverse_ground"
   "features/1952_hero_damage_hitbox"
+  "features/2045_item_slots/getter_setter"
+  "features/2045_item_slots/press_behavior"
   "features/pickable/pickable_by_boomerang"
   "features/pickable/pickable_by_hookshot"
   "features/pickable/pickable_by_sword"

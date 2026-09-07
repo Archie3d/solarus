@@ -462,19 +462,17 @@ const EquipmentItem& Equipment::get_item(const std::string& item_name) const {
 
 /**
  * \brief Returns the item currently assigned to a slot.
- * \param slot Slot of the item to get (1 or 2).
+ * \param slot Slot of the item to get (1 to MAX_ITEM_SLOTS).
  * \return The item currently assigned to this slot or nullptr.
  */
 EquipmentItem* Equipment::get_item_assigned(int slot) {
 
-  // TODO don't hardcode item slots
-
-  SOLARUS_REQUIRE(slot >= 1 && slot <= 2,
+  SOLARUS_REQUIRE(slot >= 1 && slot <= MAX_ITEM_SLOTS,
       "Invalid item slot");
 
-  char savegame_variable[] = "_item_slot_0";
-  savegame_variable[11] = '0' + slot;
-  const std::string& item_name = get_string(savegame_variable);
+  std::ostringstream oss;
+  oss << "_item_slot_" << slot;
+  const std::string& item_name = get_string(oss.str());
 
   EquipmentItem* item = nullptr;
   if (!item_name.empty()) {
@@ -485,12 +483,12 @@ EquipmentItem* Equipment::get_item_assigned(int slot) {
 
 /**
  * \brief Returns the item currently assigned to a slot.
- * \param slot Slot of the item to get (1 or 2).
+ * \param slot Slot of the item to get (1 to MAX_ITEM_SLOTS).
  * \return The item currently assigned to this slot or nullptr.
  */
 const EquipmentItem* Equipment::get_item_assigned(int slot) const {
 
-  SOLARUS_REQUIRE(slot >= 1 && slot <= 2,
+  SOLARUS_REQUIRE(slot >= 1 && slot <= MAX_ITEM_SLOTS,
       "Invalid item slot");
 
   std::ostringstream oss;
@@ -510,12 +508,12 @@ const EquipmentItem* Equipment::get_item_assigned(int slot) const {
  * The program exits with an error message if the specified item
  * cannot be assigned or if the player does not have it.
  *
- * \param slot Slot to set (1 or 2).
+ * \param slot Slot to set (1 to MAX_ITEM_SLOTS).
  * \param item The item to assign to this slot or nullptr to empty the slot.
  */
 void Equipment::set_item_assigned(int slot, EquipmentItem* item) {
 
-  SOLARUS_REQUIRE(slot >= 1 && slot <= 2,
+  SOLARUS_REQUIRE(slot >= 1 && slot <= MAX_ITEM_SLOTS,
       "Invalid item slot");
 
   std::ostringstream oss;
@@ -536,13 +534,13 @@ void Equipment::set_item_assigned(int slot, EquipmentItem* item) {
 }
 
 /**
- * \brief Returns the slot (1 or 2) where the specified item is currently assigned.
+ * \brief Returns the slot (1 to MAX_ITEM_SLOTS) where the specified item is currently assigned.
  * \param item The item to find.
  * \return The slot of this item, or 0 if this item is not assigned
  */
 int Equipment::get_item_slot(const EquipmentItem& item) const {
 
-  for (int i = 1; i <= 2; ++i) {
+  for (int i = 1; i <= MAX_ITEM_SLOTS; ++i) {
     const EquipmentItem* assigned_item = get_item_assigned(i);
     if (assigned_item != nullptr && assigned_item->get_name() == item.get_name()) {
       return i;

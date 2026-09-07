@@ -650,7 +650,7 @@ Return value (boolean)
 Returns the equipment item assigned to a slot.
 
 `slot` (number)
-: The slot to get (`1` or `2`).
+: The slot to get (between `1` and `8`).
 
 Return value ([item](./equipment-items.md) or `nil`)
 : The equipment item associated to this slot (`nil` means none).
@@ -660,7 +660,7 @@ Return value ([item](./equipment-items.md) or `nil`)
 Assigns an equipment item to a slot.
 
 `slot` (number)
-: The slot to set (`1` or `2`).
+: The slot to set (between `1` and `8`).
 
 `item` ([item](./equipment-items.md) or `nil`)
 : The equipment item to associate to this slot, or `nil` to make the slot empty.
@@ -698,6 +698,12 @@ This function is useful if you want to show a HUD that indicates to the player t
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -711,6 +717,12 @@ Return value (string or `nil`)
     - For command `"pause"`: `"pause"`, `"return"` or `nil`
     - For command `"item_1"`: `"use_item_1"` or `nil`
     - For command `"item_2"`: `"use_item_2"` or `nil`
+    - For command `"item_3"`: `"use_item_3"` or `nil`
+    - For command `"item_4"`: `"use_item_4"` or `nil`
+    - For command `"item_5"`: `"use_item_5"` or `nil`
+    - For command `"item_6"`: `"use_item_6"` or `nil`
+    - For command `"item_7"`: `"use_item_7"` or `nil`
+    - For command `"item_8"`: `"use_item_8"` or `nil`
     - For command `"right"`: `"move_right"` or `nil`
     - For command `"left"`: `"move_left"` or `nil`
     - For command `"up"`: `"move_up"` or `nil`
@@ -740,6 +752,12 @@ Returns the keyboard key that triggers the specified game command.
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -764,6 +782,12 @@ Sets the keyboard key that triggers a game command.
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -792,6 +816,12 @@ Returns the joypad input that triggers the specified game command.
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -816,6 +846,12 @@ Sets the joypad input that should trigger the specified game command.
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -846,6 +882,12 @@ This function returns immediately. After you call it, the next time the player p
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -874,6 +916,12 @@ Returns whether a built-in game command is currently pressed.
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -915,6 +963,12 @@ Everything acts like if the player had just pressed an input mapped to this game
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -938,6 +992,12 @@ Everything acts like if the player had just released an input mapped to this gam
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -1250,6 +1310,12 @@ Called when the player presses a game command (a keyboard key or a joypad action
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -1274,6 +1340,12 @@ Called when the player released a game command (a keyboard key or a joypad actio
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`

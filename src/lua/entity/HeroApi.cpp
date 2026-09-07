@@ -1205,8 +1205,8 @@ static bool has_item(lua_State* l, Hero& hero, const std::string& item_name) {
  * \brief Implementation of hero:get_item_assigned().
  */
 static EquipmentItem* get_item_assigned(lua_State* l, Hero& hero, int slot) {
-  if (slot < 1 || slot > 2) {
-    LuaTools::arg_error(l, 2, "The item slot should be 1 or 2");
+  if (slot < 1 || slot > Equipment::MAX_ITEM_SLOTS) {
+    LuaTools::arg_error(l, 2, "The item slot should be between 1 and " + std::to_string(Equipment::MAX_ITEM_SLOTS));
   }
 
   return hero.get_equipment().get_item_assigned(slot);
@@ -1216,8 +1216,8 @@ static EquipmentItem* get_item_assigned(lua_State* l, Hero& hero, int slot) {
  * \brief Implementation of hero:set_item_assigned().
  */
 static void set_item_assigned(lua_State* l, Hero& hero, int slot, EquipmentItem* item) {
-  if (slot < 1 || slot > 2) {
-    LuaTools::arg_error(l, 2, "The item slot should be 1 or 2");
+  if (slot < 1 || slot > Equipment::MAX_ITEM_SLOTS) {
+    LuaTools::arg_error(l, 2, "The item slot should be between 1 and " + std::to_string(Equipment::MAX_ITEM_SLOTS));
   }
 
   if (item != nullptr) {

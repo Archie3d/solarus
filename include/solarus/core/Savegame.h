@@ -51,6 +51,12 @@ class SOLARUS_API Savegame: public ExportableToLua {
     static const std::string KEY_KEYBOARD_ATTACK;
     static const std::string KEY_KEYBOARD_ITEM_1;
     static const std::string KEY_KEYBOARD_ITEM_2;
+    static const std::string KEY_KEYBOARD_ITEM_3;
+    static const std::string KEY_KEYBOARD_ITEM_4;
+    static const std::string KEY_KEYBOARD_ITEM_5;
+    static const std::string KEY_KEYBOARD_ITEM_6;
+    static const std::string KEY_KEYBOARD_ITEM_7;
+    static const std::string KEY_KEYBOARD_ITEM_8;
     static const std::string KEY_KEYBOARD_PAUSE;
     static const std::string KEY_KEYBOARD_RIGHT;
     static const std::string KEY_KEYBOARD_UP;
@@ -60,6 +66,12 @@ class SOLARUS_API Savegame: public ExportableToLua {
     static const std::string KEY_JOYPAD_ATTACK;
     static const std::string KEY_JOYPAD_ITEM_1;
     static const std::string KEY_JOYPAD_ITEM_2;
+    static const std::string KEY_JOYPAD_ITEM_3;
+    static const std::string KEY_JOYPAD_ITEM_4;
+    static const std::string KEY_JOYPAD_ITEM_5;
+    static const std::string KEY_JOYPAD_ITEM_6;
+    static const std::string KEY_JOYPAD_ITEM_7;
+    static const std::string KEY_JOYPAD_ITEM_8;
     static const std::string KEY_JOYPAD_PAUSE;
     static const std::string KEY_JOYPAD_RIGHT;
     static const std::string KEY_JOYPAD_UP;
@@ -73,6 +85,12 @@ class SOLARUS_API Savegame: public ExportableToLua {
     static const std::string KEY_MAX_MAGIC;
     static const std::string KEY_ITEM_SLOT_1;
     static const std::string KEY_ITEM_SLOT_2;
+    static const std::string KEY_ITEM_SLOT_3;
+    static const std::string KEY_ITEM_SLOT_4;
+    static const std::string KEY_ITEM_SLOT_5;
+    static const std::string KEY_ITEM_SLOT_6;
+    static const std::string KEY_ITEM_SLOT_7;
+    static const std::string KEY_ITEM_SLOT_8;
     static const std::string KEY_ITEM_ATTACK_SLOT;
     static const std::string KEY_ABILITY_TUNIC;
     static const std::string KEY_ABILITY_SWORD;

@@ -822,6 +822,12 @@ Returns the equipment item assigned to a slot.
 
     - `1`
     - `2`
+    - `3`
+    - `4`
+    - `5`
+    - `6`
+    - `7`
+    - `8`
 
 Return value ([item](../equipment-items.md) or `nil`)
 : The equipment item associated to this slot (`nil` means none).
@@ -835,6 +841,12 @@ Assigns an equipment item to a slot.
 
     - `1`
     - `2`
+    - `3`
+    - `4`
+    - `5`
+    - `6`
+    - `7`
+    - `8`
 
 `item` ([item](../equipment-items.md) or `nil`)
 : The equipment item to associate to this slot, or `nil` to make the slot empty.

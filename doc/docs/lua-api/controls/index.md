@@ -56,6 +56,12 @@ Creates the controls using the default mapping for the keyboard. Default mapping
 | <kbd>C</kbd>                                        | Attack     |
 | <kbd>X</kbd>                                        | Item1      |
 | <kbd>V</kbd>                                        | Item2      |
+| <kbd>B</kbd>                                        | Item3      |
+| <kbd>N</kbd>                                        | Item4      |
+| <kbd>M</kbd>                                        | Item5      |
+| <kbd>G</kbd>                                        | Item6      |
+| <kbd>H</kbd>                                        | Item7      |
+| <kbd>J</kbd>                                        | Item8      |
 | <kbd>D</kbd>                                        | Pause      |
 
 Axes are mapped to their corresponding directions.
@@ -76,6 +82,8 @@ Default mappings are:
 | B            | Action     |
 | X            | Item1      |
 | Y            | Item2      |
+| Left Shoulder | Item3     |
+| Right Shoulder | Item4    |
 | Start        | Pause      |
 | Left Stick X | X          |
 | Left Stick Y | Y          |

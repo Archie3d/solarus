@@ -255,24 +255,24 @@ void CommandsEffects::restore_pause_key_effect() {
 // item keys
 
 /**
- * \brief Returns whether the two item keys are enabled.
- * \return true if the two item keys are enabled, false otherwise
+ * \brief Returns whether the item keys are enabled.
+ * \return true if the item keys are enabled, false otherwise
  */
 bool CommandsEffects::are_item_keys_enabled() const {
   return item_keys_enabled;
 }
 
 /**
- * \brief Sets whether the two item keys are enabled.
- * \param enable true to enable the two item keys, false to disable them
+ * \brief Sets whether the item keys are enabled.
+ * \param enable true to enable the item keys, false to disable them
  */
 void CommandsEffects::set_item_keys_enabled(bool enable) {
   this->item_keys_enabled = enable;
 }
 
 /**
- * \brief Enables or disables the 5 keys.
- * \param enable true to enable the 5 keys, false to disable them
+ * \brief Enables or disables the action, sword, pause and item keys.
+ * \param enable true to enable these keys, false to disable them
  */
 void CommandsEffects::set_all_keys_enabled(bool enable) {
   set_action_key_enabled(enable);

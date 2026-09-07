@@ -639,6 +639,12 @@ std::string Controls::get_keyboard_binding_savegame_variable(
     { CommandId::ATTACK, Savegame::KEY_KEYBOARD_ATTACK },
     { CommandId::ITEM_1, Savegame::KEY_KEYBOARD_ITEM_1 },
     { CommandId::ITEM_2, Savegame::KEY_KEYBOARD_ITEM_2 },
+    { CommandId::ITEM_3, Savegame::KEY_KEYBOARD_ITEM_3 },
+    { CommandId::ITEM_4, Savegame::KEY_KEYBOARD_ITEM_4 },
+    { CommandId::ITEM_5, Savegame::KEY_KEYBOARD_ITEM_5 },
+    { CommandId::ITEM_6, Savegame::KEY_KEYBOARD_ITEM_6 },
+    { CommandId::ITEM_7, Savegame::KEY_KEYBOARD_ITEM_7 },
+    { CommandId::ITEM_8, Savegame::KEY_KEYBOARD_ITEM_8 },
     { CommandId::PAUSE, Savegame::KEY_KEYBOARD_PAUSE },
     { CommandId::RIGHT, Savegame::KEY_KEYBOARD_RIGHT },
     { CommandId::UP, Savegame::KEY_KEYBOARD_UP },
@@ -671,6 +677,12 @@ void Controls::save(Savegame& savegame) const {
     CommandId::ATTACK,
     CommandId::ITEM_1,
     CommandId::ITEM_2,
+    CommandId::ITEM_3,
+    CommandId::ITEM_4,
+    CommandId::ITEM_5,
+    CommandId::ITEM_6,
+    CommandId::ITEM_7,
+    CommandId::ITEM_8,
     CommandId::PAUSE,
     CommandId::RIGHT,
     CommandId::UP,
@@ -707,6 +719,12 @@ std::string Controls::get_joypad_binding_savegame_variable(
     { CommandId::ATTACK, Savegame::KEY_JOYPAD_ATTACK },
     { CommandId::ITEM_1, Savegame::KEY_JOYPAD_ITEM_1 },
     { CommandId::ITEM_2, Savegame::KEY_JOYPAD_ITEM_2 },
+    { CommandId::ITEM_3, Savegame::KEY_JOYPAD_ITEM_3 },
+    { CommandId::ITEM_4, Savegame::KEY_JOYPAD_ITEM_4 },
+    { CommandId::ITEM_5, Savegame::KEY_JOYPAD_ITEM_5 },
+    { CommandId::ITEM_6, Savegame::KEY_JOYPAD_ITEM_6 },
+    { CommandId::ITEM_7, Savegame::KEY_JOYPAD_ITEM_7 },
+    { CommandId::ITEM_8, Savegame::KEY_JOYPAD_ITEM_8 },
     { CommandId::PAUSE, Savegame::KEY_JOYPAD_PAUSE },
     { CommandId::RIGHT, Savegame::KEY_JOYPAD_RIGHT },
     { CommandId::UP, Savegame::KEY_JOYPAD_UP },
@@ -805,6 +823,8 @@ void Controls::load_default_joypad_bindings() {
   joypad_mapping[JoypadBinding(JoyPadButton::X)] = CommandId::ITEM_1;
   joypad_mapping[JoypadBinding(JoyPadButton::B)] = CommandId::ACTION;
   joypad_mapping[JoypadBinding(JoyPadButton::Y)] = CommandId::ITEM_2;
+  joypad_mapping[JoypadBinding(JoyPadButton::LEFT_SHOULDER)] = CommandId::ITEM_3;
+  joypad_mapping[JoypadBinding(JoyPadButton::RIGHT_SHOULDER)] = CommandId::ITEM_4;
   joypad_mapping[JoypadBinding(JoyPadButton::START)] = CommandId::PAUSE;
 
   joypad_axis_mapping[JoyPadAxis::LEFT_X] = ControlAxisBinding{AxisId::X, AxisDirection::PLUS};
@@ -824,6 +844,12 @@ void Controls::load_default_keyboard_bindings() {
   keyboard_mapping[InputEvent::KeyboardKey::x] = CommandId::ITEM_1;
   keyboard_mapping[InputEvent::KeyboardKey::SPACE] = CommandId::ACTION;
   keyboard_mapping[InputEvent::KeyboardKey::v] = CommandId::ITEM_2;
+  keyboard_mapping[InputEvent::KeyboardKey::b] = CommandId::ITEM_3;
+  keyboard_mapping[InputEvent::KeyboardKey::n] = CommandId::ITEM_4;
+  keyboard_mapping[InputEvent::KeyboardKey::m] = CommandId::ITEM_5;
+  keyboard_mapping[InputEvent::KeyboardKey::g] = CommandId::ITEM_6;
+  keyboard_mapping[InputEvent::KeyboardKey::h] = CommandId::ITEM_7;
+  keyboard_mapping[InputEvent::KeyboardKey::j] = CommandId::ITEM_8;
   keyboard_mapping[InputEvent::KeyboardKey::d] = CommandId::PAUSE;
 
   keyboard_axis_mapping[InputEvent::KeyboardKey::UP] = ControlAxisBinding{AxisId::Y, AxisDirection::MINUS};
@@ -1034,6 +1060,42 @@ std::optional<std::string> Controls::get_effect_string(Command command) const {
     case CommandId::ITEM_2:
     {
       effect_name = "use_item_2";
+      break;
+    }
+
+    case CommandId::ITEM_3:
+    {
+      effect_name = "use_item_3";
+      break;
+    }
+
+    case CommandId::ITEM_4:
+    {
+      effect_name = "use_item_4";
+      break;
+    }
+
+    case CommandId::ITEM_5:
+    {
+      effect_name = "use_item_5";
+      break;
+    }
+
+    case CommandId::ITEM_6:
+    {
+      effect_name = "use_item_6";
+      break;
+    }
+
+    case CommandId::ITEM_7:
+    {
+      effect_name = "use_item_7";
+      break;
+    }
+
+    case CommandId::ITEM_8:
+    {
+      effect_name = "use_item_8";
       break;
     }
 

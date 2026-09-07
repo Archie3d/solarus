@@ -94,6 +94,8 @@ class SOLARUS_API Equipment {
     void restore_all_magic();
 
     // equipment items
+    static constexpr int MAX_ITEM_SLOTS = 8;
+
     void load_items();
     bool item_exists(const std::string& item_name) const;
     EquipmentItem& get_item(const std::string& item_name);

@@ -3238,8 +3238,16 @@ void Hero::start_running() {
     command = CommandId::ACTION;
   }
   else {
-    command = get_controls()->is_command_pressed(CommandId::ITEM_1) ?
-        CommandId::ITEM_1 : CommandId::ITEM_2;
+    command = CommandId::ITEM_1;
+    for (CommandId item_command : {
+        CommandId::ITEM_1, CommandId::ITEM_2, CommandId::ITEM_3, CommandId::ITEM_4,
+        CommandId::ITEM_5, CommandId::ITEM_6, CommandId::ITEM_7, CommandId::ITEM_8
+    }) {
+      if (get_controls()->is_command_pressed(item_command)) {
+        command = item_command;
+        break;
+      }
+    }
   }
   set_state(std::make_shared<RunningState>(*this, command));
 }

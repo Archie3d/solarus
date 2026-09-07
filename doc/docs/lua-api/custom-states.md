@@ -731,6 +731,12 @@ Called when the player presses a [game command](./game.md#game-commands) (a keyb
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`
@@ -755,6 +761,12 @@ Called when the player released a [game command](./game.md#game-commands) (a key
     - `"pause"`
     - `"item_1"`
     - `"item_2"`
+    - `"item_3"`
+    - `"item_4"`
+    - `"item_5"`
+    - `"item_6"`
+    - `"item_7"`
+    - `"item_8"`
     - `"right"`
     - `"up"`
     - `"left"`

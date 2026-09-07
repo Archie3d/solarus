@@ -812,8 +812,8 @@ static LuaBind::OnStack get_item_assigned(lua_State* l, Savegame& savegame) {
 
   int slot = LuaTools::check_int(l, 2);
 
-  if (slot < 1 || slot > 2) {
-    LuaTools::arg_error(l, 2, "The item slot should be 1 or 2");
+  if (slot < 1 || slot > Equipment::MAX_ITEM_SLOTS) {
+    LuaTools::arg_error(l, 2, "The item slot should be between 1 and " + std::to_string(Equipment::MAX_ITEM_SLOTS));
   }
 
   EquipmentItem* item = savegame.get_equipment()->get_item_assigned(slot);
@@ -838,8 +838,8 @@ static void set_item_assigned(lua_State* l, Savegame& savegame) {
     item = LuaContext::check_item(l, 3).get();
   }
 
-  if (slot < 1 || slot > 2) {
-    LuaTools::arg_error(l, 2, "The item slot should be 1 or 2");
+  if (slot < 1 || slot > Equipment::MAX_ITEM_SLOTS) {
+    LuaTools::arg_error(l, 2, "The item slot should be between 1 and " + std::to_string(Equipment::MAX_ITEM_SLOTS));
   }
 
   if (item != nullptr) {
@@ -914,6 +914,12 @@ static LuaBind::OnStack game_api_get_command_effect(lua_State* l, Savegame& save
         break;
       case CommandId::ITEM_1:
       case CommandId::ITEM_2:
+      case CommandId::ITEM_3:
+      case CommandId::ITEM_4:
+      case CommandId::ITEM_5:
+      case CommandId::ITEM_6:
+      case CommandId::ITEM_7:
+      case CommandId::ITEM_8:
       case CommandId::RIGHT:
       case CommandId::UP:
       case CommandId::LEFT:

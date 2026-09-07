@@ -347,6 +347,30 @@ void Entity::State::notify_command_pressed(Command command) {
     notify_item_command_pressed(2);
     break;
 
+  case CommandId::ITEM_3:
+    notify_item_command_pressed(3);
+    break;
+
+  case CommandId::ITEM_4:
+    notify_item_command_pressed(4);
+    break;
+
+  case CommandId::ITEM_5:
+    notify_item_command_pressed(5);
+    break;
+
+  case CommandId::ITEM_6:
+    notify_item_command_pressed(6);
+    break;
+
+  case CommandId::ITEM_7:
+    notify_item_command_pressed(7);
+    break;
+
+  case CommandId::ITEM_8:
+    notify_item_command_pressed(8);
+    break;
+
   default:
     break;
   }
@@ -386,11 +410,35 @@ void Entity::State::notify_command_released(Command command) {
     break;
 
   case CommandId::ITEM_1:
-    notify_item_command_released(0);
+    notify_item_command_released(1);
     break;
 
   case CommandId::ITEM_2:
-    notify_item_command_released(1);
+    notify_item_command_released(2);
+    break;
+
+  case CommandId::ITEM_3:
+    notify_item_command_released(3);
+    break;
+
+  case CommandId::ITEM_4:
+    notify_item_command_released(4);
+    break;
+
+  case CommandId::ITEM_5:
+    notify_item_command_released(5);
+    break;
+
+  case CommandId::ITEM_6:
+    notify_item_command_released(6);
+    break;
+
+  case CommandId::ITEM_7:
+    notify_item_command_released(7);
+    break;
+
+  case CommandId::ITEM_8:
+    notify_item_command_released(8);
     break;
 
   default:
@@ -438,14 +486,14 @@ void Entity::State::notify_direction_command_released(int /* direction4 */) {
 
 /**
  * \brief Notifies this state that an item command was just pressed.
- * \param slot The slot activated (1 or 2).
+ * \param slot The slot activated (1 to 8).
  */
 void Entity::State::notify_item_command_pressed(int /* slot */) {
 }
 
 /**
  * \brief Notifies this state that an item command was just released.
- * \param slot the slot (1 or 2)
+ * \param slot the slot (1 to 8)
  */
 void Entity::State::notify_item_command_released(int /* slot */) {
 }

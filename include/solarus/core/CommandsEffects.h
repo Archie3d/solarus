@@ -30,13 +30,13 @@ namespace Solarus {
  * \brief Associate to each game key its current effect on the game.
  *
  * This class associates to each game key (the action key,
- * the sword key, the pause key, and the two equipment item keys)
+ * the sword key, the pause key, and the equipment item keys)
  * the current effect of pressing that key.
  *
  * When the user presses one of those keys, the engine calls
  * this class to determine what should happen (e.g. swing the sword,
  * open a chest, save the game, use an item, etc.).
- * This class is also used by the HUD to display the five icons
+ * This class is also used by the HUD to display icons
  * representing those keys.
  *
  * TODO make a single enum for all commands

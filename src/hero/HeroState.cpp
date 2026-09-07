@@ -113,7 +113,7 @@ void HeroState::notify_attack_command_pressed() {
 
 /**
  * \brief Notifies this state that an item command was just pressed.
- * \param slot The slot activated (1 or 2).
+ * \param slot The slot activated (1 to 8).
  */
 void HeroState::notify_item_command_pressed(int slot) {
   Hero& hero = get_entity();
