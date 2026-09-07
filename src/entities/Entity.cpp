@@ -27,6 +27,7 @@
 #include "solarus/entities/CustomEntity.h"
 #include "solarus/entities/Destructible.h"
 #include "solarus/entities/Door.h"
+#include "solarus/entities/Enemy.h"
 #include "solarus/entities/Entities.h"
 #include "solarus/entities/Entity.h"
 #include "solarus/entities/EntityState.h"
@@ -3068,13 +3069,13 @@ bool Entity::is_door_obstacle(Door& door) {
 /**
  * \brief Returns whether an enemy is currently considered as an obstacle by this entity.
  *
- * This function returns false by default.
+ * By default, this depends on the enemy's own traversable property.
  *
  * \param enemy an enemy
  * \return true if the enemy is currently an obstacle for this entity
  */
-bool Entity::is_enemy_obstacle(Enemy& /* enemy */) {
-  return false;
+bool Entity::is_enemy_obstacle(Enemy& enemy) {
+  return !enemy.is_traversable();
 }
 
 /**

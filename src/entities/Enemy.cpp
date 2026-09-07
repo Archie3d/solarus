@@ -254,7 +254,7 @@ bool Enemy::is_obstacle_for(Entity& other) {
     return false;
   }
 
-  return !is_traversable() || other.is_enemy_obstacle(*this);
+  return other.is_enemy_obstacle(*this);
 }
 
 /**
@@ -556,10 +556,10 @@ void Enemy::set_immobilization_duration(int duration) {
 /**
  * \brief Returns whether this enemy is traversable by other entities.
  *
- * If the enemy is not traversable, is_obstacle_for() will always return
- * \c false.
- * If the enemy is traversable, is_obstacle_for() will call
- * is_enemy_obstacle() on the entity to test.
+ * This is only the default value used by is_obstacle_for(): entities can
+ * override is_enemy_obstacle() to ignore it (for example, a custom state
+ * can use state:set_can_traverse() to traverse an enemy even if it is not
+ * traversable).
  *
  * \return \c true if this enemy is traversable.
  */
@@ -570,10 +570,10 @@ bool Enemy::is_traversable() const {
 /**
  * \brief Sets whether this enemy is traversable by other entities.
  *
- * If the enemy is not traversable, is_obstacle_for() will always return
- * \c false.
- * If the enemy is traversable, is_obstacle_for() will call
- * is_enemy_obstacle() on the entity to test.
+ * This is only the default value used by is_obstacle_for(): entities can
+ * override is_enemy_obstacle() to ignore it (for example, a custom state
+ * can use state:set_can_traverse() to traverse an enemy even if it is not
+ * traversable).
  *
  * \param traversable \c true to make this enemy traversable.
  */
