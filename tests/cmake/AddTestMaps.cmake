@@ -88,6 +88,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/920_game_on_world_changed/1"
   "bugs/937_custom_entity_missing_direction"
   "bugs/940_crash_bomb_on_stream"
+  "bugs/943_grab_while_pushing"
   "bugs/945_flying_enemies_fall_in_hole"
   "bugs/946_reused_movement_callback"
   "bugs/954_entity_name_nil_after_removed"
