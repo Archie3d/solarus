@@ -88,7 +88,7 @@ class SOLARUS_API Game {
     void notify_window_size_changed(const Size& size);
 
     // game controls
-    void notify_control(const ControlEvent& event);
+    bool notify_control(const ControlEvent& event);
     //void notify_command_released(Command command);
 
     // simulate commands

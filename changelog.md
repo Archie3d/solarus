@@ -2,6 +2,7 @@
 
 ## Solarus 2.1.4 (In progress)
 
+* Fix hero grabbing an obstacle while pushing even though `on_command_pressed()` handled the action command (#943).
 * Fix `sprite:set_frame_delay()` not taking effect until the next frame change (#856).
 * Fix `enemy:hurt()` not working anymore on an enemy made indefinitely invincible with `enemy:set_invincible()` (#2057).
 * Fix crash with repeating 0ms delay timers (#1246).

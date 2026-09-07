@@ -715,15 +715,16 @@ void MainLoop::notify_input(const InputEvent& event) {
   }
 }
 
-void MainLoop::notify_control(const ControlEvent& event) {
+bool MainLoop::notify_control(const ControlEvent& event) {
 
   if (lua_context->notify_control(event)) {
-    return;
+    return true;
   }
 
   if (game != nullptr) {
-    game->notify_control(event);
+    return game->notify_control(event);
   }
+  return false;
 }
 
 /**

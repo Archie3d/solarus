@@ -239,6 +239,7 @@ map{ id = "bugs/920_game_on_world_changed/3", description = "world a" }
 map{ id = "bugs/920_game_on_world_changed/4", description = "world b" }
 map{ id = "bugs/937_custom_entity_missing_direction", description = "#937: Error when changing the animation of a custom entity if the direction is missing" }
 map{ id = "bugs/940_crash_bomb_on_stream", description = "#940: Crash when placing a bomb on a stream" }
+map{ id = "bugs/943_grab_while_pushing", description = "#943: on_command_pressed() must suppress grabbing while pushing" }
 map{ id = "bugs/945_flying_enemies_fall_in_hole", description = "#945: Flying enemies fall in holes when the map starts" }
 map{ id = "bugs/946_reused_movement_callback", description = "#946: Callbacks no longer work after reusing a movement" }
 map{ id = "bugs/954_entity_name_nil_after_removed", description = "#954: Entity name is nil after removed" }
@@ -1006,6 +1007,8 @@ file{ path = "maps/bugs/937_custom_entity_missing_direction.dat", author = "Chri
 file{ path = "maps/bugs/937_custom_entity_missing_direction.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/940_crash_bomb_on_stream.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/940_crash_bomb_on_stream.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/943_grab_while_pushing.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/943_grab_while_pushing.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/945_flying_enemies_fall_in_hole.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/945_flying_enemies_fall_in_hole.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/946_reused_movement_callback.dat", author = "Christopho", license = "CC BY-SA 4.0" }
