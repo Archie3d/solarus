@@ -241,11 +241,24 @@ uint32_t Sprite::get_frame_delay() const {
  * A value of 0 (only for 1-frame animations) means that the
  * animation will continue to be drawn.
  *
+ * The new delay applies immediately to the currently displayed frame,
+ * without waiting for the next frame change.
+ *
  * \param frame_delay The delay between two frames for the current animation
  * in milliseconds.
  */
 void Sprite::set_frame_delay(uint32_t frame_delay) {
+
+  if (frame_delay == this->frame_delay) {
+    return;
+  }
   this->frame_delay = frame_delay;
+
+  if (!is_suspended() && !paused) {
+    // next_frame_date was scheduled using the previous delay: reschedule it
+    // now so that the change is reflected on the current frame right away.
+    next_frame_date = System::now_ms() + get_frame_delay();
+  }
 }
 
 /**

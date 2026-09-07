@@ -72,6 +72,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/851_entity_get_sprites"
   "bugs/852_entity_create_sprite"
   "bugs/855_hero_get_sprite_wrong"
+  "bugs/856_sprite_set_frame_delay_next_frame"
   "bugs/858_movement_get_set_ignore_suspend"
   "bugs/859_crash_game_start"
   "bugs/860_crash_remove_sprite"
