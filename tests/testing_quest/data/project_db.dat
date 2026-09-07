@@ -193,6 +193,7 @@ map{ id = "bugs/738_custom_entity_on_ground_below_changed", description = "#738:
 map{ id = "bugs/748_entity_overlaps_collision_modes", description = "#748: entity:overlaps() new paramater collision_mode" }
 map{ id = "bugs/754_entity_get_max_bounding_box", description = "#754: entity:get_max_bounding_box" }
 map{ id = "bugs/762_camera_entity", description = "#762: Camera as entity" }
+map{ id = "bugs/764_explosion_hurt_on_pause", description = "#764: Explosions could hurt the hero multiple times if pausing the game" }
 map{ id = "bugs/769_stuck_dynamic_tile_covered", description = "#769: Non-traversable dynamic tiles covered by traversable ones block the hero" }
 map{ id = "bugs/771_spin_attack_ability", description = "#1171: Spin attack ability" }
 map{ id = "bugs/779_get_entities_random_order", description = "#779: map:get_entities() returns entities in random order" }
@@ -915,6 +916,8 @@ file{ path = "maps/bugs/754_entity_get_max_bounding_box.dat", author = "Christop
 file{ path = "maps/bugs/754_entity_get_max_bounding_box.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/762_camera_entity.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/762_camera_entity.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/764_explosion_hurt_on_pause.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/764_explosion_hurt_on_pause.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/769_stuck_dynamic_tile_covered.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/769_stuck_dynamic_tile_covered.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/771_spin_attack_ability.dat", author = "Christopho", license = "CC BY-SA 4.0" }

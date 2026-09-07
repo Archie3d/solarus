@@ -47,6 +47,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/748_entity_overlaps_collision_modes"
   "bugs/754_entity_get_max_bounding_box"
   "bugs/762_camera_entity"
+  "bugs/764_explosion_hurt_on_pause"
   "bugs/769_stuck_dynamic_tile_covered"
   "bugs/771_spin_attack_ability"
   "bugs/779_get_entities_random_order"
