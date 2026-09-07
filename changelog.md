@@ -2,6 +2,7 @@
 
 ## Solarus 2.1.4 (In progress)
 
+* Fix gamepad omnidirectional movement hitching while changing direction (#2061).
 * Fix scrolling transition scrolling with a smaller camera viewport (#2062).
 * Fix hero drowning on map start even if water/lava dynamic tiles are disabled (#1335).
 * Fix hero can be hurt multiple times by explosions while game is paused (#764).
