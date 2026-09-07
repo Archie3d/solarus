@@ -603,7 +603,9 @@ Hurts this enemy if he is currently vulnerable.
 
 If the enemy is vulnerable, the hurting animation and sound start and the given number of life points are removed.
 
-Nothing happens if the enemy is currently invulnerable (for example because he is already being hurt).
+Nothing happens if the enemy is currently invulnerable, for example because he is already being hurt, or because he was made invincible for a limited time with [`enemy:set_invincible()`](#enemyset_invincibleinvincible-duration).
+
+For backward compatibility with quests written for Solarus 1.6, this call still takes effect on an enemy made invincible for an unlimited time with [`enemy:set_invincible()`](#enemyset_invincibleinvincible-duration) (or [`enemy:set_no_attack_consequences()`](#enemyset_no_attack_consequences)), even though such an enemy is otherwise immune to all attacks.
 
 `life_points` (number)
 : Number of life points to remove from the enemy.
