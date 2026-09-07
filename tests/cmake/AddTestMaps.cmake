@@ -218,6 +218,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1600_map_loading_single_cam/map1"
   "bugs/1609_crash_save_lua_keyword"
   "bugs/1611_entity_overlaps_when_removed"
+  "bugs/1614_custom_state_can_traverse_enemy"
   "bugs/1617_crash_disabled_chest"
   "bugs/1619_camera_obstacles"
   "bugs/1628_hero_set_direction_crash"

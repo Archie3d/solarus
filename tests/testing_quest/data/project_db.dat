@@ -134,6 +134,7 @@ map{ id = "bugs/1600_map_loading_single_cam/map1" }
 map{ id = "bugs/1600_map_loading_single_cam/map2" }
 map{ id = "bugs/1609_crash_save_lua_keyword", description = "#1609: Crash when loading a save file with a Lua keyword" }
 map{ id = "bugs/1611_entity_overlaps_when_removed", description = "#1611: entity:overlaps() returns true even when an entity was removed" }
+map{ id = "bugs/1614_custom_state_can_traverse_enemy", description = "#1614: state:set_can_traverse(\"enemy\", ...) has no effect on non-traversable enemies" }
 map{ id = "bugs/1617_crash_disabled_chest", description = "#1617: Crash when starting a map with a disabled chest" }
 map{ id = "bugs/1619_camera_obstacles", description = "#1619: Entities should not block the camera" }
 map{ id = "bugs/1628_hero_set_direction_crash", description = "#1628: Crash when hero:set_direction() has an invalid parameter" }
@@ -793,6 +794,8 @@ file{ path = "maps/bugs/1609_crash_save_lua_keyword.dat", author = "Christopho",
 file{ path = "maps/bugs/1609_crash_save_lua_keyword.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1611_entity_overlaps_when_removed.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1611_entity_overlaps_when_removed.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1614_custom_state_can_traverse_enemy.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1614_custom_state_can_traverse_enemy.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1617_crash_disabled_chest.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1617_crash_disabled_chest.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1619_camera_obstacles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
