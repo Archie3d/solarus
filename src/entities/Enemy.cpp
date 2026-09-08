@@ -534,7 +534,23 @@ Enemy::ObstacleBehavior Enemy::get_obstacle_behavior() const {
  * \param obstacle_behavior the behavior with obstacles
  */
 void Enemy::set_obstacle_behavior(ObstacleBehavior obstacle_behavior) {
+
+  if (obstacle_behavior == this->obstacle_behavior) {
+    return;
+  }
+
   this->obstacle_behavior = obstacle_behavior;
+
+  // The ground below the enemy is cached and notify_ground_below_changed()
+  // is only triggered when that cached value actually changes (typically
+  // when the enemy moves to a tile with a different ground). But the way
+  // the enemy reacts to its ground also depends on obstacle_behavior: for
+  // example an enemy flying over a hole already has HOLE as its cached
+  // ground, and switching back to "normal" obstacle behavior while
+  // stationary on that same tile would never trigger a new ground change,
+  // so it would never fall. Re-evaluate explicitly here so this reaction
+  // is not missed.
+  notify_ground_below_changed();
 }
 
 /**

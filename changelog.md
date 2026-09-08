@@ -2,6 +2,7 @@
 
 ## Solarus 2.1.4 (In progress)
 
+* Fix enemy obstacle behavior change above bad grounds (#1358).
 * Fix quest sizes not taken into account (#1453).
 * Fix gamepad omnidirectional movement hitching while changing direction (#2061).
 * Fix scrolling transition scrolling with a smaller camera viewport (#2062).
