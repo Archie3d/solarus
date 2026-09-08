@@ -1954,7 +1954,17 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="749"/>
         <source>Deactivate when leaving</source>
-        <translation>Désactiver si le héros s&apos;éloigne</translation>
+        <translation>Réenclencher si le héros s&apos;éloigne</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Deactivation</source>
+        <translation>Réenclenchement</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Can be deactivated</source>
+        <translation>Peut être réenclenché</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>

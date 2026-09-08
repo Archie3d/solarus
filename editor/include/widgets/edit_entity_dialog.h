@@ -118,6 +118,7 @@ private:
   void apply_starting_location_mode();
   void initialize_subtype();
   void apply_subtype();
+  void update_switch_subtype_dependent_fields();
   void initialize_tiled();
   void apply_tiled();
   void initialize_tileset();
@@ -191,7 +192,7 @@ private:
     QString field_name;
     QString label_text;
     QString check_box_text;
-    const QCheckBox* check_box;
+    QCheckBox* check_box;
     QWidget* before_widget;
   };
 

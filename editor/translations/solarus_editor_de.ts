@@ -1958,6 +1958,16 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <translation>Beim Verlassen deaktivieren</translation>
     </message>
     <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Deactivation</source>
+        <translation>Deaktivierung</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Can be deactivated</source>
+        <translation>Kann deaktiviert werden</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="635"/>
         <source>Hero</source>
         <translation>Held</translation>

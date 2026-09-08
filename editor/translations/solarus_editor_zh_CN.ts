@@ -1875,6 +1875,16 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>离开时停用</translation>
     </message>
     <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Deactivation</source>
+        <translation>停用</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Can be deactivated</source>
+        <translation>可以被停用</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="635"/>
         <source>Hero</source>
         <translation>英雄</translation>

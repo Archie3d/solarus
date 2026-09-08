@@ -119,6 +119,24 @@ static void set_inactivate_when_leaving(Switch& sw, std::optional<bool> iwl_arg)
 }
 
 /**
+ * \brief Implementation of switch:get_can_be_deactivated().
+ * \param sw The switch to query.
+ * \return \c true if the switch can be triggered again to inactivate it.
+ */
+static bool get_can_be_deactivated(Switch& sw) {
+  return sw.get_can_be_deactivated();
+}
+
+/**
+ * \brief Implementation of switch:set_can_be_deactivated().
+ * \param sw The switch to update.
+ * \param can_be_deactivated_arg Whether the switch can be deactivated, or nullopt which becomes true.
+ */
+static void set_can_be_deactivated(Switch& sw, std::optional<bool> can_be_deactivated_arg) {
+  sw.set_can_be_deactivated(can_be_deactivated_arg.value_or(true));
+}
+
+/**
  * \brief Implementation of switch:get_sound().
  * \param sw The switch to query.
  * \return The sound id, or nullopt if no sound.
@@ -197,6 +215,8 @@ void LuaContext::register_switch_entity(
     switch_methods.insert(switch_methods.end(), {
       { "get_sound", LUA_TO_C_BIND(get_sound) },
       { "set_sound", LUA_TO_C_BIND(set_sound) },
+      { "get_can_be_deactivated", LUA_TO_C_BIND(get_can_be_deactivated) },
+      { "set_can_be_deactivated", LUA_TO_C_BIND(set_can_be_deactivated) },
     });
   }
 

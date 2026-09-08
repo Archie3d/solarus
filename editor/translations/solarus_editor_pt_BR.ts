@@ -1958,6 +1958,16 @@ Verifique se o Solarus Editor está devidamente instalado.</translation>
         <translation>Desativar se o herói se afastar</translation>
     </message>
     <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Deactivation</source>
+        <translation>Desativação</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Can be deactivated</source>
+        <translation>Pode ser desativado</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="635"/>
         <source>Hero</source>
         <translation>Herói</translation>

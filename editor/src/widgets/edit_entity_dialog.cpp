@@ -747,8 +747,9 @@ void EditEntityDialog::initialize_simple_booleans() {
     SimpleBooleanField("can_regenerate", tr("Regeneration"), tr("Can regenerate"), ui.damage_on_enemies_layout) <<
     SimpleBooleanField("pushable", tr("Interactions"), tr("Can be pushed"), ui.max_moves_layout) <<
     SimpleBooleanField("pullable", "", tr("Can be pulled"), ui.max_moves_layout) <<
-    SimpleBooleanField("needs_block", tr("Activation"), tr("Requires a block to be activated")) <<
-    SimpleBooleanField("inactivate_when_leaving", tr("Leaving the switch"), tr("Deactivate when leaving")) <<
+    SimpleBooleanField("needs_block", tr("Activation"), tr("Requires a block to be activated"), ui.breed_label) <<
+    SimpleBooleanField("inactivate_when_leaving", tr("Leaving the switch"), tr("Deactivate when leaving"), ui.breed_label) <<
+    SimpleBooleanField("can_be_deactivated", tr("Deactivation"), tr("Can be deactivated"), ui.breed_label) <<
     SimpleBooleanField("stops_hero", tr("Hero"), tr("Obstacle for the hero")) <<
     SimpleBooleanField("stops_enemies", tr("Enemies"), tr("Obstacle for enemies")) <<
     SimpleBooleanField("stops_npcs", tr("NPCs"), tr("Obstacle for NPCs")) <<
@@ -1916,6 +1917,40 @@ void EditEntityDialog::initialize_subtype() {
       ui.subtype_field->setCurrentIndex(i);
     }
     ++i;
+  }
+
+  if (entity_before.get_type() == EntityType::SWITCH) {
+    connect(ui.subtype_field, qOverload<int>(&QComboBox::currentIndexChanged),
+            this, &EditEntityDialog::update_switch_subtype_dependent_fields);
+    update_switch_subtype_dependent_fields();
+  }
+}
+
+/**
+ * @brief Enables or disables the switch fields that only make sense for
+ * some subtypes of switches.
+ *
+ * "Requires a block" and "Inactive when leaving" only apply to walkable
+ * switches, while "Can be deactivated" only applies to arrow_target and
+ * solid switches.
+ */
+void EditEntityDialog::update_switch_subtype_dependent_fields() {
+
+  const QString subtype = ui.subtype_field->currentData().toString();
+  const bool walkable = subtype == "walkable";
+  const bool arrow_or_solid = subtype == "arrow_target" || subtype == "solid";
+
+  for (SimpleBooleanField& field : simple_boolean_fields) {
+    if (field.check_box == nullptr) {
+      continue;
+    }
+    if (field.field_name == "needs_block" ||
+        field.field_name == "inactivate_when_leaving") {
+      field.check_box->setEnabled(walkable);
+    }
+    else if (field.field_name == "can_be_deactivated") {
+      field.check_box->setEnabled(arrow_or_solid);
+    }
   }
 }
 

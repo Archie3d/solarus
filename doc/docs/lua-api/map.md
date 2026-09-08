@@ -1188,6 +1188,9 @@ Creates an entity of type [switch](./map-entities/switch.md) on the map.
     `inactivate_when_leaving` (boolean)
     : If `true`, the switch becomes inactivated when the [hero](./map-entities/hero.md) or the [block](./map-entities/block.md) leaves it (only for a walkable switch).
 
+    `can_be_deactivated` (boolean, optional, default: `false`)
+    : If `true`, the switch can be triggered again to inactivate it, once activated (only for an arrow target or a solid switch). Available in quest format 2.2 and later.
+
     `enabled_at_start` (boolean, optional, default: `true`)
     : Whether the entity should be initially enabled.
 

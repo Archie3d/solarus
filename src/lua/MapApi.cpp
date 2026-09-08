@@ -1508,7 +1508,8 @@ int LuaContext::l_create_switch(lua_State* l) {
         data.get_string("sprite"),
         data.get_string("sound"),
         data.get_boolean("needs_block"),
-        data.get_boolean("inactivate_when_leaving")
+        data.get_boolean("inactivate_when_leaving"),
+        data.get_boolean("can_be_deactivated")
     );
     entity->set_user_properties(data.get_user_properties());
     entity->set_enabled(data.is_enabled_at_start());

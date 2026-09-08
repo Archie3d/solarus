@@ -61,7 +61,8 @@ class Switch: public Entity {
         const std::string& sprite_name,
         const std::string& sound_id,
         bool needs_block,
-        bool inactivate_when_leaving
+        bool inactivate_when_leaving,
+        bool can_be_deactivated
     );
 
     virtual EntityType get_type() const override;
@@ -72,11 +73,14 @@ class Switch: public Entity {
     bool is_solid() const;
     bool is_activated() const;
     void activate(Entity *opt_entity);
+    void deactivate(Entity* opt_entity);
     void set_activated(bool enabled);
     bool is_locked() const;
     void set_locked(bool locked);
     bool is_inactivate_when_leaving() const;
     void set_inactivate_when_leaving(bool inactivate_when_leaving);
+    bool get_can_be_deactivated() const;
+    void set_can_be_deactivated(bool can_be_deactivated);
     Subtype get_subtype() const;
     void set_subtype(Subtype subtype);
     const std::string& get_sound_id() const;
@@ -113,6 +117,11 @@ class Switch: public Entity {
     bool inactivate_when_leaving;              /**< Whether this walkable switch becomes inactivated when the hero or the block leaves it. */
     Entity* entity_overlapping;             /**< The entity currently on this walkable switch (as arrows may be destroyed at any moment). */
     bool entity_overlapping_still_present;     /**< To detect when the entity overlapping leaves the switch. */
+
+    // the following fields are used only for arrow_target and solid switches
+    bool can_be_deactivated;                   /**< Whether this arrow_target or solid switch can be triggered again to inactivate it. */
+    uint32_t next_possible_toggle_date;        /**< While can_be_deactivated is true, date after which a new hit can toggle the state again
+                                                 * (avoids flickering on/off during a single, sustained hit). */
 
 };
 

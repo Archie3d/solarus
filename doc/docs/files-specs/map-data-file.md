@@ -717,6 +717,9 @@ Additional properties:
 `inactivate_when_leaving` (boolean)
 : If `true,` the switch becomes inactivated when the hero or the block leaves it (only for a walkable switch).
 
+`can_be_deactivated` (boolean, optional, default: `false`)
+: If `true`, the switch can be triggered again to inactivate it, once activated (only for an arrow target or a solid switch).
+
 Example of switch:
 
 ```lua

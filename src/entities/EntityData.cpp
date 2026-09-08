@@ -181,6 +181,7 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "sound", OptionalFlag::OPTIONAL, FieldValue("") },
             { "needs_block", OptionalFlag::MANDATORY, FieldValue(false) },
             { "inactivate_when_leaving", OptionalFlag::MANDATORY, FieldValue(false) },
+            { "can_be_deactivated", OptionalFlag::OPTIONAL, FieldValue(false) },
         }
     },
 

@@ -23,6 +23,7 @@
 #include "solarus/core/Game.h"
 #include "solarus/core/Map.h"
 #include "solarus/core/QuestFiles.h"
+#include "solarus/core/System.h"
 #include "solarus/graphics/Sprite.h"
 #include "solarus/lua/LuaContext.h"
 
@@ -46,6 +47,8 @@ const std::map<Switch::Subtype, std::string> Switch::subtype_names = {
  * \param needs_block \c true if a block is required to activate this switch.
  * \param inactivate_when_leaving \c true to inactivate the switch when the
  * hero or the block leaves it.
+ * \param can_be_deactivated \c true to allow an arrow_target or solid switch
+ * to be triggered again to inactivate it.
  */
 Switch::Switch(
     const std::string& name,
@@ -55,7 +58,8 @@ Switch::Switch(
     const std::string& sprite_name,
     const std::string& sound_id,
     bool needs_block,
-    bool inactivate_when_leaving):
+    bool inactivate_when_leaving,
+    bool can_be_deactivated):
   Entity(name, 0, layer, xy, Size(16, 16)),
   subtype(subtype),
   sound_id(sound_id),
@@ -64,7 +68,9 @@ Switch::Switch(
   needs_block(needs_block),
   inactivate_when_leaving(inactivate_when_leaving),
   entity_overlapping(nullptr),
-  entity_overlapping_still_present(false) {
+  entity_overlapping_still_present(false),
+  can_be_deactivated(can_be_deactivated),
+  next_possible_toggle_date(System::now_ms()) {
 
   // Sprite.
   if (!sprite_name.empty()) {
@@ -187,6 +193,25 @@ void Switch::activate(Entity* opt_entity) {
 }
 
 /**
+ * \brief Inactivates the switch, playing a sound and notifying the map script.
+ *
+ * This function does nothing if the switch is locked or already inactivated.
+ */
+void Switch::deactivate(Entity* opt_entity) {
+
+  if (activated && !locked) {
+
+    set_activated(false);
+
+    if (!sound_id.empty()) {
+      Sound::play_on_map(sound_id);
+    }
+
+    get_lua_context()->switch_on_inactivated(*this, opt_entity);
+  }
+}
+
+/**
  * \brief Activates or inactivates the switch, not playing any sound.
  *
  * This function can change the switch state even if the switch is locked.
@@ -255,6 +280,24 @@ bool Switch::is_inactivate_when_leaving() const{
 
 void Switch::set_inactivate_when_leaving(bool inactivate_when_leaving){
    this->inactivate_when_leaving = inactivate_when_leaving;
+}
+
+/**
+ * \brief Returns whether this arrow_target or solid switch can be triggered
+ * again to inactivate it.
+ * \return \c true if it can be deactivated.
+ */
+bool Switch::get_can_be_deactivated() const {
+  return can_be_deactivated;
+}
+
+/**
+ * \brief Sets whether this arrow_target or solid switch can be triggered
+ * again to inactivate it.
+ * \param can_be_deactivated \c true to allow it to be deactivated.
+ */
+void Switch::set_can_be_deactivated(bool can_be_deactivated) {
+  this->can_be_deactivated = can_be_deactivated;
 }
 
 /**
@@ -381,10 +424,23 @@ void Switch::try_activate(Block& block) {
  */
 void Switch::try_activate(Arrow& arrow) {
 
-  if ((subtype == Subtype::ARROW_TARGET || subtype == Subtype::SOLID)
-      && !is_activated()) {
+  if (subtype == Subtype::ARROW_TARGET || subtype == Subtype::SOLID) {
     // arrows can only activate arrow targets and solid switches
-    activate(&arrow);
+    if (!can_be_deactivated) {
+      if (!is_activated()) {
+        activate(&arrow);
+      }
+    }
+    else if (System::now_ms() >= next_possible_toggle_date) {
+      // Toggle the state, but not more than once per sustained hit.
+      if (is_activated()) {
+        deactivate(&arrow);
+      }
+      else {
+        activate(&arrow);
+      }
+      next_possible_toggle_date = System::now_ms() + 1000;
+    }
   }
 }
 
@@ -397,8 +453,22 @@ void Switch::try_activate(Arrow& arrow) {
 void Switch::try_activate() {
 
   // arbitrary entities can activate solid switches
-  if (subtype == Subtype::SOLID && !is_activated()) {
-    activate(nullptr);
+  if (subtype == Subtype::SOLID) {
+    if (!can_be_deactivated) {
+      if (!is_activated()) {
+        activate(nullptr);
+      }
+    }
+    else if (System::now_ms() >= next_possible_toggle_date) {
+      // Toggle the state, but not more than once per sustained hit.
+      if (is_activated()) {
+        deactivate(nullptr);
+      }
+      else {
+        activate(nullptr);
+      }
+      next_possible_toggle_date = System::now_ms() + 1000;
+    }
   }
 }
 

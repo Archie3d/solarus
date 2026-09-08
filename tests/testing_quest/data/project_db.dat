@@ -298,6 +298,7 @@ map{ id = "features/pickable/pickable_by_hookshot", description = "pickable:set_
 map{ id = "features/pickable/pickable_by_sword", description = "pickable:set_pickable_by() and pickable:is_pickable_by()" }
 map{ id = "features/separator/scrolling_speed", description = "separator:get_scrolling_speed() and separator:set_scrolling_speed()" }
 map{ id = "features/stream_resize", description = "Resizable stream entities" }
+map{ id = "features/switch_can_be_deactivated", description = "switch:get/set_can_be_deactivated() and re-triggering arrow_target/solid switches" }
 map{ id = "features/teletransporter/scrolling_speed", description = "teletransporter:get_scrolling_speed() and teletransporter:set_scrolling_speed()" }
 map{ id = "features/tile_flip", description = "Tile and dynamic tile flip_x/flip_y" }
 map{ id = "features/tile_rotation", description = "Tile and dynamic tile rotation" }
@@ -365,6 +366,7 @@ sprite{ id = "entities/items", description = "Items" }
 sprite{ id = "entities/rupee_icon", description = "Money icon" }
 sprite{ id = "entities/shadow", description = "Shadow" }
 sprite{ id = "entities/star", description = "Star" }
+sprite{ id = "entities/switch_toggle", description = "Switch (toggle test)" }
 sprite{ id = "entities/teleporter", description = "entities/teleporter" }
 sprite{ id = "hero/ground1", description = "Grass under hero" }
 sprite{ id = "hero/ground2", description = "Shallow water under hero" }
@@ -1165,6 +1167,8 @@ file{ path = "maps/features/separator/scrolling_speed.dat", author = "Metallizer
 file{ path = "maps/features/separator/scrolling_speed.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/stream_resize.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/stream_resize.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/switch_can_be_deactivated.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/switch_can_be_deactivated.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/teletransporter/scrolling_speed.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/teletransporter/scrolling_speed.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/tile_flip.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
@@ -1397,6 +1401,7 @@ file{ path = "sprites/entities/rupee_icon.dat", author = "Christopho", license =
 file{ path = "sprites/entities/shadow.dat", author = "Zane Kukta", license = "CC BY-SA 4.0" }
 file{ path = "sprites/entities/shadow.png", author = "Diarandor", license = "CC BY-SA 4.0" }
 file{ path = "sprites/entities/star.dat", author = "Christopho", license = "CC BY-SA 4.0" }
+file{ path = "sprites/entities/switch_toggle.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "sprites/entities/teleporter.dat", author = "Metallizer", }
 file{ path = "sprites/ground_effects/walking_ground_effects.png", author = "Diarandor", license = "CC BY-SA 4.0" }
 file{ path = "sprites/hero", license = "CC BY-SA 4.0" }

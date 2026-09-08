@@ -109,6 +109,20 @@ Sets whether the switch becomes inactivated when the [hero](./hero.md) or the [b
 `inactivate_when_leaving` (boolean, optional, default: `true`)
 : `true` to inactivate the switch when it is left, `false` to make it stay activated.
 
+### `switch:get_can_be_deactivated()`
+
+Returns whether the switch can be triggered again to inactivate it, once activated (only for an arrow target or a solid switch).
+
+Return value (boolean)
+: `true` if triggering the switch again inactivates it, `false` if its activated state is final.
+
+### `switch:set_can_be_deactivated([can_be_deactivated])`
+
+Sets whether the switch can be triggered again to inactivate it, once activated (only for an arrow target or a solid switch).
+
+`can_be_deactivated` (boolean, optional, default: `true`)
+: `true` to allow triggering the switch again to inactivate it, `false` to make its activated state final.
+
 ## Events Inherited from `entity`
 
 Events are callback methods automatically called by the engine if you define them.

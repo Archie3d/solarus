@@ -280,6 +280,7 @@ list(APPEND LUA_TEST_MAPS
   "features/pickable/pickable_by_sword"
   "features/separator/scrolling_speed"
   "features/stream_resize"
+  "features/switch_can_be_deactivated"
   "features/teletransporter/scrolling_speed"
   "features/tile_flip"
   "features/tile_rotation"

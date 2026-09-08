@@ -1907,6 +1907,16 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>Desactivar al apartarse</translation>
     </message>
     <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Deactivation</source>
+        <translation>Desactivación</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="750"/>
+        <source>Can be deactivated</source>
+        <translation>Puede desactivarse</translation>
+    </message>
+    <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="635"/>
         <source>Hero</source>
         <translation>Héroe</translation>
