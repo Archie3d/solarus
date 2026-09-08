@@ -29,7 +29,7 @@ namespace Solarus {
  * \brief A straight movement represented as a speed vector
  * whose properties (speed and angle) can be changed.
  */
-class StraightMovement: public Movement {
+class SOLARUS_API StraightMovement: public Movement {
 
   public:
 

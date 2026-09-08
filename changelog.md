@@ -1,5 +1,19 @@
 # Changelog
 
+## Solarus 2.1.4 (2026-09-08)
+
+* Fix enemy obstacle behavior change above bad grounds (#1358).
+* Fix quest sizes not taken into account (#1453).
+* Fix gamepad omnidirectional movement hitching while changing direction (#2061).
+* Fix scrolling transition scrolling with a smaller camera viewport (#2062).
+* Fix hero drowning on map start even if water/lava dynamic tiles are disabled (#1335).
+* Fix hero can be hurt multiple times by explosions while game is paused (#764).
+* Fix custom state set_can_traverse enemy not working as expected (#1614).
+* Fix hero grabbing an obstacle while pushing even though `on_command_pressed()` handled the action command (#943).
+* Fix `sprite:set_frame_delay()` not taking effect until the next frame change (#856).
+* Fix `enemy:hurt()` not working anymore on an enemy made indefinitely invincible with `enemy:set_invincible()` (#2057).
+* Fix crash with repeating 0ms delay timers (#1246).
+
 ## Solarus 2.1.3 (2026-08-22)
 
 * Fix crash with target movements when smooth was disabled (#2037).

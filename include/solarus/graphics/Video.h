@@ -26,6 +26,7 @@
 
 #include <vector>
 #include <string>
+#include <optional>
 
 struct SDL_PixelFormat;
 struct SDL_Window;
@@ -53,7 +54,9 @@ namespace Video {
       Size min_quest_size;                      /**< Minimum value of quest_size (depends on the quest). */
       Size max_quest_size;                      /**< Maximum value of quest_size (depends on the quest). */
       Size quest_size;                          /**< Size of the quest surface to render. */
-      Size wanted_quest_size;                   /**< Size wanted by the user. */
+      std::optional<Size> wanted_quest_size;     /**< Size explicitly requested by the user via -quest-size,
+                                                 * if any. Unset when the user did not request a specific
+                                                 * size, in which case normal_quest_size is used. */
 
       Size window_size;                         /**< Size of the window. The quest size is stretched and
                                                  * letterboxed to fit. In fullscreen, remembers the size

@@ -9290,10 +9290,22 @@ int LuaContext::enemy_api_hurt(lua_State* l) {
     Enemy& enemy = *check_enemy(l, 1);
     int life_points = LuaTools::check_int(l, 2);
 
-    if (enemy.is_in_normal_state() && !enemy.is_invulnerable()) { //TODO check if default hero is okay...
+    if (enemy.is_in_normal_state()) { //TODO check if default hero is okay...
       Hero& hero = enemy.get_default_hero();
+
+      // Overriding the reaction of the script attack is what allows this
+      // call to lift an indefinite invincibility set by enemy:set_invincible()
+      // (equivalent to the historic enemy:set_invincible(), i.e.
+      // set_no_attack_consequences()), exactly like an explicit
+      // enemy:set_attack_consequence() call would (see set_attack_consequence()).
+      // It must therefore happen before the is_invulnerable() check below,
+      // so that legacy quests relying on enemy:hurt() to always take effect
+      // keep working. A timed invincibility or the brief post-hit
+      // invulnerability window are left untouched and still block the attack.
       enemy.set_attack_consequence(EnemyAttack::SCRIPT, EnemyReaction::ReactionType::HURT, life_points);
-      enemy.try_hurt(EnemyAttack::SCRIPT, hero, nullptr);
+      if (!enemy.is_invulnerable()) {
+        enemy.try_hurt(EnemyAttack::SCRIPT, hero, nullptr);
+      }
     }
 
     return 0;

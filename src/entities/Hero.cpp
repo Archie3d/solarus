@@ -1781,6 +1781,19 @@ void Hero::notify_ground_below_changed() {
     break;
   }
 
+  if (new_ground != Ground::DEEP_WATER && new_ground != Ground::LAVA) {
+    // The ground is no longer a hazard that would justify swimming or
+    // plunging: make sure we are not stuck in one of these states because
+    // of a ground that was detected before the map script had a chance to
+    // disable the ground-modifying entity responsible for it (see issue
+    // #1335), instead of waiting for the swimming/plunging state to notice
+    // the ground change by itself.
+    const std::string& state_name = get_state()->get_name();
+    if (state_name == "swimming" || state_name == "plunging") {
+      start_state_from_ground();
+    }
+  }
+
   // Notify the state.
   get_state()->notify_ground_below_changed();
 }

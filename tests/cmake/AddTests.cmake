@@ -9,6 +9,7 @@ list(APPEND TEST_SOURCES
   src/tests/PixelMovement.cpp
   src/tests/Quadtree.cpp
   src/tests/SpriteData.cpp
+  src/tests/StraightMovement.cpp
   src/tests/TilesetData.cpp
   src/tests/ShaderData.cpp
   src/tests/LuaMap.cpp

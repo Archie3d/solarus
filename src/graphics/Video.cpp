@@ -133,12 +133,20 @@ void create_window(const Arguments& args) {
 #ifdef SOLARUS_GL_ES
   SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
 #endif // SOLARUS_GL_ES
+
+  // The quest size range is not known yet at this point (quest.dat has not
+  // been read). Just create the (still hidden) window with a placeholder
+  // size: it will be resized to the actual quest size once it is known,
+  // see set_quest_size_range().
+  const Size& initial_window_size = context.geometry.wanted_quest_size.value_or(
+      Size(SOLARUS_DEFAULT_QUEST_WIDTH, SOLARUS_DEFAULT_QUEST_HEIGHT)
+  );
   context.main_window = SDL_CreateWindow(
         title.c_str(),
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
-        context.geometry.wanted_quest_size.width,
-        context.geometry.wanted_quest_size.height,
+        initial_window_size.width,
+        initial_window_size.height,
         SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | (force_software ? 0 : SDL_WINDOW_OPENGL)
         );
 
@@ -235,14 +243,13 @@ void initialize(const Arguments& args) {
   context.disable_window = args.has_argument("-no-video");
   context.pc_render = args.get_argument_value("-perf-video-render") == "yes";
 
-  context.geometry.wanted_quest_size = {
-    SOLARUS_DEFAULT_QUEST_WIDTH,
-    SOLARUS_DEFAULT_QUEST_HEIGHT
-  };
-
   if (!quest_size_string.empty()) {
-    if (!parse_size(quest_size_string, context.geometry.wanted_quest_size)) {
+    Size wanted_quest_size;
+    if (!parse_size(quest_size_string, wanted_quest_size)) {
       Debug::error(std::string("Invalid quest size: '") + quest_size_string + "'");
+    }
+    else {
+      context.geometry.wanted_quest_size = wanted_quest_size;
     }
   }
 
@@ -549,15 +556,23 @@ void set_quest_size_range(
   context.geometry.min_quest_size = min_size;
   context.geometry.max_quest_size = max_size;
 
-  if (context.geometry.wanted_quest_size.width < min_size.width
-      || context.geometry.wanted_quest_size.height < min_size.height
-      || context.geometry.wanted_quest_size.width > max_size.width
-      || context.geometry.wanted_quest_size.height > max_size.height) {
-    // The wanted size is not in the range supported by this quest.
+  if (!context.geometry.wanted_quest_size.has_value()) {
+    // The user did not request a specific size on the command line:
+    // use the quest's own default size.
     context.geometry.quest_size = normal_size;
   }
   else {
-    context.geometry.quest_size = context.geometry.wanted_quest_size;
+    const Size& wanted_quest_size = context.geometry.wanted_quest_size.value();
+    if (wanted_quest_size.width < min_size.width
+        || wanted_quest_size.height < min_size.height
+        || wanted_quest_size.width > max_size.width
+        || wanted_quest_size.height > max_size.height) {
+      // The wanted size is not in the range supported by this quest.
+      context.geometry.quest_size = normal_size;
+    }
+    else {
+      context.geometry.quest_size = wanted_quest_size;
+    }
   }
 
   // We know the quest size: we can initialize legacy video modes.

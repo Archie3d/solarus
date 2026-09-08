@@ -486,6 +486,22 @@ void Surface::set_viewport(const Rectangle& viewport) {
                   viewport.get_height() / (float)get_height());
     get_view().set_viewport(vp);
     get_view().reset(Rectangle(viewport.get_size()));
+
+    // The renderer's projection for this surface is set up once for the
+    // surface's own full pixel dimensions, and the viewport fraction just
+    // set above then stretches that whole projection to cover exactly the
+    // viewport rectangle on screen, whatever its size. Without the zoom
+    // below to compensate, content drawn using the viewport-local
+    // coordinates (0..viewport size, as set up by reset() just above) would
+    // only fill a viewport_size/surface_size fraction of that rectangle
+    // instead of all of it, i.e. it would appear shrunk whenever the
+    // viewport is smaller than the surface (e.g. a camera smaller than the
+    // quest size during a scrolling transition, issue #2062).
+    get_view().zoom(glm::vec2(
+        get_width() / (float)viewport.get_width(),
+        get_height() / (float)viewport.get_height()
+    ));
+
     Video::get_renderer().notify_target_changed(*internal_surface);
 }
 

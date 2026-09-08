@@ -33,6 +33,8 @@ public:
 
   explicit SettingsDialog(QWidget *parent = nullptr);
 
+  int exec() override;
+
 public slots:
 
   void done(int result) override;
@@ -131,11 +133,17 @@ signals:
 private:
 
   void initialize_zoom_field(QComboBox* zoom_field);
+  void adjust_geometry_to_screen();
 
   Ui::SettingsDialog ui;                    /**< The settings dialog widgets. */
 
   EditorSettings settings;                  /**< The settings. */
   QMap<QString, QVariant> edited_settings;  /**< The edited settings. */
+
+  bool wrapped_in_scroll_area = false;      /**< Whether the tab widget was
+                                              * already wrapped in a scroll
+                                              * area by adjust_geometry_to_screen()
+                                              * (done only once). */
 
 };
 

@@ -165,6 +165,7 @@ class Controls final: public ExportableToLua {
 
     void notify_input(const InputEvent& event);
     bool is_command_pressed(const Command& command) const;
+    bool is_command_reserved(const Command& command) const;
     double get_axis_state(const Axis& axis) const;
     int get_wanted_direction8() const;
     std::pair<double, double> get_wanted_polar() const;
@@ -236,6 +237,11 @@ private:
                                           * that move it. */
     std::set<Command>
         commands_pressed;                /**< Memorizes the state of each game command. */
+    std::set<Command>
+        commands_reserved;                /**< Commands whose current press was already
+                                          * handled by a script (on_command_pressed
+                                          * returned true) and must not trigger
+                                          * built-in behavior until released. */
 
     std::map<Axis, double>
         command_axes_state;              /**< Memorizes the state of each command axes */

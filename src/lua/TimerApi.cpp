@@ -562,9 +562,14 @@ void LuaContext::do_timer_callback(const TimerPtr& timer) {
         // The callback returned true: reschedule the timer.
         timer->set_duration(interval);
         timer->set_expiration_date(timer->get_expiration_date() + interval);
-        if (timer->is_finished()) {
+        if (interval > 0 && timer->is_finished()) {
           // Already finished: this is possible if the duration is smaller than
-          // the main loop stepsize.
+          // the main loop stepsize. Catch up immediately in that case.
+          // But if the interval is exactly 0, simulated time never advances
+          // within this recursive call, so is_finished() would stay true
+          // forever: let update_timers() call us back on the next cycle
+          // instead of recursing without end (this used to crash with a
+          // stack overflow, see issue #1246).
           do_timer_callback(timer);
         }
       }
