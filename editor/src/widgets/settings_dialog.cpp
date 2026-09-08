@@ -19,9 +19,14 @@
 #include "editor_style.h"
 #include <QColorDialog>
 #include <QFileDialog>
+#include <QGuiApplication>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QFontDatabase>
+#include <QScreen>
+#include <QScrollArea>
+#include <QStyle>
+#include <QVBoxLayout>
 
 namespace SolarusEditor {
 
@@ -158,7 +163,105 @@ SettingsDialog::SettingsDialog(QWidget *parent) :
 
   // Default styled fixed font for the command-line field.
   ui.editor_cmd_field->setFont(EditorStyle::get_fixed_font_or_fallback());
+}
 
+/**
+ * @brief Shows the dialog, first adjusting its geometry to the screen.
+ */
+int SettingsDialog::exec() {
+
+  // This cannot be done reliably in the constructor: this dialog is a
+  // long-lived member of the main window and gets constructed very early
+  // (before the main window is even shown), at which point neither the
+  // dialog nor its parent are associated with their final screen yet, and
+  // DPI-dependent values like sizeHint() are not trustworthy. By the time
+  // exec() is called (each time the user opens the options), the main
+  // window has long been visible and positioned, so its screen is reliable.
+  adjust_geometry_to_screen();
+
+  return QDialog::exec();
+}
+
+/**
+ * @brief Resizes and moves the dialog to fit the screen it will appear on.
+ *
+ * The first time this runs, it also wraps the tab widget (the upper part
+ * of the dialog) in a scroll area, so that it can shrink and scroll if
+ * needed, while the button box at the bottom (Ok, Cancel, Apply...)
+ * always stays visible and usable, instead of being pushed off-screen
+ * (see issue #2058).
+ */
+void SettingsDialog::adjust_geometry_to_screen() {
+
+  // Use the parent's screen (the main window, already visible and
+  // positioned for a while) rather than this dialog's own, since the
+  // dialog itself may not be associated with its final screen yet.
+  const QWidget* reference_widget = parentWidget() != nullptr ? parentWidget() : this;
+  QScreen* current_screen = reference_widget->screen();
+  if (current_screen == nullptr) {
+    current_screen = QGuiApplication::primaryScreen();
+  }
+  if (current_screen == nullptr) {
+    return;
+  }
+
+  if (!wrapped_in_scroll_area) {
+    QVBoxLayout* main_layout = qobject_cast<QVBoxLayout*>(layout());
+    Q_ASSERT(main_layout != nullptr);
+    main_layout->removeWidget(ui.tab_widget);
+    QScrollArea* scroll_area = new QScrollArea(this);
+    scroll_area->setWidget(ui.tab_widget);
+    scroll_area->setWidgetResizable(true);
+    scroll_area->setFrameShape(QFrame::NoFrame);
+    // Never scroll horizontally: only the height is ever constrained.
+    scroll_area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    main_layout->insertWidget(0, scroll_area);
+    wrapped_in_scroll_area = true;
+  }
+
+  // The natural (unconstrained) size of the dialog content. Computed
+  // directly from the tab widget and the button box rather than from this
+  // dialog's own sizeHint(), because QScrollArea::sizeHint() does not
+  // simply reflect its content widget's size (it applies its own bounds),
+  // which would make the computed size unreliable once wrapped.
+  const QVBoxLayout* main_layout = qobject_cast<QVBoxLayout*>(layout());
+  Q_ASSERT(main_layout != nullptr);
+  const QMargins margins = main_layout->contentsMargins();
+  const QSize preferred_size(
+    ui.tab_widget->sizeHint().width(),
+    ui.tab_widget->sizeHint().height() + ui.button_box->sizeHint().height() +
+      main_layout->spacing() + margins.top() + margins.bottom()
+  );
+
+  const int margin = 40;
+  const QRect available_geometry = current_screen->availableGeometry();
+  const int max_height = available_geometry.height() - margin;
+
+  // Add some room for the vertical scrollbar the scroll area may show, so
+  // it does not eat into the tab widget's own natural width and trigger
+  // an (unwanted) horizontal scrollbar.
+  const int scrollbar_width = style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+  const int target_width = preferred_size.width() + scrollbar_width;
+  const int target_height = qMin(preferred_size.height(), max_height);
+  resize(target_width, target_height);
+
+  // Center the dialog over its parent, clamped so it always stays fully
+  // within the screen's available area.
+  QRect target_geometry(QPoint(0, 0), QSize(target_width, target_height));
+  target_geometry.moveCenter(reference_widget->frameGeometry().center());
+  if (target_geometry.right() > available_geometry.right()) {
+    target_geometry.moveRight(available_geometry.right());
+  }
+  if (target_geometry.bottom() > available_geometry.bottom()) {
+    target_geometry.moveBottom(available_geometry.bottom());
+  }
+  if (target_geometry.left() < available_geometry.left()) {
+    target_geometry.moveLeft(available_geometry.left());
+  }
+  if (target_geometry.top() < available_geometry.top()) {
+    target_geometry.moveTop(available_geometry.top());
+  }
+  move(target_geometry.topLeft());
 }
 
 /**

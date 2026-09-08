@@ -1,5 +1,9 @@
 # Changelog
 
+## Solarus Editor 2.1.4 (In progress)
+
+* Fix settings dialog not displayed properly with big OS display scale (#2058).
+
 ## Solarus Editor 2.1.3 (2026-08-22)
 
 No changes in this version
