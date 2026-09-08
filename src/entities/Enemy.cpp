@@ -266,7 +266,7 @@ bool Enemy::is_obstacle_for(Entity& other) {
     return false;
   }
 
-  return !is_traversable() || other.is_enemy_obstacle(*this);
+  return other.is_enemy_obstacle(*this);
 }
 
 /**
@@ -543,7 +543,23 @@ Enemy::ObstacleBehavior Enemy::get_obstacle_behavior() const {
  * \param obstacle_behavior the behavior with obstacles
  */
 void Enemy::set_obstacle_behavior(ObstacleBehavior obstacle_behavior) {
+
+  if (obstacle_behavior == this->obstacle_behavior) {
+    return;
+  }
+
   this->obstacle_behavior = obstacle_behavior;
+
+  // The ground below the enemy is cached and notify_ground_below_changed()
+  // is only triggered when that cached value actually changes (typically
+  // when the enemy moves to a tile with a different ground). But the way
+  // the enemy reacts to its ground also depends on obstacle_behavior: for
+  // example an enemy flying over a hole already has HOLE as its cached
+  // ground, and switching back to "normal" obstacle behavior while
+  // stationary on that same tile would never trigger a new ground change,
+  // so it would never fall. Re-evaluate explicitly here so this reaction
+  // is not missed.
+  notify_ground_below_changed();
 }
 
 /**
@@ -613,10 +629,10 @@ void Enemy::set_immobilization_duration(int duration) {
 /**
  * \brief Returns whether this enemy is traversable by other entities.
  *
- * If the enemy is not traversable, is_obstacle_for() will always return
- * \c false.
- * If the enemy is traversable, is_obstacle_for() will call
- * is_enemy_obstacle() on the entity to test.
+ * This is only the default value used by is_obstacle_for(): entities can
+ * override is_enemy_obstacle() to ignore it (for example, a custom state
+ * can use state:set_can_traverse() to traverse an enemy even if it is not
+ * traversable).
  *
  * \return \c true if this enemy is traversable.
  */
@@ -627,10 +643,10 @@ bool Enemy::is_traversable() const {
 /**
  * \brief Sets whether this enemy is traversable by other entities.
  *
- * If the enemy is not traversable, is_obstacle_for() will always return
- * \c false.
- * If the enemy is traversable, is_obstacle_for() will call
- * is_enemy_obstacle() on the entity to test.
+ * This is only the default value used by is_obstacle_for(): entities can
+ * override is_enemy_obstacle() to ignore it (for example, a custom state
+ * can use state:set_can_traverse() to traverse an enemy even if it is not
+ * traversable).
  *
  * \param traversable \c true to make this enemy traversable.
  */

@@ -60,7 +60,7 @@ class SOLARUS_API MainLoop {
     ResourceProvider& get_resource_provider();
     int push_lua_command(const std::string& command);
 
-    void notify_control(const ControlEvent& event);
+    bool notify_control(const ControlEvent& event);
 
     LuaContext& get_lua_context();
 

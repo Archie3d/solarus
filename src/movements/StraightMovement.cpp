@@ -134,8 +134,34 @@ void StraightMovement::set_dim_speed(uint64_t& delay,
       move = -1;
     }
 
-    to_go = std::clamp(to_go, -static_cast<int64_t>(delay), static_cast<int64_t>(delay));
-    set_next_move_date(next_move_date, now + delay - to_go); //Substract the already waited time
+    // Clamp the resulting date rather than clamping to_go itself.
+    // to_go legitimately exceeds one delay period whenever this dimension
+    // owes more than one step from the previous period - e.g. because delay
+    // is shorter than the time between two calls to this function, which
+    // happens for any speed above ~1 px per tick combined with anything
+    // that recomputes the movement more than once per tick. Gamepad input
+    // does exactly that: PlayerMovement recomputes the movement on every
+    // stick axis event, i.e. on virtually every tick while the stick angle
+    // is changing, whereas keyboard input only changes on discrete
+    // direction presses. Clamping to_go tightly to +/-delay (as done here
+    // before) discards that legitimate banked credit on every such call and
+    // silently caps the effective speed well below the requested one for as
+    // long as the stick keeps turning - see bug #2061 (gamepad-only
+    // "hitching" while changing direction with omnidirectional movement).
+    //
+    // We still need *some* bound: an extreme speed_ratio (e.g. dropping to
+    // a near-zero speed right after a fast one) can make to_go enormous,
+    // and "now + delay - to_go" computed in unsigned arithmetic would then
+    // underflow into a date billions of years away, freezing the entity
+    // forever - this was bug #1350. So clamp the final date instead: never
+    // before "now" (the earliest it can legitimately be due) and never more
+    // than a small, generous margin beyond the normal "now + delay"
+    // schedule.
+    constexpr int64_t max_schedule_margin_ns = 250000000;  // 250 ms.
+    int64_t next_move_date_signed = static_cast<int64_t>(now) + static_cast<int64_t>(delay) - to_go;
+    int64_t max_next_move_date = static_cast<int64_t>(now) + static_cast<int64_t>(delay) + max_schedule_margin_ns;
+    next_move_date_signed = std::clamp(next_move_date_signed, int64_t(0), max_next_move_date);
+    set_next_move_date(next_move_date, static_cast<uint64_t>(next_move_date_signed));
   }
   angle = Geometry::get_angle(0.0, 0.0, x_speed * 100.0, y_speed * 100.0);
   // Note: this runs on every speed change, including the two calls to

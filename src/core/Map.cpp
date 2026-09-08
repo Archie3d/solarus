@@ -1528,7 +1528,9 @@ void Map::check_collision_from_detector(Entity& detector, EntityVector& entities
     const Heroes& heroes = get_entities().get_heroes();
     // First check the heroes.
     for(const HeroPtr& hero : heroes) {
-      detector.check_collision(*hero);
+      if (hero->is_enabled() && !hero->is_suspended()) {
+        detector.check_collision(*hero);
+      }
     }
 
     if (entity_nearby->is_enabled() &&
@@ -1572,7 +1574,9 @@ void Map::check_collision_from_detector(Entity& detector, Sprite& detector_sprit
   // First check the heroes.
   const auto& heroes = get_entities().get_heroes();
   for(const HeroPtr& hero : heroes) {
-    detector.check_collision(detector_sprite, *hero);
+    if (hero->is_enabled() && !hero->is_suspended()) {
+      detector.check_collision(detector_sprite, *hero);
+    }
   }
 
   // Check each entity with this detector.

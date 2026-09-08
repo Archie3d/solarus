@@ -18,6 +18,10 @@
 * Add speaker entity (plays a sound with a volume and panning that depend on its distance from the camera, and a gain factor to attenuate it) (#1956).
 * Improved space in sprite editor (#2056).
 
+## Solarus Editor 2.1.4 (2026-09-08)
+
+* Fix settings dialog not displayed properly with big OS display scale (#2058).
+
 ## Solarus Editor 2.1.3 (2026-08-22)
 
 No changes in this version

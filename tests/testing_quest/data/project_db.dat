@@ -66,12 +66,14 @@ map{ id = "bugs/1299_crash_invalid_tile_pattern", description = "#1299: Crash wh
 map{ id = "bugs/1301_state_set_can_be_hurt_function", description = "#1301: Allow to pass a function to state:set_can_be_hurt()" }
 map{ id = "bugs/1307_straight_movement_stop_high_speed", description = "#1307: straight movement with speed > 1000 could not be stopped with stop()" }
 map{ id = "bugs/1319_disabled_entity_timer_unsuspended", description = "#1319: Timers of disabled entity continue when the game is unsuspended" }
+map{ id = "bugs/1335_ground_detection_before_map_started", description = "#1335: Hero ground was detected before the map script could disable a ground-modifying entity" }
 map{ id = "bugs/1348_hero_sprite_stuck", description = "#1348: Hero sprite created dynamically does not animate" }
 map{ id = "bugs/1350_changing_speed_movement_makes_entity_still", description = "#1350: Changing speed makes entity freeze" }
 map{ id = "bugs/1351_camera_stuck_on_separator", description = "#1351: Camera stuck on separators" }
 map{ id = "bugs/1353_water_no_flippers", description = "#1535: No flippers when arriving in deep water and callback" }
 map{ id = "bugs/1354_crash_start_movement", description = "#1354: Crash when starting a movement from hero:on_state_changed()" }
 map{ id = "bugs/1356_block_on_separator", description = "#1356: Cannot push a block onto a separator" }
+map{ id = "bugs/1358_enemy_normal_obstacle_behavior_after_flying_over_hole", description = "#1358: Enemy not falling in hole after switching from flying to normal obstacle behavior" }
 map{ id = "bugs/1359_movement_start_callback_before_stopped_animation", description = "#1359: movement:start() callback called before the entity's automatic stopped animation" }
 map{ id = "bugs/1361_crash_pickable_on_stream", description = "#1361: Crash when a pickable overlaps a stream" }
 map{ id = "bugs/1364_state_set_can_use_stairs_not_working", description = "#1364: state:set_can_use_stairs() does not work when direction is locked" }
@@ -137,6 +139,7 @@ map{ id = "bugs/1600_map_loading_single_cam/map1" }
 map{ id = "bugs/1600_map_loading_single_cam/map2" }
 map{ id = "bugs/1609_crash_save_lua_keyword", description = "#1609: Crash when loading a save file with a Lua keyword" }
 map{ id = "bugs/1611_entity_overlaps_when_removed", description = "#1611: entity:overlaps() returns true even when an entity was removed" }
+map{ id = "bugs/1614_custom_state_can_traverse_enemy", description = "#1614: state:set_can_traverse(\"enemy\", ...) has no effect on non-traversable enemies" }
 map{ id = "bugs/1617_crash_disabled_chest", description = "#1617: Crash when starting a map with a disabled chest" }
 map{ id = "bugs/1619_camera_obstacles", description = "#1619: Entities should not block the camera" }
 map{ id = "bugs/1628_hero_set_direction_crash", description = "#1628: Crash when hero:set_direction() has an invalid parameter" }
@@ -200,6 +203,7 @@ map{ id = "bugs/738_custom_entity_on_ground_below_changed", description = "#738:
 map{ id = "bugs/748_entity_overlaps_collision_modes", description = "#748: entity:overlaps() new paramater collision_mode" }
 map{ id = "bugs/754_entity_get_max_bounding_box", description = "#754: entity:get_max_bounding_box" }
 map{ id = "bugs/762_camera_entity", description = "#762: Camera as entity" }
+map{ id = "bugs/764_explosion_hurt_on_pause", description = "#764: Explosions could hurt the hero multiple times if pausing the game" }
 map{ id = "bugs/769_stuck_dynamic_tile_covered", description = "#769: Non-traversable dynamic tiles covered by traversable ones block the hero" }
 map{ id = "bugs/771_spin_attack_ability", description = "#1171: Spin attack ability" }
 map{ id = "bugs/779_get_entities_random_order", description = "#779: map:get_entities() returns entities in random order" }
@@ -228,6 +232,7 @@ map{ id = "bugs/845_game_set_suspended", description = "#845: game:set_suspended
 map{ id = "bugs/851_entity_get_sprites", description = "#851: entity:get_sprites()" }
 map{ id = "bugs/852_entity_create_sprite", description = "#852: entity:create/remove_sprite()" }
 map{ id = "bugs/855_hero_get_sprite_wrong", description = "#855: hero:get_sprite() returns the wrong sprite" }
+map{ id = "bugs/856_sprite_set_frame_delay_next_frame", description = "#856: sprite:set_frame_delay() only took effect on the next frame" }
 map{ id = "bugs/858_movement_get_set_ignore_suspend", description = "#858: movement:get/set_ignore_suspend()" }
 map{ id = "bugs/859_crash_game_start", description = "#859: Crash when restarting game" }
 map{ id = "bugs/860_crash_remove_sprite", description = "#860: Crash when removing secondary sprite" }
@@ -246,6 +251,7 @@ map{ id = "bugs/920_game_on_world_changed/3", description = "world a" }
 map{ id = "bugs/920_game_on_world_changed/4", description = "world b" }
 map{ id = "bugs/937_custom_entity_missing_direction", description = "#937: Error when changing the animation of a custom entity if the direction is missing" }
 map{ id = "bugs/940_crash_bomb_on_stream", description = "#940: Crash when placing a bomb on a stream" }
+map{ id = "bugs/943_grab_while_pushing", description = "#943: on_command_pressed() must suppress grabbing while pushing" }
 map{ id = "bugs/945_flying_enemies_fall_in_hole", description = "#945: Flying enemies fall in holes when the map starts" }
 map{ id = "bugs/946_reused_movement_callback", description = "#946: Callbacks no longer work after reusing a movement" }
 map{ id = "bugs/954_entity_name_nil_after_removed", description = "#954: Entity name is nil after removed" }
@@ -685,6 +691,8 @@ file{ path = "maps/bugs/1307_straight_movement_stop_high_speed.dat", author = "M
 file{ path = "maps/bugs/1307_straight_movement_stop_high_speed.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1319_disabled_entity_timer_unsuspended.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1319_disabled_entity_timer_unsuspended.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1335_ground_detection_before_map_started.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1335_ground_detection_before_map_started.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1348_hero_sprite_stuck.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1348_hero_sprite_stuck.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1350_changing_speed_movement_makes_entity_still.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
@@ -697,6 +705,8 @@ file{ path = "maps/bugs/1354_crash_start_movement.dat", author = "Christopho", l
 file{ path = "maps/bugs/1354_crash_start_movement.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1356_block_on_separator.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1356_block_on_separator.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1358_enemy_normal_obstacle_behavior_after_flying_over_hole.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1358_enemy_normal_obstacle_behavior_after_flying_over_hole.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1359_movement_start_callback_before_stopped_animation.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1359_movement_start_callback_before_stopped_animation.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1361_crash_pickable_on_stream.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -829,6 +839,8 @@ file{ path = "maps/bugs/1609_crash_save_lua_keyword.dat", author = "Christopho",
 file{ path = "maps/bugs/1609_crash_save_lua_keyword.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1611_entity_overlaps_when_removed.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1611_entity_overlaps_when_removed.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1614_custom_state_can_traverse_enemy.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1614_custom_state_can_traverse_enemy.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1617_crash_disabled_chest.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1617_crash_disabled_chest.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1619_camera_obstacles.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -960,6 +972,8 @@ file{ path = "maps/bugs/754_entity_get_max_bounding_box.dat", author = "Christop
 file{ path = "maps/bugs/754_entity_get_max_bounding_box.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/762_camera_entity.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/762_camera_entity.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/764_explosion_hurt_on_pause.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/764_explosion_hurt_on_pause.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/769_stuck_dynamic_tile_covered.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/769_stuck_dynamic_tile_covered.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/771_spin_attack_ability.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -1017,6 +1031,8 @@ file{ path = "maps/bugs/852_entity_create_sprite.dat", author = "Christopho", li
 file{ path = "maps/bugs/852_entity_create_sprite.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/855_hero_get_sprite_wrong.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/855_hero_get_sprite_wrong.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/856_sprite_set_frame_delay_next_frame.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/856_sprite_set_frame_delay_next_frame.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/858_movement_get_set_ignore_suspend.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/858_movement_get_set_ignore_suspend.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/859_crash_game_start.dat", author = "Christopho", license = "CC BY-SA 4.0" }
@@ -1053,6 +1069,8 @@ file{ path = "maps/bugs/937_custom_entity_missing_direction.dat", author = "Chri
 file{ path = "maps/bugs/937_custom_entity_missing_direction.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/940_crash_bomb_on_stream.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/940_crash_bomb_on_stream.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/943_grab_while_pushing.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/943_grab_while_pushing.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/945_flying_enemies_fall_in_hole.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/945_flying_enemies_fall_in_hole.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/946_reused_movement_callback.dat", author = "Christopho", license = "CC BY-SA 4.0" }

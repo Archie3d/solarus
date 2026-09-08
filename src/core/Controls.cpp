@@ -149,6 +149,22 @@ bool Controls::is_command_pressed(const Command&command) const {
 }
 
 /**
+ * \brief Returns whether the current press of the specified game command
+ * was already handled by a script.
+ *
+ * When on_command_pressed() (game, map or custom state) returns true for a
+ * command, this command is marked as reserved until it is released, so that
+ * built-in behaviors relying on the raw pressed state (as opposed to the
+ * notify_command_pressed() event) do not act as if the command was free.
+ *
+ * \param command A game command.
+ * \return true if this game command is currently reserved by a script.
+ */
+bool Controls::is_command_reserved(const Command& command) const {
+  return commands_reserved.find(command) != commands_reserved.end();
+}
+
+/**
  * @brief Returns the state of any command axis
  *
  * The state is 0 as long as the axis as not been moved or do not exist
@@ -433,7 +449,10 @@ void Controls::joypad_hat_moved(int hat, int value) {
  */
 void Controls::command_pressed(const Command& command) {
   commands_pressed.insert(command);
-  main_loop.notify_control(ControlEvent::make_pressed(command, shared_from_this_cast<Controls>()));
+  bool handled = main_loop.notify_control(ControlEvent::make_pressed(command, shared_from_this_cast<Controls>()));
+  if (handled) {
+    commands_reserved.insert(command);
+  }
 }
 
 /**
@@ -445,6 +464,7 @@ void Controls::command_pressed(const Command& command) {
  */
 void Controls::command_released(const Command &command) {
   commands_pressed.erase(command);
+  commands_reserved.erase(command);
   main_loop.notify_control(ControlEvent::make_released(command, shared_from_this_cast<Controls>()));
 }
 

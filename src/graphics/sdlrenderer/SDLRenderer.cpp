@@ -136,12 +136,25 @@ void SDLRenderer::draw(SurfaceImpl& dst, const SurfaceImpl& src, const DrawInfos
   set_render_target(sdst.get_texture());
   Rectangle dst_rect = infos.dst_rectangle();
 
-  // Apply the destination surface's view transform (camera offset).
-  // This is necessary for the camera to track entities properly.
+  // Apply the destination surface's view transform (camera offset) and
+  // viewport. The offset is necessary for the camera to track entities
+  // properly. The viewport is a sub-rectangle of the surface set by
+  // Surface::set_viewport() (used by scrolling transitions, see
+  // TransitionScrolling::draw()): without taking its real pixel position
+  // into account here, content drawn in viewport-local coordinates ends up
+  // centered on the whole destination surface instead of landing at the
+  // viewport's actual on-screen position (issue #2062). When there is no
+  // viewport (the common case), it covers the whole surface and this
+  // reduces to the plain camera offset below.
   const View& view = dst.get_view();
+  const FRectangle& viewport = view.get_viewport();
+  float viewport_left = viewport.left * dst.get_width();
+  float viewport_top = viewport.top * dst.get_height();
+  float viewport_width = viewport.width * dst.get_width();
+  float viewport_height = viewport.height * dst.get_height();
   glm::vec2 view_center = view.get_center();
-  int view_offset_x = static_cast<int>(view_center.x) - dst.get_width() / 2;
-  int view_offset_y = static_cast<int>(view_center.y) - dst.get_height() / 2;
+  int view_offset_x = static_cast<int>(view_center.x - viewport_width / 2 - viewport_left);
+  int view_offset_y = static_cast<int>(view_center.y - viewport_height / 2 - viewport_top);
   dst_rect.add_x(-view_offset_x);
   dst_rect.add_y(-view_offset_y);
 

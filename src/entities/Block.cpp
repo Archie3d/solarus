@@ -162,13 +162,13 @@ bool Block::is_hero_obstacle(Hero& hero) {
  * \param enemy an enemy
  * \return true if this enemy is currently considered as an obstacle by this entity.
  */
-bool Block::is_enemy_obstacle(Enemy& /* enemy */) {
+bool Block::is_enemy_obstacle(Enemy& enemy) {
   // A moving block is never stopped by enemies.
   // Enemies that cannot be fully displaced will overlap the block and
   // escape using their own movement (Enemy::is_block_obstacle returns
   // false while an enemy overlaps a block).
   if (moving_hero != nullptr) {
-    return false;
+    return !enemy.is_traversable();
   }
   return true;
 }

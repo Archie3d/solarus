@@ -321,25 +321,25 @@ bool Game::notify_input(const InputEvent& event) {
  * \brief This function is called when a game command event is raised.
  * \param command A game command.
  */
-void Game::notify_control(const ControlEvent& event) {
+bool Game::notify_control(const ControlEvent& event) {
 
   bool is_pressed = event.is_pressed();
   // Is a built-in dialog box being shown?
   if (is_dialog_enabled() and is_pressed) {
     if (dialog_box.notify_command_pressed(event.get_command_id())) {
-      return;
+      return true;
     }
   }
 
   // See if the game script handles the command.
   if (get_lua_context().game_on_control(*this, event)) {
-    return;
+    return true;
   }
 
   // See if the map scripts handled the command.
   for (const MapPtr& map : current_maps) {
     if (map->notify_control(event)) {
-      return;
+      return true;
     }
   }
 
@@ -356,6 +356,7 @@ void Game::notify_control(const ControlEvent& event) {
       }
     }
   }
+  return false;
 }
 
 /**

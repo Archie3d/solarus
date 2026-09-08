@@ -779,9 +779,9 @@ bool CarriedObject::is_sensor_obstacle(Sensor& /* sensor */) {
  * \param enemy an enemy
  * \return true if this enemy is considered as an obstacle for this entity.
  */
-bool CarriedObject::is_enemy_obstacle(Enemy& /* enemy */) {
+bool CarriedObject::is_enemy_obstacle(Enemy& enemy) {
   // if this item explodes when reaching an obstacle, then we consider enemies as obstacles
-  return can_explode();
+  return !enemy.is_traversable() || can_explode();
 }
 
 /**

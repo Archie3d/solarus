@@ -24,6 +24,7 @@
 #include "solarus/core/Map.h"
 #include "solarus/core/QuestFiles.h"
 #include "solarus/entities/CarriedObject.h"
+#include "solarus/entities/Enemy.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/entities/Npc.h"
 #include "solarus/graphics/Sprite.h"
@@ -213,10 +214,10 @@ bool Npc::is_npc_obstacle(Npc& npc) {
  * \param enemy an enemy
  * \return true if this enemy is currently considered as an obstacle by this entity
  */
-bool Npc::is_enemy_obstacle(Enemy& /* enemy */) {
+bool Npc::is_enemy_obstacle(Enemy& enemy) {
 
   // usual NPCs can traverse enemies
-  return subtype != USUAL_NPC;
+  return !enemy.is_traversable() || subtype != USUAL_NPC;
 }
 
 /**
