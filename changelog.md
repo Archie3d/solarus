@@ -1,6 +1,6 @@
 # Changelog
 
-## Solarus 2.1.4 (In progress)
+## Solarus 2.1.4 (2026-09-08)
 
 * Fix enemy obstacle behavior change above bad grounds (#1358).
 * Fix quest sizes not taken into account (#1453).
