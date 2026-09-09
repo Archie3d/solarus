@@ -2234,8 +2234,14 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <translation>Verticalmente</translation>
     </message>
     <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/>
         <source>Enemy</source>
         <translation>Enemigo</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/>
+        <source>%1 (missing)</source>
+        <translation>%1 (no encontrado)</translation>
     </message>
     <message>
         <source>,</source>

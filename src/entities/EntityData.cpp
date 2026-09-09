@@ -584,9 +584,9 @@ bool EntityData::is_user_property_key_valid(const std::string& key) {
  * \brief Reads a user property from the Lua table at the specified index.
  *
  * The table must have a \c key field, a \c value field, and an optional
- * \c type field (\c "string", \c "boolean", \c "number", \c "direction4"
- * or \c "direction8", \c "string" being the default). The type of the
- * \c value field must match this type.
+ * \c type field (\c "string", \c "boolean", \c "number", \c "direction4",
+ * \c "direction8" or \c "enemy", \c "string" being the default). The type
+ * of the \c value field must match this type.
  *
  * \param l A Lua state.
  * \param index Index of the table in the Lua stack.
@@ -627,6 +627,11 @@ EntityData::UserProperty EntityData::check_user_property(lua_State* l, int index
       LuaTools::error(l, "Invalid direction8 value: '" + std::to_string(value) + "'");
     }
     return std::make_pair(key, UserPropertyValue::make_direction8(value));
+  }
+
+  if (type == "enemy") {
+    const std::string& value = LuaTools::check_string_field(l, index, "value");
+    return std::make_pair(key, UserPropertyValue::make_enemy(value));
   }
 
   LuaTools::error(l, "Invalid property type: '" + type + "'");
@@ -673,6 +678,11 @@ void EntityData::export_user_property(std::ostream& out, const UserProperty& use
     case UserPropertyValue::Type::DIRECTION8:
       out << "      value = " << value.get_direction8() << ",\n";
       out << "      type = \"direction8\",\n";
+      break;
+
+    case UserPropertyValue::Type::ENEMY:
+      out << "      value = \"" << escape_string(value.get_enemy()) << "\",\n";
+      out << "      type = \"enemy\",\n";
       break;
   }
   out << "    },\n";

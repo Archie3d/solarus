@@ -23,6 +23,7 @@
 #include "solarus/core/EquipmentItem.h"
 #include "solarus/core/Game.h"
 #include "solarus/core/Map.h"
+#include "solarus/core/QuestDatabase.h"
 #include "solarus/core/Savegame.h"
 #include "solarus/core/Timer.h"
 #include "solarus/entities/Block.h"
@@ -1113,13 +1114,17 @@ static void push_user_property_value(lua_State* l, const UserPropertyValue& valu
     case UserPropertyValue::Type::DIRECTION8:
       lua_pushinteger(l, value.get_direction8());
       break;
+
+    case UserPropertyValue::Type::ENEMY:
+      LuaContext::push_string(l, value.get_enemy());
+      break;
   }
 }
 
 /**
  * \brief Returns the name of a user property value type, as used by the
- * Lua API (\c "string", \c "boolean", \c "number", \c "direction4" or
- * \c "direction8").
+ * Lua API (\c "string", \c "boolean", \c "number", \c "direction4",
+ * \c "direction8" or \c "enemy").
  * \param type The type.
  * \return Its Lua-facing name.
  */
@@ -1136,9 +1141,26 @@ static std::string get_user_property_type_name(UserPropertyValue::Type type) {
       return "direction4";
     case UserPropertyValue::Type::DIRECTION8:
       return "direction8";
+    case UserPropertyValue::Type::ENEMY:
+      return "enemy";
   }
 
   return "string";  // Unreachable.
+}
+
+/**
+ * \brief Checks that a string is the breed of an existing enemy resource.
+ * \param l The Lua state.
+ * \param arg_index Index of the Lua argument this breed comes from, for the
+ * error message.
+ * \param breed The breed to check.
+ */
+static void check_enemy_breed(lua_State* l, int arg_index, const std::string& breed) {
+
+  const QuestDatabase& database = CurrentQuest::get_database();
+  if (!database.resource_exists(ResourceType::ENEMY, breed)) {
+    LuaTools::arg_error(l, arg_index, "No such enemy breed: '" + breed + "'");
+  }
 }
 
 /**
@@ -1177,14 +1199,16 @@ static UserPropertyValue check_user_property_value(lua_State* l, int index) {
  * \c value_index.
  *
  * If the optional \c type_index argument is present, it must be the
- * string \c "direction4" or \c "direction8": in this case, the value at
- * \c value_index must be a plain integer in the corresponding range
- * (0 to 3, or 0 to 7).
+ * string \c "direction4", \c "direction8" or \c "enemy": in this case,
+ * the value at \c value_index must respectively be a plain integer in the
+ * corresponding range (0 to 3, or 0 to 7), or the breed of an existing
+ * enemy resource.
  *
  * Otherwise, if \c entity already has a property \c key of type
- * direction4 or direction8, and the value at \c value_index is a plain
- * number, then the existing direction type is preserved ("sticky" typing)
- * instead of downgrading the property to a plain number.
+ * direction4, direction8 or enemy, and the value at \c value_index has a
+ * matching Lua type (a plain number for direction4/direction8, a string
+ * for enemy), then the existing type is preserved ("sticky" typing)
+ * instead of downgrading the property to a plain number or string.
  *
  * \param l The Lua state.
  * \param value_index Index of the value in the Lua stack.
@@ -1202,9 +1226,9 @@ static UserPropertyValue check_property_value_for_set(
 ) {
   if (!lua_isnoneornil(l, type_index)) {
     const std::string& type_name = LuaTools::check_string(l, type_index);
-    int direction = LuaTools::check_int(l, value_index);
 
     if (type_name == "direction4") {
+      int direction = LuaTools::check_int(l, value_index);
       if (!UserPropertyValue::is_valid_direction4(direction)) {
         LuaTools::arg_error(l, value_index, "Invalid direction4 value: '" + std::to_string(direction) + "'");
       }
@@ -1212,14 +1236,21 @@ static UserPropertyValue check_property_value_for_set(
     }
 
     if (type_name == "direction8") {
+      int direction = LuaTools::check_int(l, value_index);
       if (!UserPropertyValue::is_valid_direction8(direction)) {
         LuaTools::arg_error(l, value_index, "Invalid direction8 value: '" + std::to_string(direction) + "'");
       }
       return UserPropertyValue::make_direction8(direction);
     }
 
+    if (type_name == "enemy") {
+      const std::string& breed = LuaTools::check_string(l, value_index);
+      check_enemy_breed(l, value_index, breed);
+      return UserPropertyValue::make_enemy(breed);
+    }
+
     LuaTools::arg_error(l, type_index,
-        "Invalid property type: '" + type_name + "' (should be 'direction4' or 'direction8')");
+        "Invalid property type: '" + type_name + "' (should be 'direction4', 'direction8' or 'enemy')");
   }
 
   if (lua_type(l, value_index) == LUA_TNUMBER && entity.has_user_property(key)) {
@@ -1241,6 +1272,17 @@ static UserPropertyValue check_property_value_for_set(
     }
   }
 
+  if (lua_type(l, value_index) == LUA_TSTRING && entity.has_user_property(key)) {
+    // No explicit type given: preserve an existing enemy type instead of
+    // silently turning the property into a plain string.
+    const UserPropertyValue& existing = entity.get_user_property_value(key);
+    if (existing.is_enemy()) {
+      const std::string& breed = LuaTools::check_string(l, value_index);
+      check_enemy_breed(l, value_index, breed);
+      return UserPropertyValue::make_enemy(breed);
+    }
+  }
+
   return check_user_property_value(l, value_index);
 }
 
@@ -1252,9 +1294,10 @@ static UserPropertyValue check_property_value_for_set(
  * \c value field's Lua type (string, boolean or number), like
  * entity:set_property() without an explicit type. If \c type is present
  * and is \c "direction4" or \c "direction8", \c value must be a plain
- * integer in the corresponding range (0 to 3, or 0 to 7). An explicit
- * \c type of \c "string", \c "boolean" or \c "number" is also accepted
- * and simply matches the inferred type.
+ * integer in the corresponding range (0 to 3, or 0 to 7). If \c type is
+ * \c "enemy", \c value must be the breed of an existing enemy resource.
+ * An explicit \c type of \c "string", \c "boolean" or \c "number" is also
+ * accepted and simply matches the inferred type.
  *
  * \param l The Lua state.
  * \param table_index Index of the <tt>{ key, value, type }</tt> table.
@@ -1278,6 +1321,15 @@ static UserPropertyValue check_user_properties_table_value(lua_State* l, int tab
           "Invalid direction8 value: '" + std::to_string(direction) + "'");
     }
     return UserPropertyValue::make_direction8(direction);
+  }
+
+  if (type_name == "enemy") {
+    const std::string& breed = LuaTools::check_string_field(l, table_index, "value");
+    const QuestDatabase& database = CurrentQuest::get_database();
+    if (!database.resource_exists(ResourceType::ENEMY, breed)) {
+      LuaTools::field_error(l, table_index, "value", "No such enemy breed: '" + breed + "'");
+    }
+    return UserPropertyValue::make_enemy(breed);
   }
 
   if (!type_name.empty() && type_name != "string" && type_name != "boolean" && type_name != "number") {
