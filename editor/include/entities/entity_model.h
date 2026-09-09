@@ -60,6 +60,20 @@ struct UserPropertyDirection8Value {
 };
 
 /**
+ * @brief Value of an "enemy" user property (an enemy breed), wrapped in its
+ * own type so that it can be told apart from a plain string once stored in
+ * a QVariant.
+ */
+struct UserPropertyEnemyValue {
+
+  QString value;
+
+  bool operator==(const UserPropertyEnemyValue& other) const {
+    return value == other.value;
+  }
+};
+
+/**
  * @brief Model of a map entity.
  *
  * This class wraps an entity from the Solarus library and
@@ -342,5 +356,6 @@ private:
 
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection4Value)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection8Value)
+Q_DECLARE_METATYPE(SolarusEditor::UserPropertyEnemyValue)
 
 #endif

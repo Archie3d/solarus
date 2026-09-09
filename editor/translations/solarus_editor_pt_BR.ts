@@ -1514,8 +1514,14 @@ Verifique se o Solarus Editor está devidamente instalado.</translation>
         <translation>Tipo</translation>
     </message>
     <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/>
         <source>Enemy</source>
-        <translation type="vanished">Inimigo</translation>
+        <translation>Inimigo</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/>
+        <source>%1 (missing)</source>
+        <translation>%1 (ausente)</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="68"/>

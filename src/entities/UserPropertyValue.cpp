@@ -87,6 +87,18 @@ UserPropertyValue::UserPropertyValue(Type type, int direction):
 }
 
 /**
+ * \brief Creates a value of type enemy.
+ * \param type Type::ENEMY.
+ * \param value The enemy breed.
+ */
+UserPropertyValue::UserPropertyValue(Type type, const std::string& value):
+    type(type),
+    string_value(value),
+    boolean_value(false),
+    number_value(0.0) {
+}
+
+/**
  * \brief Creates a value of type direction4.
  * \param direction The direction, between 0 (East) and 3 (South).
  * \return The corresponding value.
@@ -106,6 +118,16 @@ UserPropertyValue UserPropertyValue::make_direction8(int direction) {
 
   SOLARUS_REQUIRE(is_valid_direction8(direction), "Invalid direction8 value");
   return UserPropertyValue(Type::DIRECTION8, direction);
+}
+
+/**
+ * \brief Creates a value of type enemy.
+ * \param breed The enemy breed.
+ * \return The corresponding value.
+ */
+UserPropertyValue UserPropertyValue::make_enemy(const std::string& breed) {
+
+  return UserPropertyValue(Type::ENEMY, breed);
 }
 
 /**
@@ -240,6 +262,27 @@ int UserPropertyValue::get_direction8() const {
 }
 
 /**
+ * \brief Returns whether this value is an enemy breed.
+ * \return \c true if this value is an enemy breed.
+ */
+bool UserPropertyValue::is_enemy() const {
+  return type == Type::ENEMY;
+}
+
+/**
+ * \brief Returns the enemy breed value.
+ *
+ * This value must be an enemy breed.
+ *
+ * \return The enemy breed.
+ */
+const std::string& UserPropertyValue::get_enemy() const {
+
+  SOLARUS_REQUIRE(is_enemy(), "This user property value is not an enemy breed");
+  return string_value;
+}
+
+/**
  * \brief Returns whether two values are equal.
  * \param other The value to compare.
  * \return \c true if both values are equal.
@@ -252,6 +295,7 @@ bool UserPropertyValue::operator==(const UserPropertyValue& other) const {
 
   switch (type) {
     case Type::STRING:
+    case Type::ENEMY:
       return string_value == other.string_value;
     case Type::BOOLEAN:
       return boolean_value == other.boolean_value;

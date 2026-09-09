@@ -103,6 +103,67 @@ local function check_direction8_type()
   assert_equal(sensor_1:get_property("direction8_prop"), 5)
 end
 
+local function check_enemy_type()
+
+  -- Properties with an explicit enemy type are plain Lua strings.
+  assert_equal(sensor_1:get_property("enemy_prop"), "slime_green")
+
+  -- Updating an existing enemy property with a bare string keeps it
+  -- an enemy (sticky typing): no cast argument needed.
+  sensor_1:set_property("enemy_prop", "bugs/1179_on_restarted_called_twice")
+  assert_equal(sensor_1:get_property("enemy_prop"), "bugs/1179_on_restarted_called_twice")
+  sensor_1:set_property("enemy_prop", "slime_green")
+  assert_equal(sensor_1:get_property("enemy_prop"), "slime_green")
+
+  -- An unknown breed is rejected and the property is left unchanged.
+  local success = pcall(function()
+    sensor_1:set_property("enemy_prop", "no_such_breed")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("enemy_prop"), "slime_green")
+end
+
+local function check_new_enemy_properties()
+
+  -- A new property can be created as an enemy by passing the explicit
+  -- type as a third argument.
+  assert_equal(sensor_1:get_property("brand_new_enemy"), nil)
+  sensor_1:set_property("brand_new_enemy", "slime_green", "enemy")
+  assert_equal(sensor_1:get_property("brand_new_enemy"), "slime_green")
+
+  -- Without the cast argument, a brand new property is a plain string.
+  sensor_1:set_property("brand_new_string_not_enemy", "slime_green")
+  assert_equal(sensor_1:get_property("brand_new_string_not_enemy"), "slime_green")
+  -- It stays a plain string afterwards too (no sticky typing without
+  -- an existing enemy property).
+  sensor_1:set_property("brand_new_string_not_enemy", "bugs/1179_on_restarted_called_twice")
+  assert_equal(sensor_1:get_property("brand_new_string_not_enemy"), "bugs/1179_on_restarted_called_twice")
+
+  -- An invalid type name is rejected.
+  local success = pcall(function()
+    sensor_1:set_property("brand_new_enemy", "slime_green", "not_a_type")
+  end)
+  assert_equal(success, false)
+
+  -- An unknown breed with an explicit type is rejected.
+  success = pcall(function()
+    sensor_1:set_property("brand_new_enemy_invalid", "no_such_breed", "enemy")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("brand_new_enemy_invalid"), nil)
+
+  -- An enemy property can be explicitly retyped back to a plain
+  -- boolean/number by passing a non-string value (no cast needed).
+  sensor_1:set_property("brand_new_enemy", 42)
+  assert_equal(sensor_1:get_property("brand_new_enemy"), 42)
+
+  -- Clean up so later checks see a stable set of properties.
+  sensor_1:set_property("brand_new_enemy", nil)
+  sensor_1:set_property("brand_new_string_not_enemy", nil)
+  assert_equal(sensor_1:get_property("brand_new_enemy"), nil)
+  assert_equal(sensor_1:get_property("brand_new_string_not_enemy"), nil)
+end
+
 local function check_new_direction_properties()
 
   -- A new property can be created as a direction4/direction8 by passing
@@ -191,22 +252,23 @@ local function check_get_properties()
 
   -- get_properties() reports each value with its own type, including a
   -- "type" field that also distinguishes direction4/direction8 from a
-  -- plain number.
+  -- plain number, and enemy from a plain string.
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 6)
+  assert_equal(#properties, 7)
   check_typed_property(properties[1], "default_type_prop", "a string", "string")
   check_typed_property(properties[2], "true_prop", true, "boolean")
   check_typed_property(properties[3], "false_prop", false, "boolean")
   check_typed_property(properties[4], "number_prop", 3.5, "number")
   check_typed_property(properties[5], "direction4_prop", 2, "direction4")
   check_typed_property(properties[6], "direction8_prop", 5, "direction8")
+  check_typed_property(properties[7], "enemy_prop", "slime_green", "enemy")
 end
 
 local function check_set_properties()
 
-  -- set_properties() accepts a mix of string, boolean, number and
-  -- direction4/direction8 values (the latter need an explicit "type" field
-  -- since a bare number is ambiguous).
+  -- set_properties() accepts a mix of string, boolean, number,
+  -- direction4/direction8 and enemy values (the latter three need an
+  -- explicit "type" field since a bare number or string is ambiguous).
   sensor_1:set_properties({
     { key = "prop_a", value = "some text" },
     { key = "prop_b", value = true },
@@ -214,20 +276,30 @@ local function check_set_properties()
     { key = "prop_d", value = -8.5 },
     { key = "prop_e", value = 1, type = "direction4" },
     { key = "prop_f", value = 6, type = "direction8" },
+    { key = "prop_g", value = "slime_green", type = "enemy" },
   })
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 6)
+  assert_equal(#properties, 7)
   check_typed_property(properties[1], "prop_a", "some text", "string")
   check_typed_property(properties[2], "prop_b", true, "boolean")
   check_typed_property(properties[3], "prop_c", false, "boolean")
   check_typed_property(properties[4], "prop_d", -8.5, "number")
   check_typed_property(properties[5], "prop_e", 1, "direction4")
   check_typed_property(properties[6], "prop_f", 6, "direction8")
+  check_typed_property(properties[7], "prop_g", "slime_green", "enemy")
 
   -- An out-of-range direction value in set_properties() is rejected.
   local success = pcall(function()
     sensor_1:set_properties({
-      { key = "prop_g", value = 9, type = "direction8" },
+      { key = "prop_bad", value = 9, type = "direction8" },
+    })
+  end)
+  assert_equal(success, false)
+
+  -- An unknown enemy breed in set_properties() is rejected.
+  success = pcall(function()
+    sensor_1:set_properties({
+      { key = "prop_bad", value = "no_such_breed", type = "enemy" },
     })
   end)
   assert_equal(success, false)
@@ -240,6 +312,7 @@ local function check_set_properties()
     { key = "number_prop", value = 3.5, type = "number" },
     { key = "direction4_prop", value = 2, type = "direction4" },
     { key = "direction8_prop", value = 5, type = "direction8" },
+    { key = "enemy_prop", value = "slime_green", type = "enemy" },
   })
 end
 
@@ -250,7 +323,9 @@ function map:on_started()
   check_number_type()
   check_direction4_type()
   check_direction8_type()
+  check_enemy_type()
   check_new_direction_properties()
+  check_new_enemy_properties()
   check_new_properties()
   check_invalid_types()
   check_get_properties()

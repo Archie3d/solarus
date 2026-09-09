@@ -2194,8 +2194,14 @@ Make sure that Solarus Editor is properly installed.</source>
         <translation>Mini-boss</translation>
     </message>
     <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/>
         <source>Enemy</source>
-        <translation>Ennemi</translation>
+        <translation>敌人</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/>
+        <source>%1 (missing)</source>
+        <translation>%1 (缺失)</translation>
     </message>
     <message>
         <source>Savegame variable</source>

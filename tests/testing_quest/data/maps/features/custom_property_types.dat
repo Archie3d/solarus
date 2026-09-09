@@ -60,6 +60,11 @@ sensor{
       value = 5,
       type = "direction8",
     },
+    {
+      key = "enemy_prop",
+      value = "slime_green",
+      type = "enemy",
+    },
   },
   width = 16,
   height = 16,
