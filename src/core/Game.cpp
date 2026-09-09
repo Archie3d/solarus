@@ -59,7 +59,9 @@ Game::Game(MainLoop& main_loop, const SavegamePtr& savegame):
   suspended_by_script(false),
   started(false),
   restarting(false),
-  crystal_state(false) {
+  crystal_state(false),
+  deep_water_ground_damage(1),
+  lava_ground_damage(4) {
 
   // notify objects
   savegame->set_game(this);
@@ -1227,6 +1229,42 @@ void Game::set_pause_allowed(bool pause_allowed) {
 
   this->pause_allowed = pause_allowed;
   get_commands_effects().set_pause_key_enabled(pause_allowed);
+}
+
+/**
+ * \brief Returns the amount of life removed to the hero when drowning in deep water.
+ * \return The deep water damage.
+ */
+int Game::get_deep_water_ground_damage() const {
+  return deep_water_ground_damage;
+}
+
+/**
+ * \brief Sets the amount of life removed to the hero when drowning in deep water.
+ * \param deep_water_ground_damage The new deep water damage. 0 to disable losing life.
+ */
+void Game::set_deep_water_ground_damage(int deep_water_ground_damage) {
+
+  SOLARUS_REQUIRE(deep_water_ground_damage >= 0, "Invalid deep water ground damage");
+  this->deep_water_ground_damage = deep_water_ground_damage;
+}
+
+/**
+ * \brief Returns the amount of life removed to the hero when plunging into lava.
+ * \return The lava damage.
+ */
+int Game::get_lava_ground_damage() const {
+  return lava_ground_damage;
+}
+
+/**
+ * \brief Sets the amount of life removed to the hero when plunging into lava.
+ * \param lava_ground_damage The new lava damage. 0 to disable losing life.
+ */
+void Game::set_lava_ground_damage(int lava_ground_damage) {
+
+  SOLARUS_REQUIRE(lava_ground_damage >= 0, "Invalid lava ground damage");
+  this->lava_ground_damage = lava_ground_damage;
 }
 
 /**

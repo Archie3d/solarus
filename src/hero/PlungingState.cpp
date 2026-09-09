@@ -66,26 +66,31 @@ void Hero::PlungingState::update() {
 
     Hero& hero = get_entity();
     int drown = 0;
+    bool back_to_solid_ground = false;
     if (hero.get_ground_below() == Ground::DEEP_WATER) {
 
       if (get_equipment().has_ability(Ability::SWIM)) {
         hero.set_state(std::make_shared<SwimmingState>(hero));
       }
       else {
-        drown = 1;
+        drown = get_game().get_deep_water_ground_damage();
+        back_to_solid_ground = true;
       }
     }
     else if (hero.get_ground_below() == Ground::LAVA) {
-      drown = 4;
+      drown = get_game().get_lava_ground_damage();
+      back_to_solid_ground = true;
     }
     else {
       hero.set_state(std::make_shared<FreeState>(hero));
     }
 
-    if (drown > 0) {
-      bool handled = get_lua_context().hero_on_taking_damage(hero, drown);
-      if (!handled) {
-        get_equipment().remove_life(drown);
+    if (back_to_solid_ground) {
+      if (drown > 0) {
+        bool handled = get_lua_context().hero_on_taking_damage(hero, drown);
+        if (!handled) {
+          get_equipment().remove_life(drown);
+        }
       }
       hero.set_state(std::make_shared<BackToSolidGroundState>(hero, true, 300));
     }

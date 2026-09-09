@@ -17,6 +17,7 @@ See the migration guide for more detailed instructions.
 * Add `separator:get/set_scrolling_speed` methods (#2014).
 * Add `teletransporter:get/set_scrolling_speed` methods (#2015).
 * Add `game:get/set_attack_item()` and `hero:get/set_attack_item()` methods (#1515).
+* Add `game:get/set_deep_water_ground_damage()` and `game:get/set_lava_ground_damage()` methods (#1528).
 * Add `hero:get/set_brandish_offset()` methods (#2033).
 * Add `switch:get/set_sound()` methods (#1981).
 * Add `enemy:set_can_traverse_ground()` and `enemy:can_traverse_ground()` methods (#1978).

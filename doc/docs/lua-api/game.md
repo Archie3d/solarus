@@ -163,6 +163,42 @@ Sets whether the player can pause or unpause the [game](#game).
 
     This function applies to the built-in [pause command](#game-commands). Your script can still pause the game explicitly by calling [`game:set_paused()`](#gameset_pausedpaused).
 
+### `game:get_deep_water_ground_damage()`
+
+Returns the amount of life removed to the hero when drowning in deep water.
+
+Only possible when the game is running.
+
+Return value (number)
+: The deep water damage.
+
+### `game:set_deep_water_ground_damage(damage)`
+
+Sets the amount of life removed to the hero when drowning in deep water.
+
+Only possible when the game is running.
+
+`damage` (number)
+: The new deep water damage. Must be a positive number or `0`. `0` disables losing life when drowning in deep water.
+
+### `game:get_lava_ground_damage()`
+
+Returns the amount of life removed to the hero when plunging into lava.
+
+Only possible when the game is running.
+
+Return value (number)
+: The lava damage.
+
+### `game:set_lava_ground_damage(damage)`
+
+Sets the amount of life removed to the hero when plunging into lava.
+
+Only possible when the game is running.
+
+`damage` (number)
+: The new lava damage. Must be a positive number or `0`. `0` disables losing life when plunging into lava.
+
 ### `game:is_dialog_enabled()`
 
 Returns whether this game is currently showing a dialog.
