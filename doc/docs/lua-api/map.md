@@ -1068,6 +1068,12 @@ Creates an entity of type [block](./map-entities/block.md) on the map.
     `y` (number)
     : Y coordinate on the map.
 
+    `width` (number, optional, default: `16`)
+    : Width of the block in pixels. Must be a multiple of 8.
+
+    `height` (number, optional, default: `16`)
+    : Height of the block in pixels. Must be a multiple of 8.
+
     `direction` (number or `nil`, optional, default: `nil`)
     : The only direction where the block can be moved, between `0` (East) and `3` (South). `nil` means no restriction and allows the block to be moved in any of the four main directions.
 

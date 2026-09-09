@@ -29,6 +29,9 @@ Block::Block(MapModel& map, const EntityIndex& index) :
 
   set_origin(QPoint(8, 13));
 
+  set_base_size(QSize(8, 8));
+  set_resizable(true);
+
   set_num_directions(4);
   set_no_direction_allowed(true);
   set_no_direction_text(MapModel::tr("Any"));
