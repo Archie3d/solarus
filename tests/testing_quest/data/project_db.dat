@@ -290,6 +290,7 @@ map{ id = "features/block_required_push_ability", description = "block:get/set_r
 map{ id = "features/block_resize", description = "Blocks with a size other than 16x16, and map:create_block() width/height validation" }
 map{ id = "features/chest_on_opened", description = "chest:on_opened() event" }
 map{ id = "features/custom_property_types", description = "Typed custom properties (string and boolean)" }
+map{ id = "features/ground_damage", description = "game:get/set_deep_water_ground_damage() and game:get/set_lava_ground_damage()" }
 map{ id = "features/layer_visibility", description = "map:is_layer_visible() and map:set_layer_visible()" }
 map{ id = "features/lua_api/main/get_os_language", description = "sol.main.get_os_language()" }
 map{ id = "features/pickable/pickable_by_boomerang", description = "pickable:set_pickable_by(boomerang, ...)" }
@@ -1148,6 +1149,8 @@ file{ path = "maps/features/chest_on_opened.dat", author = "Metallizer", license
 file{ path = "maps/features/chest_on_opened.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/custom_property_types.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/custom_property_types.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/ground_damage.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/ground_damage.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/layer_visibility.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/layer_visibility.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/lua_api/main/get_os_language.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

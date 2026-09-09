@@ -240,6 +240,54 @@ static void set_pause_allowed(Savegame& savegame, std::optional<bool> pause_allo
 }
 
 /**
+ * \brief Implementation of game:get_deep_water_ground_damage().
+ */
+static int get_deep_water_ground_damage(Savegame& savegame) {
+  Game* game = savegame.get_game();
+  return game != nullptr ? game->get_deep_water_ground_damage() : 0;
+}
+
+/**
+ * \brief Implementation of game:set_deep_water_ground_damage().
+ */
+static void set_deep_water_ground_damage(lua_State* l, Savegame& savegame) {
+
+  int damage = LuaTools::check_int(l, 2);
+  if (damage < 0) {
+    LuaTools::arg_error(l, 2, "Invalid damage value: must be positive or zero");
+  }
+
+  Game* game = savegame.get_game();
+  if (game != nullptr) {
+    game->set_deep_water_ground_damage(damage);
+  }
+}
+
+/**
+ * \brief Implementation of game:get_lava_ground_damage().
+ */
+static int get_lava_ground_damage(Savegame& savegame) {
+  Game* game = savegame.get_game();
+  return game != nullptr ? game->get_lava_ground_damage() : 0;
+}
+
+/**
+ * \brief Implementation of game:set_lava_ground_damage().
+ */
+static void set_lava_ground_damage(lua_State* l, Savegame& savegame) {
+
+  int damage = LuaTools::check_int(l, 2);
+  if (damage < 0) {
+    LuaTools::arg_error(l, 2, "Invalid damage value: must be positive or zero");
+  }
+
+  Game* game = savegame.get_game();
+  if (game != nullptr) {
+    game->set_lava_ground_damage(damage);
+  }
+}
+
+/**
  * \brief Implementation of game:is_dialog_enabled().
  */
 static bool is_dialog_enabled(Savegame& savegame) {
@@ -1610,6 +1658,10 @@ void LuaContext::register_game_module() {
     methods.insert(methods.end(), {
       { "get_attack_item", LUA_TO_C_BIND(get_attack_item) },
       { "set_attack_item", LUA_TO_C_BIND(set_attack_item) },
+      { "get_deep_water_ground_damage", LUA_TO_C_BIND(get_deep_water_ground_damage) },
+      { "set_deep_water_ground_damage", LUA_TO_C_BIND(set_deep_water_ground_damage) },
+      { "get_lava_ground_damage", LUA_TO_C_BIND(get_lava_ground_damage) },
+      { "set_lava_ground_damage", LUA_TO_C_BIND(set_lava_ground_damage) },
     });
   }
 

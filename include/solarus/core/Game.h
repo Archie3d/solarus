@@ -146,6 +146,12 @@ class SOLARUS_API Game {
     void set_pause_allowed(bool pause_allowed);
     void set_paused(bool paused);
 
+    // ground damage
+    int get_deep_water_ground_damage() const;
+    void set_deep_water_ground_damage(int deep_water_ground_damage);
+    int get_lava_ground_damage() const;
+    void set_lava_ground_damage(int lava_ground_damage);
+
     // dialogs
     void start_dialog(
         const std::string& dialog_id,
@@ -231,6 +237,10 @@ private:
 
     // world (i.e. the current set of maps)
     bool crystal_state;        /**< indicates that a crystal has been enabled (i.e. the orange blocks are raised) */
+
+    // ground damage
+    int deep_water_ground_damage;  /**< Amount of life removed to the hero when drowning in deep water. */
+    int lava_ground_damage;        /**< Amount of life removed to the hero when plunging into lava. */
 };
 
 }
