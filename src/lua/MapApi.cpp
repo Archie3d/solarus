@@ -1411,6 +1411,7 @@ int LuaContext::l_create_block(lua_State* l) {
         data.get_name(),
         entity_creation_check_layer(l, 1, data, map),
         data.get_xy(),
+        entity_creation_check_size(l, 1, data),
         data.get_integer("direction"),
         data.get_string("sprite"),
         data.get_boolean("pushable"),

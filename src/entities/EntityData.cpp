@@ -153,6 +153,8 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
 
     {
         EntityType::BLOCK, {
+            { "width", OptionalFlag::OPTIONAL, FieldValue(16) },
+            { "height", OptionalFlag::OPTIONAL, FieldValue(16) },
             { "direction", OptionalFlag::OPTIONAL, FieldValue(-1) },
             { "sprite", OptionalFlag::MANDATORY, FieldValue("entities/block") },
             { "pushable", OptionalFlag::MANDATORY, FieldValue(true) },

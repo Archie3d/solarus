@@ -8,7 +8,7 @@ This type of [map entity](./index.md) can be declared in the [map data file](../
 
 Blocks that can move may be pushable, pullable or both pushable and pullable. A block can optionally be moved a limited number of times. It can be moved either to any direction (the four main directions) or to a specific direction only.
 
-The size of a block is by default 16×16 pixels (the default size of the hero), but as always, its sprite may be larger.
+The size of a block is by default 16×16 pixels (the default size of the hero), but it can be set to any size that is a multiple of 8 pixels in both dimensions, either in the [map data file](../../files-specs/map-data-file.md) or with [`map:create_block()`](../map.md#mapcreate_blockproperties). As always, the block's sprite may be larger or smaller than its actual size.
 
 Blocks are normally always moved by steps of 16 pixels. Thus, they can stay aligned on the 8x8 grid of the [map](../map.md). However, they may get stopped in the middle of their movement if they collide with entities like [enemies](./enemy.md) or [non-playing characters](./npc.md). In this case, they lose their alignment on the grid, and this might be a problem when want the to move a block precisely through narrow places and place it at an exact position to solve a puzzle. To deal with this potential issue, the engine automatically realigns the block to the 8x8 grid the next time it is moved.
 

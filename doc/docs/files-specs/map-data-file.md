@@ -614,6 +614,12 @@ A block can be declared in the map data file with `block{ ... }`.
 
 Additional properties:
 
+`width` (number, optional)
+: Width of the block in pixels. Must be a multiple of 8. The default value is `16`.
+
+`height` (number, optional)
+: Height of the block in pixels. Must be a multiple of 8. The default value is `16`.
+
 `direction` (number, optional)
 : The only direction where the block can be moved, between `0` (East) and `3` (South). `nil` means no restriction and allows the block to be moved in any of the four main directions. The default value is `nil`.
 

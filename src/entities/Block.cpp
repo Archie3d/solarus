@@ -40,6 +40,7 @@ namespace Solarus {
  * \param name name identifying this block
  * \param layer layer of the entity to create
  * \param xy Coordinate of the entity to create.
+ * \param size Size of the block in pixels (must be a positive multiple of 8).
  * \param direction the only direction where the block can be moved
  * or -1 to allow it to be pushed in any direction
  * \param sprite_name animation set id of the sprite for this block
@@ -52,13 +53,14 @@ Block::Block(
     const std::string& name,
     int layer,
     const Point& xy,
+    const Size& size,
     int direction,
     const std::string& sprite_name,
     bool can_be_pushed,
     bool can_be_pulled,
     int max_moves
 ):
-  Entity(name, direction, layer, xy, Size(16, 16)),
+  Entity(name, direction, layer, xy, size),
   max_moves(max_moves),
   sound_played(false),
   when_can_move(System::now_ms()),

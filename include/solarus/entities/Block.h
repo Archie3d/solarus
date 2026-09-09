@@ -38,6 +38,7 @@ class Block: public Entity {
     Block(const std::string& name,
         int layer,
         const Point& xy,
+        const Size& size,
         int direction,
         const std::string& sprite_name,
         bool can_be_pushed,
