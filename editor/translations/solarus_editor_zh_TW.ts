@@ -7485,4 +7485,272 @@ Voulez-vous recharger l'image ?</translation>
         <translation>網站</translation>
     </message>
 </context>
-<context><name>SolarusEditor::ChangePatternIdDialog</name><message><source>New pattern id:</source><translation>新圖案識別碼：</translation></message><message><source>Update references in existing maps</source><translation>更新現有地圖中的參考</translation></message><message><source>Rename tile pattern</source><translation>重新命名磚塊圖案</translation></message><message><source>New id for pattern '%1':</source><translation>圖案「%1」的新識別碼：</translation></message></context><context><name>SolarusEditor::ColorPicker</name><message><source>Select color</source><translation>選擇顏色</translation></message></context><context><name>SolarusEditor::DocWidget</name><message><source>MainWindow</source><translation>主視窗</translation></message><message><source>toolBar</source><translation>工具列</translation></message></context><context><name>SolarusEditor::MapScene</name><message><source>This entity is not on the map</source><translation>此實體不在地圖上</translation></message><message><source>Cannot find added entity</source><translation>無法找到新增的實體</translation></message><message><source>Inconsistent index of entity added</source><translation>新增實體的索引不一致</translation></message><message><source>Missing entity graphics item</source><translation>缺少實體圖形項目</translation></message><message><source>Inconsistent index of entity being removed</source><translation>要移除的實體的索引不一致</translation></message><message><source>Wrong entity item at this index</source><translation>此索引處的實體項目錯誤</translation></message></context><context><name>SolarusEditor::QuestResources</name><message><source>Map</source><translation>地圖</translation></message><message><source>Tileset</source><translation>磚塊組</translation></message><message><source>Sprite</source><translation>精靈</translation></message><message><source>Music</source><translation>音樂</translation></message><message><source>Sound</source><translation>聲音</translation></message><message><source>Item</source><translation>物品</translation></message><message><source>Enemy</source><translation>敵人</translation></message><message><source>Custom entity</source><translation>自訂實體</translation></message><message><source>Language</source><translation>語言</translation></message><message><source>Font</source><translation>字型</translation></message><message><source>Map</source><translation>地圖</translation></message><message><source>Tileset</source><translation>磚塊組</translation></message><message><source>Sprite</source><translation>精靈</translation></message><message><source>Music</source><translation>音樂</translation></message><message><source>Sound</source><translation>聲音</translation></message><message><source>Item</source><translation>物品</translation></message><message><source>Enemy</source><translation>敵人</translation></message><message><source>Custom entity</source><translation>自訂實體</translation></message><message><source>Language</source><translation>語言</translation></message><message><source>Font</source><translation>字型</translation></message><message><source>Map folder</source><translation>地圖資料夾</translation></message><message><source>Tileset folder</source><translation>磚塊組資料夾</translation></message><message><source>Sprite folder</source><translation>精靈資料夾</translation></message><message><source>Music folder</source><translation>音樂資料夾</translation></message><message><source>Sound folder</source><translation>聲音資料夾</translation></message><message><source>Item folder</source><translation>物品資料夾</translation></message><message><source>Enemy folder</source><translation>敵人資料夾</translation></message><message><source>Custom entity folder</source><translation>自訂實體資料夾</translation></message><message><source>Language folder</source><translation>語言資料夾</translation></message><message><source>Font folder</source><translation>字型資料夾</translation></message><message><source>New map...</source><translation>新地圖...</translation></message><message><source>New tileset...</source><translation>新磚塊組...</translation></message><message><source>New sprite...</source><translation>新精靈...</translation></message><message><source>New music...</source><translation>新音樂...</translation></message><message><source>New sound...</source><translation>新聲音...</translation></message><message><source>New item...</source><translation>新物品...</translation></message><message><source>New enemy breed...</source><translation>新敵人種類...</translation></message><message><source>New custom entity model...</source><translation>新自訂實體模型...</translation></message><message><source>New language...</source><translation>新語言...</translation></message><message><source>New font...</source><translation>新字型...</translation></message><message><source>No quest</source><translation>沒有冒險</translation></message><message><source>Cannot write file '%1'</source><translation>無法寫入檔案「%1」</translation></message></context><context><name>SolarusEditor::QuestRunner</name><message><source>Failed to run quest</source><translation>執行冒險失敗</translation></message><message><source>Cannot start quest process: no program name</source><translation>無法啟動冒險程序：沒有程式名稱</translation></message></context></TS>
+<context>
+    <name>SolarusEditor::ChangePatternIdDialog</name>
+    <message>
+        <source>New pattern id:</source>
+        <translation type="vanished">新圖案識別碼：</translation>
+    </message>
+    <message>
+        <source>Update references in existing maps</source>
+        <translation type="vanished">更新現有地圖中的參考</translation>
+    </message>
+    <message>
+        <source>Rename tile pattern</source>
+        <translation type="vanished">重新命名磚塊圖案</translation>
+    </message>
+    <message>
+        <source>New id for pattern '%1':</source>
+        <translation type="vanished">圖案「%1」的新識別碼：</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::ColorPicker</name>
+    <message>
+        <source>Select color</source>
+        <translation type="vanished">選擇顏色</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::DocWidget</name>
+    <message>
+        <source>MainWindow</source>
+        <translation type="vanished">主視窗</translation>
+    </message>
+    <message>
+        <source>toolBar</source>
+        <translation type="vanished">工具列</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::MapScene</name>
+    <message>
+        <source>This entity is not on the map</source>
+        <translation type="vanished">此實體不在地圖上</translation>
+    </message>
+    <message>
+        <source>Cannot find added entity</source>
+        <translation type="vanished">無法找到新增的實體</translation>
+    </message>
+    <message>
+        <source>Inconsistent index of entity added</source>
+        <translation type="vanished">新增實體的索引不一致</translation>
+    </message>
+    <message>
+        <source>Missing entity graphics item</source>
+        <translation type="vanished">缺少實體圖形項目</translation>
+    </message>
+    <message>
+        <source>Inconsistent index of entity being removed</source>
+        <translation type="vanished">要移除的實體的索引不一致</translation>
+    </message>
+    <message>
+        <source>Wrong entity item at this index</source>
+        <translation type="vanished">此索引處的實體項目錯誤</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::QuestResources</name>
+    <message>
+        <source>Map</source>
+        <comment>resource_type</comment>
+        <extracomment>To describe the type of resource itself like: this is a Map.</extracomment>
+        <translation type="vanished">地圖</translation>
+    </message>
+    <message>
+        <source>Tileset</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">磚塊組</translation>
+    </message>
+    <message>
+        <source>Sprite</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">精靈</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">音樂</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">聲音</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">物品</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">敵人</translation>
+    </message>
+    <message>
+        <source>Custom entity</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">自訂實體</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">語言</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <comment>resource_type</comment>
+        <translation type="vanished">字型</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <comment>resource_element</comment>
+        <extracomment>To be used with a specific element id like: Rename Map X.</extracomment>
+        <translation type="vanished">地圖</translation>
+    </message>
+    <message>
+        <source>Tileset</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">磚塊組</translation>
+    </message>
+    <message>
+        <source>Sprite</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">精靈</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">音樂</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">聲音</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">物品</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">敵人</translation>
+    </message>
+    <message>
+        <source>Custom entity</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">自訂實體</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">語言</translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <comment>resource_element</comment>
+        <translation type="vanished">字型</translation>
+    </message>
+    <message>
+        <source>Map folder</source>
+        <translation type="vanished">地圖資料夾</translation>
+    </message>
+    <message>
+        <source>Tileset folder</source>
+        <translation type="vanished">磚塊組資料夾</translation>
+    </message>
+    <message>
+        <source>Sprite folder</source>
+        <translation type="vanished">精靈資料夾</translation>
+    </message>
+    <message>
+        <source>Music folder</source>
+        <translation type="vanished">音樂資料夾</translation>
+    </message>
+    <message>
+        <source>Sound folder</source>
+        <translation type="vanished">聲音資料夾</translation>
+    </message>
+    <message>
+        <source>Item folder</source>
+        <translation type="vanished">物品資料夾</translation>
+    </message>
+    <message>
+        <source>Enemy folder</source>
+        <translation type="vanished">敵人資料夾</translation>
+    </message>
+    <message>
+        <source>Custom entity folder</source>
+        <translation type="vanished">自訂實體資料夾</translation>
+    </message>
+    <message>
+        <source>Language folder</source>
+        <translation type="vanished">語言資料夾</translation>
+    </message>
+    <message>
+        <source>Font folder</source>
+        <translation type="vanished">字型資料夾</translation>
+    </message>
+    <message>
+        <source>New map...</source>
+        <translation type="vanished">新地圖...</translation>
+    </message>
+    <message>
+        <source>New tileset...</source>
+        <translation type="vanished">新磚塊組...</translation>
+    </message>
+    <message>
+        <source>New sprite...</source>
+        <translation type="vanished">新精靈...</translation>
+    </message>
+    <message>
+        <source>New music...</source>
+        <translation type="vanished">新音樂...</translation>
+    </message>
+    <message>
+        <source>New sound...</source>
+        <translation type="vanished">新聲音...</translation>
+    </message>
+    <message>
+        <source>New item...</source>
+        <translation type="vanished">新物品...</translation>
+    </message>
+    <message>
+        <source>New enemy breed...</source>
+        <translation type="vanished">新敵人種類...</translation>
+    </message>
+    <message>
+        <source>New custom entity model...</source>
+        <translation type="vanished">新自訂實體模型...</translation>
+    </message>
+    <message>
+        <source>New language...</source>
+        <translation type="vanished">新語言...</translation>
+    </message>
+    <message>
+        <source>New font...</source>
+        <translation type="vanished">新字型...</translation>
+    </message>
+    <message>
+        <source>No quest</source>
+        <translation type="vanished">沒有冒險</translation>
+    </message>
+    <message>
+        <source>Cannot write file '%1'</source>
+        <translation type="vanished">無法寫入檔案「%1」</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::QuestRunner</name>
+    <message>
+        <source>Failed to run quest</source>
+        <translation type="vanished">執行冒險失敗</translation>
+    </message>
+    <message>
+        <source>Cannot start quest process: no program name</source>
+        <translation type="vanished">無法啟動冒險程序：沒有程式名稱</translation>
+    </message>
+</context>
+</TS>
