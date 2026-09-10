@@ -51,6 +51,8 @@ class Chest: public Entity {
           const std::string& name,
           int layer,
           const Point& xy,
+          const Size& size,
+          const Point& origin,
           const std::string& sprite_name,
           const Treasure& treasure);
 

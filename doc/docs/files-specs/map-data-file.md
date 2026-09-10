@@ -436,6 +436,18 @@ A chest can be declared in the map data file with `chest{ ... }`.
 
 Additional properties:
 
+`width` (number, optional)
+: Width of the chest in pixels. Must be a multiple of 8. The default value is `16`.
+
+`height` (number, optional)
+: Height of the chest in pixels. Must be a multiple of 8. The default value is `16`.
+
+`origin_x` (number, optional)
+: X coordinate of the origin point, relative to the chest's upper left corner. The default origin is `8, 13`.
+
+`origin_y` (number, optional)
+: Y coordinate of the origin point, relative to the chest's upper left corner. The default origin is `8, 13`.
+
 `treasure_name` (string, optional)
 : Kind of treasure to place in the chest (the name of an equipment item). If this value is not set, then the chest will be empty. If the treasure is not obtainable when the hero opens the chest, it becomes empty.
 

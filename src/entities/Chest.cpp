@@ -53,6 +53,9 @@ const EnumInfo<Chest::OpeningMethod>::names_type& Chest::opening_method_names =
  * \param name Name identifying this chest.
  * \param layer Layer of the chest to create on the map.
  * \param xy Coordinates of the chest to create.
+ * \param size Size of the chest in pixels (must be a positive multiple of 8).
+ * \param origin Origin point of the chest, relative to the upper left
+ * corner of its bounding box.
  * \param sprite_name Name of the animation set of the
  * sprite to create for the chest. It must have animations "open" and "closed".
  * \param treasure The treasure in the chest.
@@ -62,10 +65,12 @@ Chest::Chest(
     const std::string& name,
     int layer,
     const Point& xy,
+    const Size& size,
+    const Point& origin,
     const std::string& sprite_name,
     const Treasure& treasure):
 
-  Entity(name, 0, layer, xy, Size(16, 16)),
+  Entity(name, 0, layer, xy, size),
   treasure(treasure),
   open(treasure.is_found(game.get_equipment())), //TODO find a way to make treasure empty if they were looted by other heroes than main
   treasure_given(open),
@@ -82,7 +87,7 @@ Chest::Chest(
   std::string animation = is_open() ? "open" : "closed";
   sprite->set_current_animation(animation);
 
-  set_origin(get_width() / 2, get_height() - 3);
+  set_origin(origin);
 
   // TODO set this as the default drawn_in_y_order for Entity
   set_drawn_in_y_order(sprite->get_max_size().height > get_height());

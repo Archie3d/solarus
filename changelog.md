@@ -37,6 +37,7 @@ See the migration guide for more detailed instructions.
 * Add enemy breed type for custom entity properties (#2064).
 * Stream entities can be resized (#2030).
 * Blocks can now be resized to a multiple of 8 pixels (#2053).
+* Chests can now be resized to a multiple of 8 pixels, and their origin point can be customized (#2066).
 * Add 6 more equipment item slots (`item_3` to `item_8`), for a total of 8 (#2045).
 * Allow arrow_target and solid switches to be deactivated again once activated (#2051).
 

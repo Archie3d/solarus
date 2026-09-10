@@ -867,6 +867,18 @@ Creates an entity of type [treasure chest](./map-entities/chest.md) on the map.
     `y` (number)
     : Y coordinate on the map.
 
+    `width` (number, optional, default: `16`)
+    : Width of the chest in pixels. Must be a multiple of 8.
+
+    `height` (number, optional, default: `16`)
+    : Height of the chest in pixels. Must be a multiple of 8.
+
+    `origin_x` (number, optional, default: `8`)
+    : X coordinate of the origin point, relative to the chest's upper left corner.
+
+    `origin_y` (number, optional, default: `13`)
+    : Y coordinate of the origin point, relative to the chest's upper left corner.
+
     `treasure_name` (string, optional)
     : Kind of treasure to place in the chest (the name of an [equipment item](./equipment-items.md)). If this value is not set, then the chest will be empty. If the treasure is not obtainable when the hero opens the chest, it becomes empty.
 

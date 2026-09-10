@@ -108,6 +108,10 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
 
     {
         EntityType::CHEST, {
+            { "width", OptionalFlag::OPTIONAL, FieldValue(16) },
+            { "height", OptionalFlag::OPTIONAL, FieldValue(16) },
+            { "origin_x", OptionalFlag::OPTIONAL, FieldValue(8) },
+            { "origin_y", OptionalFlag::OPTIONAL, FieldValue(13) },
             { "treasure_name", OptionalFlag::OPTIONAL, FieldValue("") },
             { "treasure_variant", OptionalFlag::OPTIONAL, FieldValue(1) },
             { "treasure_savegame_variable", OptionalFlag::OPTIONAL, FieldValue("") },

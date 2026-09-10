@@ -270,6 +270,7 @@ list(APPEND LUA_TEST_MAPS
   "features/block_required_push_ability"
   "features/block_resize"
   "features/chest_on_opened"
+  "features/chest_resize"
   "features/1544_enemy_set_invincible"
   "features/1978_enemy_can_traverse_ground"
   "features/1952_hero_damage_hitbox"

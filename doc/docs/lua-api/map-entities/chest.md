@@ -6,6 +6,8 @@ A chest is a box that contains a treasure.
 
 This type of [map entity](./index.md) can be declared in the [map data file](../map.md#map-files). It can also be created dynamically with [`map:create_chest()`](../map.md#mapcreate_chestproperties).
 
+The size of a chest is by default 16×16 pixels (the default size of the hero), but it can be set to any size that is a multiple of 8 pixels in both dimensions, either in the [map data file](../../files-specs/map-data-file.md) or with [`map:create_chest()`](../map.md#mapcreate_chestproperties). As always, the chest's sprite may be larger or smaller than its actual size.
+
 A chest may contain a treasure or be empty. When opening the chest, the following happens by default:
 
 - If the chest contains a treasure, the engine automatically gives it to the player, unless the treasure is not [obtainable](../equipment-items.md#itemis_obtainable).
