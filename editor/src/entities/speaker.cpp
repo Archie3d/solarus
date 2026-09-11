@@ -55,12 +55,16 @@ void Speaker::draw(QPainter& painter, bool highlighted) const {
   painter.setBrush(Qt::NoBrush);
 
   if (outer_radius > 0) {
-    painter.setPen(QPen(QColor(0, 191, 255), 0, Qt::DashLine));
+    QPen outer_pen(QColor(0, 191, 255), 2, Qt::DashLine);
+    outer_pen.setCosmetic(true);
+    painter.setPen(outer_pen);
     painter.drawEllipse(center, outer_radius, outer_radius);
   }
 
   if (inner_radius > 0) {
-    painter.setPen(QPen(QColor(255, 128, 0), 0, Qt::SolidLine));
+    QPen inner_pen(QColor(255, 128, 0), 2, Qt::SolidLine);
+    inner_pen.setCosmetic(true);
+    painter.setPen(inner_pen);
     painter.drawEllipse(center, inner_radius, inner_radius);
   }
 
