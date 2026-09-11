@@ -1584,9 +1584,14 @@ int Hero::get_real_movement_direction8() {
  */
 bool Hero::is_moving_towards(int direction4) const {
 
-  const std::shared_ptr<const Movement>& movement = get_movement();
-  if (movement == nullptr || movement->is_stopped()) {
-    return false;
+  if (!is_on_ice()) {
+    // On ice, PlayerMovement's speed is intentionally set to zero
+    // (ice physics moves the hero manually instead), so it always looks
+    // stopped even while the player is pressing a direction.
+    const std::shared_ptr<const Movement>& movement = get_movement();
+    if (movement == nullptr || movement->is_stopped()) {
+      return false;
+    }
   }
 
   int direction8 = direction4 * 2;

@@ -55,6 +55,7 @@ See the migration guide for more detailed instructions.
 * Fix `movement:stop()` not resetting the movement's speed, leaving `get_speed()` and other getters reporting stale values, most noticeable with straight movement speeds above 1000 (#1307).
 * Fix `movement:start()` callback called before the entity's automatic animation change (#1359).
 * Fix possible jiggly camera using separators between big rooms (#2055).
+* Fix unable to use side teletransporter while on ice grounds (#2063).
 
 ## Solarus 2.1.4 (2026-09-08)
 
