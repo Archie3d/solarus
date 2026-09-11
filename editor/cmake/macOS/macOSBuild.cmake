@@ -55,6 +55,16 @@ target_sources(solarus-editor PRIVATE
   ${SOLARUSEDITOR_ICON_PATH}
 )
 
+# Bundle translations directly into the built .app, so they are already
+# available after a plain build and do not require a separate install/deploy
+# step (main.cpp looks for them under Contents/Resources/translations).
+set_source_files_properties(${SOLARUSEDITOR_TRANSLATIONS_QM} ${SOLARUSEDITOR_QT_TRANSLATIONS}
+  PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/translations"
+)
+target_sources(solarus-editor PRIVATE
+  ${SOLARUSEDITOR_QT_TRANSLATIONS}
+)
+
 # Plist.
 set(SOLARUSEDITOR_PLIST_PATH "${CMAKE_CURRENT_BINARY_DIR}/Info.plist")
 set(SOLARUSEDITOR_EXECUTABLE_NAME ${SOLARUSEDITOR_DISPLAY_NAME})
