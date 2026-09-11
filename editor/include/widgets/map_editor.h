@@ -108,7 +108,8 @@ private slots:
   void update_status_bar();
 
   void edit_entity_requested(const EntityIndex& index,
-                             EntityModelPtr& entity_after);
+                             EntityModelPtr& entity_after,
+                             const QList<QPair<QString, QString>>& user_property_enum_key_renames_to_propagate);
   void move_entities_requested(const EntityIndexes& indexes,
                                const QPoint& translation,
                                bool allow_merge_to_previous);
@@ -169,6 +170,24 @@ private:
       const QString& map_id,
       const QString& name_before,
       const QString& name_after
+  );
+
+  void refactor_user_property_enum_keys(
+      QUndoCommand* command,
+      const QList<QPair<QString, QString>>& renames
+  );
+  void rename_user_property_enum_key_in_map(
+      const QString& old_key,
+      const QString& new_key
+  );
+  QStringList update_user_property_enum_key_in_other_maps(
+      const QString& old_key,
+      const QString& new_key
+  );
+  bool update_user_property_enum_key_in_map(
+      const QString& map_id,
+      const QString& old_key,
+      const QString& new_key
   );
 
   Ui::MapEditor ui;                                   /**< The map editor widgets. */

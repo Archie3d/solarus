@@ -37,6 +37,7 @@ public:
   EntityIndex get_entity_index() const;
   EntityModel& get_entity_before() const;
   EntityModelPtr get_entity_after();
+  const QList<QPair<QString, QString>>& get_user_property_enum_key_renames_to_propagate() const;
 
 public slots:
 
@@ -269,6 +270,12 @@ private:
   QComboBox* rotation_field = nullptr;  /**< Dynamically created combo box for the
                                          * "rotation" field, or nullptr if the entity
                                          * has no such field. */
+
+  QList<QPair<QString, QString>>
+      user_property_enum_key_renames_to_propagate;  /**< (old_key, new_key) pairs the
+                                                      * user confirmed to also rename in
+                                                      * all other entities of the quest
+                                                      * using them as an Enum property. */
 
 };
 

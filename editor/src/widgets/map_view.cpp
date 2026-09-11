@@ -1788,7 +1788,8 @@ void MapView::edit_selected_entity() {
   }
 
   EntityModelPtr entity_after = dialog.get_entity_after();
-  emit edit_entity_requested(index, entity_after);
+  emit edit_entity_requested(
+        index, entity_after, dialog.get_user_property_enum_key_renames_to_propagate());
 }
 
 /**

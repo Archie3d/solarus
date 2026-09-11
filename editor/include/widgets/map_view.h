@@ -162,7 +162,8 @@ signals:
   void undo_requested();
   void change_tool_requested(Tool tool);
   void edit_entity_requested(const EntityIndex& index,
-                             EntityModelPtr& values);
+                             EntityModelPtr& values,
+                             const QList<QPair<QString, QString>>& user_property_enum_key_renames_to_propagate);
   void move_entities_requested(
       const EntityIndexes& indexes,
       const QPoint& translation,

@@ -33,6 +33,7 @@
 #include <QHeaderView>
 #include <QIcon>
 #include <QInputDialog>
+#include <QMessageBox>
 #include <QPair>
 #include <QStyledItemDelegate>
 #include <QToolButton>
@@ -314,6 +315,17 @@ EntityModelPtr EditEntityDialog::get_entity_after() {
   entity_after = EntityModel::clone(get_map(), entity_before.get_index());
   apply();
   return std::move(entity_after);
+}
+
+/**
+ * @brief Returns the enum property key renames the user confirmed to
+ * propagate to all other entities of the quest.
+ * @return The (old_key, new_key) pairs to propagate.
+ */
+const QList<QPair<QString, QString>>&
+EditEntityDialog::get_user_property_enum_key_renames_to_propagate() const {
+
+  return user_property_enum_key_renames_to_propagate;
 }
 
 /**
@@ -2571,6 +2583,20 @@ void EditEntityDialog::migrate_user_property_enum_key(QTreeWidgetItem* item, con
   QuestDatabase& database = get_quest().get_database();
   if (database.rename_enum(old_key, new_key)) {
     database.save();
+  }
+
+  // Offer to also rename this property in every other entity of the quest
+  // that uses the old key as an Enum property. This only takes effect once
+  // this dialog is accepted (see get_user_property_enum_key_renames_to_propagate()).
+  const QMessageBox::StandardButton answer = QMessageBox::question(
+        this,
+        tr("Rename in other entities?"),
+        tr("Do you want to rename the property '%1' to '%2' in all other "
+           "entities of the quest that use '%1' as an Enum property?").arg(old_key, new_key),
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No);
+  if (answer == QMessageBox::Yes) {
+    user_property_enum_key_renames_to_propagate << qMakePair(old_key, new_key);
   }
 }
 
