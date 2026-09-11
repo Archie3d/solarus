@@ -93,6 +93,7 @@ public:
   bool enum_exists(const QString& key) const;
   QStringList get_enum_values(const QString& key) const;
   void set_enum_values(const QString& key, const QStringList& values);
+  bool rename_enum(const QString& old_key, const QString& new_key);
 
 signals:
 

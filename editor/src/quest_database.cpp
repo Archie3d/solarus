@@ -509,6 +509,24 @@ void QuestDatabase::set_enum_values(const QString& key, const QStringList& value
 }
 
 /**
+ * @brief Changes the key of a user property enum.
+ * @param old_key Key of the enum to rename.
+ * @param new_key The new key to set.
+ * @return @c true in case of success, @c false if the old key does not
+ * exist or if the new key already has its own declared values.
+ */
+bool QuestDatabase::rename_enum(const QString& old_key, const QString& new_key) {
+
+  if (!database.rename_enum(old_key.toStdString(), new_key.toStdString())) {
+    return false;
+  }
+
+  emit enum_values_changed(old_key, QStringList());
+  emit enum_values_changed(new_key, get_enum_values(new_key));
+  return true;
+}
+
+/**
  * @brief Check in a separate thread if we have metadata for files that no longer exist.
  */
 void QuestDatabase::check_deleted_file_info() {

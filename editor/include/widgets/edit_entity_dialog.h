@@ -168,6 +168,7 @@ private:
   QString get_user_property_key_error(QTreeWidgetItem* item) const;
   void edit_user_property_key(QTreeWidgetItem* item);
   void user_property_key_committed(QTreeWidgetItem* item);
+  void migrate_user_property_enum_key(QTreeWidgetItem* item, const QString& old_key);
   bool validate_user_properties();
 
   Ui::EditEntityDialog ui;             /**< The widgets. */

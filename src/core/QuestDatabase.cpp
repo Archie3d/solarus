@@ -387,6 +387,27 @@ void QuestDatabase::set_enum_values(const std::string& key, const std::vector<st
 }
 
 /**
+ * \brief Changes the key of a user property enum.
+ * \param old_key Key of the enum to rename.
+ * \param new_key The new key to set.
+ * \return \c true in case of success, \c false if the old key does not
+ * exist or if the new key already has its own declared values.
+ */
+bool QuestDatabase::rename_enum(const std::string& old_key, const std::string& new_key) {
+
+  if (!enum_exists(old_key)) {
+    return false;
+  }
+  if (enum_exists(new_key)) {
+    return false;
+  }
+
+  enums[new_key] = enums[old_key];
+  enums.erase(old_key);
+  return true;
+}
+
+/**
  * \copydoc LuaData::import_from_lua
  */
 bool QuestDatabase::import_from_lua(lua_State* l) {

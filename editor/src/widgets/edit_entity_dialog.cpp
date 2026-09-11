@@ -451,6 +451,8 @@ void EditEntityDialog::change_user_property_key_requested() {
   }
 
   selected->setData(USER_PROPERTY_KEY_COLUMN, 0, new_key);
+  migrate_user_property_enum_key(selected, old_key);
+  selected->setData(USER_PROPERTY_KEY_COLUMN, Qt::UserRole, new_key);
 
   // The key identifies which enum this row's values come from: re-evaluate
   // the "..." button and the value combo box under the new key.
@@ -2351,6 +2353,10 @@ QTreeWidgetItem* EditEntityDialog::create_user_property_item(const QString& key)
 
   QTreeWidgetItem* item = new QTreeWidgetItem();
   item->setData(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole, key);
+  // Kept in sync with the key on every successful rename (see
+  // migrate_user_property_enum_key()), to always know the key a rename
+  // started from.
+  item->setData(USER_PROPERTY_KEY_COLUMN, Qt::UserRole, key);
   item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
   return item;
 }
@@ -2532,6 +2538,40 @@ void EditEntityDialog::refresh_user_property_enum_value_widget(QTreeWidgetItem* 
   }
 
   set_user_property_value_widget(item, get_user_property_value(item));
+}
+
+/**
+ * @brief If a user property row is currently of type Enum, moves its
+ * declared list of values in the quest database from its old key to its
+ * new one, and persists the change.
+ *
+ * Left alone (no-op) if the target key already has its own declared
+ * values: those take priority over silently overwriting them, since a
+ * value like this can also be shared quest-wide by several properties of
+ * the same key.
+ *
+ * @param item The row whose key changed. Its key column must already
+ * reflect the new key.
+ * @param old_key The key this row had before the change.
+ */
+void EditEntityDialog::migrate_user_property_enum_key(QTreeWidgetItem* item, const QString& old_key) {
+
+  const QString new_key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+  if (new_key == old_key) {
+    return;
+  }
+
+  const QComboBox* type_combo_box = get_user_property_type_combo_box(item);
+  const bool is_enum = type_combo_box != nullptr &&
+      type_combo_box->currentIndex() == USER_PROPERTY_TYPE_INDEX_ENUM;
+  if (!is_enum) {
+    return;
+  }
+
+  QuestDatabase& database = get_quest().get_database();
+  if (database.rename_enum(old_key, new_key)) {
+    database.save();
+  }
 }
 
 /**
@@ -2858,6 +2898,11 @@ void EditEntityDialog::user_property_key_committed(QTreeWidgetItem* item) {
 
   const QString error = get_user_property_key_error(item);
   if (error.isEmpty()) {
+    const QString old_key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::UserRole).toString();
+    migrate_user_property_enum_key(item, old_key);
+    item->setData(USER_PROPERTY_KEY_COLUMN, Qt::UserRole,
+                   item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole));
+
     // The key identifies which enum this row's values come from:
     // re-evaluate the "..." button and the value combo box under the new key.
     const QComboBox* type_combo_box = get_user_property_type_combo_box(item);

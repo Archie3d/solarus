@@ -109,6 +109,7 @@ class SOLARUS_API QuestDatabase : public LuaData {
     bool enum_exists(const std::string& key) const;
     const std::vector<std::string>& get_enum_values(const std::string& key) const;
     void set_enum_values(const std::string& key, const std::vector<std::string>& values);
+    bool rename_enum(const std::string& old_key, const std::string& new_key);
 
     virtual bool import_from_lua(lua_State* l) override;
     virtual bool export_to_lua(std::ostream& out) const override;
