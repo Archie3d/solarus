@@ -1036,6 +1036,18 @@ Creates an entity of type [non-playing character](./map-entities/npc.md) (NPC) o
     `y` (number)
     : Y coordinate on the map.
 
+    `width` (number, optional, default: `16`)
+    : Width of the NPC in pixels. Must be a multiple of 8.
+
+    `height` (number, optional, default: `16`)
+    : Height of the NPC in pixels. Must be a multiple of 8.
+
+    `origin_x` (number, optional, default: `8`)
+    : X coordinate of the origin point, relative to the NPC's upper left corner.
+
+    `origin_y` (number, optional, default: `13`)
+    : Y coordinate of the origin point, relative to the NPC's upper left corner.
+
     `direction` (number)
     : Initial direction of the NPC's sprite, between `0` (East) and `3` (South).
 

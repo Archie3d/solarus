@@ -163,6 +163,8 @@ std::shared_ptr<Npc> TestEnvironment::make_entity<Npc>(
      "",
      layer,
      xy,
+     Size(16, 16),
+     Point(8, 13),
      Npc::Subtype::GENERALIZED_NPC,
      "",
      0,

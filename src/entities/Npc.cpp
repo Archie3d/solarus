@@ -42,6 +42,9 @@ namespace Solarus {
  * \param name name identifying this NPC
  * \param layer layer of the entity to create
  * \param xy Coordinates of the entity to create.
+ * \param size Size of the NPC in pixels (must be a positive multiple of 8).
+ * \param origin Origin point of the NPC, relative to the upper left
+ * corner of its bounding box.
  * \param subtype the subtype of interaction
  * \param sprite_name sprite animation set of the entity, or an empty string to create no sprite
  * \param direction for a generalized NPC: direction for which the interactions are allowed
@@ -56,12 +59,14 @@ Npc::Npc(
     const std::string& name,
     int layer,
     const Point& xy,
+    const Size& size,
+    const Point& origin,
     Subtype subtype,
     const std::string& sprite_name,
     int direction,
     const std::string& behavior_string
 ):
-  Entity(name, 0, layer, xy, Size(0, 0)),
+  Entity(name, 0, layer, xy, size),
   subtype(subtype),
   behavior(BEHAVIOR_MAP_SCRIPT),
   traversable(false),
@@ -70,8 +75,7 @@ Npc::Npc(
 
   set_collision_modes(CollisionMode::COLLISION_FACING | CollisionMode::COLLISION_OVERLAPPING);
   initialize_sprite(sprite_name, direction);
-  set_size(16, 16);
-  set_origin(8, 13);
+  set_origin(origin);
   set_direction(direction);
 
   // Usual NPCs are displayed like the hero whereas generalized NPCs are

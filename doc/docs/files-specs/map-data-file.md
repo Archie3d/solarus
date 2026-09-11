@@ -585,6 +585,18 @@ A non-playing character can be declared in the map data file with `npc{ ... }`.
 
 Additional properties:
 
+`width` (number, optional)
+: Width of the NPC in pixels. Must be a multiple of 8. The default value is `16`.
+
+`height` (number, optional)
+: Height of the NPC in pixels. Must be a multiple of 8. The default value is `16`.
+
+`origin_x` (number, optional)
+: X coordinate of the origin point, relative to the NPC's upper left corner. The default origin is `8, 13`.
+
+`origin_y` (number, optional)
+: Y coordinate of the origin point, relative to the NPC's upper left corner. The default origin is `8, 13`.
+
 `direction` (number)
 : Initial direction of the NPC's sprite, between `0` (East) and `3` (South).
 

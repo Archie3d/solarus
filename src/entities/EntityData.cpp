@@ -148,6 +148,10 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
 
     {
         EntityType::NPC, {
+            { "width", OptionalFlag::OPTIONAL, FieldValue(16) },
+            { "height", OptionalFlag::OPTIONAL, FieldValue(16) },
+            { "origin_x", OptionalFlag::OPTIONAL, FieldValue(8) },
+            { "origin_y", OptionalFlag::OPTIONAL, FieldValue(13) },
             { "direction", OptionalFlag::MANDATORY, FieldValue(3) },
             { "subtype", OptionalFlag::MANDATORY, FieldValue(1) },
             { "sprite", OptionalFlag::OPTIONAL, FieldValue("") },

@@ -1354,6 +1354,8 @@ int LuaContext::l_create_npc(lua_State* l) {
         data.get_name(),
         entity_creation_check_layer(l, 1, data, map),
         data.get_xy(),
+        entity_creation_check_size(l, 1, data),
+        Point(data.get_integer("origin_x"), data.get_integer("origin_y")),
         Npc::Subtype(data.get_integer("subtype")),
         data.get_string("sprite"),
         data.get_integer("direction"),

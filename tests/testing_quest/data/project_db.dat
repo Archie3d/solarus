@@ -294,6 +294,7 @@ map{ id = "features/custom_property_types", description = "Typed custom properti
 map{ id = "features/ground_damage", description = "game:get/set_deep_water_ground_damage() and game:get/set_lava_ground_damage()" }
 map{ id = "features/layer_visibility", description = "map:is_layer_visible() and map:set_layer_visible()" }
 map{ id = "features/lua_api/main/get_os_language", description = "sol.main.get_os_language()" }
+map{ id = "features/npc_resize", description = "NPCs with a size other than 16x16, and map:create_npc() width/height validation" }
 map{ id = "features/pickable/pickable_by_boomerang", description = "pickable:set_pickable_by(boomerang, ...)" }
 map{ id = "features/pickable/pickable_by_hookshot", description = "pickable:set_pickable_by(hookshot, ...)" }
 map{ id = "features/pickable/pickable_by_sword", description = "pickable:set_pickable_by() and pickable:is_pickable_by()" }
@@ -1160,6 +1161,8 @@ file{ path = "maps/features/layer_visibility.dat", author = "Metallizer", licens
 file{ path = "maps/features/layer_visibility.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/lua_api/main/get_os_language.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/lua_api/main/get_os_language.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/npc_resize.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/npc_resize.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/pickable/pickable_by_boomerang.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/pickable/pickable_by_boomerang.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/pickable/pickable_by_hookshot.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

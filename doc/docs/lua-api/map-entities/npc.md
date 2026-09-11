@@ -16,7 +16,7 @@ Interactions with an NPC may start a dialog or be forwarded to Lua. More precise
 
 An NPC can move if you apply a movement to it by calling [`movement:start(npc)`](../movements/index.md#movementstartobject_to_move-callback).
 
-The size of an NPC is always 16×16 pixels (like the [hero](./hero.md)) and by default, the NPC is an obstacle for most [map entities](./index.md), including the hero.
+The size of an NPC is by default 16×16 pixels (like the [hero](./hero.md)), but it can be set to any size that is a multiple of 8 pixels in both dimensions, either in the [map data file](../../files-specs/map-data-file.md) or with [`map:create_npc()`](../map.md#mapcreate_npcproperties). As always, the NPC's sprite may be larger or smaller than its actual size. By default, the NPC is an obstacle for most [map entities](./index.md), including the hero.
 
 Usual NPCs (i.e. non-generalized ones) are suited to usual interactions with people. They must have a sprite with at least four directions, and with animations named `"stopped"` and (if you move them) `"walking"` These predefined animations are automatically started by the engine when you make the NPC move. When the hero talks to them, their sprite automatically stops its animation and looks into his direction.
 

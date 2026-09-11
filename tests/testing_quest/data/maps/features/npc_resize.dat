@@ -1,0 +1,75 @@
+properties{
+  x = 0,
+  y = 0,
+  width = 320,
+  height = 240,
+  min_layer = 0,
+  max_layer = 2,
+  tileset = "castle",
+}
+
+tile{
+  layer = 0,
+  x = 0,
+  y = 0,
+  width = 320,
+  height = 240,
+  pattern = "3",
+}
+
+destination{
+  name = "destination",
+  layer = 0,
+  x = 24,
+  y = 45,
+  direction = 1,
+}
+
+npc{
+  name = "default_npc",
+  layer = 0,
+  x = 24,
+  y = 29,
+  direction = 3,
+  subtype = 1,
+  sprite = "npc/sign",
+}
+
+npc{
+  name = "big_npc",
+  layer = 0,
+  x = 120,
+  y = 93,
+  width = 32,
+  height = 32,
+  direction = 3,
+  subtype = 1,
+  sprite = "npc/sign",
+}
+
+npc{
+  name = "npc_to_interact",
+  layer = 0,
+  x = 200,
+  y = 29,
+  width = 32,
+  height = 24,
+  direction = 3,
+  subtype = 1,
+  sprite = "npc/sign",
+}
+
+npc{
+  name = "npc_custom_origin",
+  layer = 0,
+  x = 260,
+  y = 10,
+  width = 32,
+  height = 32,
+  origin_x = 20,
+  origin_y = 25,
+  direction = 3,
+  subtype = 1,
+  sprite = "npc/sign",
+}
+
