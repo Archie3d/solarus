@@ -58,6 +58,7 @@
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include "solarus/movements/Movement.h"
+#include <algorithm>
 #include <sstream>
 
 namespace Solarus {
@@ -1118,13 +1119,17 @@ static void push_user_property_value(lua_State* l, const UserPropertyValue& valu
     case UserPropertyValue::Type::ENEMY:
       LuaContext::push_string(l, value.get_enemy());
       break;
+
+    case UserPropertyValue::Type::ENUM:
+      LuaContext::push_string(l, value.get_enum());
+      break;
   }
 }
 
 /**
  * \brief Returns the name of a user property value type, as used by the
  * Lua API (\c "string", \c "boolean", \c "number", \c "direction4",
- * \c "direction8" or \c "enemy").
+ * \c "direction8", \c "enemy" or \c "enum").
  * \param type The type.
  * \return Its Lua-facing name.
  */
@@ -1143,6 +1148,8 @@ static std::string get_user_property_type_name(UserPropertyValue::Type type) {
       return "direction8";
     case UserPropertyValue::Type::ENEMY:
       return "enemy";
+    case UserPropertyValue::Type::ENUM:
+      return "enum";
   }
 
   return "string";  // Unreachable.
@@ -1160,6 +1167,24 @@ static void check_enemy_breed(lua_State* l, int arg_index, const std::string& br
   const QuestDatabase& database = CurrentQuest::get_database();
   if (!database.resource_exists(ResourceType::ENEMY, breed)) {
     LuaTools::arg_error(l, arg_index, "No such enemy breed: '" + breed + "'");
+  }
+}
+
+/**
+ * \brief Checks that a string belongs to the declared list of values of a
+ * user property enum.
+ * \param l The Lua state.
+ * \param arg_index Index of the Lua argument this value comes from, for the
+ * error message.
+ * \param key Key of the property this enum value belongs to.
+ * \param value The value to check.
+ */
+static void check_enum_value(lua_State* l, int arg_index, const std::string& key, const std::string& value) {
+
+  const QuestDatabase& database = CurrentQuest::get_database();
+  const std::vector<std::string>& values = database.get_enum_values(key);
+  if (std::find(values.begin(), values.end(), value) == values.end()) {
+    LuaTools::arg_error(l, arg_index, "No such value '" + value + "' for enum property '" + key + "'");
   }
 }
 
@@ -1199,16 +1224,18 @@ static UserPropertyValue check_user_property_value(lua_State* l, int index) {
  * \c value_index.
  *
  * If the optional \c type_index argument is present, it must be the
- * string \c "direction4", \c "direction8" or \c "enemy": in this case,
- * the value at \c value_index must respectively be a plain integer in the
- * corresponding range (0 to 3, or 0 to 7), or the breed of an existing
- * enemy resource.
+ * string \c "direction4", \c "direction8", \c "enemy" or \c "enum": in
+ * this case, the value at \c value_index must respectively be a plain
+ * integer in the corresponding range (0 to 3, or 0 to 7), the breed of an
+ * existing enemy resource, or a value declared for the \c enum property
+ * \c key.
  *
  * Otherwise, if \c entity already has a property \c key of type
- * direction4, direction8 or enemy, and the value at \c value_index has a
- * matching Lua type (a plain number for direction4/direction8, a string
- * for enemy), then the existing type is preserved ("sticky" typing)
- * instead of downgrading the property to a plain number or string.
+ * direction4, direction8, enemy or enum, and the value at \c value_index
+ * has a matching Lua type (a plain number for direction4/direction8, a
+ * string for enemy/enum), then the existing type is preserved ("sticky"
+ * typing) instead of downgrading the property to a plain number or
+ * string.
  *
  * \param l The Lua state.
  * \param value_index Index of the value in the Lua stack.
@@ -1249,8 +1276,14 @@ static UserPropertyValue check_property_value_for_set(
       return UserPropertyValue::make_enemy(breed);
     }
 
+    if (type_name == "enum") {
+      const std::string& value = LuaTools::check_string(l, value_index);
+      check_enum_value(l, value_index, key, value);
+      return UserPropertyValue::make_enum(value);
+    }
+
     LuaTools::arg_error(l, type_index,
-        "Invalid property type: '" + type_name + "' (should be 'direction4', 'direction8' or 'enemy')");
+        "Invalid property type: '" + type_name + "' (should be 'direction4', 'direction8', 'enemy' or 'enum')");
   }
 
   if (lua_type(l, value_index) == LUA_TNUMBER && entity.has_user_property(key)) {
@@ -1273,13 +1306,18 @@ static UserPropertyValue check_property_value_for_set(
   }
 
   if (lua_type(l, value_index) == LUA_TSTRING && entity.has_user_property(key)) {
-    // No explicit type given: preserve an existing enemy type instead of
-    // silently turning the property into a plain string.
+    // No explicit type given: preserve an existing enemy or enum type
+    // instead of silently turning the property into a plain string.
     const UserPropertyValue& existing = entity.get_user_property_value(key);
     if (existing.is_enemy()) {
       const std::string& breed = LuaTools::check_string(l, value_index);
       check_enemy_breed(l, value_index, breed);
       return UserPropertyValue::make_enemy(breed);
+    }
+    if (existing.is_enum()) {
+      const std::string& value = LuaTools::check_string(l, value_index);
+      check_enum_value(l, value_index, key, value);
+      return UserPropertyValue::make_enum(value);
     }
   }
 
@@ -1296,14 +1334,16 @@ static UserPropertyValue check_property_value_for_set(
  * and is \c "direction4" or \c "direction8", \c value must be a plain
  * integer in the corresponding range (0 to 3, or 0 to 7). If \c type is
  * \c "enemy", \c value must be the breed of an existing enemy resource.
- * An explicit \c type of \c "string", \c "boolean" or \c "number" is also
- * accepted and simply matches the inferred type.
+ * If \c type is \c "enum", \c value must be a value declared for the
+ * property \c key. An explicit \c type of \c "string", \c "boolean" or
+ * \c "number" is also accepted and simply matches the inferred type.
  *
  * \param l The Lua state.
  * \param table_index Index of the <tt>{ key, value, type }</tt> table.
+ * \param key Key of the property being set.
  * \return The corresponding value.
  */
-static UserPropertyValue check_user_properties_table_value(lua_State* l, int table_index) {
+static UserPropertyValue check_user_properties_table_value(lua_State* l, int table_index, const std::string& key) {
 
   const std::string& type_name = LuaTools::opt_string_field(l, table_index, "type", "");
 
@@ -1330,6 +1370,16 @@ static UserPropertyValue check_user_properties_table_value(lua_State* l, int tab
       LuaTools::field_error(l, table_index, "value", "No such enemy breed: '" + breed + "'");
     }
     return UserPropertyValue::make_enemy(breed);
+  }
+
+  if (type_name == "enum") {
+    const std::string& value = LuaTools::check_string_field(l, table_index, "value");
+    const QuestDatabase& database = CurrentQuest::get_database();
+    const std::vector<std::string>& values = database.get_enum_values(key);
+    if (std::find(values.begin(), values.end(), value) == values.end()) {
+      LuaTools::field_error(l, table_index, "value", "No such value '" + value + "' for enum property '" + key + "'");
+    }
+    return UserPropertyValue::make_enum(value);
   }
 
   if (!type_name.empty() && type_name != "string" && type_name != "boolean" && type_name != "number") {
@@ -1421,7 +1471,7 @@ static LuaBind::OnStack set_properties(lua_State* l, Entity& entity) {
   while (lua_next(l, 2) != 0) {
     LuaTools::check_type(l, -1, LUA_TTABLE);
     const std::string& key = LuaTools::check_string_field(l, -1, "key");
-    const UserPropertyValue& value = check_user_properties_table_value(l, -1);
+    const UserPropertyValue& value = check_user_properties_table_value(l, -1, key);
     if (entity.has_user_property(key)) {
       LuaTools::error(l, "Duplicate property '" + key + "'");
     }

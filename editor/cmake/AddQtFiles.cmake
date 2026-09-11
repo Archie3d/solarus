@@ -11,6 +11,7 @@ set(SOLARUSEDITOR_FORMS
   src/widgets/console.ui
   src/widgets/dialogs_editor.ui
   src/widgets/edit_entity_dialog.ui
+  src/widgets/enum_values_dialog.ui
   src/widgets/external_script_dialog.ui
   src/widgets/find_text_dialog.ui
   src/widgets/import_dialog.ui

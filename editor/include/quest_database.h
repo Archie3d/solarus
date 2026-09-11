@@ -21,6 +21,7 @@
 #include <QFutureWatcher>
 #include <QMap>
 #include <QObject>
+#include <QStringList>
 
 namespace SolarusEditor {
 
@@ -89,6 +90,11 @@ public:
   QString get_file_license(const QString& path) const;
   void set_file_license(const QString& path, const QString& license);
 
+  bool enum_exists(const QString& key) const;
+  QStringList get_enum_values(const QString& key) const;
+  void set_enum_values(const QString& key, const QStringList& values);
+  bool rename_enum(const QString& old_key, const QString& new_key);
+
 signals:
 
   void element_added(
@@ -104,6 +110,9 @@ signals:
       const QString& path, const QString& author);
   void file_license_changed(
       const QString& path, const QString& license);
+
+  void enum_values_changed(
+      const QString& key, const QStringList& values);
 
 private:
 

@@ -461,6 +461,72 @@ void QuestDatabase::set_file_license(const QString& path, const QString& license
 }
 
 /**
+ * @brief Returns whether a user property enum is defined for the given key.
+ * @param key A user property key.
+ * @return @c true if at least one value is declared for this key.
+ */
+bool QuestDatabase::enum_exists(const QString& key) const {
+
+  return database.enum_exists(key.toStdString());
+}
+
+/**
+ * @brief Returns the declared values of a user property enum.
+ * @param key A user property key.
+ * @return The values declared for this key, or an empty list if none.
+ */
+QStringList QuestDatabase::get_enum_values(const QString& key) const {
+
+  QStringList result;
+  for (const std::string& value : database.get_enum_values(key.toStdString())) {
+    result << QString::fromStdString(value);
+  }
+  return result;
+}
+
+/**
+ * @brief Sets the declared values of a user property enum.
+ *
+ * Emits enum_values_changed if there is a change.
+ *
+ * @param key A user property key.
+ * @param values The values to declare for this key.
+ * An empty list removes the enum entry.
+ */
+void QuestDatabase::set_enum_values(const QString& key, const QStringList& values) {
+
+  if (get_enum_values(key) == values) {
+    return;
+  }
+
+  std::vector<std::string> std_values;
+  for (const QString& value : values) {
+    std_values.push_back(value.toStdString());
+  }
+  database.set_enum_values(key.toStdString(), std_values);
+
+  emit enum_values_changed(key, values);
+}
+
+/**
+ * @brief Changes the key of a user property enum.
+ * @param old_key Key of the enum to rename.
+ * @param new_key The new key to set.
+ * @return @c true in case of success, @c false if the old key does not
+ * exist or if the new key already has its own declared values.
+ */
+bool QuestDatabase::rename_enum(const QString& old_key, const QString& new_key) {
+
+  if (!database.rename_enum(old_key.toStdString(), new_key.toStdString())) {
+    return false;
+  }
+
+  emit enum_values_changed(old_key, QStringList());
+  emit enum_values_changed(new_key, get_enum_values(new_key));
+  return true;
+}
+
+/**
  * @brief Check in a separate thread if we have metadata for files that no longer exist.
  */
 void QuestDatabase::check_deleted_file_info() {

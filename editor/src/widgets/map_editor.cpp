@@ -36,6 +36,9 @@
 #include "refactoring.h"
 #include "tileset_model.h"
 #include "view_settings.h"
+#include <solarus/core/MapData.h>
+#include <solarus/entities/EntityData.h>
+#include <solarus/entities/UserPropertyValue.h>
 #include <QtGlobal>
 #include <QActionGroup>
 #include <QCoreApplication>
@@ -2618,6 +2621,160 @@ bool MapEditor::update_destination_name_in_map(
 }
 
 /**
+ * @brief Renames a user property key in every other entity of this map and
+ * in every other map, when the user opted into propagating the rename of
+ * an Enum property.
+ * @param command The edit entity command that changes the property key.
+ * @param renames The (old_key, new_key) pairs to propagate.
+ */
+void MapEditor::refactor_user_property_enum_keys(
+    QUndoCommand* command,
+    const QList<QPair<QString, QString>>& renames
+) {
+  Refactoring refactoring([=]() {
+
+    // Perform the entity edition.
+    if (!try_command(command)) {
+      return QStringList();
+    }
+
+    // Update other entities of this map.
+    for (const auto& rename : renames) {
+      rename_user_property_enum_key_in_map(rename.first, rename.second);
+    }
+
+    // Save the map and clear the undo history.
+    save();
+    get_undo_stack().clear();
+
+    // Update other maps.
+    QStringList modified_paths;
+    for (const auto& rename : renames) {
+      modified_paths += update_user_property_enum_key_in_other_maps(rename.first, rename.second);
+    }
+    return modified_paths;
+  });
+
+  refactoring.set_file_unsaved_allowed(get_file_path(), true);
+
+  emit refactoring_requested(refactoring);
+}
+
+/**
+ * @brief Renames a user property key in all entities of this map that use
+ * it as an Enum property.
+ * @param old_key The key to look for.
+ * @param new_key The new key to set.
+ */
+void MapEditor::rename_user_property_enum_key_in_map(
+    const QString& old_key,
+    const QString& new_key
+) {
+  for (int layer = map->get_min_layer(); layer <= map->get_max_layer(); ++layer) {
+    for (int order = 0; order < map->get_num_entities(layer); ++order) {
+      EntityModel& entity = map->get_entity(EntityIndex(layer, order));
+      const int count = entity.get_user_property_count();
+      for (int i = 0; i < count; ++i) {
+        const QPair<QString, QVariant> property = entity.get_user_property(i);
+        if (property.first != old_key || !property.second.canConvert<UserPropertyEnumValue>()) {
+          continue;
+        }
+        // A no-op if new_key already exists on this entity: that other
+        // property takes priority over silently merging into it.
+        entity.set_user_property(i, qMakePair(new_key, property.second));
+        break;
+      }
+    }
+  }
+}
+
+/**
+ * @brief Renames a user property key in all entities of other maps that use
+ * it as an Enum property.
+ * @param old_key The key to look for.
+ * @param new_key The new key to set.
+ * @return The list of files that were modified.
+ * @throws EditorException In case of error.
+ */
+QStringList MapEditor::update_user_property_enum_key_in_other_maps(
+    const QString& old_key,
+    const QString& new_key
+) {
+  QStringList modified_paths;
+  const QStringList& map_ids = get_database().get_elements(ResourceType::MAP);
+  for (const QString& map_id : map_ids) {
+    if (map_id != this->map_id) {
+      if (update_user_property_enum_key_in_map(map_id, old_key, new_key)) {
+        modified_paths << get_quest().get_map_data_file_path(map_id);
+      }
+    }
+  }
+  return modified_paths;
+}
+
+/**
+ * @brief Renames a user property key in all entities of a map that use it
+ * as an Enum property.
+ *
+ * Unlike update_destination_name_in_map(), this loads the whole map through
+ * Solarus::MapData rather than doing a raw text replacement: reliably
+ * matching "this key, with this type" requires parsing each entity's
+ * properties rather than pattern-matching free-form Lua-ish text.
+ *
+ * @param map_id Id of the map to update.
+ * @param old_key The key to look for.
+ * @param new_key The new key to set.
+ * @return @c true if there was a change.
+ * @throws EditorException In case of error.
+ */
+bool MapEditor::update_user_property_enum_key_in_map(
+    const QString& map_id,
+    const QString& old_key,
+    const QString& new_key
+) {
+  const QString path = get_quest().get_map_data_file_path(map_id);
+
+  Solarus::MapData map_data;
+  if (!map_data.import_from_file(path.toLocal8Bit().toStdString())) {
+    throw EditorException(tr("Cannot read file '%1'").arg(path));
+  }
+
+  const std::string old_key_std = old_key.toStdString();
+  const std::string new_key_std = new_key.toStdString();
+  bool changed = false;
+
+  for (int layer = map_data.get_min_layer(); layer <= map_data.get_max_layer(); ++layer) {
+    for (int order = 0; order < map_data.get_num_entities(layer); ++order) {
+      Solarus::EntityData& entity = map_data.get_entity(Solarus::EntityIndex(layer, order));
+      const int index = entity.get_user_property_index(old_key_std);
+      if (index == -1) {
+        continue;
+      }
+      const Solarus::UserPropertyValue& value = entity.get_user_property(index).second;
+      if (!value.is_enum()) {
+        continue;
+      }
+      if (entity.has_user_property(new_key_std)) {
+        // Another property already exists with this key on this entity:
+        // leave this one alone rather than silently merging into it.
+        continue;
+      }
+      entity.set_user_property(index, std::make_pair(new_key_std, value));
+      changed = true;
+    }
+  }
+
+  if (!changed) {
+    return false;
+  }
+
+  if (!map_data.export_to_file(path.toLocal8Bit().toStdString())) {
+    throw EditorException(tr("Cannot write file '%1'").arg(path));
+  }
+  return true;
+}
+
+/**
  * @brief Shows in the status bar information about the cursor.
  */
 void MapEditor::update_status_bar() {
@@ -2683,9 +2840,14 @@ void MapEditor::update_status_bar() {
  * @brief Slot called when the user wants to edit an entity.
  * @param index Index of the entity to change.
  * @param entity_after An entity representing the new values to set.
+ * @param user_property_enum_key_renames_to_propagate (old_key, new_key) pairs
+ * the user confirmed to also rename in every other entity of the quest that
+ * uses them as an Enum property.
  */
-void MapEditor::edit_entity_requested(const EntityIndex& index,
-                                      EntityModelPtr& entity_after) {
+void MapEditor::edit_entity_requested(
+    const EntityIndex& index,
+    EntityModelPtr& entity_after,
+    const QList<QPair<QString, QString>>& user_property_enum_key_renames_to_propagate) {
 
   const QString& name_before = map->get_entity_name(index);
   const QString& name_after = entity_after->get_name();
@@ -2702,11 +2864,14 @@ void MapEditor::edit_entity_requested(const EntityIndex& index,
   }
 
   EditEntityCommand* command = new EditEntityCommand(*this, index, std::move(entity_after));
-  if (!update_teletransporters) {
-    try_command(command);
+  if (update_teletransporters) {
+    refactor_destination_name(command, name_before, name_after);
+  }
+  else if (!user_property_enum_key_renames_to_propagate.isEmpty()) {
+    refactor_user_property_enum_keys(command, user_property_enum_key_renames_to_propagate);
   }
   else {
-    refactor_destination_name(command, name_before, name_after);
+    try_command(command);
   }
 }
 

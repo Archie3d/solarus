@@ -37,6 +37,7 @@ public:
   EntityIndex get_entity_index() const;
   EntityModel& get_entity_before() const;
   EntityModelPtr get_entity_after();
+  const QList<QPair<QString, QString>>& get_user_property_enum_key_renames_to_propagate() const;
 
 public slots:
 
@@ -140,6 +141,11 @@ private:
   void setup_user_property_type_combo_box(QTreeWidgetItem* item, const QVariant& value);
   void set_user_property_value_widget(QTreeWidgetItem* item, const QVariant& value);
   QVariant get_user_property_value(QTreeWidgetItem* item) const;
+  QComboBox* get_user_property_type_combo_box(QTreeWidgetItem* item) const;
+  QToolButton* get_user_property_enum_values_button(QTreeWidgetItem* item) const;
+  void update_user_property_enum_values_button(QTreeWidgetItem* item, int type_index);
+  void edit_user_property_enum_values(QTreeWidgetItem* item);
+  void refresh_user_property_enum_value_widget(QTreeWidgetItem* item);
 
   void initialize_possibly_optional_field(const QString& field_name,
                                           QLayout* label_layout,
@@ -163,6 +169,7 @@ private:
   QString get_user_property_key_error(QTreeWidgetItem* item) const;
   void edit_user_property_key(QTreeWidgetItem* item);
   void user_property_key_committed(QTreeWidgetItem* item);
+  void migrate_user_property_enum_key(QTreeWidgetItem* item, const QString& old_key);
   bool validate_user_properties();
 
   Ui::EditEntityDialog ui;             /**< The widgets. */
@@ -263,6 +270,12 @@ private:
   QComboBox* rotation_field = nullptr;  /**< Dynamically created combo box for the
                                          * "rotation" field, or nullptr if the entity
                                          * has no such field. */
+
+  QList<QPair<QString, QString>>
+      user_property_enum_key_renames_to_propagate;  /**< (old_key, new_key) pairs the
+                                                      * user confirmed to also rename in
+                                                      * all other entities of the quest
+                                                      * using them as an Enum property. */
 
 };
 

@@ -65,6 +65,11 @@ sensor{
       value = "slime_green",
       type = "enemy",
     },
+    {
+      key = "enum_prop",
+      value = "red",
+      type = "enum",
+    },
   },
   width = 16,
   height = 16,

@@ -17,21 +17,26 @@
 #include "entities/destination.h"
 #include "entities/entity_model.h"
 #include "widgets/edit_entity_dialog.h"
+#include "widgets/enum_values_dialog.h"
 #include "widgets/gui_tools.h"
 #include "widgets/resource_selector.h"
 #include "editor_style.h"
 #include "map_model.h"
 #include "quest.h"
+#include "quest_database.h"
 #include "tileset_model.h"
 #include <oclero/qlementine/style/Delegates.hpp>
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIcon>
 #include <QInputDialog>
+#include <QMessageBox>
 #include <QPair>
 #include <QStyledItemDelegate>
+#include <QToolButton>
 #include <functional>
 
 namespace SolarusEditor {
@@ -81,10 +86,17 @@ constexpr int USER_PROPERTY_TYPE_INDEX_NUMBER = 2;
 constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION4 = 3;
 constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION8 = 4;
 constexpr int USER_PROPERTY_TYPE_INDEX_ENEMY = 5;
+constexpr int USER_PROPERTY_TYPE_INDEX_ENUM = 6;
 
 // Width of the type column, just enough for its combo box
-// ("Direction8" plus the dropdown arrow).
+// ("Direction8" plus the dropdown arrow) and the "..." button shown next
+// to it for the Enum type. The button is actually sized to its own size
+// hint (see setup_user_property_type_combo_box()); this is just a generous
+// upper bound reserved for it in the column so it is never squeezed below
+// that, since some styles just skip painting a toolbutton's label rather
+// than eliding it when there isn't enough room.
 constexpr int USER_PROPERTY_TYPE_COLUMN_WIDTH = 110;
+constexpr int USER_PROPERTY_ENUM_VALUES_BUTTON_WIDTH = 56;
 // Default width of the key column.
 constexpr int USER_PROPERTY_KEY_COLUMN_WIDTH = 110;
 // Minimum width of the value column, so it stays usable to type text in.
@@ -306,6 +318,17 @@ EntityModelPtr EditEntityDialog::get_entity_after() {
 }
 
 /**
+ * @brief Returns the enum property key renames the user confirmed to
+ * propagate to all other entities of the quest.
+ * @return The (old_key, new_key) pairs to propagate.
+ */
+const QList<QPair<QString, QString>>&
+EditEntityDialog::get_user_property_enum_key_renames_to_propagate() const {
+
+  return user_property_enum_key_renames_to_propagate;
+}
+
+/**
  * @brief Closes the dialog unless some user properties have an invalid key.
  * @param result Result code of the dialog.
  */
@@ -440,6 +463,16 @@ void EditEntityDialog::change_user_property_key_requested() {
   }
 
   selected->setData(USER_PROPERTY_KEY_COLUMN, 0, new_key);
+  migrate_user_property_enum_key(selected, old_key);
+  selected->setData(USER_PROPERTY_KEY_COLUMN, Qt::UserRole, new_key);
+
+  // The key identifies which enum this row's values come from: re-evaluate
+  // the "..." button and the value combo box under the new key.
+  const QComboBox* type_combo_box = get_user_property_type_combo_box(selected);
+  if (type_combo_box != nullptr) {
+    update_user_property_enum_values_button(selected, type_combo_box->currentIndex());
+  }
+  refresh_user_property_enum_value_widget(selected);
 }
 
 /**
@@ -2271,19 +2304,21 @@ void EditEntityDialog::initialize_user_properties() {
             this, &EditEntityDialog::update_user_property_direction_icon_colors);
   }
 
-  // Keep the type column just wide enough for its combo box, and let the
-  // value column use the remaining space (it is the last column, which
-  // QTreeWidget stretches by default).
+  // Keep the type column just wide enough for its combo box and the "..."
+  // button shown next to it for the Enum type, and let the value column use
+  // the remaining space (it is the last column, which QTreeWidget stretches
+  // by default).
+  const int type_column_width = USER_PROPERTY_TYPE_COLUMN_WIDTH + USER_PROPERTY_ENUM_VALUES_BUTTON_WIDTH;
   ui.user_properties_table->setColumnWidth(USER_PROPERTY_KEY_COLUMN, USER_PROPERTY_KEY_COLUMN_WIDTH);
   ui.user_properties_table->header()->setSectionResizeMode(
         USER_PROPERTY_TYPE_COLUMN, QHeaderView::Fixed);
-  ui.user_properties_table->setColumnWidth(USER_PROPERTY_TYPE_COLUMN, USER_PROPERTY_TYPE_COLUMN_WIDTH);
+  ui.user_properties_table->setColumnWidth(USER_PROPERTY_TYPE_COLUMN, type_column_width);
 
   // Some entity types have few enough other fields that this dialog would
   // otherwise shrink narrower than the three columns above, forcing a
   // horizontal scrollbar on the table.
   ui.user_properties_table->setMinimumWidth(
-        USER_PROPERTY_KEY_COLUMN_WIDTH + USER_PROPERTY_TYPE_COLUMN_WIDTH +
+        USER_PROPERTY_KEY_COLUMN_WIDTH + type_column_width +
         USER_PROPERTY_VALUE_COLUMN_MIN_WIDTH + USER_PROPERTY_TABLE_EXTRA_WIDTH);
 
   int count = entity_before.get_user_property_count();
@@ -2330,6 +2365,10 @@ QTreeWidgetItem* EditEntityDialog::create_user_property_item(const QString& key)
 
   QTreeWidgetItem* item = new QTreeWidgetItem();
   item->setData(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole, key);
+  // Kept in sync with the key on every successful rename (see
+  // migrate_user_property_enum_key()), to always know the key a rename
+  // started from.
+  item->setData(USER_PROPERTY_KEY_COLUMN, Qt::UserRole, key);
   item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
   return item;
 }
@@ -2353,6 +2392,7 @@ void EditEntityDialog::setup_user_property_type_combo_box(
   type_combo_box->addItem(tr("Direction4"));
   type_combo_box->addItem(tr("Direction8"));
   type_combo_box->addItem(tr("Enemy"));
+  type_combo_box->addItem(tr("Enum"));
   // Never let the combo box ask for more than the (fixed-width) type column:
   // its natural size hint can otherwise overflow into the value column.
   type_combo_box->setMaximumWidth(USER_PROPERTY_TYPE_COLUMN_WIDTH);
@@ -2368,6 +2408,8 @@ void EditEntityDialog::setup_user_property_type_combo_box(
     type_index = USER_PROPERTY_TYPE_INDEX_DIRECTION8;
   } else if (value.canConvert<UserPropertyEnemyValue>()) {
     type_index = USER_PROPERTY_TYPE_INDEX_ENEMY;
+  } else if (value.canConvert<UserPropertyEnumValue>()) {
+    type_index = USER_PROPERTY_TYPE_INDEX_ENUM;
   }
   type_combo_box->setCurrentIndex(type_index);
 
@@ -2376,7 +2418,186 @@ void EditEntityDialog::setup_user_property_type_combo_box(
     user_property_type_changed(item, type_index);
   });
 
-  ui.user_properties_table->setItemWidget(item, USER_PROPERTY_TYPE_COLUMN, type_combo_box);
+  // The "..." button is only shown for the Enum type, to edit the list of
+  // values allowed for the row's current key (see
+  // update_user_property_enum_values_button()).
+  QToolButton* enum_values_button = new QToolButton();
+  enum_values_button->setText(tr("..."));
+  // QToolButton defaults to icon-only display: without this, a text-only
+  // button like this one renders empty.
+  enum_values_button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+  // Size to content instead of the generous width some styles otherwise
+  // give a toolbutton: capping it any smaller than its own size hint would
+  // leave no room to actually paint the text (some styles then just skip
+  // drawing it instead of eliding, i.e. an empty-looking button).
+  enum_values_button->setMaximumWidth(enum_values_button->sizeHint().width());
+  enum_values_button->setToolTip(tr("Edit the values of this enum property"));
+  connect(enum_values_button, &QToolButton::clicked, this, [this, item]() {
+    edit_user_property_enum_values(item);
+  });
+
+  QWidget* container = new QWidget();
+  QHBoxLayout* container_layout = new QHBoxLayout(container);
+  container_layout->setContentsMargins(0, 0, 0, 0);
+  container_layout->setSpacing(0);
+  container_layout->addWidget(type_combo_box);
+  container_layout->addWidget(enum_values_button);
+
+  ui.user_properties_table->setItemWidget(item, USER_PROPERTY_TYPE_COLUMN, container);
+
+  update_user_property_enum_values_button(item, type_index);
+}
+
+/**
+ * @brief Returns the type combo box of a user property row.
+ * @param item The row to get the combo box of.
+ * @return The combo box, or nullptr if the row has no such widget yet.
+ */
+QComboBox* EditEntityDialog::get_user_property_type_combo_box(QTreeWidgetItem* item) const {
+
+  QWidget* container = ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN);
+  if (container == nullptr) {
+    return nullptr;
+  }
+  return container->findChild<QComboBox*>();
+}
+
+/**
+ * @brief Returns the "..." button of a user property row, that opens the
+ * enum values dialog.
+ * @param item The row to get the button of.
+ * @return The button, or nullptr if the row has no such widget yet.
+ */
+QToolButton* EditEntityDialog::get_user_property_enum_values_button(QTreeWidgetItem* item) const {
+
+  QWidget* container = ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN);
+  if (container == nullptr) {
+    return nullptr;
+  }
+  return container->findChild<QToolButton*>();
+}
+
+/**
+ * @brief Shows or hides the "..." button of a user property row depending
+ * on its type, and enables it only when the row's key is currently valid
+ * (an enum needs a valid key to be identified by).
+ *
+ * The type combo box is widened to fill the whole column when the button is
+ * hidden, instead of leaving the space it would have taken empty.
+ *
+ * @param item The row to update.
+ * @param type_index The row's currently selected type.
+ */
+void EditEntityDialog::update_user_property_enum_values_button(QTreeWidgetItem* item, int type_index) {
+
+  QToolButton* button = get_user_property_enum_values_button(item);
+  if (button == nullptr) {
+    return;
+  }
+
+  const bool is_enum = type_index == USER_PROPERTY_TYPE_INDEX_ENUM;
+  button->setVisible(is_enum);
+
+  QComboBox* type_combo_box = get_user_property_type_combo_box(item);
+  if (type_combo_box != nullptr) {
+    type_combo_box->setMaximumWidth(is_enum ?
+        USER_PROPERTY_TYPE_COLUMN_WIDTH :
+        USER_PROPERTY_TYPE_COLUMN_WIDTH + USER_PROPERTY_ENUM_VALUES_BUTTON_WIDTH);
+  }
+
+  if (!is_enum) {
+    return;
+  }
+
+  const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+  button->setEnabled(EntityModel::is_valid_user_property_key(key));
+}
+
+/**
+ * @brief Opens the dialog to add/remove the values of an enum property, and
+ * persists the result to the quest database.
+ * @param item The row whose key identifies the enum to edit.
+ */
+void EditEntityDialog::edit_user_property_enum_values(QTreeWidgetItem* item) {
+
+  const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+  if (!EntityModel::is_valid_user_property_key(key)) {
+    return;
+  }
+
+  QuestDatabase& database = get_quest().get_database();
+  EnumValuesDialog dialog(key, database.get_enum_values(key), this);
+  if (dialog.exec() != QDialog::Accepted) {
+    return;
+  }
+
+  database.set_enum_values(key, dialog.get_values());
+  database.save();
+
+  refresh_user_property_enum_value_widget(item);
+}
+
+/**
+ * @brief Rebuilds the value widget of a user property row from the current
+ * enum values of its key, if the row is currently of type Enum.
+ * @param item The row to refresh.
+ */
+void EditEntityDialog::refresh_user_property_enum_value_widget(QTreeWidgetItem* item) {
+
+  const QComboBox* type_combo_box = get_user_property_type_combo_box(item);
+  if (type_combo_box == nullptr || type_combo_box->currentIndex() != USER_PROPERTY_TYPE_INDEX_ENUM) {
+    return;
+  }
+
+  set_user_property_value_widget(item, get_user_property_value(item));
+}
+
+/**
+ * @brief If a user property row is currently of type Enum, moves its
+ * declared list of values in the quest database from its old key to its
+ * new one, and persists the change.
+ *
+ * Left alone (no-op) if the target key already has its own declared
+ * values: those take priority over silently overwriting them, since a
+ * value like this can also be shared quest-wide by several properties of
+ * the same key.
+ *
+ * @param item The row whose key changed. Its key column must already
+ * reflect the new key.
+ * @param old_key The key this row had before the change.
+ */
+void EditEntityDialog::migrate_user_property_enum_key(QTreeWidgetItem* item, const QString& old_key) {
+
+  const QString new_key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+  if (new_key == old_key) {
+    return;
+  }
+
+  const QComboBox* type_combo_box = get_user_property_type_combo_box(item);
+  const bool is_enum = type_combo_box != nullptr &&
+      type_combo_box->currentIndex() == USER_PROPERTY_TYPE_INDEX_ENUM;
+  if (!is_enum) {
+    return;
+  }
+
+  QuestDatabase& database = get_quest().get_database();
+  if (database.rename_enum(old_key, new_key)) {
+    database.save();
+  }
+
+  // Offer to also rename this property in every other entity of the quest
+  // that uses the old key as an Enum property. This only takes effect once
+  // this dialog is accepted (see get_user_property_enum_key_renames_to_propagate()).
+  const QMessageBox::StandardButton answer = QMessageBox::question(
+        this,
+        tr("Rename in other entities?"),
+        tr("Do you want to rename the property '%1' to '%2' in all other "
+           "entities of the quest that use '%1' as an Enum property?").arg(old_key, new_key),
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No);
+  if (answer == QMessageBox::Yes) {
+    user_property_enum_key_renames_to_propagate << qMakePair(old_key, new_key);
+  }
 }
 
 /**
@@ -2401,10 +2622,24 @@ void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int typ
     value = QVariant::fromValue(UserPropertyDirection8Value());
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_ENEMY) {
     value = QVariant::fromValue(UserPropertyEnemyValue());
+  } else if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {
+    value = QVariant::fromValue(UserPropertyEnumValue());
   } else {
     value = QString();
   }
   set_user_property_value_widget(item, value);
+  update_user_property_enum_values_button(item, type_index);
+
+  if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {
+    const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+    if (EntityModel::is_valid_user_property_key(key) &&
+        get_quest().get_database().get_enum_values(key).isEmpty()) {
+      // First use of this key as an enum: there is nothing to pick from
+      // yet, so open the values dialog right away instead of leaving a
+      // dead-empty combo box.
+      edit_user_property_enum_values(item);
+    }
+  }
 }
 
 /**
@@ -2481,6 +2716,33 @@ void EditEntityDialog::set_user_property_value_widget(
     }
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else if (value.canConvert<UserPropertyEnumValue>()) {
+    const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+    const QString& current_value = value.value<UserPropertyEnumValue>().value;
+    const QStringList values = get_quest().get_database().get_enum_values(key);
+    QComboBox* combo_box = new QComboBox();
+    // Each item's underlying data is the real value: for the "(missing)"
+    // placeholder below, the displayed text differs from it.
+    for (const QString& enum_value : values) {
+      combo_box->addItem(enum_value, enum_value);
+    }
+    int index = values.indexOf(current_value);
+    if (index < 0 && !current_value.isEmpty()) {
+      // The stored value no longer belongs to the declared list (removed,
+      // or the property was renamed to a key with a different list): show
+      // it as a placeholder instead of silently selecting a different one
+      // and corrupting the property when the dialog is accepted.
+      combo_box->addItem(tr("%1 (missing)").arg(current_value), current_value);
+      index = combo_box->count() - 1;
+    }
+    combo_box->setCurrentIndex(index);
+    // Size to content instead of stretching to fill the (last, stretched)
+    // value column: a plain flat list of strings has no reason to be as
+    // wide as the column.
+    combo_box->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    combo_box->setMaximumWidth(combo_box->sizeHint().width());
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.typeId() == QMetaType::Double) {
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, nullptr);
     // Use enough digits to round-trip any double exactly.
@@ -2520,8 +2782,7 @@ void EditEntityDialog::update_user_property_direction_icon_colors() {
     QTreeWidgetItem* item = ui.user_properties_table->topLevelItem(i);
     QComboBox* value_combo_box = qobject_cast<QComboBox*>(
           ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
-    const QComboBox* type_combo_box = qobject_cast<const QComboBox*>(
-          ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN));
+    const QComboBox* type_combo_box = get_user_property_type_combo_box(item);
     if (value_combo_box == nullptr || type_combo_box == nullptr) {
       continue;
     }
@@ -2551,8 +2812,8 @@ void EditEntityDialog::update_user_property_direction_icon_colors() {
  * @brief Returns the current value of a user property row.
  * @param item The row to read.
  * @return The corresponding value (a QString, a bool, a double, a
- * UserPropertyDirection4Value, a UserPropertyDirection8Value or a
- * UserPropertyEnemyValue).
+ * UserPropertyDirection4Value, a UserPropertyDirection8Value, a
+ * UserPropertyEnemyValue or a UserPropertyEnumValue).
  */
 QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const {
 
@@ -2562,8 +2823,7 @@ QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const 
     return check_box->isChecked();
   }
 
-  const QComboBox* type_combo_box = qobject_cast<const QComboBox*>(
-        ui.user_properties_table->itemWidget(item, USER_PROPERTY_TYPE_COLUMN));
+  const QComboBox* type_combo_box = get_user_property_type_combo_box(item);
   const int type_index = type_combo_box != nullptr ?
         type_combo_box->currentIndex() : USER_PROPERTY_TYPE_INDEX_STRING;
 
@@ -2583,6 +2843,16 @@ QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const 
           ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
     const QString breed = value_widget != nullptr ? value_widget->get_selected_id() : QString();
     return QVariant::fromValue(UserPropertyEnemyValue{ breed });
+  }
+
+  if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {
+    const QComboBox* value_combo_box = qobject_cast<const QComboBox*>(
+          ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
+    QString enum_value;
+    if (value_combo_box != nullptr && value_combo_box->currentIndex() >= 0) {
+      enum_value = value_combo_box->currentData().toString();
+    }
+    return QVariant::fromValue(UserPropertyEnumValue{ enum_value });
   }
 
   const QString text = item->data(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole).toString();
@@ -2654,6 +2924,18 @@ void EditEntityDialog::user_property_key_committed(QTreeWidgetItem* item) {
 
   const QString error = get_user_property_key_error(item);
   if (error.isEmpty()) {
+    const QString old_key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::UserRole).toString();
+    migrate_user_property_enum_key(item, old_key);
+    item->setData(USER_PROPERTY_KEY_COLUMN, Qt::UserRole,
+                   item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole));
+
+    // The key identifies which enum this row's values come from:
+    // re-evaluate the "..." button and the value combo box under the new key.
+    const QComboBox* type_combo_box = get_user_property_type_combo_box(item);
+    if (type_combo_box != nullptr) {
+      update_user_property_enum_values_button(item, type_combo_box->currentIndex());
+    }
+    refresh_user_property_enum_value_widget(item);
     return;
   }
 

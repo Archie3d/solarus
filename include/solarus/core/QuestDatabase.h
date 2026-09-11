@@ -24,6 +24,7 @@
 #include <iosfwd>
 #include <map>
 #include <string>
+#include <vector>
 
 namespace Solarus {
 
@@ -105,6 +106,11 @@ class SOLARUS_API QuestDatabase : public LuaData {
     void clear_file_info(const std::string& path);
     std::map<std::string, FileInfo> get_all_file_info() const;
 
+    bool enum_exists(const std::string& key) const;
+    const std::vector<std::string>& get_enum_values(const std::string& key) const;
+    void set_enum_values(const std::string& key, const std::vector<std::string>& values);
+    bool rename_enum(const std::string& old_key, const std::string& new_key);
+
     virtual bool import_from_lua(lua_State* l) override;
     virtual bool export_to_lua(std::ostream& out) const override;
 
@@ -112,6 +118,7 @@ class SOLARUS_API QuestDatabase : public LuaData {
 
     std::map<ResourceType, ResourceMap> resource_maps;
     std::map<std::string, FileInfo> files;
+    std::map<std::string, std::vector<std::string>> enums;
 
 };
 
