@@ -25,6 +25,7 @@ See the migration guide for more detailed instructions.
 * Add `pickable:set_pickable_by()` and. `pickable:is_pickable_by()` methods (#1197).
 * Add `block:get_required_push_ability()` and `block:set_required_push_ability()` methods.
 * Add `chest:on_open_failed()` event (#1516).
+* Add `chest:get_openable_sides()` and `chest:set_openable_sides()` methods, to allow opening chests from any side (#2067).
 * Add `music:get_pitch()` and `music:set_pitch()` methods.
 * Add methods to customize hero hitbox size and offset (#1952).
 

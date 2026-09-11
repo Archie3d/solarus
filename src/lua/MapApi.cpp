@@ -1242,6 +1242,10 @@ int LuaContext::l_create_chest(lua_State* l) {
     chest->set_opening_condition(opening_condition);
     chest->set_opening_condition_consumed(data.get_boolean("opening_condition_consumed"));
     chest->set_cannot_open_dialog_id(data.get_string("cannot_open_dialog"));
+    chest->set_openable_from(1, data.get_boolean("openable_from_top"));
+    chest->set_openable_from(3, data.get_boolean("openable_from_bottom"));
+    chest->set_openable_from(2, data.get_boolean("openable_from_left"));
+    chest->set_openable_from(0, data.get_boolean("openable_from_right"));
     chest->set_user_properties(data.get_user_properties());
     chest->set_enabled(data.is_enabled_at_start());
     map.get_entities().add_entity(chest);

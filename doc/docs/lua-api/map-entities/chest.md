@@ -17,6 +17,8 @@ This is the default behavior of opening a chest, and it can be redefined by your
 
 The state of a chest is either open or closed. When a chest is closed, its treasure (if any) is still inside and the [hero](./hero.md) can get it.
 
+By default, the hero can only open a chest by touching its bottom side (i.e. standing below it and facing up). This can be changed with [`chest:set_openable_sides()`](#chestset_openable_sidestop-left-right-bottom).
+
 A chest appears initially open on the [map](../map.md) if its state is saved and the corresponding [boolean value](../game.md#gameget_valuesavegame_variable) is `true` If is possible to save the state of a chest (open or closed) even if it contains no treasure.
 
 ## Methods Inherited from `entity`
@@ -160,6 +162,38 @@ You can use this function if you want another sound to be played.
 
 `sound_id` (string or `nil`, optional)
 : The sound id. An empty string or `nil` means no sound.
+
+### `chest:get_openable_sides()`
+
+Returns from which sides of the chest the hero is allowed to open it.
+
+Return value 1 (boolean)
+: `true` if the chest can be opened by a hero touching its top side.
+
+Return value 2 (boolean)
+: `true` if the chest can be opened by a hero touching its left side.
+
+Return value 3 (boolean)
+: `true` if the chest can be opened by a hero touching its right side.
+
+Return value 4 (boolean)
+: `true` if the chest can be opened by a hero touching its bottom side.
+
+### `chest:set_openable_sides(top, left, right, bottom)`
+
+Sets from which sides of the chest the hero is allowed to open it.
+
+`top` (boolean)
+: `true` to allow opening the chest by touching its top side.
+
+`left` (boolean)
+: `true` to allow opening the chest by touching its left side.
+
+`right` (boolean)
+: `true` to allow opening the chest by touching its right side.
+
+`bottom` (boolean)
+: `true` to allow opening the chest by touching its bottom side.
 
 ## Events Inherited from `entity`
 

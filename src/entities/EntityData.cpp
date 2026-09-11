@@ -124,6 +124,10 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "opening_condition", OptionalFlag::OPTIONAL, FieldValue("") },
             { "opening_condition_consumed", OptionalFlag::OPTIONAL, FieldValue(false) },
             { "cannot_open_dialog", OptionalFlag::OPTIONAL, FieldValue("") },
+            { "openable_from_top", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "openable_from_bottom", OptionalFlag::OPTIONAL, FieldValue(true) },
+            { "openable_from_left", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "openable_from_right", OptionalFlag::OPTIONAL, FieldValue(false) },
         }
     },
 

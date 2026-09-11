@@ -270,6 +270,7 @@ list(APPEND LUA_TEST_MAPS
   "features/block_required_push_ability"
   "features/block_resize"
   "features/chest_on_opened"
+  "features/chest_openable_sides"
   "features/chest_resize"
   "features/destructible_resize"
   "features/npc_resize"

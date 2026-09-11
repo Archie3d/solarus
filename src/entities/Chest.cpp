@@ -78,7 +78,8 @@ Chest::Chest(
   opening_method(OpeningMethod::BY_INTERACTION),
   opening_condition_consumed(false),
   cannot_open_sound_id("wrong"),
-  opening_sound_id("chest_open") {
+  opening_sound_id("chest_open"),
+  openable_sides{ false, false, false, true } {  // Openable from the bottom (down) side only by default.
 
   set_collision_modes(CollisionMode::COLLISION_FACING);
 
@@ -402,6 +403,44 @@ const std::string& Chest::get_opening_sound_id() const {
  */
 void Chest::set_opening_sound_id(const std::string& sound_id) {
   opening_sound_id = sound_id;
+}
+
+/**
+ * \brief Returns whether the hero can open this chest by touching the
+ * specified side of its bounding box.
+ * \param side_direction4 A side of the chest, in the direction4 convention
+ * (0=right, 1=up, 2=left, 3=down).
+ * \return \c true if the chest can be opened from this side.
+ */
+bool Chest::is_openable_from(int side_direction4) const {
+  return openable_sides[side_direction4];
+}
+
+/**
+ * \brief Sets whether the hero can open this chest by touching the
+ * specified side of its bounding box.
+ * \param side_direction4 A side of the chest, in the direction4 convention
+ * (0=right, 1=up, 2=left, 3=down).
+ * \param openable \c true to allow opening the chest from this side.
+ */
+void Chest::set_openable_from(int side_direction4, bool openable) {
+  openable_sides[side_direction4] = openable;
+}
+
+/**
+ * \brief Returns whether the hero can open this chest while facing the
+ * specified direction.
+ *
+ * A hero facing a direction touches the opposite side of the chest
+ * (for example, a hero facing up touches the bottom side of the chest).
+ *
+ * \param hero_direction4 The direction the hero is facing (0=right, 1=up,
+ * 2=left, 3=down).
+ * \return \c true if the chest can be opened while the hero faces this
+ * direction.
+ */
+bool Chest::is_openable_from_direction(int hero_direction4) const {
+  return is_openable_from((hero_direction4 + 2) % 4);
 }
 
 /**

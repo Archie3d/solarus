@@ -1,0 +1,64 @@
+properties{
+  x = 0,
+  y = 0,
+  width = 320,
+  height = 240,
+  min_layer = 0,
+  max_layer = 2,
+  tileset = "castle",
+}
+
+tile{
+  layer = 0,
+  x = 0,
+  y = 0,
+  width = 320,
+  height = 240,
+  pattern = "3",
+}
+
+destination{
+  name = "destination",
+  layer = 0,
+  x = 24,
+  y = 200,
+  direction = 1,
+}
+
+chest{
+  name = "chest_default_sides",
+  layer = 0,
+  x = 24,
+  y = 100,
+  sprite = "entities/chest",
+}
+
+chest{
+  name = "chest_all_sides",
+  layer = 0,
+  x = 104,
+  y = 100,
+  sprite = "entities/chest",
+  openable_from_top = true,
+  openable_from_left = true,
+  openable_from_right = true,
+}
+
+chest{
+  name = "chest_top_only",
+  layer = 0,
+  x = 184,
+  y = 100,
+  sprite = "entities/chest",
+  openable_from_top = true,
+  openable_from_bottom = false,
+}
+
+chest{
+  name = "chest_scripted_sides",
+  layer = 0,
+  x = 264,
+  y = 100,
+  sprite = "entities/chest",
+}
+

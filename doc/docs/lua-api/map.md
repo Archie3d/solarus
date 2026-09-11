@@ -926,6 +926,18 @@ Creates an entity of type [treasure chest](./map-entities/chest.md) on the map.
     `cannot_open_dialog` (string, optional)
     : Id of the dialog to show if the hero fails to open the chest. If you don't set this value, no dialog is shown.
 
+    `openable_from_top` (boolean, optional, default: `false`)
+    : Whether the hero can open the chest by touching its top side.
+
+    `openable_from_bottom` (boolean, optional, default: `true`)
+    : Whether the hero can open the chest by touching its bottom side.
+
+    `openable_from_left` (boolean, optional, default: `false`)
+    : Whether the hero can open the chest by touching its left side.
+
+    `openable_from_right` (boolean, optional, default: `false`)
+    : Whether the hero can open the chest by touching its right side.
+
     `enabled_at_start` (boolean, optional, default: `true`)
     : Whether the entity should be initially enabled.
 

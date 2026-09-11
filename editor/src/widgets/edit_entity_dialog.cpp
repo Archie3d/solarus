@@ -56,6 +56,10 @@ const QString ground_field_name = "ground";
 const QString max_moves_field_name = "max_moves";
 const QString maximum_moves_field_name = "maximum_moves";
 const QString model_field_name = "model";
+const QString openable_from_top_field_name = "openable_from_top";
+const QString openable_from_bottom_field_name = "openable_from_bottom";
+const QString openable_from_left_field_name = "openable_from_left";
+const QString openable_from_right_field_name = "openable_from_right";
 const QString opening_method_field_name = "opening_method";
 const QString opening_condition_field_name = "opening_condition";
 const QString opening_condition_consumed_field_name = "opening_condition_consumed";
@@ -634,6 +638,7 @@ void EditEntityDialog::initialize() {
   initialize_max_moves();
   initialize_model();
   initialize_name();
+  initialize_openable_sides();
   initialize_opening_method();
   initialize_origin();
   initialize_pattern();
@@ -678,6 +683,7 @@ void EditEntityDialog::apply() {
   apply_max_moves();
   apply_model();
   apply_name();
+  apply_openable_sides();
   apply_opening_method();
   apply_origin();
   apply_pattern();  // Before applying the size.
@@ -893,7 +899,7 @@ void EditEntityDialog::apply_simple_integers() {
 void EditEntityDialog::initialize_simple_strings() {
 
   simple_string_fields <<
-    SimpleStringField("cannot_open_dialog", tr("Show a dialog if fails to open"), create_dialog_id_validator()) <<
+    SimpleStringField("cannot_open_dialog", tr("Show a dialog if fails to open"), create_dialog_id_validator(), ui.enabled_at_start_label) <<
     SimpleStringField("dialog", tr("Description dialog id"), create_dialog_id_validator());
 
   for (SimpleStringField& field : simple_string_fields) {
@@ -1437,6 +1443,67 @@ void EditEntityDialog::apply_name() {
     const bool update_teletransporters = ui.name_update_teletransporters_check_box->isChecked();
     static_cast<Destination&>(entity_before).set_update_teletransporters(update_teletransporters);
   }
+}
+
+/**
+ * @brief Initializes the "openable from" side checkboxes.
+ */
+void EditEntityDialog::initialize_openable_sides() {
+
+  if (!entity_before.has_field(openable_from_top_field_name) ||
+      !entity_before.has_field(openable_from_bottom_field_name) ||
+      !entity_before.has_field(openable_from_left_field_name) ||
+      !entity_before.has_field(openable_from_right_field_name)) {
+    return;
+  }
+
+  QLabel* label = new QLabel(tr("Openable from"), this);
+  QWidget* widget = new QWidget(this);
+  QHBoxLayout* layout = new QHBoxLayout(widget);
+  layout->setContentsMargins(0, 0, 0, 0);
+
+  openable_from_top_check_box = new QCheckBox(tr("Top"), widget);
+  openable_from_top_check_box->setChecked(entity_before.get_field(openable_from_top_field_name).toBool());
+  layout->addWidget(openable_from_top_check_box);
+
+  openable_from_left_check_box = new QCheckBox(tr("Left"), widget);
+  openable_from_left_check_box->setChecked(entity_before.get_field(openable_from_left_field_name).toBool());
+  layout->addWidget(openable_from_left_check_box);
+
+  openable_from_right_check_box = new QCheckBox(tr("Right"), widget);
+  openable_from_right_check_box->setChecked(entity_before.get_field(openable_from_right_field_name).toBool());
+  layout->addWidget(openable_from_right_check_box);
+
+  openable_from_bottom_check_box = new QCheckBox(tr("Bottom"), widget);
+  openable_from_bottom_check_box->setChecked(entity_before.get_field(openable_from_bottom_field_name).toBool());
+  layout->addWidget(openable_from_bottom_check_box);
+
+  // Insert right before the "Initial state" field.
+  int row = 0;
+  QFormLayout::ItemRole role;
+  ui.form_layout->getWidgetPosition(ui.enabled_at_start_label, &row, &role);
+  if (row != -1) {
+    ui.form_layout->insertRow(row, label, widget);
+  }
+  else {
+    // Widget not found.
+    ui.form_layout->addRow(label, widget);
+  }
+}
+
+/**
+ * @brief Updates the entity from the "openable from" side checkboxes.
+ */
+void EditEntityDialog::apply_openable_sides() {
+
+  if (openable_from_top_check_box == nullptr) {
+    return;
+  }
+
+  entity_after->set_field(openable_from_top_field_name, openable_from_top_check_box->isChecked());
+  entity_after->set_field(openable_from_bottom_field_name, openable_from_bottom_check_box->isChecked());
+  entity_after->set_field(openable_from_left_field_name, openable_from_left_check_box->isChecked());
+  entity_after->set_field(openable_from_right_field_name, openable_from_right_check_box->isChecked());
 }
 
 /**

@@ -2119,6 +2119,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1145"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1153"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1473"/>
         <source>Right</source>
         <translation>Droite</translation>
     </message>
@@ -2131,6 +2132,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1147"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1157"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1469"/>
         <source>Left</source>
         <translation>Gauche</translation>
     </message>
@@ -2371,6 +2373,21 @@ Make sure that Solarus Editor is properly installed.</source>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2594"/>
         <source>Do you want to rename the property &apos;%1&apos; to &apos;%2&apos; in all other entities of the quest that use &apos;%1&apos; as an Enum property?</source>
         <translation>Voulez-vous renommer la propriété &apos;%1&apos; en &apos;%2&apos; dans toutes les autres entités de la quête qui utilisent &apos;%1&apos; comme propriété d&apos;énumération ?</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1460"/>
+        <source>Openable from</source>
+        <translation>Ouvrable depuis</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1465"/>
+        <source>Top</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1477"/>
+        <source>Bottom</source>
+        <translation>Bas</translation>
     </message>
 </context>
 <context>

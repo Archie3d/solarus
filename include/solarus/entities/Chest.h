@@ -78,6 +78,12 @@ class Chest: public Entity {
     const std::string& get_opening_sound_id() const;
     void set_opening_sound_id(const std::string& sound_id);
 
+    // side_direction4 uses the usual direction4 convention (0=right, 1=up, 2=left, 3=down)
+    // applied to the side of the chest's bounding box.
+    bool is_openable_from(int side_direction4) const;
+    void set_openable_from(int side_direction4, bool openable);
+    bool is_openable_from_direction(int hero_direction4) const;
+
     virtual bool is_obstacle_for(Entity& other) override;
     virtual void notify_collision(Entity& entity_overlapping, CollisionMode collision_mode) override;
     virtual void notify_enabled(bool enabled) override;
@@ -110,6 +116,9 @@ class Chest: public Entity {
                                         * or an empty string. */
     std::string cannot_open_sound_id;   /**< Sound to play when the hero cannot open the chest. */
     std::string opening_sound_id;       /**< Sound to play when the chest is opening. */
+
+    bool openable_sides[4];              /**< Whether the chest can be opened by a hero touching each of its
+                                          * sides, indexed by direction4 (0=right, 1=up, 2=left, 3=down). */
 
     HeroPtr opening_hero;               /**< Hero opening the chest*/
 };

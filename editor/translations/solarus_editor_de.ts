@@ -2090,6 +2090,7 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1025"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1033"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1473"/>
         <source>Right</source>
         <translation>Rechts</translation>
     </message>
@@ -2102,6 +2103,7 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1027"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1037"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1469"/>
         <source>Left</source>
         <translation>Links</translation>
     </message>
@@ -2372,6 +2374,21 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2594"/>
         <source>Do you want to rename the property &apos;%1&apos; to &apos;%2&apos; in all other entities of the quest that use &apos;%1&apos; as an Enum property?</source>
         <translation>Möchten Sie die Eigenschaft &apos;%1&apos; in &apos;%2&apos; in allen anderen Entitäten des Quests umbenennen, die &apos;%1&apos; als Aufzählungs-Eigenschaft verwenden?</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1460"/>
+        <source>Openable from</source>
+        <translation>Öffnbar von</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1465"/>
+        <source>Top</source>
+        <translation>Oben</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1477"/>
+        <source>Bottom</source>
+        <translation>Unten</translation>
     </message>
 </context>
 <context>

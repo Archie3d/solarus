@@ -2609,7 +2609,7 @@ void Hero::notify_collision_with_chest(Chest& chest) {
 
   if (get_commands_effects().get_action_key_effect() == CommandsEffects::ACTION_KEY_NONE
       && is_free()
-      && is_facing_direction4(1)
+      && chest.is_openable_from_direction(get_animation_direction())
       && !chest.is_open()) {
 
     // We show the 'open' icon even if the chest cannot be opened yet.

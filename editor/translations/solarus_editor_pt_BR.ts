@@ -2090,6 +2090,7 @@ Verifique se o Solarus Editor está devidamente instalado.</translation>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1025"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1033"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1473"/>
         <source>Right</source>
         <translation>Direita</translation>
     </message>
@@ -2102,6 +2103,7 @@ Verifique se o Solarus Editor está devidamente instalado.</translation>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1027"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1037"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1469"/>
         <source>Left</source>
         <translation>Esquerda</translation>
     </message>
@@ -2372,6 +2374,21 @@ Verifique se o Solarus Editor está devidamente instalado.</translation>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2594"/>
         <source>Do you want to rename the property &apos;%1&apos; to &apos;%2&apos; in all other entities of the quest that use &apos;%1&apos; as an Enum property?</source>
         <translation>Deseja renomear a propriedade &apos;%1&apos; para &apos;%2&apos; em todas as outras entidades do quest que usam &apos;%1&apos; como propriedade de enumeração?</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1460"/>
+        <source>Openable from</source>
+        <translation>Pode ser aberto por</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1465"/>
+        <source>Top</source>
+        <translation>Cima</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1477"/>
+        <source>Bottom</source>
+        <translation>Baixo</translation>
     </message>
 </context>
 <context>

@@ -2007,6 +2007,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1025"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1033"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1473"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
@@ -2019,6 +2020,7 @@ Make sure that Solarus Editor is properly installed.</source>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1027"/>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="1037"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1469"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
@@ -2332,6 +2334,21 @@ Make sure that Solarus Editor is properly installed.</source>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2594"/>
         <source>Do you want to rename the property '%1' to '%2' in all other entities of the quest that use '%1' as an Enum property?</source>
         <translation>是否要将任务中所有使用'%1'作为枚举属性的其他实体的属性'%1'重命名为'%2'?</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1460"/>
+        <source>Openable from</source>
+        <translation>可打开方向</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1465"/>
+        <source>Top</source>
+        <translation>上</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="1477"/>
+        <source>Bottom</source>
+        <translation>下</translation>
     </message>
 </context>
 <context>

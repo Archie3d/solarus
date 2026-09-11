@@ -207,6 +207,27 @@ static void set_opening_sound(Chest& chest, std::optional<std::string> sound_id_
   chest.set_opening_sound_id(sound_id_arg.value_or(""));
 }
 
+/**
+ * \brief Implementation of chest:get_openable_sides().
+ */
+static LuaBind::OnStack get_openable_sides(lua_State* l, Chest& chest) {
+  lua_pushboolean(l, chest.is_openable_from(1));  // Top (up).
+  lua_pushboolean(l, chest.is_openable_from(2));  // Left.
+  lua_pushboolean(l, chest.is_openable_from(0));  // Right.
+  lua_pushboolean(l, chest.is_openable_from(3));  // Bottom (down).
+  return { 4 };
+}
+
+/**
+ * \brief Implementation of chest:set_openable_sides().
+ */
+static void set_openable_sides(Chest& chest, bool top, bool left, bool right, bool bottom) {
+  chest.set_openable_from(1, top);
+  chest.set_openable_from(2, left);
+  chest.set_openable_from(0, right);
+  chest.set_openable_from(3, bottom);
+}
+
 } // namespace methods
 
 // Events:
@@ -274,6 +295,10 @@ void LuaContext::register_chest_entity(
     });
   }
   if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    chest_methods.insert(chest_methods.end(), {
+      { "get_openable_sides", LUA_TO_C_BIND(methods::get_openable_sides) },
+      { "set_openable_sides", LUA_TO_C_BIND(methods::set_openable_sides) },
+    });
     chest_events.insert(chest_events.end(), {
       { "on_open_failed", C_TO_LUA_BIND(events::on_open_failed) },
     });

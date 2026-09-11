@@ -289,6 +289,7 @@ map{ id = "features/block_events", description = "block:on_moving() and block:on
 map{ id = "features/block_required_push_ability", description = "block:get/set_required_push_ability() and the required_push_ability property" }
 map{ id = "features/block_resize", description = "Blocks with a size other than 16x16, and map:create_block() width/height validation" }
 map{ id = "features/chest_on_opened", description = "chest:on_opened() event" }
+map{ id = "features/chest_openable_sides", description = "chest:get/set_openable_sides() and opening a chest from any side" }
 map{ id = "features/chest_resize", description = "Chests with a size other than 16x16, and map:create_chest() width/height validation" }
 map{ id = "features/destructible_resize", description = "Destructible objects with a size other than 16x16, and map:create_destructible() width/height validation" }
 map{ id = "features/custom_property_types", description = "Typed custom properties" }
@@ -1152,6 +1153,8 @@ file{ path = "maps/features/block_resize.dat", author = "Metallizer", license = 
 file{ path = "maps/features/block_resize.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/chest_on_opened.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/chest_on_opened.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/chest_openable_sides.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/chest_openable_sides.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/chest_resize.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/chest_resize.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/destructible_resize.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

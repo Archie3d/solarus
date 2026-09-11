@@ -99,6 +99,8 @@ private:
   void apply_model();
   void initialize_name();
   void apply_name();
+  void initialize_openable_sides();
+  void apply_openable_sides();
   void initialize_opening_method();
   void apply_opening_method();
   void initialize_origin();
@@ -270,6 +272,13 @@ private:
   QComboBox* rotation_field = nullptr;  /**< Dynamically created combo box for the
                                          * "rotation" field, or nullptr if the entity
                                          * has no such field. */
+
+  QCheckBox* openable_from_top_check_box = nullptr;     /**< Dynamically created checkboxes for the
+                                                          * "openable_from_*" fields, or nullptr if the
+                                                          * entity has no such fields. */
+  QCheckBox* openable_from_bottom_check_box = nullptr;
+  QCheckBox* openable_from_left_check_box = nullptr;
+  QCheckBox* openable_from_right_check_box = nullptr;
 
   QList<QPair<QString, QString>>
       user_property_enum_key_renames_to_propagate;  /**< (old_key, new_key) pairs the

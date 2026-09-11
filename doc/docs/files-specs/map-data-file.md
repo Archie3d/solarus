@@ -497,6 +497,18 @@ Additional properties:
 `cannot_open_dialog` (string, optional)
 : Id of the dialog to show if the hero fails to open the chest. If you don't set this value, no dialog is shown.
 
+`openable_from_top` (boolean, optional)
+: Whether the hero can open the chest by touching its top side. The default value is `false`.
+
+`openable_from_bottom` (boolean, optional)
+: Whether the hero can open the chest by touching its bottom side. The default value is `true`.
+
+`openable_from_left` (boolean, optional)
+: Whether the hero can open the chest by touching its left side. The default value is `false`.
+
+`openable_from_right` (boolean, optional)
+: Whether the hero can open the chest by touching its right side. The default value is `false`.
+
 Example of chest:
 
 ```lua
