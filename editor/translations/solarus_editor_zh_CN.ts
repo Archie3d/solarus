@@ -2307,7 +2307,33 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>,</source>
         <translation>,</translation>
     </message>
-    </context>
+    
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2395"/>
+        <source>Enum</source>
+        <translation>枚举</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2425"/>
+        <source>...</source>
+        <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2434"/>
+        <source>Edit the values of this enum property</source>
+        <translation>编辑此枚举属性的值</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2593"/>
+        <source>Rename in other entities?</source>
+        <translation>在其他实体中重命名?</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2594"/>
+        <source>Do you want to rename the property '%1' to '%2' in all other entities of the quest that use '%1' as an Enum property?</source>
+        <translation>是否要将任务中所有使用'%1'作为枚举属性的其他实体的属性'%1'重命名为'%2'?</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::Editor</name>
     <message>
@@ -2327,6 +2353,49 @@ Make sure that Solarus Editor is properly installed.</source>
         <location filename="../src/widgets/editor_tabs.cpp" line="1027"/>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::EnumValuesDialog</name>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="14"/>
+        <source>Enum values</source>
+        <translation>枚举值</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="20"/>
+        <source>Values:</source>
+        <translation>值：</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="38"/>
+        <source>Add</source>
+        <translation>新增</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="45"/>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="36"/>
+        <source>Enum values for '%1'</source>
+        <translation>'%1' 的枚举值</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="37"/>
+        <source>Values of the property '%1':</source>
+        <translation>属性 '%1' 的值：</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="112"/>
+        <source>Enum values cannot be empty</source>
+        <translation>枚举值不能为空</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="116"/>
+        <source>Duplicate enum value: '%1'</source>
+        <translation>重复的枚举值：'%1'</translation>
     </message>
 </context>
 <context>
@@ -3959,7 +4028,18 @@ Please fix it in the tileset.</source>
         <source>Map properties</source>
         <translation>Propriétés de la map</translation>
     </message>
-    </context>
+    
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="2739"/>
+        <source>Cannot read file '%1'</source>
+        <translation>无法读取档案'%1'</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="2772"/>
+        <source>Cannot write file '%1'</source>
+        <translation>无法写入档案'%1'</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::MapModel</name>
     <message>

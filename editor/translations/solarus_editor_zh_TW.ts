@@ -2102,7 +2102,33 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Vertically</source>
         <translation>垂直的</translation>
     </message>
-<message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/><source>Enemy</source><translation>敵人</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/><source>%1 (missing)</source><translation>%1 (缺少)</translation></message><message><source>,</source><translation>,</translation></message><message><source>x</source><translation>x</translation></message><message><source>Damage on enemies</source><translation>對敵人造成傷害</translation></message><message><source>Rank</source><translation>等級</translation></message><message><source>Call a custom entity script</source><translation>呼叫自訂實體腳本</translation></message><message><source>Savegame variable</source><translation>遊戲存檔變數</translation></message><message><source>Stay on switch</source><translation>停留在開關上</translation></message><message><source>Inactivate the switch when leaving</source><translation>離開時停用開關</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Playback</source><translation>播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Play in a loop</source><translation>迴圈播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/><source>Inner radius</source><translation>內半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/><source>Outer radius</source><translation>外半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/><source>Gain (%)</source><translation>增益 (%)</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/><source>Required push ability</source><translation>需要推動能力</translation></message><message><source>Cannot move</source><translation>無法移動</translation></message><message><source>1 move only</source><translation>只能移動1次</translation></message><message><source>Unlimited</source><translation>無限</translation></message><message><source>Unlimited moves</source><translation>無限移動</translation></message><message><source>One move only</source><translation>只能移動1次</translation></message><message><source>Infinite moves</source><translation>無限移動</translation></message><message><source>Normal</source><translation>正常</translation></message><message><source>Miniboss</source><translation>小首領</translation></message><message><source>Boss</source><translation>首領</translation></message></context>
+<message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/><source>Enemy</source><translation>敵人</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/><source>%1 (missing)</source><translation>%1 (缺少)</translation></message><message><source>,</source><translation>,</translation></message><message><source>x</source><translation>x</translation></message><message><source>Damage on enemies</source><translation>對敵人造成傷害</translation></message><message><source>Rank</source><translation>等級</translation></message><message><source>Call a custom entity script</source><translation>呼叫自訂實體腳本</translation></message><message><source>Savegame variable</source><translation>遊戲存檔變數</translation></message><message><source>Stay on switch</source><translation>停留在開關上</translation></message><message><source>Inactivate the switch when leaving</source><translation>離開時停用開關</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Playback</source><translation>播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Play in a loop</source><translation>迴圈播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/><source>Inner radius</source><translation>內半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/><source>Outer radius</source><translation>外半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/><source>Gain (%)</source><translation>增益 (%)</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/><source>Required push ability</source><translation>需要推動能力</translation></message><message><source>Cannot move</source><translation>無法移動</translation></message><message><source>1 move only</source><translation>只能移動1次</translation></message><message><source>Unlimited</source><translation>無限</translation></message><message><source>Unlimited moves</source><translation>無限移動</translation></message><message><source>One move only</source><translation>只能移動1次</translation></message><message><source>Infinite moves</source><translation>無限移動</translation></message><message><source>Normal</source><translation>正常</translation></message><message><source>Miniboss</source><translation>小首領</translation></message><message><source>Boss</source><translation>首領</translation></message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2395"/>
+        <source>Enum</source>
+        <translation>列舉</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2425"/>
+        <source>...</source>
+        <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2434"/>
+        <source>Edit the values of this enum property</source>
+        <translation>編輯此列舉屬性的值</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2593"/>
+        <source>Rename in other entities?</source>
+        <translation>在其他實體中重新命名?</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2594"/>
+        <source>Do you want to rename the property '%1' to '%2' in all other entities of the quest that use '%1' as an Enum property?</source>
+        <translation>是否要將任務中所有使用'%1'作為列舉屬性的其他實體的屬性'%1'重新命名為'%2'?</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::Editor</name>
     <message>
@@ -2122,6 +2148,49 @@ Make sure that Solarus Editor is properly installed.</source>
         <location filename="../src/widgets/editor_tabs.cpp" line="1027"/>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::EnumValuesDialog</name>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="14"/>
+        <source>Enum values</source>
+        <translation>列舉值</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="20"/>
+        <source>Values:</source>
+        <translation>值：</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="38"/>
+        <source>Add</source>
+        <translation>新增</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="45"/>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="36"/>
+        <source>Enum values for '%1'</source>
+        <translation>'%1' 的列舉值</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="37"/>
+        <source>Values of the property '%1':</source>
+        <translation>屬性 '%1' 的值：</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="112"/>
+        <source>Enum values cannot be empty</source>
+        <translation>列舉值不能為空</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="116"/>
+        <source>Duplicate enum value: '%1'</source>
+        <translation>重複的列舉值：'%1'</translation>
     </message>
 </context>
 <context>
@@ -3513,7 +3582,18 @@ Please fix it in the tileset.</source>
         <source>Flip vertically</source>
         <translation>垂直翻轉</translation>
     </message>
-<message><location filename="../src/widgets/map_editor.ui" line="75"/><source>Drag to dock this panel to the left or right</source><translation>拖動以將此面板停靠在左邊或右邊</translation></message><message><location filename="../src/widgets/map_editor.ui" line="78"/><source>Map properties</source><translation>地圖屬性</translation></message><message><source>Open map script</source><translation>打開地圖腳本</translation></message><message><source>Countour</source><translation>邊框</translation></message><message><source>Generate contour tiles</source><translation>產生邊框磚塊</translation></message><message><source>Border generator</source><translation>邊框產生器</translation></message><message><source>Generate borders around the selection</source><translation>在選擇周圍產生邊框</translation></message><message><source>Border set</source><translation>邊框組</translation></message><message><source>Generate border tiles around the selection (Ctrl+B)</source><translation>在選擇周圍產生邊框磚塊 (Ctrl+B)</translation></message><message><source>Generate borders</source><translation>產生邊框</translation></message><message><source>Tiles</source><translation>磚塊</translation></message><message><source>Autotiles</source><translation>自動磚塊</translation></message><message><source>Current border set</source><translation>目前邊框組</translation></message><message><source>x</source><translation>x</translation></message><message><source>,</source><translation>,</translation></message><message><source>Refresh tileset</source><translation>重新整理磚塊組</translation></message><message><source>Edit tileset</source><translation>編輯磚塊組</translation></message><message><source>Background music of the map</source><translation>地圖的背景音樂</translation></message><message><source>Number of layers</source><translation>圖層數</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="538"/><source>Change entity property</source><translation>變更實體屬性</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="1774"/><source>Add speaker</source><translation>新增喇叭</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="3178"/><source>Dock panel to the left</source><translation>將面板停靠在左邊</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="3181"/><source>Dock panel to the right</source><translation>將面板停靠在右邊</translation></message><message><source>%1,%2 </source><translation>「%1,%2 」</translation></message><message><source>%1,%2</source><translation>「%1,%2」</translation></message></context>
+<message><location filename="../src/widgets/map_editor.ui" line="75"/><source>Drag to dock this panel to the left or right</source><translation>拖動以將此面板停靠在左邊或右邊</translation></message><message><location filename="../src/widgets/map_editor.ui" line="78"/><source>Map properties</source><translation>地圖屬性</translation></message><message><source>Open map script</source><translation>打開地圖腳本</translation></message><message><source>Countour</source><translation>邊框</translation></message><message><source>Generate contour tiles</source><translation>產生邊框磚塊</translation></message><message><source>Border generator</source><translation>邊框產生器</translation></message><message><source>Generate borders around the selection</source><translation>在選擇周圍產生邊框</translation></message><message><source>Border set</source><translation>邊框組</translation></message><message><source>Generate border tiles around the selection (Ctrl+B)</source><translation>在選擇周圍產生邊框磚塊 (Ctrl+B)</translation></message><message><source>Generate borders</source><translation>產生邊框</translation></message><message><source>Tiles</source><translation>磚塊</translation></message><message><source>Autotiles</source><translation>自動磚塊</translation></message><message><source>Current border set</source><translation>目前邊框組</translation></message><message><source>x</source><translation>x</translation></message><message><source>,</source><translation>,</translation></message><message><source>Refresh tileset</source><translation>重新整理磚塊組</translation></message><message><source>Edit tileset</source><translation>編輯磚塊組</translation></message><message><source>Background music of the map</source><translation>地圖的背景音樂</translation></message><message><source>Number of layers</source><translation>圖層數</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="538"/><source>Change entity property</source><translation>變更實體屬性</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="1774"/><source>Add speaker</source><translation>新增喇叭</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="3178"/><source>Dock panel to the left</source><translation>將面板停靠在左邊</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="3181"/><source>Dock panel to the right</source><translation>將面板停靠在右邊</translation></message><message><source>%1,%2 </source><translation>「%1,%2 」</translation></message><message><source>%1,%2</source><translation>「%1,%2」</translation></message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="2739"/>
+        <source>Cannot read file '%1'</source>
+        <translation>無法讀取檔案'%1'</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="2772"/>
+        <source>Cannot write file '%1'</source>
+        <translation>無法寫入檔案'%1'</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::MapModel</name>
     <message>

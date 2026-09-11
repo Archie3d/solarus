@@ -2348,6 +2348,31 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <source>Required push ability</source>
         <translation>Erforderliche Schiebefähigkeit</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2395"/>
+        <source>Enum</source>
+        <translation>Aufzählung</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2425"/>
+        <source>...</source>
+        <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2434"/>
+        <source>Edit the values of this enum property</source>
+        <translation>Die Werte dieser Aufzählungs-Eigenschaft bearbeiten</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2593"/>
+        <source>Rename in other entities?</source>
+        <translation>In anderen Entitäten umbenennen?</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2594"/>
+        <source>Do you want to rename the property &apos;%1&apos; to &apos;%2&apos; in all other entities of the quest that use &apos;%1&apos; as an Enum property?</source>
+        <translation>Möchten Sie die Eigenschaft &apos;%1&apos; in &apos;%2&apos; in allen anderen Entitäten des Quests umbenennen, die &apos;%1&apos; als Aufzählungs-Eigenschaft verwenden?</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>
@@ -2368,6 +2393,49 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <location filename="../src/widgets/editor_tabs.cpp" line="1027"/>
         <source>Close</source>
         <translation>Schließen</translation>
+    </message>
+</context>
+<context>
+    <name>SolarusEditor::EnumValuesDialog</name>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="14"/>
+        <source>Enum values</source>
+        <translation>Aufzählungswerte</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="20"/>
+        <source>Values:</source>
+        <translation>Werte:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="38"/>
+        <source>Add</source>
+        <translation>Hinzufügen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.ui" line="45"/>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="36"/>
+        <source>Enum values for &apos;%1&apos;</source>
+        <translation>Aufzählungswerte für &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="37"/>
+        <source>Values of the property &apos;%1&apos;:</source>
+        <translation>Werte der Eigenschaft &apos;%1&apos;:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="112"/>
+        <source>Enum values cannot be empty</source>
+        <translation>Aufzählungswerte dürfen nicht leer sein</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/enum_values_dialog.cpp" line="116"/>
+        <source>Duplicate enum value: &apos;%1&apos;</source>
+        <translation>Doppelter Aufzählungswert: &apos;%1&apos;</translation>
     </message>
 </context>
 <context>
@@ -3999,6 +4067,16 @@ Bitte korrigieren Sie dies im Tileset.</translation>
         <location filename="../src/widgets/map_editor.cpp" line="3181"/>
         <source>Dock panel to the right</source>
         <translation>Bedienfeld rechts andocken</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="2739"/>
+        <source>Cannot read file &apos;%1&apos;</source>
+        <translation>Kann Datei &apos;%1&apos; nicht lesen</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="2772"/>
+        <source>Cannot write file &apos;%1&apos;</source>
+        <translation>Kann Datei &apos;%1&apos; nicht schreiben</translation>
     </message>
 </context>
 <context>
