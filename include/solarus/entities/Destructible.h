@@ -56,6 +56,8 @@ class Destructible: public Entity {
         const std::string& name,
         int layer,
         const Point& xy,
+        const Size& size,
+        const Point& origin,
         const std::string& animation_set_id,
         const Treasure& treasure,
         Ground modified_ground

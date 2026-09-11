@@ -802,6 +802,18 @@ Creates an entity of type [destructible object](./map-entities/destructible.md) 
     `y` (number)
     : Y coordinate on the map.
 
+    `width` (number, optional, default: `16`)
+    : Width of the destructible object in pixels. Must be a multiple of 8.
+
+    `height` (number, optional, default: `16`)
+    : Height of the destructible object in pixels. Must be a multiple of 8.
+
+    `origin_x` (number, optional, default: `8`)
+    : X coordinate of the origin point, relative to the destructible object's upper left corner.
+
+    `origin_y` (number, optional, default: `13`)
+    : Y coordinate of the origin point, relative to the destructible object's upper left corner.
+
     `treasure_name` (string, optional)
     : Kind of [pickable treasure](./map-entities/pickable.md) to hide in the destructible object (the name of an [equipment item](./equipment-items.md)). If this value is not set, then no treasure is placed in the destructible object. If the treasure is not obtainable when the object is destroyed, no pickable treasure is created.
 

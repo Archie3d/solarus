@@ -27,7 +27,12 @@ namespace SolarusEditor {
 Destructible::Destructible(MapModel& map, const EntityIndex& index) :
   EntityModel(map, index, EntityType::DESTRUCTIBLE) {
 
-  set_origin(QPoint(8, 13));
+  // The origin point is declared as origin_x/origin_y specific properties
+  // (see EntityData), so EntityModel automatically keeps it in sync with
+  // those fields instead of it being hardcoded here.
+
+  set_base_size(QSize(8, 8));
+  set_resizable(true);
 }
 
 /**

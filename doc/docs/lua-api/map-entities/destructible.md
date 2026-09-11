@@ -6,7 +6,7 @@ A destructible object is an entity that can be cut or [lifted](./index.md#entity
 
 This type of [map entity](./index.md) can be declared in the [map data file](../map.md#map-files). It can also be created dynamically with [`map:create_destructible()`](../map.md#mapcreate_destructibleproperties).
 
-Destructible objects can be customized in various ways. You can allow the hero to lift them or to cut them. The ones that can be lifted may require a minimum level of the `"lift"` [ability](../game.md#gameget_abilityability_name). Their size is always 16×16 pixels (like the [hero](./hero.md)).
+Destructible objects can be customized in various ways. You can allow the hero to lift them or to cut them. The ones that can be lifted may require a minimum level of the `"lift"` [ability](../game.md#gameget_abilityability_name). The size of a destructible object is by default 16×16 pixels (like the [hero](./hero.md)), but it can be set to any size that is a multiple of 8 pixels in both dimensions, either in the map data file or with [`map:create_destructible()`](../map.md#mapcreate_destructibleproperties). As always, the destructible object's sprite may be larger or smaller than its actual size.
 
 ## Methods Inherited from `entity`
 

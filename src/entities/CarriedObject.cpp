@@ -101,6 +101,15 @@ CarriedObject::CarriedObject(
   set_size(original_entity.get_size());
   set_drawn_in_y_order(true);
 
+  // Hero::get_carry_height() was calibrated for the traditional 16x16
+  // destructible with origin (8,13), whose origin point sits 3 pixels
+  // above its bottom edge. Objects with a different size or origin need
+  // item_height adjusted by the difference, so that they still appear at
+  // the same height above the hero regardless of their own proportions.
+  constexpr int reference_origin_to_bottom_margin = 16 - 13;
+  const int origin_to_bottom_margin = get_height() - get_origin().y;
+  item_height = origin_to_bottom_margin - reference_origin_to_bottom_margin;
+
   // create the lift movement and the sprite
   std::shared_ptr<PixelMovement> movement = std::make_shared<PixelMovement>(
       lifting_trajectories[direction], 100, false, true

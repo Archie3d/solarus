@@ -1157,6 +1157,8 @@ int LuaContext::l_create_destructible(lua_State* l) {
         data.get_name(),
         entity_creation_check_layer(l, 1, data, map),
         data.get_xy(),
+        entity_creation_check_size(l, 1, data),
+        Point(data.get_integer("origin_x"), data.get_integer("origin_y")),
         data.get_string("sprite"),
         Treasure(
             data.get_string("treasure_name"),

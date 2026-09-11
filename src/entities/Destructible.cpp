@@ -50,6 +50,8 @@ const EnumInfo<Destructible::CutMethod>::names_type EnumInfoTraits<Destructible:
  * \param name Name identifying the entity on the map or an empty string.
  * \param layer Layer where to create the entity.
  * \param xy Coordinates where to create the entity.
+ * \param size Size of the entity.
+ * \param origin Origin point of the entity, relative to its upper-left corner.
  * \param animation_set_id Sprite animation set id for this destructible object.
  * \param treasure The treasure contained in this object.
  * \param modified_ground Ground defined by this entity (usually Ground::WALL).
@@ -58,11 +60,13 @@ Destructible::Destructible(
     const std::string& name,
     int layer,
     const Point& xy,
+    const Size& size,
+    const Point& origin,
     const std::string& animation_set_id,
     const Treasure& treasure,
     Ground modified_ground
 ):
-  Entity(name, 0, layer, xy, Size(16, 16)),
+  Entity(name, 0, layer, xy, size),
   modified_ground(modified_ground),
   treasure(treasure),
   animation_set_id(animation_set_id),
@@ -77,7 +81,7 @@ Destructible::Destructible(
   regeneration_date(0),
   is_regenerating(false) {
 
-  set_origin(8, 13);
+  set_origin(origin);
   if (!get_animation_set_id().empty()) {
     create_sprite(get_animation_set_id());
   }
