@@ -288,6 +288,54 @@ static void set_lava_ground_damage(lua_State* l, Savegame& savegame) {
 }
 
 /**
+ * \brief Implementation of game:get_ice_ground_acceleration().
+ */
+static double get_ice_ground_acceleration(Savegame& savegame) {
+  Game* game = savegame.get_game();
+  return game != nullptr ? game->get_ice_ground_acceleration() : 0.0;
+}
+
+/**
+ * \brief Implementation of game:set_ice_ground_acceleration().
+ */
+static void set_ice_ground_acceleration(lua_State* l, Savegame& savegame) {
+
+  double acceleration = LuaTools::check_number(l, 2);
+  if (acceleration < 0) {
+    LuaTools::arg_error(l, 2, "Invalid acceleration value: must be positive or zero");
+  }
+
+  Game* game = savegame.get_game();
+  if (game != nullptr) {
+    game->set_ice_ground_acceleration(acceleration);
+  }
+}
+
+/**
+ * \brief Implementation of game:get_ice_ground_deceleration().
+ */
+static double get_ice_ground_deceleration(Savegame& savegame) {
+  Game* game = savegame.get_game();
+  return game != nullptr ? game->get_ice_ground_deceleration() : 0.0;
+}
+
+/**
+ * \brief Implementation of game:set_ice_ground_deceleration().
+ */
+static void set_ice_ground_deceleration(lua_State* l, Savegame& savegame) {
+
+  double deceleration = LuaTools::check_number(l, 2);
+  if (deceleration < 0) {
+    LuaTools::arg_error(l, 2, "Invalid deceleration value: must be positive or zero");
+  }
+
+  Game* game = savegame.get_game();
+  if (game != nullptr) {
+    game->set_ice_ground_deceleration(deceleration);
+  }
+}
+
+/**
  * \brief Implementation of game:is_dialog_enabled().
  */
 static bool is_dialog_enabled(Savegame& savegame) {
@@ -1662,6 +1710,10 @@ void LuaContext::register_game_module() {
       { "set_deep_water_ground_damage", LUA_TO_C_BIND(set_deep_water_ground_damage) },
       { "get_lava_ground_damage", LUA_TO_C_BIND(get_lava_ground_damage) },
       { "set_lava_ground_damage", LUA_TO_C_BIND(set_lava_ground_damage) },
+      { "get_ice_ground_acceleration", LUA_TO_C_BIND(get_ice_ground_acceleration) },
+      { "set_ice_ground_acceleration", LUA_TO_C_BIND(set_ice_ground_acceleration) },
+      { "get_ice_ground_deceleration", LUA_TO_C_BIND(get_ice_ground_deceleration) },
+      { "set_ice_ground_deceleration", LUA_TO_C_BIND(set_ice_ground_deceleration) },
     });
   }
 

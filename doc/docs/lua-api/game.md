@@ -199,6 +199,42 @@ Only possible when the game is running.
 `damage` (number)
 : The new lava damage. Must be a positive number or `0`. `0` disables losing life when plunging into lava.
 
+### `game:get_ice_ground_acceleration()`
+
+Returns the acceleration of the hero walking on ice ground.
+
+Only possible when the game is running.
+
+Return value (number)
+: The ice ground acceleration, in pixels per second squared. Default value: `60`.
+
+### `game:set_ice_ground_acceleration(acceleration)`
+
+Sets the acceleration of the hero walking on ice ground.
+
+Only possible when the game is running.
+
+`acceleration` (number)
+: The new ice ground acceleration, in pixels per second squared. Must be a positive number or `0`. Default value: `60`.
+
+### `game:get_ice_ground_deceleration()`
+
+Returns the deceleration of the hero walking on ice ground.
+
+Only possible when the game is running.
+
+Return value (number)
+: The ice ground deceleration, in pixels per second squared. Default value: `60`.
+
+### `game:set_ice_ground_deceleration(deceleration)`
+
+Sets the deceleration of the hero walking on ice ground.
+
+Only possible when the game is running.
+
+`deceleration` (number)
+: The new ice ground deceleration, in pixels per second squared. Must be a positive number or `0`. Default value: `60`.
+
 ### `game:is_dialog_enabled()`
 
 Returns whether this game is currently showing a dialog.

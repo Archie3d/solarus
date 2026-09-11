@@ -61,7 +61,9 @@ Game::Game(MainLoop& main_loop, const SavegamePtr& savegame):
   restarting(false),
   crystal_state(false),
   deep_water_ground_damage(1),
-  lava_ground_damage(4) {
+  lava_ground_damage(4),
+  ice_ground_acceleration(60.0),
+  ice_ground_deceleration(60.0) {
 
   // notify objects
   savegame->set_game(this);
@@ -1265,6 +1267,42 @@ void Game::set_lava_ground_damage(int lava_ground_damage) {
 
   SOLARUS_REQUIRE(lava_ground_damage >= 0, "Invalid lava ground damage");
   this->lava_ground_damage = lava_ground_damage;
+}
+
+/**
+ * \brief Returns the acceleration of the hero walking on ice ground.
+ * \return The ice ground acceleration, in pixels per second squared.
+ */
+double Game::get_ice_ground_acceleration() const {
+  return ice_ground_acceleration;
+}
+
+/**
+ * \brief Sets the acceleration of the hero walking on ice ground.
+ * \param ice_ground_acceleration The new ice ground acceleration, in pixels per second squared.
+ */
+void Game::set_ice_ground_acceleration(double ice_ground_acceleration) {
+
+  SOLARUS_REQUIRE(ice_ground_acceleration >= 0, "Invalid ice ground acceleration");
+  this->ice_ground_acceleration = ice_ground_acceleration;
+}
+
+/**
+ * \brief Returns the deceleration of the hero walking on ice ground.
+ * \return The ice ground deceleration, in pixels per second squared.
+ */
+double Game::get_ice_ground_deceleration() const {
+  return ice_ground_deceleration;
+}
+
+/**
+ * \brief Sets the deceleration of the hero walking on ice ground.
+ * \param ice_ground_deceleration The new ice ground deceleration, in pixels per second squared.
+ */
+void Game::set_ice_ground_deceleration(double ice_ground_deceleration) {
+
+  SOLARUS_REQUIRE(ice_ground_deceleration >= 0, "Invalid ice ground deceleration");
+  this->ice_ground_deceleration = ice_ground_deceleration;
 }
 
 /**

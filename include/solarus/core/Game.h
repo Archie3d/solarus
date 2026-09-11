@@ -152,6 +152,12 @@ class SOLARUS_API Game {
     int get_lava_ground_damage() const;
     void set_lava_ground_damage(int lava_ground_damage);
 
+    // ice ground
+    double get_ice_ground_acceleration() const;
+    void set_ice_ground_acceleration(double ice_ground_acceleration);
+    double get_ice_ground_deceleration() const;
+    void set_ice_ground_deceleration(double ice_ground_deceleration);
+
     // dialogs
     void start_dialog(
         const std::string& dialog_id,
@@ -241,6 +247,10 @@ private:
     // ground damage
     int deep_water_ground_damage;  /**< Amount of life removed to the hero when drowning in deep water. */
     int lava_ground_damage;        /**< Amount of life removed to the hero when plunging into lava. */
+
+    // ice ground
+    double ice_ground_acceleration;  /**< Acceleration of the hero walking on ice (pixels/second^2). */
+    double ice_ground_deceleration;  /**< Deceleration of the hero walking on ice (pixels/second^2). */
 };
 
 }

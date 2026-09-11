@@ -79,10 +79,6 @@
 namespace Solarus {
 
 // Ice physics constants.
-// Acceleration when the player presses a direction on ice (pixels/second^2).
-constexpr double ICE_ACCELERATION = 60.0;
-// Deceleration when the player releases a direction on ice (pixels/second^2).
-constexpr double ICE_DECELERATION = 60.0;
 // Velocity threshold below which ice speed is clamped to zero (pixels/second).
 constexpr double ICE_VELOCITY_EPSILON = 0.5;
 
@@ -392,8 +388,9 @@ void Hero::update_ground_effects() {
  * Uses independent X and Y floating-point velocities with acceleration
  * and deceleration for smooth ALttP-style ice sliding.
  *
- * When the player presses a direction, that axis accelerates at ICE_ACCELERATION.
- * When the player releases a direction, that axis decelerates at ICE_DECELERATION.
+ * When the player presses a direction, that axis accelerates at the game's
+ * ice ground acceleration. When the player releases a direction, that axis
+ * decelerates at the game's ice ground deceleration.
  * The velocity magnitude is clamped to normal_walking_speed.
  * Sub-pixel remainders are accumulated for precision.
  */
@@ -418,6 +415,8 @@ void Hero::update_ice() {
   }
 
   double max_speed = static_cast<double>(normal_walking_speed);
+  double ice_acceleration = get_game().get_ice_ground_acceleration();
+  double ice_deceleration = get_game().get_ice_ground_deceleration();
 
   // Get player input as a 2D unit vector.
   auto [norm, ang] = get_controls()->get_wanted_polar();
@@ -435,26 +434,26 @@ void Hero::update_ice() {
 
   // X axis: accelerate or decelerate.
   if (std::abs(input_x) > 1e-3) {
-    ice_velocity_x += input_x * ICE_ACCELERATION * dt;
+    ice_velocity_x += input_x * ice_acceleration * dt;
   } else {
     if (ice_velocity_x > 0.0) {
-      ice_velocity_x -= ICE_DECELERATION * dt;
+      ice_velocity_x -= ice_deceleration * dt;
       if (ice_velocity_x < 0.0) ice_velocity_x = 0.0;
     } else if (ice_velocity_x < 0.0) {
-      ice_velocity_x += ICE_DECELERATION * dt;
+      ice_velocity_x += ice_deceleration * dt;
       if (ice_velocity_x > 0.0) ice_velocity_x = 0.0;
     }
   }
 
   // Y axis: accelerate or decelerate.
   if (std::abs(input_y) > 1e-3) {
-    ice_velocity_y += input_y * ICE_ACCELERATION * dt;
+    ice_velocity_y += input_y * ice_acceleration * dt;
   } else {
     if (ice_velocity_y > 0.0) {
-      ice_velocity_y -= ICE_DECELERATION * dt;
+      ice_velocity_y -= ice_deceleration * dt;
       if (ice_velocity_y < 0.0) ice_velocity_y = 0.0;
     } else if (ice_velocity_y < 0.0) {
-      ice_velocity_y += ICE_DECELERATION * dt;
+      ice_velocity_y += ice_deceleration * dt;
       if (ice_velocity_y > 0.0) ice_velocity_y = 0.0;
     }
   }
