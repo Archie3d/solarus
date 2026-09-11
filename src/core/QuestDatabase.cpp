@@ -93,6 +93,40 @@ int l_file(lua_State* l) {
   });
 }
 
+/**
+ * \brief Implementation of the user_property_enum() function.
+ * \param l The Lua state of the quest database file.
+ * \return Number of values to return to Lua.
+ */
+int l_user_property_enum(lua_State* l) {
+
+  return LuaTools::exception_boundary_handle(l, [&] {
+
+    lua_getfield(l, LUA_REGISTRYINDEX, "database");
+    QuestDatabase& database = *(static_cast<QuestDatabase*>(
+        lua_touserdata(l, -1)
+    ));
+    lua_pop(l, 1);
+
+    const std::string& key = LuaTools::check_string_field(l, 1, "key");
+
+    std::vector<std::string> values;
+    lua_getfield(l, 1, "values");
+    LuaTools::check_type(l, -1, LUA_TTABLE);
+    const int length = static_cast<int>(lua_objlen(l, -1));
+    for (int i = 1; i <= length; ++i) {
+      lua_rawgeti(l, -1, i);
+      values.push_back(LuaTools::check_string(l, -1));
+      lua_pop(l, 1);
+    }
+    lua_pop(l, 1);
+
+    database.set_enum_values(key, values);
+
+    return 0;
+  });
+}
+
 }  // Anonymous namespace.
 
 /**
@@ -115,6 +149,7 @@ void QuestDatabase::clear() {
   }
 
   files.clear();
+  enums.clear();
 }
 
 /**
@@ -311,6 +346,47 @@ std::map<std::string, QuestDatabase::FileInfo> QuestDatabase::get_all_file_info(
 }
 
 /**
+ * \brief Returns whether a user property enum is defined for the given key.
+ * \param key A user property key.
+ * \return \c true if at least one value is declared for this key.
+ */
+bool QuestDatabase::enum_exists(const std::string& key) const {
+
+  return enums.find(key) != enums.end();
+}
+
+/**
+ * \brief Returns the declared values of a user property enum.
+ * \param key A user property key.
+ * \return The values declared for this key, or an empty vector if none.
+ */
+const std::vector<std::string>& QuestDatabase::get_enum_values(const std::string& key) const {
+
+  const auto& it = enums.find(key);
+  if (it == enums.end()) {
+    static const std::vector<std::string> empty;
+    return empty;
+  }
+  return it->second;
+}
+
+/**
+ * \brief Sets the declared values of a user property enum.
+ * \param key A user property key.
+ * \param values The values to declare for this key.
+ * An empty vector removes the enum entry.
+ */
+void QuestDatabase::set_enum_values(const std::string& key, const std::vector<std::string>& values) {
+
+  if (values.empty()) {
+    enums.erase(key);
+    return;
+  }
+
+  enums[key] = values;
+}
+
+/**
  * \copydoc LuaData::import_from_lua
  */
 bool QuestDatabase::import_from_lua(lua_State* l) {
@@ -328,6 +404,7 @@ bool QuestDatabase::import_from_lua(lua_State* l) {
   }
 
   lua_register(l, "file", l_file);
+  lua_register(l, "user_property_enum", l_user_property_enum);
 
   if (lua_pcall(l, 0, 0, 0) != 0) {
     Debug::error(std::string("Failed to load quest resource list 'project_db.dat': ") + lua_tostring(l, -1));
@@ -390,6 +467,23 @@ bool QuestDatabase::export_to_lua(std::ostream& out) const {
         << "\"";
     }
     out << " }\n";
+  }
+
+  // Save user property enums.
+  for (const auto& kvp : enums) {
+    const std::string& key = kvp.first;
+    const std::vector<std::string>& values = kvp.second;
+
+    out << "user_property_enum{ key = \""
+        << escape_string(key)
+        << "\", values = { ";
+    for (size_t i = 0; i < values.size(); ++i) {
+      if (i > 0) {
+        out << ", ";
+      }
+      out << "\"" << escape_string(values[i]) << "\"";
+    }
+    out << " } }\n";
   }
 
   return true;

@@ -123,6 +123,68 @@ local function check_enemy_type()
   assert_equal(sensor_1:get_property("enemy_prop"), "slime_green")
 end
 
+local function check_enum_type()
+
+  -- Properties with an explicit enum type are plain Lua strings.
+  assert_equal(sensor_1:get_property("enum_prop"), "red")
+
+  -- Updating an existing enum property with a bare string keeps it
+  -- an enum (sticky typing): no cast argument needed.
+  sensor_1:set_property("enum_prop", "green")
+  assert_equal(sensor_1:get_property("enum_prop"), "green")
+  sensor_1:set_property("enum_prop", "red")
+  assert_equal(sensor_1:get_property("enum_prop"), "red")
+
+  -- A value not declared for this property's key is rejected.
+  local success = pcall(function()
+    sensor_1:set_property("enum_prop", "purple")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("enum_prop"), "red")
+end
+
+local function check_new_enum_properties()
+
+  -- A new property can be created as an enum by passing the explicit
+  -- type as a third argument.
+  assert_equal(sensor_1:get_property("brand_new_enum"), nil)
+  sensor_1:set_property("brand_new_enum", "alpha", "enum")
+  assert_equal(sensor_1:get_property("brand_new_enum"), "alpha")
+
+  -- Without the cast argument, a brand new property is a plain string.
+  sensor_1:set_property("brand_new_string_not_enum", "alpha")
+  assert_equal(sensor_1:get_property("brand_new_string_not_enum"), "alpha")
+  -- It stays a plain string afterwards too (no sticky typing without
+  -- an existing enum property).
+  sensor_1:set_property("brand_new_string_not_enum", "beta")
+  assert_equal(sensor_1:get_property("brand_new_string_not_enum"), "beta")
+
+  -- An invalid type name is rejected.
+  local success = pcall(function()
+    sensor_1:set_property("brand_new_enum", "alpha", "not_a_type")
+  end)
+  assert_equal(success, false)
+
+  -- A value not declared for this property's key is rejected, even with
+  -- an explicit type.
+  success = pcall(function()
+    sensor_1:set_property("brand_new_enum_invalid", "not_declared", "enum")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("brand_new_enum_invalid"), nil)
+
+  -- An enum property can be explicitly retyped back to a plain
+  -- boolean/number by passing a non-string value (no cast needed).
+  sensor_1:set_property("brand_new_enum", 42)
+  assert_equal(sensor_1:get_property("brand_new_enum"), 42)
+
+  -- Clean up so later checks see a stable set of properties.
+  sensor_1:set_property("brand_new_enum", nil)
+  sensor_1:set_property("brand_new_string_not_enum", nil)
+  assert_equal(sensor_1:get_property("brand_new_enum"), nil)
+  assert_equal(sensor_1:get_property("brand_new_string_not_enum"), nil)
+end
+
 local function check_new_enemy_properties()
 
   -- A new property can be created as an enemy by passing the explicit
@@ -252,9 +314,9 @@ local function check_get_properties()
 
   -- get_properties() reports each value with its own type, including a
   -- "type" field that also distinguishes direction4/direction8 from a
-  -- plain number, and enemy from a plain string.
+  -- plain number, and enemy/enum from a plain string.
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 7)
+  assert_equal(#properties, 8)
   check_typed_property(properties[1], "default_type_prop", "a string", "string")
   check_typed_property(properties[2], "true_prop", true, "boolean")
   check_typed_property(properties[3], "false_prop", false, "boolean")
@@ -262,12 +324,13 @@ local function check_get_properties()
   check_typed_property(properties[5], "direction4_prop", 2, "direction4")
   check_typed_property(properties[6], "direction8_prop", 5, "direction8")
   check_typed_property(properties[7], "enemy_prop", "slime_green", "enemy")
+  check_typed_property(properties[8], "enum_prop", "red", "enum")
 end
 
 local function check_set_properties()
 
   -- set_properties() accepts a mix of string, boolean, number,
-  -- direction4/direction8 and enemy values (the latter three need an
+  -- direction4/direction8, enemy and enum values (the latter four need an
   -- explicit "type" field since a bare number or string is ambiguous).
   sensor_1:set_properties({
     { key = "prop_a", value = "some text" },
@@ -277,9 +340,10 @@ local function check_set_properties()
     { key = "prop_e", value = 1, type = "direction4" },
     { key = "prop_f", value = 6, type = "direction8" },
     { key = "prop_g", value = "slime_green", type = "enemy" },
+    { key = "prop_h", value = "x", type = "enum" },
   })
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 7)
+  assert_equal(#properties, 8)
   check_typed_property(properties[1], "prop_a", "some text", "string")
   check_typed_property(properties[2], "prop_b", true, "boolean")
   check_typed_property(properties[3], "prop_c", false, "boolean")
@@ -287,6 +351,7 @@ local function check_set_properties()
   check_typed_property(properties[5], "prop_e", 1, "direction4")
   check_typed_property(properties[6], "prop_f", 6, "direction8")
   check_typed_property(properties[7], "prop_g", "slime_green", "enemy")
+  check_typed_property(properties[8], "prop_h", "x", "enum")
 
   -- An out-of-range direction value in set_properties() is rejected.
   local success = pcall(function()
@@ -304,6 +369,15 @@ local function check_set_properties()
   end)
   assert_equal(success, false)
 
+  -- A value not declared for the property's key in set_properties() is
+  -- rejected.
+  success = pcall(function()
+    sensor_1:set_properties({
+      { key = "prop_bad", value = "not_declared", type = "enum" },
+    })
+  end)
+  assert_equal(success, false)
+
   -- Restore the properties used by later checks.
   sensor_1:set_properties({
     { key = "default_type_prop", value = "a string" },
@@ -313,6 +387,7 @@ local function check_set_properties()
     { key = "direction4_prop", value = 2, type = "direction4" },
     { key = "direction8_prop", value = 5, type = "direction8" },
     { key = "enemy_prop", value = "slime_green", type = "enemy" },
+    { key = "enum_prop", value = "red", type = "enum" },
   })
 end
 
@@ -324,8 +399,10 @@ function map:on_started()
   check_direction4_type()
   check_direction8_type()
   check_enemy_type()
+  check_enum_type()
   check_new_direction_properties()
   check_new_enemy_properties()
+  check_new_enum_properties()
   check_new_properties()
   check_invalid_types()
   check_get_properties()

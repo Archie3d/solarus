@@ -68,18 +68,25 @@ const std::map<Mode, ModeInfo> mode_info = {
 /**
  * @brief Returns the item view a cell editor widget is embedded in, if any.
  *
- * This assumes @a w is parented the way QAbstractItemView::setItemWidget()
- * parents its widgets, i.e. directly to the view's viewport.
+ * @a w is usually parented the way QAbstractItemView::setItemWidget() parents
+ * its widgets, i.e. directly to the view's viewport, but it may also be
+ * nested one or more levels deeper inside a plain container widget set as
+ * the actual item widget (e.g. to lay out several widgets side by side in
+ * one cell): this walks up the whole ancestor chain to find the view in
+ * either case.
  *
  * @param w The candidate cell editor widget.
  * @return The owning item view, or @c nullptr if @a w is not such a widget.
  */
 const QAbstractItemView* find_item_view_cell_editor_parent(const QWidget* w) {
-  const QWidget* parent_widget = w != nullptr ? w->parentWidget() : nullptr;
-  if (parent_widget == nullptr) {
-    return nullptr;
+  for (const QWidget* parent_widget = w != nullptr ? w->parentWidget() : nullptr;
+       parent_widget != nullptr;
+       parent_widget = parent_widget->parentWidget()) {
+    if (const auto* view = qobject_cast<const QAbstractItemView*>(parent_widget)) {
+      return view;
+    }
   }
-  return qobject_cast<const QAbstractItemView*>(parent_widget->parentWidget());
+  return nullptr;
 }
 
 }  // Anonymous namespace.

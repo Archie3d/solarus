@@ -1573,3 +1573,7 @@ file{ path = "tilesets/castle_no_sprites_file.tiles.png", author = "Stephen Chal
 file{ path = "tilesets/overworld.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "tilesets/overworld.entities.png", author = "Bertram", license = "CC BY-SA 4.0" }
 file{ path = "tilesets/overworld.tiles.png", author = "Diarandor", license = "CC BY-SA 4.0" }
+
+user_property_enum{ key = "enum_prop", values = { "red", "green", "blue" } }
+user_property_enum{ key = "brand_new_enum", values = { "alpha", "beta" } }
+user_property_enum{ key = "prop_h", values = { "x", "y" } }

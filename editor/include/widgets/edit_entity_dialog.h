@@ -140,6 +140,11 @@ private:
   void setup_user_property_type_combo_box(QTreeWidgetItem* item, const QVariant& value);
   void set_user_property_value_widget(QTreeWidgetItem* item, const QVariant& value);
   QVariant get_user_property_value(QTreeWidgetItem* item) const;
+  QComboBox* get_user_property_type_combo_box(QTreeWidgetItem* item) const;
+  QToolButton* get_user_property_enum_values_button(QTreeWidgetItem* item) const;
+  void update_user_property_enum_values_button(QTreeWidgetItem* item, int type_index);
+  void edit_user_property_enum_values(QTreeWidgetItem* item);
+  void refresh_user_property_enum_value_widget(QTreeWidgetItem* item);
 
   void initialize_possibly_optional_field(const QString& field_name,
                                           QLayout* label_layout,

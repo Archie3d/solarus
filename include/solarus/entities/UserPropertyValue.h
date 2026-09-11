@@ -27,7 +27,8 @@ namespace Solarus {
  *
  * User properties can currently hold a string, a boolean, a number,
  * a direction4 (an integer between 0 and 3), a direction8
- * (an integer between 0 and 7) or an enemy (an enemy breed name) value.
+ * (an integer between 0 and 7), an enemy (an enemy breed name) or an enum
+ * (a string chosen among a quest-defined list of values) value.
  * A property with no explicit type is a string.
  *
  * This type is intentionally lightweight and independent from both
@@ -47,7 +48,8 @@ class SOLARUS_API UserPropertyValue {
         NUMBER,
         DIRECTION4,
         DIRECTION8,
-        ENEMY
+        ENEMY,
+        ENUM
     };
 
     UserPropertyValue();
@@ -59,6 +61,7 @@ class SOLARUS_API UserPropertyValue {
     static UserPropertyValue make_direction4(int direction);
     static UserPropertyValue make_direction8(int direction);
     static UserPropertyValue make_enemy(const std::string& breed);
+    static UserPropertyValue make_enum(const std::string& value);
     static bool is_valid_direction4(int direction);
     static bool is_valid_direction8(int direction);
 
@@ -75,6 +78,8 @@ class SOLARUS_API UserPropertyValue {
     int get_direction8() const;
     bool is_enemy() const;
     const std::string& get_enemy() const;
+    bool is_enum() const;
+    const std::string& get_enum() const;
 
     bool operator==(const UserPropertyValue& other) const;
     bool operator!=(const UserPropertyValue& other) const;

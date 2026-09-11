@@ -87,9 +87,9 @@ UserPropertyValue::UserPropertyValue(Type type, int direction):
 }
 
 /**
- * \brief Creates a value of type enemy.
- * \param type Type::ENEMY.
- * \param value The enemy breed.
+ * \brief Creates a value of type enemy or enum.
+ * \param type Type::ENEMY or Type::ENUM.
+ * \param value The enemy breed or enum value.
  */
 UserPropertyValue::UserPropertyValue(Type type, const std::string& value):
     type(type),
@@ -128,6 +128,16 @@ UserPropertyValue UserPropertyValue::make_direction8(int direction) {
 UserPropertyValue UserPropertyValue::make_enemy(const std::string& breed) {
 
   return UserPropertyValue(Type::ENEMY, breed);
+}
+
+/**
+ * \brief Creates a value of type enum.
+ * \param value The enum value.
+ * \return The corresponding value.
+ */
+UserPropertyValue UserPropertyValue::make_enum(const std::string& value) {
+
+  return UserPropertyValue(Type::ENUM, value);
 }
 
 /**
@@ -283,6 +293,27 @@ const std::string& UserPropertyValue::get_enemy() const {
 }
 
 /**
+ * \brief Returns whether this value is an enum value.
+ * \return \c true if this value is an enum value.
+ */
+bool UserPropertyValue::is_enum() const {
+  return type == Type::ENUM;
+}
+
+/**
+ * \brief Returns the enum value.
+ *
+ * This value must be an enum value.
+ *
+ * \return The enum value.
+ */
+const std::string& UserPropertyValue::get_enum() const {
+
+  SOLARUS_REQUIRE(is_enum(), "This user property value is not an enum value");
+  return string_value;
+}
+
+/**
  * \brief Returns whether two values are equal.
  * \param other The value to compare.
  * \return \c true if both values are equal.
@@ -296,6 +327,7 @@ bool UserPropertyValue::operator==(const UserPropertyValue& other) const {
   switch (type) {
     case Type::STRING:
     case Type::ENEMY:
+    case Type::ENUM:
       return string_value == other.string_value;
     case Type::BOOLEAN:
       return boolean_value == other.boolean_value;

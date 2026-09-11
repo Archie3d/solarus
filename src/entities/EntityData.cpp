@@ -598,8 +598,8 @@ bool EntityData::is_user_property_key_valid(const std::string& key) {
  *
  * The table must have a \c key field, a \c value field, and an optional
  * \c type field (\c "string", \c "boolean", \c "number", \c "direction4",
- * \c "direction8" or \c "enemy", \c "string" being the default). The type
- * of the \c value field must match this type.
+ * \c "direction8", \c "enemy" or \c "enum", \c "string" being the default).
+ * The type of the \c value field must match this type.
  *
  * \param l A Lua state.
  * \param index Index of the table in the Lua stack.
@@ -645,6 +645,11 @@ EntityData::UserProperty EntityData::check_user_property(lua_State* l, int index
   if (type == "enemy") {
     const std::string& value = LuaTools::check_string_field(l, index, "value");
     return std::make_pair(key, UserPropertyValue::make_enemy(value));
+  }
+
+  if (type == "enum") {
+    const std::string& value = LuaTools::check_string_field(l, index, "value");
+    return std::make_pair(key, UserPropertyValue::make_enum(value));
   }
 
   LuaTools::error(l, "Invalid property type: '" + type + "'");
@@ -696,6 +701,11 @@ void EntityData::export_user_property(std::ostream& out, const UserProperty& use
     case UserPropertyValue::Type::ENEMY:
       out << "      value = \"" << escape_string(value.get_enemy()) << "\",\n";
       out << "      type = \"enemy\",\n";
+      break;
+
+    case UserPropertyValue::Type::ENUM:
+      out << "      value = \"" << escape_string(value.get_enum()) << "\",\n";
+      out << "      type = \"enum\",\n";
       break;
   }
   out << "    },\n";

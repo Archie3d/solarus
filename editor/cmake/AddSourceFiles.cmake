@@ -48,6 +48,7 @@ set(SOLARUSEDITOR_SOURCES
   include/widgets/enum_menus.inl
   include/widgets/enum_selector.h
   include/widgets/enum_selector.inl
+  include/widgets/enum_values_dialog.h
   include/widgets/external_script_dialog.h
   include/widgets/find_text_dialog.h
   include/widgets/get_animation_name_dialog.h
@@ -186,6 +187,7 @@ set(SOLARUSEDITOR_SOURCES
   src/widgets/entity_item.cpp
   src/widgets/entity_item.cpp
   src/widgets/entity_selector.cpp
+  src/widgets/enum_values_dialog.cpp
   src/widgets/external_script_dialog.cpp
   src/widgets/find_text_dialog.cpp
   src/widgets/get_animation_name_dialog.cpp
