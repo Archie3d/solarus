@@ -17,6 +17,8 @@
 #include "solarus/core/DialogBoxSystem.h"
 #include "solarus/core/CommandsEffects.h"
 #include "solarus/core/CurrentQuest.h"
+#include "solarus/core/Debug.h"
+#include "solarus/core/FontResource.h"
 #include "solarus/core/Game.h"
 #include "solarus/core/Map.h"
 #include "solarus/entities/Hero.h"
@@ -37,18 +39,9 @@ DialogBoxSystem::DialogBoxSystem(Game& game):
   game(game),
   callback_ref(),
   built_in(false),
+  built_in_ready(false),
   is_question(false),
   selected_first_answer(true) {
-
-  for (int i = 0; i < nb_visible_lines; i++) {
-    line_surfaces[i] = std::make_shared<TextSurface>(
-        0,
-        0,
-        TextSurface::HorizontalAlignment::LEFT,
-        TextSurface::VerticalAlignment::BOTTOM
-    );
-    line_surfaces[i]->set_font_size(16);
-  }
 }
 
 /**
@@ -114,6 +107,14 @@ void DialogBoxSystem::open(
     built_in = !lua_context.notify_dialog_started(
         game, dialog, info_ref
     );
+
+    if (built_in && !prepare_built_in_dialog_box()) {
+      // The built-in dialog box cannot be shown (no font in this quest).
+      // Skip the dialog instead of getting stuck with nothing visible.
+      lua_pushstring(lua_context.get_internal_state(), "skipped");
+      close(lua_context.create_ref());
+      return;
+    }
 
     if (built_in) {
 
@@ -201,6 +202,44 @@ void DialogBoxSystem::close(const ScopedLuaRef& status_ref) {
  */
 bool DialogBoxSystem::has_more_lines() const {
   return !remaining_lines.empty();
+}
+
+/**
+ * \brief Creates the text surfaces of the built-in dialog box, if not done already.
+ *
+ * This is done lazily (and only once) because most quests define their own
+ * dialog box in Lua and never need the built-in one at all.
+ *
+ * \return \c true if the built-in dialog box is ready to be used,
+ * \c false if it cannot be shown (no font is declared in the quest).
+ */
+bool DialogBoxSystem::prepare_built_in_dialog_box() {
+
+  if (built_in_ready) {
+    return true;
+  }
+
+  if (FontResource::get_default_font_id().empty()) {
+    Debug::error(
+        "Cannot show the built-in dialog box: this quest has no font. "
+        "Add a font to your quest, or implement game:on_dialog_started() "
+        "to show your own dialog box."
+    );
+    return false;
+  }
+
+  for (int i = 0; i < nb_visible_lines; i++) {
+    line_surfaces[i] = std::make_shared<TextSurface>(
+        0,
+        0,
+        TextSurface::HorizontalAlignment::LEFT,
+        TextSurface::VerticalAlignment::BOTTOM
+    );
+    line_surfaces[i]->set_font_size(16);
+  }
+
+  built_in_ready = true;
+  return true;
 }
 
 /**

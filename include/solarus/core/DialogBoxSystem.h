@@ -63,6 +63,7 @@ class DialogBoxSystem {
 
     bool has_more_lines() const;
     void show_more_lines();
+    bool prepare_built_in_dialog_box();
 
     Game& game;                                     /**< The game this dialog box belongs to. */
     std::string dialog_id;                          /**< Id of the current dialog or an empty string. */
@@ -71,6 +72,7 @@ class DialogBoxSystem {
 
     // Fields only used by the built-in dialog box.
     bool built_in;                                  /**< Whether we are using the built-in dialog box. */
+    bool built_in_ready;                            /**< Whether the built-in dialog box text surfaces have been created. */
     static constexpr int nb_visible_lines = 3;      /**< Maximum number of visible lines. */
     std::list<std::string> remaining_lines;         /**< Text of each line still to be displayed. */
     std::shared_ptr<TextSurface>
