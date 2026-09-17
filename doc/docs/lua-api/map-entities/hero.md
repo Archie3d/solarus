@@ -191,6 +191,20 @@ Sets the offset at which a brandished treasure is displayed, i.e. the treasure's
 `y` (number)
 : Y offset of the brandished treasure in pixels.
 
+### `hero:get_brandish_animation()`
+
+Returns the animation name that will be played when the hero starts its treasure state. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback).
+
+Return value (string)
+: The animation name
+
+### `hero:set_brandish_animation(animation)`
+
+Sets the animation that will be played when the hero starts its treasure state. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback).
+
+`animation` (string)
+: The animation name.
+
 ### `hero:get_hitbox_size()`
 
 Returns the size of the hero's damage hitbox, i.e. the rectangle used to detect when an enemy hurts him. This is distinct from the hero's bounding box (see [entity:get_size()](./index.md#entityget_size)), used for obstacle collisions.
@@ -447,7 +461,7 @@ This function does the same as what happens when the player presses the `"action
 
 Gives a treasure to the player. The hero will brandish the treasure as follows.
 
-The hero sprites take the animation `"treasure"` The treasure is displayed above the hero, as the sprite `"entities/items"` with animation `treasure_name`and direction `treasure_variant - 1`. If this sprite, this animation or this direction do not exist, then no treasure sprite is displayed above the hero.
+The hero sprites take the animation `"brandish"` The treasure is displayed above the hero, as the sprite `"entities/items"` with animation `treasure_name`and direction `treasure_variant - 1`. If this sprite, this animation or this direction do not exist, then no treasure sprite is displayed above the hero.
 
 If a dialog called `"_treasure.treasure_name.treasure_variant"` exists, and if there is no currently active dialog already, then this dialog is displayed during the brandishing animation. For example, calling `hero:start_treasure("heart", 1)` will automatically show the dialog `_treasure.heart.1`.
 

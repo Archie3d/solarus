@@ -200,6 +200,20 @@ static void set_brandish_offset(Hero& hero, int x, int y) {
 }
 
 /**
+ * \brief Implementation of hero:get_brandish_animation().
+ */
+static std::string get_brandish_animation(Hero& hero) {
+  return hero.get_brandish_animation();
+}
+
+/**
+ * \brief Implementation of hero:set_brandish_animation().
+ */
+static void set_brandish_animation(Hero& hero, std::string animation) {
+  hero.set_brandish_animation(animation);
+}
+
+/**
  * \brief Implementation of hero:get_hitbox_size().
  */
 static std::tuple<int, int> get_hitbox_size(Hero& hero) {
@@ -1485,6 +1499,8 @@ void LuaContext::register_hero_entity(
     hero_methods.insert(hero_methods.end(), {
       { "get_brandish_offset", LUA_TO_C_BIND(get_brandish_offset) },
       { "set_brandish_offset", LUA_TO_C_BIND(set_brandish_offset) },
+      { "get_brandish_animation", LUA_TO_C_BIND(get_brandish_animation) },
+      { "set_brandish_animation", LUA_TO_C_BIND(set_brandish_animation) },
       { "get_hitbox_size", LUA_TO_C_BIND(get_hitbox_size) },
       { "set_hitbox_size", LUA_TO_C_BIND(set_hitbox_size) },
       { "get_hitbox_offset", LUA_TO_C_BIND(get_hitbox_offset) },

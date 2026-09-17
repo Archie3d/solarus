@@ -1325,7 +1325,7 @@ void HeroSprites::set_animation_falling() {
  */
 void HeroSprites::set_animation_brandish() {
 
-  set_tunic_animation("brandish");
+  set_tunic_animation(hero.get_brandish_animation());
   tunic_sprite->set_current_direction(1);
   stop_displaying_sword();
   stop_displaying_shield();
