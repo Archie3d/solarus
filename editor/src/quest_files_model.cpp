@@ -847,6 +847,18 @@ bool QuestFilesModel::filterAcceptsRow(int source_row, const QModelIndex& source
   QString file_name = source_model->fileName(source_index);
   QString file_path = source_model->filePath(source_index);
 
+  // Safety net: this model must never expose anything outside of the quest
+  // data directory. Without this check, if the data directory is transiently
+  // removed and recreated on disk (e.g. by an external "git checkout" while
+  // the editor is open), the rootPath() index comparison below can fail to
+  // recognize the top level, and directories would then be accepted
+  // unconditionally further down, leaking arbitrary filesystem content
+  // (potentially entire drives on Windows) into the quest tree.
+  const QString& data_path = get_quest().get_data_path();
+  if (file_path != data_path && !file_path.startsWith(data_path + "/")) {
+    return false;
+  }
+
   if (source_model->index(source_model->rootPath()).parent() == source_parent) {
     // This is a top-level item: only keep the quest data directory.
     if (file_path == get_quest().get_data_path()) {

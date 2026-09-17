@@ -84,6 +84,8 @@ protected:
 
 private:
 
+  void restore_root_index_if_needed();
+
   void build_context_menu_new(QMenu& menu, const QStringList& paths);
   void build_context_menu_play(QMenu& menu, const QStringList& paths);
   void build_context_menu_open(QMenu& menu, const QStringList& paths);

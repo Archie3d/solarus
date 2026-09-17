@@ -183,8 +183,49 @@ void QuestTreeView::set_quest(Quest& quest) {
       emit selected_path_changed(get_selected_path());
     });
 
+    // The root index we just set is tracked internally as a persistent
+    // model index: if the quest data directory is ever removed from disk
+    // (even transiently, e.g. by an external "git checkout" while the
+    // editor is open), Qt automatically invalidates it and this view falls
+    // back to showing the model's true top level. Watch for that and
+    // restore the proper root once the data directory exists again.
+    connect(model, &QAbstractItemModel::rowsInserted,
+            this, &QuestTreeView::restore_root_index_if_needed);
+    connect(model, &QAbstractItemModel::modelReset,
+            this, &QuestTreeView::restore_root_index_if_needed);
+
     // It is better for performance to enable sorting only after the model is ready.
     setSortingEnabled(true);
+  }
+}
+
+/**
+ * @brief Restores the tree root index if it was invalidated.
+ *
+ * The root index set in set_quest() is a persistent model index under the
+ * hood: it becomes invalid if the row it points to (the quest data
+ * directory) is removed from the underlying filesystem model, which can
+ * happen transiently while external tools like git are changing files on
+ * disk. When that happens, this view would otherwise keep showing whatever
+ * the model exposes at its true top level instead of the quest data
+ * directory. Call this whenever the model may have changed to put things
+ * back in order as soon as the data directory exists again.
+ */
+void QuestTreeView::restore_root_index_if_needed() {
+
+  if (model == nullptr || rootIndex().isValid()) {
+    return;
+  }
+
+  const QModelIndex& quest_root_index = model->get_quest_root_index();
+  if (!quest_root_index.isValid()) {
+    // The data directory still does not exist: nothing to restore yet.
+    return;
+  }
+
+  setRootIndex(quest_root_index);
+  if (model->hasChildren(quest_root_index)) {
+    expand(model->index(0, 0, quest_root_index));
   }
 }
 

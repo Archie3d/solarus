@@ -19,6 +19,7 @@
 * Now able to scroll down further in script editor (#1762).
 * Add speaker entity (plays a sound with a volume and panning that depend on its distance from the camera, and a gain factor to attenuate it) (#1956).
 * Improved space in sprite editor (#2056).
+* Fix quest tree could lost the directory in case of branch switch (#1723).
 
 ## Solarus Editor 2.1.4 (2026-09-08)
 
