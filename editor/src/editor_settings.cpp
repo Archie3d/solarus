@@ -188,7 +188,7 @@ const QMap<QString, QVariant>& EditorSettings::get_default_values() {
       // Layout.
       { EditorSettings::quest_tree_visible, true },
       { EditorSettings::quest_tree_width, 300 },
-      { EditorSettings::console_height, 140 },
+      { EditorSettings::console_height, 260 },
       { EditorSettings::map_side_width, 400 },
       { EditorSettings::map_props_height, 340 },
       { EditorSettings::map_side_panel_on_right, false },

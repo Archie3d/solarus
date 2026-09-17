@@ -267,7 +267,7 @@ MainWindow::MainWindow(QWidget* parent) :
   ui.quest_tree_view->setVisible(quest_tree_visible);
 
   // Console splitter.
-  const int console_height = 140; //settings.get_value_int(EditorSettings::console_height);
+  const int console_height = settings.get_value_int(EditorSettings::console_height);
   ui.console_splitter->setSizes({ height() - console_height, console_height });
   ui.console_widget->setVisible(false);
   ui.console_widget->set_quest_runner(quest_runner);
@@ -475,6 +475,9 @@ MainWindow::MainWindow(QWidget* parent) :
 
   connect(ui.quest_tree_splitter, &QSplitter::splitterMoved,
           this, &MainWindow::quest_tree_resized);
+
+  connect(ui.console_splitter, &QSplitter::splitterMoved,
+          this, &MainWindow::console_resized);
 
   // No editor initially.
   current_editor_changed(-1);
@@ -2114,11 +2117,13 @@ bool MainWindow::is_console_visible() const {
  */
 void MainWindow::set_console_visible(bool console_visible) {
 
-  if (!console_visible &&
-      ui.console_widget->height() < 16) {
-    // Hiding a very small console: make sure it gets a decent size
-    // when restored later.
-    const int console_height = 100;
+  if (console_visible && !ui.console_widget->isVisible()) {
+    // Showing the console: give it a reasonable height instead of
+    // whatever the splitter was left with while it was hidden (which
+    // can be way off, e.g. right after the window was just created, or
+    // after the pane layout was rebuilt).
+    EditorSettings settings;
+    const int console_height = settings.get_value_int(EditorSettings::console_height);
     ui.console_splitter->setSizes({ height() - console_height, console_height });
   }
 
@@ -3545,6 +3550,18 @@ void MainWindow::quest_tree_resized(int pos, int index) {
   if (index == 1) {
     EditorSettings settings;
     settings.set_value(EditorSettings::quest_tree_width, pos);
+  }
+}
+
+/**
+ * @brief Saves the console height in settings.
+ * @param pos the position of the splitter
+ * @param index of the element in the splitter
+ */
+void MainWindow::console_resized(int pos, int index) {
+  if (index == 1 && ui.console_widget->isVisible()) {
+    EditorSettings settings;
+    settings.set_value(EditorSettings::console_height, ui.console_splitter->height() - pos);
   }
 }
 
