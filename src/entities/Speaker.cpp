@@ -321,7 +321,7 @@ void Speaker::update_spatialization() {
   else if (outer_radius > inner_radius && nearest_distance < outer_radius) {
     base_volume = 100.0 * (outer_radius - nearest_distance) / (outer_radius - inner_radius);
   }
-  const int volume = static_cast<int>(std::lround(base_volume * gain));
+  const double volume = base_volume * gain;
 
   double pan = 0.0;
   if (outer_radius > 0) {

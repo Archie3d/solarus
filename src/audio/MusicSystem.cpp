@@ -26,7 +26,7 @@
 namespace Solarus {
 
 bool MusicSystem::initialized = false;
-float MusicSystem::global_volume = 1.0f;
+double MusicSystem::global_volume = 1.0;
 
 /**
  * \brief Initializes the music system.
@@ -62,16 +62,16 @@ bool MusicSystem::is_initialized() {
  * \brief Returns the current volume of musics.
  * \return the volume (0 to 100)
  */
-int MusicSystem::get_global_volume() {
-  return static_cast<int>(global_volume * 100.0 + 0.5);
+double MusicSystem::get_global_volume() {
+  return global_volume * 100.0;
 }
 
 /**
  * \brief Sets the volume of musics.
  * \param volume the new volume (0 to 100)
  */
-void MusicSystem::set_global_volume(int volume) {
-  global_volume = std::min(100, std::max(0, volume)) / 100.0;
+void MusicSystem::set_global_volume(double volume) {
+  global_volume = std::min(100.0, std::max(0.0, volume)) / 100.0;
   auto context = AudioContext::get_context(AudioContext::MAIN);
   if (context != nullptr) {
     context->notify_music_global_volume_changed();

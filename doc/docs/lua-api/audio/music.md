@@ -49,14 +49,14 @@ Sets if the music is paused.
 
 Returns the volume for this music.
 
-Return value (integer)
+Return value (number)
 : The volume between 0 and 100.
 
 ### `music:set_volume(volume)`
 
 Sets the volume for this music relative to the global volume (see [`sol.audio.set_music_volume`](./index.md#solaudioset_music_volumevolume)).
 
-`volume` (integer)
+`volume` (number)
 : The volume between 0 and 100.
 
 ### `music:get_pitch()`

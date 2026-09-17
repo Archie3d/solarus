@@ -62,8 +62,8 @@ class SOLARUS_API Music: public ExportableToLua {
 
     const std::string& get_id() const;
     Format get_format();
-    int get_volume() const;
-    void set_volume(int volume);
+    double get_volume() const;
+    void set_volume(double volume);
     float get_pitch() const;
     void set_pitch(float pitch);
     int get_num_channels();
@@ -125,7 +125,7 @@ class SOLARUS_API Music: public ExportableToLua {
     std::unique_ptr<ItDecoder> it_decoder;       /**< The IT decoder. */
     std::unique_ptr<OggDecoder> ogg_decoder;     /**< The OGG decoder. */
     
-    float volume;                                /**< Volume of this music (0.0 to 1.0) */
+    double volume;                               /**< Volume of this music (0.0 to 1.0) */
     float pitch = 1.0;                           /**< Pitch of this music (0.5 to 2.0, default 1.0). */
 };
 

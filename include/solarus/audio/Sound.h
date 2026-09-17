@@ -60,8 +60,8 @@ class SOLARUS_API Sound: public ExportableToLua {
     void update_paused();
     bool is_looped() const;
     void set_looped(bool looped);
-    int get_volume() const;
-    void set_volume(int volume);
+    double get_volume() const;
+    void set_volume(double volume);
     float get_pan() const;
     void set_pan(float pan);
     float get_pitch() const;
@@ -83,8 +83,8 @@ class SOLARUS_API Sound: public ExportableToLua {
     static bool is_initialized();
     static void update();
 
-    static int get_global_volume();
-    static void set_global_volume(int global_volume);
+    static double get_global_volume();
+    static void set_global_volume(double global_volume);
 
     const std::string& get_lua_type_name() const override;
 
@@ -101,7 +101,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     ALuint source = 0;                           /**< The source currently playing this sound. */
     bool looped = false;                         /**< If the sound should be played in a loop. */
     bool paused_by_script = false;               /**< Whether the sound is paused by a Lua script. */
-    float volume = 1.0;                          /**< Volume of this sound effect
+    double volume = 1.0;                         /**< Volume of this sound effect
                                                   * (0.0 to 1.0, relative to the global volume). */
     float pan = 0.0;                             /**< Pan of this sound effect (-1.0 to 1.0, default is 0.0). */
     float pitch = 1.0;                           /**< Pitch of this sound effect (0.5 to 2.0, default is 1.0). */
@@ -116,7 +116,7 @@ class SOLARUS_API Sound: public ExportableToLua {
     static ALCdevice* device;                    /**< OpenAL device, nullptr if disconnected. */
     static ALCcontext* context;                  /**< OpenAL context. */
 
-    static float global_volume;                  /**< Global volume of sound effects (0.0 to 1.0). */
+    static double global_volume;                 /**< Global volume of sound effects (0.0 to 1.0). */
     static uint32_t next_device_detection_date;  /**< Date of the next attempt to detect an audio device. */
     static bool pc_play;                         /**< Whether playing performance counter is used. */
     static ResourceProvider* resource_provider;  /**< The main loop resource cache. */

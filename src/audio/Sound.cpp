@@ -39,7 +39,7 @@ ALint Sound::max_send_count = 8; // default value for Solarus, will be updated a
 bool Sound::audio_enabled = false;
 ALCdevice* Sound::device = nullptr;
 ALCcontext* Sound::context = nullptr;
-float Sound::global_volume = 1.0;
+double Sound::global_volume = 1.0;
 bool Sound::pc_play = false;
 uint32_t Sound::next_device_detection_date = 0;
 bool Sound::paused_by_system = false;
@@ -349,18 +349,18 @@ void Sound::play_on_game(const std::string& sound_id) {
  * \brief Returns the default volume of sound effects.
  * \return The volume (0 to 100).
  */
-int Sound::get_global_volume() {
+double Sound::get_global_volume() {
 
-  return static_cast<int>(global_volume * 100.0 + 0.5);
+  return global_volume * 100.0;
 }
 
 /**
  * \brief Sets the global volume of sound effects.
  * \param volume The new volume (0 to 100).
  */
-void Sound::set_global_volume(int global_volume) {
+void Sound::set_global_volume(double global_volume) {
 
-  Sound::global_volume = std::min(100, std::max(0, global_volume)) / 100.0;
+  Sound::global_volume = std::min(100.0, std::max(0.0, global_volume)) / 100.0;
 }
 
 /**
@@ -370,9 +370,9 @@ void Sound::set_global_volume(int global_volume) {
  *
  * \return The volume (0 to 100).
  */
-int Sound::get_volume() const {
+double Sound::get_volume() const {
 
-  return static_cast<int>(volume * 100.0 + 0.5);
+  return volume * 100.0;
 }
 
 /**
@@ -382,9 +382,9 @@ int Sound::get_volume() const {
  *
  * \return The volume (0 to 100).
  */
-void Sound::set_volume(int volume) {
+void Sound::set_volume(double volume) {
 
-  this->volume = std::min(100, std::max(0, volume)) / 100.0;
+  this->volume = std::min(100.0, std::max(0.0, volume)) / 100.0;
 
   if (source != AL_NONE) {
     ALWrapper::set_source_float(source, AL_GAIN, get_actual_volume(), get_id());

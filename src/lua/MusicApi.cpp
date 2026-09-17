@@ -154,7 +154,7 @@ static void set_paused(lua_State* l) {
  * \param l The Lua context that is calling this function.
  * \return The volume
  */
-static int get_volume(lua_State* l) {
+static double get_volume(lua_State* l) {
   auto music = LuaContext::check_music(l, 1);
   return music->get_volume();
 }
@@ -165,7 +165,7 @@ static int get_volume(lua_State* l) {
  */
 static void set_volume(lua_State* l) {
   auto music = LuaContext::check_music(l, 1);
-  int volume = LuaTools::check_int(l, 2);
+  double volume = LuaTools::check_number(l, 2);
   music->set_volume(volume);
 }
 

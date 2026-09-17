@@ -34,6 +34,7 @@ See the migration guide for more detailed instructions.
 
 * Add speaker entity type, to play a sound with a volume and panning that depend on its distance from the camera (#1956).
 * Allow up to 4 extra audio contexts using the new `sol.audio.create_context()` function (#2028).
+* Improved audio volume precision, now real numbers can be used instead of integers (#2072).
 * Add boolean type for custom entity properties (#2024).
 * Add number type for custom entity properties (#2025).
 * Add direction4 and direction8 types for custom entity properties (#2040).

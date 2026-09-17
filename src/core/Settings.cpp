@@ -26,6 +26,7 @@
 #include "solarus/graphics/SoftwareVideoMode.h"
 #include "solarus/graphics/Video.h"
 #include <lua.hpp>
+#include <locale>
 #include <sstream>
 
 namespace Solarus {
@@ -80,6 +81,26 @@ std::pair<int, bool> Settings::get_integer(const std::string& key) {
 }
 
 /**
+ * \brief Returns a floating-point value if any.
+ * \param key Key of the entry to get.
+ * \return The value if any and a boolean indicating if it exists.
+ */
+std::pair<double, bool> Settings::get_double(const std::string& key) {
+
+  const auto& it = entries.find(key);
+  if (it == entries.end()) {
+    return std::make_pair(0.0, false);
+  }
+
+  double value = 0.0;
+  const std::string string_value = it->second;
+  std::istringstream iss(string_value);
+  iss.imbue(std::locale::classic());
+  iss >> value;
+  return std::make_pair(value, true);
+}
+
+/**
  * \brief Returns a boolean value if any.
  * \param key Key of the entry to get.
  * \return The value if any and a boolean indicating if it exists.
@@ -112,6 +133,19 @@ void Settings::set_string(const std::string& key, const std::string& value) {
 void Settings::set_integer(const std::string& key, int value) {
 
   entries[key] = String::to_string(value);
+}
+
+/**
+ * \brief Sets a floating-point value.
+ * \param key Key of the value to set.
+ * \param value The new value.
+ */
+void Settings::set_double(const std::string& key, double value) {
+
+  std::ostringstream oss;
+  oss.imbue(std::locale::classic());
+  oss << value;
+  entries[key] = oss.str();
 }
 
 /**
@@ -293,8 +327,8 @@ void Settings::set_from_quest() {
     set_boolean(key_fullscreen, Video::is_fullscreen());
   }
   if (Sound::is_initialized()) {
-    set_integer(key_sound_volume, Sound::get_global_volume());
-    set_integer(key_music_volume, MusicSystem::get_global_volume());
+    set_double(key_sound_volume, Sound::get_global_volume());
+    set_double(key_music_volume, MusicSystem::get_global_volume());
   }
   if (InputEvent::is_initialized()) {
     set_boolean(key_joypad_enabled, InputEvent::is_legacy_joypad_enabled());
@@ -330,13 +364,13 @@ void Settings::apply_to_quest() {
 
   if (Sound::is_initialized()) {
     // Sound volume.
-    auto sound_volume = get_integer(key_sound_volume);
+    auto sound_volume = get_double(key_sound_volume);
     if (sound_volume.second) {
       Sound::set_global_volume(sound_volume.first);
     }
 
     // Music volume.
-    auto music_volume = get_integer(key_music_volume);
+    auto music_volume = get_double(key_music_volume);
     if (music_volume.second) {
       MusicSystem::set_global_volume(music_volume.first);
     }

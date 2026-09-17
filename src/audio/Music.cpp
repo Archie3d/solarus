@@ -152,16 +152,16 @@ Music::Format Music::get_format() {
  * \brief Returns the current volume of music.
  * \return the volume (0 to 100)
  */
-int Music::get_volume() const {
-  return static_cast<int>(volume * 100.0 + 0.5);
+double Music::get_volume() const {
+  return volume * 100.0;
 }
 
 /**
  * \brief Sets the volume of musics.
  * \param volume the new volume (0 to 100)
  */
-void Music::set_volume(int volume) {
-  this->volume = std::min(100, std::max(0, volume)) / 100.0;
+void Music::set_volume(double volume) {
+  this->volume = std::min(100.0, std::max(0.0, volume)) / 100.0;
 
   if (!this->playing) {
     return;

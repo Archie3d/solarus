@@ -95,28 +95,28 @@ This is equivalent to `sol.audio.play_music("none")` (or `sol.audio.play_music(c
 Returns the global volume of sound effects.
 
 Return value (number)
-: The global volume of sound effects, as an integer between `0` (mute) and `100` (full volume).
+: The global volume of sound effects, between `0` (mute) and `100` (full volume).
 
 ### `sol.audio.set_sound_volume(volume)`
 
 Sets the default volume of sound effects. Note that individual sound effects have their own volume relative to this global sound volume.
 
 `volume` (number)
-: The new default volume of sound effects, as an integer between `0` (mute) and `100` (full volume).
+: The new default volume of sound effects, between `0` (mute) and `100` (full volume).
 
 ### `sol.audio.get_music_volume()`
 
 Returns the current volume of musics. This volume applies to all musics played by [`sol.audio.play_music()`](#solaudioplay_musiccontext-music_id-action).
 
 Return value (number)
-: The current volume of musics, as an integer between `0` (no sound effects) and `100` (full volume).
+: The current volume of musics, between `0` (no sound effects) and `100` (full volume).
 
 ### `sol.audio.set_music_volume(volume)`
 
 Sets the volume of musics. This volume applies to all musics played by [`sol.audio.play_music()`](#solaudioplay_musiccontext-music_id-action).
 
 `volume` (number)
-: The new volume of musics, as an integer between `0` (no music) and `100` (full volume).
+: The new volume of musics, between `0` (no music) and `100` (full volume).
 
 ### `sol.audio.get_music_format([context])`
 

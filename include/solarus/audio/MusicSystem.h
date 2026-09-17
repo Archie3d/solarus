@@ -35,8 +35,8 @@ class SOLARUS_API MusicSystem {
     static void find_music_file(const std::string& music_id, std::string& file_name, Music::Format& format);
     static bool exists(const std::string& music_id);
 
-    static int get_global_volume();
-    static void set_global_volume(int volume);
+    static double get_global_volume();
+    static void set_global_volume(double volume);
 
     // Legacy methods still used by editor
     static void play(const std::string& music_id, bool loop);
@@ -44,7 +44,7 @@ class SOLARUS_API MusicSystem {
 
   private:
     static bool initialized;                     /**< If the music system is initialized to prevent errors while controlling playback. */
-    static float global_volume;                  /**< Global volume for all musics, can be modified in settings by the player. */
+    static double global_volume;                 /**< Global volume for all musics, can be modified in settings by the player. */
 };
 
 }

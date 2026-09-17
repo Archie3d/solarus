@@ -44,10 +44,12 @@ public:
 
   std::pair<std::string, bool> get_string(const std::string& key);
   std::pair<int, bool> get_integer(const std::string& key);
+  std::pair<double, bool> get_double(const std::string& key);
   std::pair<bool, bool> get_boolean(const std::string& key);
 
   void set_string(const std::string& key, const std::string& value);
   void set_integer(const std::string& key, int value);
+  void set_double(const std::string& key, double value);
   void set_boolean(const std::string& key, bool value);
   void unset(const std::string& key);
   void clear();

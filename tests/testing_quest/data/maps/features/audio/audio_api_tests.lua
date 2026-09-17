@@ -34,6 +34,10 @@ local function test_sound_volume()
   sol.audio.set_sound_volume(-10)
   assert_equal(sol.audio.get_sound_volume(), 0)
 
+  -- Volume can now be a float for finer precision.
+  sol.audio.set_sound_volume(12.5)
+  assert_equal(sol.audio.get_sound_volume(), 12.5)
+
   sol.audio.set_sound_volume(initial_volume)
 end
 
@@ -49,6 +53,10 @@ local function test_music_volume()
   assert_equal(sol.audio.get_music_volume(), 100)
   sol.audio.set_music_volume(-10)
   assert_equal(sol.audio.get_music_volume(), 0)
+
+  -- Volume can now be a float for finer precision.
+  sol.audio.set_music_volume(37.5)
+  assert_equal(sol.audio.get_music_volume(), 37.5)
 
   sol.audio.set_music_volume(initial_volume)
 end

@@ -226,7 +226,7 @@ static void set_looped(lua_State* l) {
  * \param l The Lua context that is calling this function.
  * \return The volume
  */
-static int get_volume(lua_State* l) {
+static double get_volume(lua_State* l) {
   auto sound = LuaContext::check_sound(l, 1);
   return sound->get_volume();
 }
@@ -237,7 +237,7 @@ static int get_volume(lua_State* l) {
  */
 static void set_volume(lua_State* l) {
   auto sound = LuaContext::check_sound(l, 1);
-  const int volume = LuaTools::check_int(l, 2);
+  const double volume = LuaTools::check_number(l, 2);
   sound->set_volume(volume);
 }
 
