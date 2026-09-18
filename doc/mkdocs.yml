@@ -224,9 +224,9 @@ nav:
       - resources/index.md
       - Scripts: resources/scripts.md
       - Resource Packs: resources/resource-packs.md
-      - Tools:
-          - Zeal: resources/tools/zeal.md
-          - ZeroBrane: resources/tools/zerobrane.md
+      # - Tools:
+      #     - Zeal: resources/tools/zeal.md
+      #     - ZeroBrane: resources/tools/zerobrane.md
 
 # Extensions.
 markdown_extensions:
