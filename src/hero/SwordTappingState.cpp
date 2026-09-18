@@ -105,10 +105,12 @@ void Hero::SwordTappingState::update() {
         Entity* facing_entity = hero.get_facing_entity();
         std::string sound_id;
         if (facing_entity != nullptr) {
-          sound_id = facing_entity->get_sword_tapping_sound();
+          // Against entities
+          sound_id = facing_entity->get_sword_tapping_sound(hero);
         }
         else {
-          sound_id = "sword_tapping";
+          // Against obstacle
+          sound_id = hero.get_sword_tapping_sound_against(Hero::SwordTappingSoundType::OBSTACLE);
         }
         Sound::play_on_map(sound_id);
         next_sound_date = now + 100;

@@ -380,7 +380,7 @@ class SOLARUS_API Entity: public ExportableToLua {
     virtual bool notify_interaction_with_item(EquipmentItem& item);
     virtual bool start_movement_by_hero(Hero &);
     virtual void stop_movement_by_hero();
-    virtual std::string get_sword_tapping_sound();
+    virtual std::string get_sword_tapping_sound(Hero& hero);
 
     // Obstacles.
     virtual bool is_obstacle_for(Entity& other);

@@ -104,6 +104,17 @@ int l_solid_ground_callback(lua_State* l) {
 }
 
 /**
+ * \brief Lua name of each value of the SwordTappingSoundType enum.
+ */
+const std::string EnumInfoTraits<Hero::SwordTappingSoundType>::pretty_name = "sword tapping sound type";
+
+const EnumInfo<Hero::SwordTappingSoundType>::names_type EnumInfoTraits<Hero::SwordTappingSoundType>::names = {
+    { Hero::SwordTappingSoundType::OBSTACLE, "obstacle" },
+    { Hero::SwordTappingSoundType::DOOR, "door" },
+    { Hero::SwordTappingSoundType::WEAK_WALL, "weak_wall" }
+};
+
+/**
  * \brief Creates a hero.
  * \param equipment the equipment (needed to build the sprites even outside a game)
  * \param name name of this hero entity
@@ -137,6 +148,9 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   spin_attack_load_sound_id("sword_spin_attack_load"),
   spin_attack_release_sound_id("sword_spin_attack_release"),
   victory_sound_id("victory"),
+  sword_tapping_obstacle_sound_id("sword_tapping"),
+  sword_tapping_door_sound_id("sword_tapping"),
+  sword_tapping_weak_wall_sound_id("sword_tapping_weak_wall"),
   swimming_speed(44),
   can_swim_faster(true),
   last_solid_ground_coords(0, 0),
@@ -3875,6 +3889,53 @@ const std::string& Hero::get_victory_sound_id() const {
  */
 void Hero::set_victory_sound_id(const std::string& sound_id) {
   victory_sound_id = sound_id;
+}
+
+/**
+ * \brief Returns the sound to play when the hero taps his sword against something.
+ * \param type What the hero is tapping his sword against.
+ * \return The corresponding sound or an empty string.
+ */
+const std::string& Hero::get_sword_tapping_sound_against(SwordTappingSoundType type) const {
+
+  switch (type) {
+
+    case SwordTappingSoundType::OBSTACLE:
+      return sword_tapping_obstacle_sound_id;
+
+    case SwordTappingSoundType::DOOR:
+      return sword_tapping_door_sound_id;
+
+    case SwordTappingSoundType::WEAK_WALL:
+      return sword_tapping_weak_wall_sound_id;
+  }
+
+  Debug::die("Invalid sword tapping sound type");
+}
+
+/**
+ * \brief Sets the sound to play when the hero taps his sword against something.
+ * \param type What the hero is tapping his sword against.
+ * \param sound_id The corresponding sound or an empty string.
+ */
+void Hero::set_sword_tapping_sound_against(SwordTappingSoundType type, const std::string& sound_id) {
+
+  switch (type) {
+
+    case SwordTappingSoundType::OBSTACLE:
+      sword_tapping_obstacle_sound_id = sound_id;
+      return;
+
+    case SwordTappingSoundType::DOOR:
+      sword_tapping_door_sound_id = sound_id;
+      return;
+
+    case SwordTappingSoundType::WEAK_WALL:
+      sword_tapping_weak_wall_sound_id = sound_id;
+      return;
+  }
+
+  Debug::die("Invalid sword tapping sound type");
 }
 
 /**

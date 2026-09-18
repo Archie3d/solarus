@@ -3653,10 +3653,11 @@ void Entity::stop_movement_by_hero() {
 
 /**
  * \brief This function is called when the player is tapping his sword against this entity.
+ * \param hero The hero tapping his sword.
  * \return The sound to play when tapping this entity with the sword.
  */
-std::string Entity::get_sword_tapping_sound() {
-  return "sword_tapping";
+std::string Entity::get_sword_tapping_sound(Hero& hero) {
+  return hero.get_sword_tapping_sound_against(Hero::SwordTappingSoundType::OBSTACLE);
 }
 
 /**

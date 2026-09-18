@@ -77,7 +77,7 @@ class Door: public Entity {
     void set_suspended(bool suspended) override;
     void update() override;
     void built_in_draw(Camera& camera) override;
-    std::string get_sword_tapping_sound() override;
+    std::string get_sword_tapping_sound(Hero& hero) override;
     bool notify_action_command_pressed(Hero& hero) override;
     void notify_collision(Entity& entity_overlapping, CollisionMode collision_mode) override;
     void notify_collision(Entity& entity, Sprite& this_sprite, Sprite& other_sprite) override;

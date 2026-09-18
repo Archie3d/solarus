@@ -680,6 +680,51 @@ static void set_victory_sound(Hero& hero, std::optional<std::string> sound_id_ar
 }
 
 /**
+ * \brief Implementation of hero:get_sword_tapping_sound_against().
+ */
+static std::optional<std::string> get_sword_tapping_sound_against(
+    Hero& hero, Hero::SwordTappingSoundType type) {
+  const std::string& sound_id = hero.get_sword_tapping_sound_against(type);
+  return sound_id.empty() ? std::nullopt : std::make_optional(sound_id);
+}
+
+/**
+ * \brief Implementation of hero:set_sword_tapping_sound_against().
+ */
+static void set_sword_tapping_sound_against(
+    Hero& hero, Hero::SwordTappingSoundType type, std::optional<std::string> sound_id_arg) {
+  hero.set_sword_tapping_sound_against(type, sound_id_arg.value_or(""));
+}
+
+/**
+ * \brief Implementation of hero:get_sword_tapping_sounds().
+ */
+static std::map<Hero::SwordTappingSoundType, std::optional<std::string>> get_sword_tapping_sounds(Hero& hero) {
+
+  std::map<Hero::SwordTappingSoundType, std::optional<std::string>> sounds;
+  for (Hero::SwordTappingSoundType type : {
+      Hero::SwordTappingSoundType::OBSTACLE,
+      Hero::SwordTappingSoundType::DOOR,
+      Hero::SwordTappingSoundType::WEAK_WALL
+  }) {
+    sounds[type] = get_sword_tapping_sound_against(hero, type);
+  }
+  return sounds;
+}
+
+/**
+ * \brief Implementation of hero:set_sword_tapping_sounds().
+ */
+static void set_sword_tapping_sounds(
+    Hero& hero,
+    const std::map<Hero::SwordTappingSoundType, std::optional<std::string>>& sounds) {
+
+  for (const auto& kvp : sounds) {
+    hero.set_sword_tapping_sound_against(kvp.first, kvp.second.value_or(""));
+  }
+}
+
+/**
  * \brief Implementation of hero:is_blinking().
  */
 static bool is_blinking(Hero& hero) {
@@ -1507,6 +1552,10 @@ void LuaContext::register_hero_entity(
       { "set_hitbox_offset", LUA_TO_C_BIND(set_hitbox_offset) },
       { "get_attack_item", LUA_TO_C_BIND(get_hero_attack_item) },
       { "set_attack_item", LUA_TO_C_BIND(set_hero_attack_item) },
+      { "get_sword_tapping_sound_against", LUA_TO_C_BIND(get_sword_tapping_sound_against) },
+      { "set_sword_tapping_sound_against", LUA_TO_C_BIND(set_sword_tapping_sound_against) },
+      { "get_sword_tapping_sounds", LUA_TO_C_BIND(get_sword_tapping_sounds) },
+      { "set_sword_tapping_sounds", LUA_TO_C_BIND(set_sword_tapping_sounds) },
     });
   }
 

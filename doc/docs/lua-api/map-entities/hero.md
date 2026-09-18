@@ -939,6 +939,46 @@ You can use this function if you want another sound to be played.
 `sound_id` (string or `nil`, optional)
 : The sound id of the hero's sword. `nil` or an empty string means no sword sound.
 
+### `hero:get_sword_tapping_sound_against(way)`
+
+Returns the sound played when the hero taps his sword against something without cutting it.
+
+`way` (string)
+: What the hero is tapping his sword against. Valid values are:
+
+    - `"obstacle"`: An obstacle tile or a generic obstacle entity.
+    - `"door"`: A door.
+    - `"weak_wall"`: A door that can be opened with an explosion.
+
+Return value (string or `nil`)
+: The corresponding sound id. `nil` means no sound.
+
+### `hero:set_sword_tapping_sound_against(way, [sound_id])`
+
+Sets the sound to play when the hero taps his sword against something without cutting it.
+
+By default, the sound is `"sword_tapping"` for `"obstacle"` and `"door"`, and `"sword_tapping_weak_wall"` for `"weak_wall"`.
+
+`way` (string)
+: What the hero is tapping his sword against (see [`hero:get_sword_tapping_sound_against()`](#heroget_sword_tapping_sound_againstway) for the list of valid values).
+
+`sound_id` (string or `nil`, optional)
+: The corresponding sound id. `nil` or an empty string means no sound.
+
+### `hero:get_sword_tapping_sounds()`
+
+Returns all sounds played when the hero taps his sword against something without cutting it.
+
+Return value (table)
+: A table whose keys are `"obstacle"`, `"door"` and `"weak_wall"`, and whose values are the corresponding sound ids, or `nil` if there is no sound.
+
+### `hero:set_sword_tapping_sounds(sounds)`
+
+Sets sounds to play when the hero taps his sword against something without cutting it.
+
+`sounds` (table)
+: A table whose keys are `"obstacle"`, `"door"` and/or `"weak_wall"`, and whose values are the corresponding sound ids to set (a string, or `nil` to remove the sound).
+
 ### `hero:get_shield_sprite_id()`
 
 Returns the name of the sprite representing the hero's shield.

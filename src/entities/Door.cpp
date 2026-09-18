@@ -741,12 +741,14 @@ void Door::consume_opening_condition(Hero& hero) {
 
 /**
  * \brief This function is called when the player is tapping his sword against this detector.
+ * \param hero The hero tapping his sword.
  * \return The sound to play when tapping this detector with the sword.
  */
-std::string Door::get_sword_tapping_sound() {
+std::string Door::get_sword_tapping_sound(Hero& hero) {
 
-  return get_opening_method() == OpeningMethod::BY_EXPLOSION ?
-    "sword_tapping_weak_wall" : "sword_tapping";
+  return hero.get_sword_tapping_sound_against(
+      get_opening_method() == OpeningMethod::BY_EXPLOSION ?
+        Hero::SwordTappingSoundType::WEAK_WALL : Hero::SwordTappingSoundType::DOOR);
 }
 
 /**

@@ -29,6 +29,7 @@ See the migration guide for more detailed instructions.
 * Add `chest:get_openable_sides()` and `chest:set_openable_sides()` methods, to allow opening chests from any side (#2067).
 * Add `music:get_pitch()` and `music:set_pitch()` methods.
 * Add methods to customize hero hitbox size and offset (#1952).
+* Add `hero:get/set_sword_tapping_sound_against()` and `hero:get/set_sword_tapping_sounds()` methods, to customize sword tapping sounds (#2038).
 
 ### Engine new features
 

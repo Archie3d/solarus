@@ -17,6 +17,7 @@
 #ifndef SOLARUS_HERO_H
 #define SOLARUS_HERO_H
 
+#include "solarus/core/EnumInfo.h"
 #include "solarus/core/Point.h"
 #include "solarus/entities/EnemyAttack.h"
 #include "solarus/entities/Entity.h"
@@ -52,6 +53,15 @@ class Hero: public Entity {
 
     static constexpr EntityType ThisType = EntityType::HERO;
     static constexpr const char module_name[] = "sol.hero";
+
+    /**
+     * \brief What the hero is tapping his sword against.
+     */
+    enum class SwordTappingSoundType {
+      OBSTACLE,   /**< An obstacle tile or a generic obstacle entity. */
+      DOOR,       /**< A door. */
+      WEAK_WALL   /**< A door that can be opened with an explosion. */
+    };
 
     /**
      * \name Creation and destruction.
@@ -377,6 +387,9 @@ class Hero: public Entity {
     const std::string& get_victory_sound_id() const;
     void set_victory_sound_id(const std::string& sound_id);
 
+    const std::string& get_sword_tapping_sound_against(SwordTappingSoundType type) const;
+    void set_sword_tapping_sound_against(SwordTappingSoundType type, const std::string& sound_id);
+
     bool get_can_swim_faster() const;
     void set_can_swim_faster(bool can_swim_faster);
 
@@ -499,6 +512,9 @@ class Hero: public Entity {
     std::string
         spin_attack_release_sound_id;      /**< Sound to play when the hero is releasing the spin attack */
     std::string victory_sound_id;          /**< Sound to play on hero victory animation. */
+    std::string sword_tapping_obstacle_sound_id;  /**< Sound to play when tapping the sword against an obstacle. */
+    std::string sword_tapping_door_sound_id;      /**< Sound to play when tapping the sword against a door. */
+    std::string sword_tapping_weak_wall_sound_id; /**< Sound to play when tapping the sword against a door that opens with an explosion. */
     int swimming_speed;                    /**< current wimming speed */
     bool can_swim_faster;                  /**< if the hero has the ability to swim faster (swim boost) */
 
@@ -529,6 +545,12 @@ class Hero: public Entity {
 
     // behavior
     int push_delay;                        /**< delay before going into pushing state */
+};
+
+template <>
+struct SOLARUS_API EnumInfoTraits<Hero::SwordTappingSoundType> {
+  static const std::string pretty_name;
+  static const EnumInfo<Hero::SwordTappingSoundType>::names_type names;
 };
 
 }
