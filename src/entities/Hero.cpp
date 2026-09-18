@@ -574,66 +574,116 @@ void Hero::stop_ice_movement() {
 /**
  * \brief Applies ice movement with collision detection.
  *
- * Tries to move the hero by (dx, dy) pixels. If blocked, tries X-only,
- * then Y-only. When the hero is moving on a single axis and is stopped
- * by a barely misaligned obstacle (e.g. crossing a gap exactly its own
- * size), this also tries to nudge the hero sideways to slip through,
- * the same way normal ground movement does
- * (see StraightMovement::update_smooth_x/y). Zeroes the ice velocity on
- * any axis that stays blocked so the hero does not keep pushing into
- * walls.
+ * Moves the hero towards (dx, dy) one pixel at a time (like
+ * StraightMovement does for normal ground movement), instead of jumping
+ * the whole distance in a single bounding box change. This matters
+ * because some detectors (in particular separators, see
+ * Separator::test_collision_custom) only trigger when the hero's center
+ * lands on one specific pixel; since ice speed can exceed 1 pixel per
+ * frame, a bulk multi-pixel jump could step clean over that pixel and
+ * silently skip the separator crossing, desynchronizing the camera from
+ * the hero until the game effectively soft-locks.
+ *
+ * If blocked, tries X-only, then Y-only. When the hero is moving on a
+ * single axis and is stopped by a barely misaligned obstacle (e.g.
+ * crossing a gap exactly its own size), this also tries to nudge the
+ * hero sideways to slip through, the same way normal ground movement
+ * does (see StraightMovement::update_smooth_x/y). Zeroes the ice
+ * velocity on any axis that stays blocked so the hero does not keep
+ * pushing into walls.
+ *
+ * If a step triggers a separator crossing, the game becomes suspended
+ * for the rest of this movement: remaining pixels are not applied (they
+ * will resume once the crossing is done) and, since this is not an
+ * obstacle block, the ice velocity is left untouched so the hero keeps
+ * sliding once control comes back.
  *
  * \param dx Horizontal displacement in pixels.
  * \param dy Vertical displacement in pixels.
  */
 void Hero::apply_ice_movement(int dx, int dy) {
 
+  const int step_x = (dx > 0) ? 1 : (dx < 0) ? -1 : 0;
+  const int step_y = (dy > 0) ? 1 : (dy < 0) ? -1 : 0;
+  int remaining_x = std::abs(dx);
+  int remaining_y = std::abs(dy);
+
   bool moved_x = false;
   bool moved_y = false;
-  bool slid = false;  // Whether a perpendicular nudge unblocked the move.
+  bool slid = false;  // Whether a perpendicular nudge unblocked a move.
+  bool suspended_mid_move = false;
 
-  // Try full movement.
-  Rectangle collision_box = get_bounding_box();
-  collision_box.add_xy(dx, dy);
+  while (remaining_x > 0 || remaining_y > 0) {
 
-  if (!get_map().test_collision_with_obstacles(get_layer(), collision_box, *this)) {
-    set_bounding_box(collision_box);
-    notify_position_changed();
-    moved_x = (dx != 0);
-    moved_y = (dy != 0);
-  }
-  else if (dx != 0 && dy == 0) {
-    // Pure horizontal movement blocked: look for a nearby vertical
-    // offset that lets the hero through, instead of stopping dead
-    // against a single misaligned obstacle pixel.
-    slid = slide_ice_movement(dx, 0, 0, 1);
-  }
-  else if (dy != 0 && dx == 0) {
-    // Same idea for pure vertical movement.
-    slid = slide_ice_movement(0, dy, 1, 0);
-  }
-  else {
-    // Diagonal movement blocked: try each axis alone.
-    if (dx != 0) {
+    if (get_game().is_suspended()) {
+      // A step below just triggered a separator crossing (or something
+      // else suspended the game): stop moving for this frame instead of
+      // consuming the rest of dx/dy, and don't treat this as a blocked
+      // collision.
+      suspended_mid_move = true;
+      break;
+    }
+
+    const int step_dx = (remaining_x > 0) ? step_x : 0;
+    const int step_dy = (remaining_y > 0) ? step_y : 0;
+
+    bool step_moved_x = false;
+    bool step_moved_y = false;
+    bool step_slid = false;
+
+    // Try the full one-pixel step.
+    Rectangle collision_box = get_bounding_box();
+    collision_box.add_xy(step_dx, step_dy);
+
+    if (!get_map().test_collision_with_obstacles(get_layer(), collision_box, *this)) {
+      set_bounding_box(collision_box);
+      notify_position_changed();
+      step_moved_x = (step_dx != 0);
+      step_moved_y = (step_dy != 0);
+    }
+    else if (step_dx != 0 && step_dy == 0) {
+      // Pure horizontal movement blocked: look for a nearby vertical
+      // offset that lets the hero through, instead of stopping dead
+      // against a single misaligned obstacle pixel.
+      step_slid = slide_ice_movement(step_dx, 0, 0, 1);
+    }
+    else if (step_dy != 0 && step_dx == 0) {
+      // Same idea for pure vertical movement.
+      step_slid = slide_ice_movement(0, step_dy, 1, 0);
+    }
+    else if (step_dx != 0 && step_dy != 0) {
+      // Diagonal step blocked: try each axis alone.
       collision_box = get_bounding_box();
-      collision_box.add_xy(dx, 0);
+      collision_box.add_xy(step_dx, 0);
       if (!get_map().test_collision_with_obstacles(get_layer(), collision_box, *this)) {
         set_bounding_box(collision_box);
         notify_position_changed();
-        moved_x = true;
+        step_moved_x = true;
       }
-    }
 
-    // Try Y-only (regardless of X result, to handle both axes).
-    if (dy != 0) {
       collision_box = get_bounding_box();
-      collision_box.add_xy(0, dy);
+      collision_box.add_xy(0, step_dy);
       if (!get_map().test_collision_with_obstacles(get_layer(), collision_box, *this)) {
         set_bounding_box(collision_box);
         notify_position_changed();
-        moved_y = true;
+        step_moved_y = true;
       }
     }
+
+    moved_x = moved_x || step_moved_x;
+    moved_y = moved_y || step_moved_y;
+    slid = slid || step_slid;
+
+    if (step_dx != 0) {
+      remaining_x = (step_moved_x || step_slid) ? remaining_x - 1 : 0;
+    }
+    if (step_dy != 0) {
+      remaining_y = (step_moved_y || step_slid) ? remaining_y - 1 : 0;
+    }
+  }
+
+  if (suspended_mid_move) {
+    return;
   }
 
   // Zero velocity on axes that stay blocked. A successful slide keeps

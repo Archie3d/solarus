@@ -61,6 +61,7 @@ See the migration guide for more detailed instructions.
 * Fix `movement:start()` callback called before the entity's automatic animation change (#1359).
 * Fix possible jiggly camera using separators between big rooms (#2055).
 * Fix unable to use side teletransporter while on ice grounds (#2063).
+* Fix hero can be stuck against separator while on ice grounds (#2078).
 
 ## Solarus 2.1.4 (2026-09-08)
 
