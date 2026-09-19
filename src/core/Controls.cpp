@@ -813,7 +813,21 @@ Controls::JoypadBinding Controls::get_saved_joypad_binding(
  * @param joypad a joypad or null
  */
 void Controls::set_joypad(const JoypadPtr& joypad) {
+  if (this->joypad == joypad) {
+    return;
+  }
+
+  bool had_joypad = this->joypad != nullptr;
   this->joypad = joypad;
+
+  if (had_joypad) {
+    // The previous joypad will not send any release event anymore (it may have
+    // been disconnected while an axis was held): center all its axes
+    // so that they don't leave a ghost state behind.
+    for (int axis = 0; axis < static_cast<int>(JoyPadAxis::MAX); ++axis) {
+      joypad_axis_moved(static_cast<JoyPadAxis>(axis), 0.0);
+    }
+  }
 }
 
 /**
