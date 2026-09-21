@@ -516,6 +516,27 @@ Makes the hero throw a [hookshot](./hookshot.md).
 
 Makes the hero run.
 
+### `hero:start_plunging()`
+
+Makes the hero plunge, as if he had fallen into deep water or lava.
+
+### `hero:start_falling()`
+
+Makes the hero fall, as if he had fallen into a hole.
+
+### `hero:start_back_to_solid_ground([use_specified_position, [end_delay, [with_sound]]])`
+
+Makes the hero go back to solid ground, as after falling into deep water, lava or a hole.
+
+`use_specified_position` (boolean, optional, default `true`)
+: `true` to go back to the position previously specified with [`hero:save_solid_ground()`](#herosave_solid_groundx-y-layer) (if any), `false` to go back to the last solid ground position.
+
+`end_delay` (number, optional, default `0`)
+: A delay in milliseconds to wait once the hero is back on solid ground, before giving control back to the player.
+
+`with_sound` (boolean, optional, default `true`)
+: `true` to play a sound when the hero reaches solid ground.
+
 ### `hero:start_hurt(source_x, source_y, damage), hero:start_hurt([source_entity, [source_sprite]], damage)`
 
 Hurts the hero, exactly like when he is touched by an [enemy](./enemy.md). The hurting animations and sounds of the hero are played.

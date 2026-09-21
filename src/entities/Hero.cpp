@@ -3545,6 +3545,20 @@ void Hero::start_hookshot() {
 }
 
 /**
+ * \brief Makes the hero plunge into deep water or lava.
+ */
+void Hero::start_plunging() {
+  set_state(std::make_shared<PlungingState>(*this));
+}
+
+/**
+ * \brief Makes the hero fall into a hole.
+ */
+void Hero::start_falling() {
+  set_state(std::make_shared<FallingState>(*this));
+}
+
+/**
  * \brief Makes the hero return to his last solid ground position.
  * \param use_specified_position true to get back to the place previously specified (if any),
  * false to get back to the last coordinates with solid ground

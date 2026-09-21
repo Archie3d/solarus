@@ -19,8 +19,11 @@ See the migration guide for more detailed instructions.
 * Add `game:get/set_attack_item()` and `hero:get/set_attack_item()` methods (#1515).
 * Add `game:get/set_deep_water_ground_damage()` and `game:get/set_lava_ground_damage()` methods (#1528).
 * Add `game:get/set_ice_ground_acceleration()` and `game:get/set_ice_ground_deceleration()` methods (#2069).
+* Add methods to customize hero hitbox size and offset (#1952).
 * Add `hero:get/set_brandish_offset()` methods (#2033).
 * Add `hero:get/set_brandish_animation()` methods (#1432).
+* Add `hero:get/set_sword_tapping_sound_against()` and `hero:get/set_sword_tapping_sounds()` methods, to customize sword tapping sounds (#2038).
+* Add `hero:start_plunging()`, `hero:start_falling()` and `hero:start_back_to_solid_ground()` methods (#923).
 * Add `switch:get/set_sound()` methods (#1981).
 * Add `enemy:set_can_traverse_ground()` and `enemy:can_traverse_ground()` methods (#1978).
 * Add `pickable:set_pickable_by()` and. `pickable:is_pickable_by()` methods (#1197).
@@ -28,8 +31,6 @@ See the migration guide for more detailed instructions.
 * Add `chest:on_open_failed()` event (#1516).
 * Add `chest:get_openable_sides()` and `chest:set_openable_sides()` methods, to allow opening chests from any side (#2067).
 * Add `music:get_pitch()` and `music:set_pitch()` methods.
-* Add methods to customize hero hitbox size and offset (#1952).
-* Add `hero:get/set_sword_tapping_sound_against()` and `hero:get/set_sword_tapping_sounds()` methods, to customize sword tapping sounds (#2038).
 
 ### Engine new features
 

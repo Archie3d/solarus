@@ -351,6 +351,8 @@ class Hero: public Entity {
         const std::string& sprite_name);
     void start_bow();
     void start_hookshot();
+    void start_plunging();
+    void start_falling();
     void start_back_to_solid_ground(bool use_specified_position,
         uint32_t end_delay = 0, bool with_sound = true);
     void start_state_from_ground();

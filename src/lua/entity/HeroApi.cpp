@@ -992,6 +992,49 @@ static void start_running(lua_State* l, Hero& hero) {
 }
 
 /**
+ * \brief Implementation of hero:start_plunging().
+ */
+static void start_plunging(lua_State* l, Hero& hero) {
+  if (hero.get_state()->is_stopping()) {
+    LuaTools::error(l, "Cannot change state: another state is already about to start");
+  }
+
+  hero.start_plunging();
+}
+
+/**
+ * \brief Implementation of hero:start_falling().
+ */
+static void start_falling(lua_State* l, Hero& hero) {
+  if (hero.get_state()->is_stopping()) {
+    LuaTools::error(l, "Cannot change state: another state is already about to start");
+  }
+
+  hero.start_falling();
+}
+
+/**
+ * \brief Implementation of hero:start_back_to_solid_ground().
+ */
+static void start_back_to_solid_ground(
+    lua_State* l,
+    Hero& hero,
+    std::optional<bool> use_specified_position_arg,
+    std::optional<int> end_delay_arg,
+    std::optional<bool> with_sound_arg
+) {
+  if (hero.get_state()->is_stopping()) {
+    LuaTools::error(l, "Cannot change state: another state is already about to start");
+  }
+
+  bool use_specified_position = use_specified_position_arg.value_or(true);
+  uint32_t end_delay = static_cast<uint32_t>(end_delay_arg.value_or(0));
+  bool with_sound = with_sound_arg.value_or(true);
+
+  hero.start_back_to_solid_ground(use_specified_position, end_delay, with_sound);
+}
+
+/**
  * \brief Implementation of hero:start_hurt().
  */
 static void start_hurt(lua_State* l, Hero& hero) {
@@ -1556,6 +1599,9 @@ void LuaContext::register_hero_entity(
       { "set_sword_tapping_sound_against", LUA_TO_C_BIND(set_sword_tapping_sound_against) },
       { "get_sword_tapping_sounds", LUA_TO_C_BIND(get_sword_tapping_sounds) },
       { "set_sword_tapping_sounds", LUA_TO_C_BIND(set_sword_tapping_sounds) },
+      { "start_plunging", LUA_TO_C_BIND(start_plunging) },
+      { "start_falling", LUA_TO_C_BIND(start_falling) },
+      { "start_back_to_solid_ground", LUA_TO_C_BIND(start_back_to_solid_ground) },
     });
   }
 
