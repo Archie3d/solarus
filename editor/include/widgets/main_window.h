@@ -135,6 +135,7 @@ private slots:
   void console_resized(int pos, int index);
 
   void reload_settings();
+  void restart_application();
 
 protected:
 

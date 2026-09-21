@@ -6565,6 +6565,26 @@ This is the visible space of the current map.</source>
         <source>Show indent guides</source>
         <translation>Afficher les guides d'indentation</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="109"/>
+        <source>Language:</source>
+        <translation>语言:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="143"/>
+        <source>The application must be restarted for the language change to take effect.</source>
+        <translation>必须重启应用程序才能使语言更改生效。</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="153"/>
+        <source>Restart now</source>
+        <translation>立即重启</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.cpp" line="61"/>
+        <source>System language</source>
+        <translation>系统语言</translation>
+    </message>
     </context>
 <context>
     <name>SolarusEditor::ShaderEditor</name>

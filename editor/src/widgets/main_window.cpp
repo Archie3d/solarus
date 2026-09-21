@@ -28,6 +28,7 @@
 #include "widgets/pair_spin_box.h"
 #include "audio.h"
 #include "config.h"
+#include "editor_restart.h"
 #include "editor_style.h"
 #include "file_tools.h"
 #include "map_model.h"
@@ -472,6 +473,8 @@ MainWindow::MainWindow(QWidget* parent) :
 
   connect(&settings_dialog, &SettingsDialog::settings_changed,
           this, &MainWindow::reload_settings);
+  connect(&settings_dialog, &SettingsDialog::restart_requested,
+          this, &MainWindow::restart_application);
 
   connect(ui.quest_tree_splitter, &QSplitter::splitterMoved,
           this, &MainWindow::quest_tree_resized);
@@ -2826,6 +2829,19 @@ void MainWindow::reload_settings() {
     tabs->reload_settings();
   }
   ui.console_widget->reload_settings();
+}
+
+/**
+ * @brief Slot called when the user asks to restart the editor
+ * (e.g. after changing the language).
+ */
+void MainWindow::restart_application() {
+
+  // Go through close()/closeEvent(), so the usual "save unsaved changes?"
+  // prompt applies, and the restart is aborted if the user cancels it.
+  if (close()) {
+    request_application_restart();
+  }
 }
 
 /**

@@ -23,12 +23,54 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QFontDatabase>
+#include <QLocale>
 #include <QScreen>
 #include <QScrollArea>
 #include <QStyle>
 #include <QVBoxLayout>
 
 namespace SolarusEditor {
+
+namespace {
+
+/**
+ * @brief Returns a copy of the given text with its first letter capitalized.
+ *
+ * QLocale::nativeLanguageName() returns some names all lowercase
+ * (e.g. "français", "español"): capitalize them for display in the combo box.
+ */
+QString capitalize_first_letter(QString text) {
+
+  if (!text.isEmpty()) {
+    text[0] = text[0].toUpper();
+  }
+  return text;
+}
+
+/**
+ * @brief Returns the fixed list of languages the editor can be translated to.
+ *
+ * Each entry is a (setting value, displayed name) pair. "auto" means
+ * following the system locale, and "en" is the embedded source language
+ * (there is no solarus_editor_en.ts/.qm, English strings are the ones
+ * written directly in the code).
+ */
+const QList<QPair<QString, QString>>& available_languages() {
+
+  static const QList<QPair<QString, QString>> languages = {
+    { "auto", SettingsDialog::tr("System language") },
+    { "en", QStringLiteral("English") },
+    { "de", capitalize_first_letter(QLocale("de").nativeLanguageName()) },
+    { "es", capitalize_first_letter(QLocale("es").nativeLanguageName()) },
+    { "fr", capitalize_first_letter(QLocale("fr").nativeLanguageName()) },
+    { "pt_BR", capitalize_first_letter(QLocale("pt_BR").nativeLanguageName()) },
+    { "zh_CN", capitalize_first_letter(QLocale("zh_CN").nativeLanguageName()) },
+    { "zh_TW", capitalize_first_letter(QLocale("zh_TW").nativeLanguageName()) },
+  };
+  return languages;
+}
+
+}
 
 /**
  * @brief Creates a settings dialog.
@@ -66,6 +108,10 @@ SettingsDialog::SettingsDialog(QWidget *parent) :
   // General.
   connect(ui.theme_field, qOverload<int>(&QComboBox::currentIndexChanged),
           this, &SettingsDialog::change_theme);
+  connect(ui.language_field, qOverload<int>(&QComboBox::currentIndexChanged),
+          this, &SettingsDialog::change_language);
+  connect(ui.language_restart_button, &QAbstractButton::clicked,
+          this, &SettingsDialog::restart_now);
   connect(ui.working_directory_field, &QLineEdit::textChanged,
           this, &SettingsDialog::change_working_directory);
   connect(ui.working_directory_button, &QAbstractButton::clicked,
@@ -328,6 +374,7 @@ void SettingsDialog::update() {
 
   // General.
   update_theme();
+  update_language();
   update_working_directory();
   update_restore_last_files();
   update_save_files();
@@ -439,6 +486,51 @@ void SettingsDialog::change_theme() {
     style->set_mode(static_cast<Mode>(index));
   }
   update_buttons();
+}
+
+/**
+ * @brief Updates the language field.
+ */
+void SettingsDialog::update_language() {
+
+  if (ui.language_field->count() == 0) {
+    for (const auto& language : available_languages()) {
+      ui.language_field->addItem(language.second, language.first);
+    }
+  }
+
+  const QString& value = settings.get_value_string(EditorSettings::language);
+  ui.language_field->setCurrentIndex(ui.language_field->findData(value));
+
+  ui.language_restart_notice_label->setVisible(false);
+  ui.language_restart_button->setVisible(false);
+}
+
+/**
+ * @brief Slot called when the user changes the language combobox.
+ *
+ * The editor has no live-retranslation support, so this only saves the
+ * preference and shows a notice that a restart is needed.
+ */
+void SettingsDialog::change_language() {
+
+  const QString value = ui.language_field->currentData().toString();
+  edited_settings[EditorSettings::language] = value;
+
+  const bool restart_needed = value != settings.get_value_string(EditorSettings::language);
+  ui.language_restart_notice_label->setVisible(restart_needed);
+  ui.language_restart_button->setVisible(restart_needed);
+
+  update_buttons();
+}
+
+/**
+ * @brief Slot called when the user clicks the "Restart now" button.
+ */
+void SettingsDialog::restart_now() {
+
+  apply();
+  emit restart_requested();
 }
 
 /**

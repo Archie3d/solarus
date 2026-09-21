@@ -16,6 +16,7 @@
  */
 #include "widgets/main_window.h"
 #include "config.h"
+#include "editor_restart.h"
 #include "editor_settings.h"
 #include "editor_style.h"
 #include "version.h"
@@ -28,6 +29,7 @@
 #include <solarus/lua/LuaContext.h>
 #include <QApplication>
 #include <QLibraryInfo>
+#include <QProcess>
 #include <QStyleFactory>
 #include <QSurfaceFormat>
 #include <QTranslator>
@@ -121,12 +123,50 @@ void set_application_icon() {
 }
 
 /**
+ * @brief Returns the language to load translations for, based on the
+ * "language" setting.
+ * @param settings The editor settings.
+ * @return A language code among the ones the editor is translated to
+ * ("en" being the embedded source language, with no .ts/.qm file).
+ */
+QString resolve_editor_language(EditorSettings& settings) {
+
+  static const QStringList available_languages = { "en", "de", "es", "fr", "pt_BR", "zh_CN", "zh_TW" };
+
+  const QString preferred_language = settings.get_value_string(EditorSettings::language);
+  if (available_languages.contains(preferred_language)) {
+    return preferred_language;
+  }
+
+  // "auto" (the default) or an unknown/outdated value: fall back to the
+  // system language, then to English.
+  const QString system_language = QLocale::system().name();
+  for (const QString& language : available_languages) {
+    if (system_language.startsWith(language)) {
+      return language;
+    }
+  }
+  return QStringLiteral("en");
+}
+
+/**
+ * @brief Result of run_editor_gui(), read by main() once the QApplication
+ * instance it created has been fully destroyed.
+ */
+struct EditorGuiResult {
+  int exit_code = 0;
+  bool restart_requested = false;
+  QString program_path;
+  QStringList arguments;
+};
+
+/**
  * @brief Runs the quest editor GUI.
  * @param argc Number of arguments of the command line.
  * @param argv Command-line arguments.
- * @return 0 in case of success.
+ * @return The exit code and whether a restart was requested.
  */
-int run_editor_gui(int argc, char* argv[]) {
+EditorGuiResult run_editor_gui(int argc, char* argv[]) {
 
   QString cmd_quest_path;
   QString cmd_file_path;
@@ -142,8 +182,10 @@ int run_editor_gui(int argc, char* argv[]) {
   // Set up the application.
   QApplication application(argc, argv);
 
-  // Get current system locale.
-  const QLocale locale = QLocale::system();
+  EditorSettings settings;
+
+  // Get the language to load translations for.
+  const QLocale locale(resolve_editor_language(settings));
 
   // Set up Qt translations.
   QTranslator qt_translator;
@@ -199,7 +241,6 @@ int run_editor_gui(int argc, char* argv[]) {
   QStringList file_paths;
   QString active_file_path;
 
-  EditorSettings settings;
   if (!cmd_quest_path.isEmpty()) {
     // Quest specified in the command line.
     quest_path = cmd_quest_path;
@@ -253,7 +294,18 @@ int run_editor_gui(int argc, char* argv[]) {
     window.open_welcome();
   }
 
-  return application.exec();
+  const int exit_code = application.exec();
+
+  // Capture the relaunch information while the QApplication instance is
+  // still alive: the actual relaunch must happen once it is fully
+  // destroyed (see main()).
+  EditorGuiResult result;
+  result.exit_code = exit_code;
+  result.restart_requested = is_application_restart_requested();
+  result.program_path = QCoreApplication::applicationFilePath();
+  result.arguments = QCoreApplication::arguments();
+  result.arguments.removeFirst();
+  return result;
 }
 
 /**
@@ -317,6 +369,12 @@ int main(int argc, char* argv[]) {
     return SolarusEditor::run_quest(argc, argv);
   } else {
     // Editor GUI mode.
-    return SolarusEditor::run_editor_gui(argc, argv);
+    const SolarusEditor::EditorGuiResult result = SolarusEditor::run_editor_gui(argc, argv);
+    if (result.restart_requested) {
+      // The QApplication instance above is fully destroyed by now, so it is
+      // safe to relaunch: a new instance starting up will not see this one.
+      QProcess::startDetached(result.program_path, result.arguments);
+    }
+    return result.exit_code;
   }
 }

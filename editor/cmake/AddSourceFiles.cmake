@@ -105,6 +105,7 @@ set(SOLARUSEDITOR_SOURCES
   include/config.h.in
   include/dialogs_model.h
   include/editor_exception.h
+  include/editor_restart.h
   include/editor_settings.h
   include/editor_style.h
   include/enum_traits.h
@@ -242,6 +243,7 @@ set(SOLARUSEDITOR_SOURCES
   src/color.cpp
   src/dialogs_model.cpp
   src/editor_exception.cpp
+  src/editor_restart.cpp
   src/editor_settings.cpp
   src/editor_style.cpp
   src/file_tools.cpp

@@ -6833,6 +6833,26 @@ Título da janela. Você provavelmente deve colocar o título do seu jogo aqui.
         <source>Select background color</source>
         <translation>Selecionar cor de fundo</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="109"/>
+        <source>Language:</source>
+        <translation>Idioma:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="143"/>
+        <source>The application must be restarted for the language change to take effect.</source>
+        <translation>O aplicativo precisa ser reiniciado para que a alteração de idioma tenha efeito.</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="153"/>
+        <source>Restart now</source>
+        <translation>Reiniciar agora</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.cpp" line="61"/>
+        <source>System language</source>
+        <translation>Idioma do sistema</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::ShaderEditor</name>

@@ -2,6 +2,7 @@
 
 ## Solarus Editor 2.2.0 (In progress)
 
+* Add language selector in settings section (#2070).
 * Tiles can be flipped horizontaly or verticaly (#1881).
 * Tiles can be rotated by 90 degree steps (#1881).
 * Custom properties can be strings or boolean values (#2024).

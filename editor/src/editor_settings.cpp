@@ -37,6 +37,7 @@ const QString EditorSettings::shader_files_height = "shader_files_height";
 
 // General keys.
 const QString EditorSettings::theme = "theme";
+const QString EditorSettings::language = "language";
 const QString EditorSettings::working_directory = "working_directory";
 const QString EditorSettings::current_quest = "current_quest";
 const QString EditorSettings::last_quests = "last_quests";
@@ -200,6 +201,7 @@ const QMap<QString, QVariant>& EditorSettings::get_default_values() {
 
       // General.
       { EditorSettings::theme, "automatic" },
+      { EditorSettings::language, "auto" },
       { EditorSettings::working_directory, "" },
       { EditorSettings::last_quests, QStringList() },
       { EditorSettings::last_files, QStringList() },

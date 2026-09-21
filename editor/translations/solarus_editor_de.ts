@@ -6834,6 +6834,26 @@ Titel des Fensters. Sie sollten hier wahrscheinlich den Titel Ihres Spiels einf√
         <source>Show indent guides</source>
         <translation>Einzugslinien anzeigen</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="109"/>
+        <source>Language:</source>
+        <translation>Sprache:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="143"/>
+        <source>The application must be restarted for the language change to take effect.</source>
+        <translation>Die Anwendung muss neu gestartet werden, damit die Sprach√§nderung wirksam wird.</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="153"/>
+        <source>Restart now</source>
+        <translation>Jetzt neu starten</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.cpp" line="61"/>
+        <source>System language</source>
+        <translation>Systemsprache</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::ShaderEditor</name>

@@ -50,6 +50,9 @@ public slots:
   // General.
   void update_theme();
   void change_theme();
+  void update_language();
+  void change_language();
+  void restart_now();
   void update_working_directory();
   void change_working_directory();
   void browse_working_directory();
@@ -131,6 +134,7 @@ public slots:
 signals:
 
   void settings_changed();
+  void restart_requested();
 
 private:
 
