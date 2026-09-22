@@ -848,14 +848,25 @@ bool QuestFilesModel::filterAcceptsRow(int source_row, const QModelIndex& source
   QString file_path = source_model->filePath(source_index);
 
   // Safety net: this model must never expose anything outside of the quest
-  // data directory. Without this check, if the data directory is transiently
-  // removed and recreated on disk (e.g. by an external "git checkout" while
-  // the editor is open), the rootPath() index comparison below can fail to
-  // recognize the top level, and directories would then be accepted
-  // unconditionally further down, leaking arbitrary filesystem content
-  // (potentially entire drives on Windows) into the quest tree.
+  // data directory and its ancestor directories. Without this check, if the
+  // data directory is transiently removed and recreated on disk (e.g. by an
+  // external "git checkout" while the editor is open), the rootPath() index
+  // comparison below can fail to recognize the top level, and directories
+  // would then be accepted unconditionally further down, leaking arbitrary
+  // filesystem content (potentially entire drives on Windows) into the
+  // quest tree.
+  // Ancestors of the data directory (including the quest root directory)
+  // must still be allowed through: they are needed to map the quest root
+  // index (see get_quest_root_index()) and to walk down the tree to the
+  // data directory in the first place. The "top-level item" check below
+  // already restricts what is actually shown at that level to the data
+  // directory alone.
   const QString& data_path = get_quest().get_data_path();
-  if (file_path != data_path && !file_path.startsWith(data_path + "/")) {
+  const bool is_data_path_or_descendant =
+      file_path == data_path || file_path.startsWith(data_path + "/");
+  const bool is_data_path_ancestor =
+      data_path.startsWith(file_path + "/");
+  if (!is_data_path_or_descendant && !is_data_path_ancestor) {
     return false;
   }
 
