@@ -729,6 +729,14 @@ void MainLoop::notify_input(const InputEvent& event) {
       game->get_controls().set_joypad(new_joy); //Could set joypad to nullptr, leaving it without joy
     }
 
+    if (event.is_joypad_removed()) {
+      // Any other Controls object (e.g. one created by the script via
+      // sol.controls.create_from_joypad()) still bound to this joypad would
+      // otherwise keep referencing it forever and silently stop receiving any
+      // input on reconnection: clear it so its state reflects reality.
+      commands_dispatcher.notify_joypad_removed(event.get_joypad());
+    }
+
     handled = event.notify_joypad(*lua_context);
 
     if(InputEvent::is_legacy_joypad_enabled() && event.is_joypad_added() && game && !game->get_controls().get_joypad()) {

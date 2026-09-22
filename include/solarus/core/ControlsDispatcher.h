@@ -37,6 +37,7 @@ public:
   ControlsDispatcher(MainLoop& main);
   static ControlsDispatcher& get();
   void notify_input(const InputEvent& event);
+  void notify_joypad_removed(const JoypadPtr& joypad);
   ControlsPtr create_commands_from_game(Game& game);
   ControlsPtr create_commands_from_keyboard();
   ControlsPtr create_commands_from_joypad(const JoypadPtr& joypad);

@@ -48,6 +48,30 @@ void ControlsDispatcher::notify_input(const InputEvent& event) {
   }
 }
 
+/**
+ * @brief Clears the joypad reference of any live Controls still bound to a joypad that just got removed.
+ *
+ * Without this, a Controls created for a specific joypad instance (e.g. via
+ * sol.controls.create_from_joypad()) keeps pointing to the now-dead Joypad object forever:
+ * a later reconnection of the same physical device creates a brand new Joypad instance, so
+ * Controls::notify_input's identity check never matches again and the Controls silently stops
+ * receiving any input, freezing get_axis_state()/is_command_pressed() at their last value.
+ * @param joypad The joypad that was just removed.
+ */
+void ControlsDispatcher::notify_joypad_removed(const JoypadPtr& joypad) {
+  for(const auto& ptr : to_remove) {
+    commands.erase(ptr);
+  }
+  to_remove.clear();
+
+  const ControlSet commands_copy = commands;  // Iterate on a copy in case controls are added/removed as a result.
+  for (const auto& wptr: commands_copy) {
+    if (const auto ptr = wptr.lock(); ptr && ptr->get_joypad() == joypad) {
+      ptr->set_joypad(nullptr);
+    }
+  }
+}
+
 ControlsPtr ControlsDispatcher::create_commands_from_game(Game& game) {
   ControlsPtr commands =  std::make_shared<Controls>(main_loop, game);
   add_commands(commands);
