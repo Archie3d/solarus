@@ -400,6 +400,20 @@ static void set_sword_sprite_id(Hero& hero, const std::string& sprite_id) {
 }
 
 /**
+ * \brief Implementation of hero:get_sword_stars_sprite_id().
+ */
+static std::string get_sword_stars_sprite_id(Hero& hero) {
+  return hero.get_hero_sprites().get_sword_stars_sprite_id();
+}
+
+/**
+ * \brief Implementation of hero:set_sword_stars_sprite_id().
+ */
+static void set_sword_stars_sprite_id(Hero& hero, const std::string& sprite_id) {
+  hero.get_hero_sprites().set_sword_stars_sprite_id(sprite_id);
+}
+
+/**
  * \brief Implementation of hero:get_sword_sound().
  */
 static std::optional<std::string> get_sword_sound(Hero& hero) {
@@ -452,6 +466,34 @@ static std::string get_shield_sprite_id(Hero& hero) {
  */
 static void set_shield_sprite_id(Hero& hero, const std::string& sprite_id) {
   hero.get_hero_sprites().set_shield_sprite_id(sprite_id);
+}
+
+/**
+ * \brief Implementation of hero:get_shadow_sprite_id().
+ */
+static std::string get_shadow_sprite_id(Hero& hero) {
+  return hero.get_hero_sprites().get_shadow_sprite_id();
+}
+
+/**
+ * \brief Implementation of hero:set_shadow_sprite_id().
+ */
+static void set_shadow_sprite_id(Hero& hero, const std::string& sprite_id) {
+  hero.get_hero_sprites().set_shadow_sprite_id(sprite_id);
+}
+
+/**
+ * \brief Implementation of hero:get_trail_sprite_id().
+ */
+static std::string get_trail_sprite_id(Hero& hero) {
+  return hero.get_hero_sprites().get_trail_sprite_id();
+}
+
+/**
+ * \brief Implementation of hero:set_trail_sprite_id().
+ */
+static void set_trail_sprite_id(Hero& hero, const std::string& sprite_id) {
+  hero.get_hero_sprites().set_trail_sprite_id(sprite_id);
 }
 
 /**
@@ -587,6 +629,34 @@ static std::optional<std::string> get_walking_on_water_sound(Hero& hero) {
  */
 static void set_walking_on_water_sound(Hero& hero, std::optional<std::string> sound_id_arg) {
   hero.set_walking_on_water_sound_id(sound_id_arg.value_or(""));
+}
+
+/**
+ * \brief Implementation of hero:get_walking_on_grass_sprite_id().
+ */
+static std::string get_walking_on_grass_sprite_id(Hero& hero) {
+  return hero.get_walking_on_grass_sprite_id();
+}
+
+/**
+ * \brief Implementation of hero:set_walking_on_grass_sprite_id().
+ */
+static void set_walking_on_grass_sprite_id(Hero& hero, const std::string& sprite_id) {
+  hero.set_walking_on_grass_sprite_id(sprite_id);
+}
+
+/**
+ * \brief Implementation of hero:get_walking_on_water_sprite_id().
+ */
+static std::string get_walking_on_water_sprite_id(Hero& hero) {
+  return hero.get_walking_on_water_sprite_id();
+}
+
+/**
+ * \brief Implementation of hero:set_walking_on_water_sprite_id().
+ */
+static void set_walking_on_water_sprite_id(Hero& hero, const std::string& sprite_id) {
+  hero.set_walking_on_water_sprite_id(sprite_id);
 }
 
 /**
@@ -1602,6 +1672,16 @@ void LuaContext::register_hero_entity(
       { "start_plunging", LUA_TO_C_BIND(start_plunging) },
       { "start_falling", LUA_TO_C_BIND(start_falling) },
       { "start_back_to_solid_ground", LUA_TO_C_BIND(start_back_to_solid_ground) },
+      { "get_sword_stars_sprite_id", LUA_TO_C_BIND(get_sword_stars_sprite_id) },
+      { "set_sword_stars_sprite_id", LUA_TO_C_BIND(set_sword_stars_sprite_id) },
+      { "get_shadow_sprite_id", LUA_TO_C_BIND(get_shadow_sprite_id) },
+      { "set_shadow_sprite_id", LUA_TO_C_BIND(set_shadow_sprite_id) },
+      { "get_trail_sprite_id", LUA_TO_C_BIND(get_trail_sprite_id) },
+      { "set_trail_sprite_id", LUA_TO_C_BIND(set_trail_sprite_id) },
+      { "get_walking_on_grass_sprite_id", LUA_TO_C_BIND(get_walking_on_grass_sprite_id) },
+      { "set_walking_on_grass_sprite_id", LUA_TO_C_BIND(set_walking_on_grass_sprite_id) },
+      { "get_walking_on_water_sprite_id", LUA_TO_C_BIND(get_walking_on_water_sprite_id) },
+      { "set_walking_on_water_sprite_id", LUA_TO_C_BIND(set_walking_on_water_sprite_id) },
     });
   }
 

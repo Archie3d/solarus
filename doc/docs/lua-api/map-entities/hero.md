@@ -942,6 +942,24 @@ You can use this function if you want to use another sprite.
 `sprite_id` (string)
 : The [sprite](../drawable-objects/sprite.md) animation set id of the hero's sword. An empty string means no sword sprite.
 
+### `hero:get_sword_stars_sprite_id()`
+
+Returns the name of the sprite representing the stars running along the hero's sword while a spin attack is loading.
+
+Return value (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of the hero's sword stars. An empty string means no sword stars sprite.
+
+### `hero:set_sword_stars_sprite_id(sprite_id)`
+
+Changes the sprite representing the stars running along the hero's sword while a spin attack is loading.
+
+By default, the sprite used for the sword stars is `"hero/sword_starsX"`, where X is the [sword level](#heroget_abilityability_name) (or `1` if the sword level is `0`).
+
+You can use this function if you want to use another sprite, or an empty string to remove the sword stars sprite.
+
+`sprite_id` (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of the hero's sword stars. An empty string means no sword stars sprite.
+
 ### `hero:get_sword_sound()`
 
 Returns the name of the sound played when the hero uses the sword.
@@ -1017,6 +1035,42 @@ You can use this function if you want to use another sprite.
 
 `sprite_id` (string)
 : The [sprite](../drawable-objects/sprite.md) animation set id of the hero's shield. An empty string means no shield sprite.
+
+### `hero:get_shadow_sprite_id()`
+
+Returns the name of the sprite representing the hero's shadow.
+
+Return value (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of the hero's shadow. An empty string means no shadow sprite.
+
+### `hero:set_shadow_sprite_id(sprite_id)`
+
+Changes the sprite representing the hero's shadow.
+
+By default, the sprite used for the shadow is `"entities/shadow"`.
+
+You can use this function if you want to use another sprite, or an empty string to remove the hero's shadow.
+
+`sprite_id` (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of the hero's shadow. An empty string means no shadow sprite.
+
+### `hero:get_trail_sprite_id()`
+
+Returns the name of the sprite representing the trail of dust that the hero leaves behind him, for example when running.
+
+Return value (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of the hero's trail. An empty string means no trail sprite.
+
+### `hero:set_trail_sprite_id(sprite_id)`
+
+Changes the sprite representing the trail of dust that the hero leaves behind him, for example when running.
+
+By default, the sprite used for the trail is `"hero/trail"`.
+
+You can use this function if you want to use another sprite, or an empty string to remove the hero's trail.
+
+`sprite_id` (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of the hero's trail. An empty string means no trail sprite.
 
 ### `hero:get_falling_sound()`
 
@@ -1179,6 +1233,42 @@ You can use this function if you want another sound to be played.
 
 `sound_id` (string or `nil`, optional)
 : The walking_on_water sound id. `nil` or an empty string means no sound.
+
+### `hero:get_walking_on_grass_sprite_id()`
+
+Returns the name of the sprite representing the ground shown below the hero when walking on grass.
+
+Return value (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of this ground. An empty string means no such sprite.
+
+### `hero:set_walking_on_grass_sprite_id(sprite_id)`
+
+Changes the sprite representing the ground shown below the hero when walking on grass.
+
+By default, the sprite used is `"hero/ground1"`.
+
+You can use this function if you want to use another sprite, or an empty string to remove this ground sprite.
+
+`sprite_id` (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of this ground. An empty string means no such sprite.
+
+### `hero:get_walking_on_water_sprite_id()`
+
+Returns the name of the sprite representing the ground shown below the hero when walking on shallow water.
+
+Return value (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of this ground. An empty string means no such sprite.
+
+### `hero:set_walking_on_water_sprite_id(sprite_id)`
+
+Changes the sprite representing the ground shown below the hero when walking on shallow water.
+
+By default, the sprite used is `"hero/ground2"`.
+
+You can use this function if you want to use another sprite, or an empty string to remove this ground sprite.
+
+`sprite_id` (string)
+: The [sprite](../drawable-objects/sprite.md) animation set id of this ground. An empty string means no such sprite.
 
 ### `hero:get_lifting_sound()`
 

@@ -142,6 +142,8 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   swimming_sound_id("swim"),
   walking_on_grass_sound_id("walk_on_grass"),
   walking_on_water_sound_id("walk_on_water"),
+  walking_on_grass_sprite_id("hero/ground1"),
+  walking_on_water_sprite_id("hero/ground2"),
   lifting_sound_id("lift"),
   running_sound_id("running"),
   running_obstacle_sound_id("running_obstacle"),
@@ -3857,6 +3859,42 @@ const std::string& Hero::get_walking_on_water_sound_id() const {
  */
 void Hero::set_walking_on_water_sound_id(const std::string& sound_id) {
   walking_on_water_sound_id = sound_id;
+}
+
+/**
+ * \brief Returns the sprite animation set id of the ground shown when the
+ * hero is walking on grass.
+ * \return The walking on grass sprite id or an empty string.
+ */
+const std::string& Hero::get_walking_on_grass_sprite_id() const {
+  return walking_on_grass_sprite_id;
+}
+
+/**
+ * \brief Sets the sprite animation set id of the ground shown when the
+ * hero is walking on grass.
+ * \param sprite_id The walking on grass sprite id or an empty string.
+ */
+void Hero::set_walking_on_grass_sprite_id(const std::string& sprite_id) {
+  walking_on_grass_sprite_id = sprite_id;
+}
+
+/**
+ * \brief Returns the sprite animation set id of the ground shown when the
+ * hero is walking on shallow water.
+ * \return The walking on water sprite id or an empty string.
+ */
+const std::string& Hero::get_walking_on_water_sprite_id() const {
+  return walking_on_water_sprite_id;
+}
+
+/**
+ * \brief Sets the sprite animation set id of the ground shown when the
+ * hero is walking on shallow water.
+ * \param sprite_id The walking on water sprite id or an empty string.
+ */
+void Hero::set_walking_on_water_sprite_id(const std::string& sprite_id) {
+  walking_on_water_sprite_id = sprite_id;
 }
 
 /**
