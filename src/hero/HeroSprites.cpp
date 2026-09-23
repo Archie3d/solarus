@@ -20,6 +20,7 @@
 #include "solarus/core/Equipment.h"
 #include "solarus/core/Game.h"
 #include "solarus/core/Map.h"
+#include "solarus/core/QuestFiles.h"
 #include "solarus/core/System.h"
 #include "solarus/entities/CarriedObject.h"
 #include "solarus/entities/Hero.h"
@@ -285,8 +286,8 @@ void HeroSprites::set_sword_stars_sprite_id(const std::string& sprite_id) {
     sword_stars_sprite = nullptr;
   }
 
-  if (!sprite_id.empty()) {
-    // There is a sword sprite specified.
+  if (!sprite_id.empty() && sprite_exists(sprite_id)) {
+    // There is a sword stars sprite specified and its file exists.
     sword_stars_sprite = hero.create_sprite(sprite_id, "sword_stars", order);
     if (animation.empty()) {
       sword_stars_sprite->stop_animation();
@@ -770,14 +771,16 @@ void HeroSprites::restore_animation_direction() {
  */
 void HeroSprites::update() {
 
-  if (hero.is_shadow_visible()) {
-    if (!shadow_sprite->is_animation_started()) {
-      shadow_sprite->set_current_animation("big");
-    }
-    shadow_sprite->set_xy(hero.get_xy() - hero.get_displayed_xy());
-  } else {
-    if (shadow_sprite->is_animation_started()) {
-      shadow_sprite->stop_animation();
+  if (shadow_sprite != nullptr) {
+    if (hero.is_shadow_visible()) {
+      if (!shadow_sprite->is_animation_started()) {
+        shadow_sprite->set_current_animation("big");
+      }
+      shadow_sprite->set_xy(hero.get_xy() - hero.get_displayed_xy());
+    } else {
+      if (shadow_sprite->is_animation_started()) {
+        shadow_sprite->stop_animation();
+      }
     }
   }
 
@@ -835,6 +838,15 @@ void HeroSprites::set_suspended(bool suspended) {
 }
 
 /**
+ * \brief Returns whether a sprite animation set file exists in the quest.
+ * \param animation_set_id Id of the sprite animation set to check.
+ * \return \c true if the corresponding data file exists.
+ */
+bool HeroSprites::sprite_exists(const std::string& animation_set_id) const {
+  return QuestFiles::data_file_exists("sprites/" + animation_set_id + ".dat");
+}
+
+/**
  * \brief Called when the hero it is being created on a map and the map is ready.
  */
 void HeroSprites::notify_creating() {
@@ -843,21 +855,29 @@ void HeroSprites::notify_creating() {
   // Built-in order:
   // Shadow, tunic, trail, ground, sword, sword stars, shield.
   hero.set_default_sprite_name("tunic");
-  shadow_sprite = hero.create_sprite("entities/shadow", "shadow");
-  shadow_sprite->stop_animation();
+  if (sprite_exists("entities/shadow")) {
+    shadow_sprite = hero.create_sprite("entities/shadow", "shadow");
+    shadow_sprite->stop_animation();
+  }
   if (has_default_tunic_sprite) {
     // Only set it if Lua has not customized it already.
     set_tunic_sprite_id(get_default_tunic_sprite_id());
   }
-  trail_sprite = hero.create_sprite("hero/trail", "trail");
-  trail_sprite->stop_animation();
+  if (sprite_exists("hero/trail")) {
+    trail_sprite = hero.create_sprite("hero/trail", "trail");
+    trail_sprite->stop_animation();
+  }
   create_ground(Ground::SHALLOW_WATER);
-  ground_sprite->stop_animation();
+  if (ground_sprite != nullptr) {
+    ground_sprite->stop_animation();
+  }
   if (has_default_sword_sprite) {
     set_sword_sprite_id(get_default_sword_sprite_id());
   }
-  sword_stars_sprite = hero.create_sprite("hero/sword_stars1", "sword_stars");
-  sword_stars_sprite->stop_animation();
+  if (sprite_exists("hero/sword_stars1")) {
+    sword_stars_sprite = hero.create_sprite("hero/sword_stars1", "sword_stars");
+    sword_stars_sprite->stop_animation();
+  }
   if (has_default_shield_sprite) {
     set_shield_sprite_id(get_default_shield_sprite_id());
   }
@@ -991,8 +1011,10 @@ void HeroSprites::set_animation_stopped_sword_loading() {
   set_tunic_animation("sword_loading_stopped");
   sword_sprite->set_current_animation("sword_loading_stopped");
   sword_sprite->set_current_direction(direction);
-  sword_stars_sprite->set_current_animation("loading");
-  sword_stars_sprite->set_current_direction(direction);
+  if (sword_stars_sprite != nullptr) {
+    sword_stars_sprite->set_current_animation("loading");
+    sword_stars_sprite->set_current_direction(direction);
+  }
 
   if (equipment.has_ability(Ability::SHIELD) &&
       shield_sprite != nullptr) {
@@ -1081,8 +1103,10 @@ void HeroSprites::set_animation_walking_sword_loading() {
   if (equipment.has_ability(Ability::SWORD)) {
     sword_sprite->set_current_animation("sword_loading_walking");
     sword_sprite->set_current_direction(direction);
-    sword_stars_sprite->set_current_animation("loading");
-    sword_stars_sprite->set_current_direction(direction);
+    if (sword_stars_sprite != nullptr) {
+      sword_stars_sprite->set_current_animation("loading");
+      sword_stars_sprite->set_current_direction(direction);
+    }
   }
 
   if (equipment.has_ability(Ability::SHIELD)) {
@@ -1163,7 +1187,9 @@ void HeroSprites::set_animation_sword() {
   sword_sprite->set_current_animation("sword");
   sword_sprite->set_current_direction(direction);
   sword_sprite->restart_animation();
-  sword_stars_sprite->stop_animation();
+  if (sword_stars_sprite != nullptr) {
+    sword_stars_sprite->stop_animation();
+  }
 
   if (equipment.has_ability(Ability::SHIELD)) {
 
@@ -1207,7 +1233,9 @@ void HeroSprites::set_animation_sword_tapping() {
   sword_sprite->set_current_animation("sword_tapping");
   sword_sprite->set_current_direction(direction);
   sword_sprite->restart_animation();
-  sword_stars_sprite->stop_animation();
+  if (sword_stars_sprite != nullptr) {
+    sword_stars_sprite->stop_animation();
+  }
 
   if (equipment.has_ability(Ability::SHIELD)) {
 
@@ -1547,10 +1575,12 @@ void HeroSprites::create_ground(Ground ground) {
     ground_sound_id = hero.get_walking_on_water_sound_id();
   }
 
-  ground_sprite = hero.create_sprite(sprite_id, "ground", order);
-  ground_sprite->set_tileset(hero.get_map().get_tileset());
-  if (ground != Ground::SHALLOW_WATER) {
-    ground_sprite->set_current_animation(walking ? "walking" : "stopped");
+  if (sprite_exists(sprite_id)) {
+    ground_sprite = hero.create_sprite(sprite_id, "ground", order);
+    ground_sprite->set_tileset(hero.get_map().get_tileset());
+    if (ground != Ground::SHALLOW_WATER) {
+      ground_sprite->set_current_animation(walking ? "walking" : "stopped");
+    }
   }
 }
 

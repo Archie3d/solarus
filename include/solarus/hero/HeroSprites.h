@@ -152,6 +152,8 @@ class HeroSprites {
     void stop_displaying_shield();
     void stop_displaying_trail();
 
+    bool sprite_exists(const std::string& animation_set_id) const;
+
     void set_tunic_animation(const std::string& animation);
     void set_tunic_animation(const std::string& animation, const ScopedLuaRef& callback_ref);
 
