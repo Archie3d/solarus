@@ -67,6 +67,10 @@ class HeroSprites {
     void set_sword_sound_id(const std::string& sound_id);
     const std::string& get_shield_sprite_id() const;
     void set_shield_sprite_id(const std::string& sprite_id);
+    const std::string& get_shadow_sprite_id() const;
+    void set_shadow_sprite_id(const std::string& sprite_id);
+    const std::string& get_trail_sprite_id() const;
+    void set_trail_sprite_id(const std::string& sprite_id);
 
     void blink(uint32_t duration);
     void stop_blinking();
@@ -145,6 +149,7 @@ class HeroSprites {
     std::string get_default_tunic_sprite_id() const;
     std::string get_default_sword_sprite_id() const;
     std::string get_default_sword_sound_id() const;
+    std::string get_default_sword_stars_sprite_id() const;
     std::string get_default_shield_sprite_id() const;
 
     void stop_displaying_sword();
@@ -175,7 +180,9 @@ class HeroSprites {
     bool has_default_sword_sprite = true;   /**< Whether sword_sprite_id has the defaut value. */
     SpritePtr sword_sprite;                 /**< Current sword sprite. */
     std::string sword_stars_sprite_id;      /**< Animation set used for the sword stars.
-                                             * An empty string means no sword stars sprite. */
+                                             * An empty string means no sword stars sprite.
+                                             * By default, "hero/sword_starsX" where X is the sword level. */
+    bool has_default_sword_stars_sprite = true; /**< Whether sword_stars_sprite_id has the defaut value. */
     SpritePtr sword_stars_sprite;           /**< Stars running along the sword when the sword is loading. */
 
     std::string sword_sound_id;             /**< Sound played when using the sword.
@@ -190,9 +197,17 @@ class HeroSprites {
     SpritePtr shield_sprite;                /**< Current shield sprite. */
 
     // Other sprites.
+    std::string shadow_sprite_id;           /**< Animation set used for the shadow.
+                                             * An empty string means no shadow sprite.
+                                             * By default, "entities/shadow". */
+    bool has_default_shadow_sprite = true;  /**< Whether shadow_sprite_id has the defaut value. */
     SpritePtr shadow_sprite;                /**< shadow of the hero, only in specific states (most of the time
                                              * the shadow is with the tunic sprite) */
     SpritePtr ground_sprite;                /**< ground displayed under the hero (e.g. grass or shallow water) */
+    std::string trail_sprite_id;            /**< Animation set used for the trail.
+                                             * An empty string means no trail sprite.
+                                             * By default, "hero/trail". */
+    bool has_default_trail_sprite = true;   /**< Whether trail_sprite_id has the defaut value. */
     SpritePtr trail_sprite;                 /**< trail of dust that the hero lets behind him (e.g. when running) */
 
     std::string ground_sound_id;            /**< sound id of the current ground displayed under the hero */
