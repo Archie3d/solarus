@@ -503,18 +503,3 @@ grep -rl "method_name(" tests/testing_quest/data/maps
 Cross-check against `ctest -N` for the exact `-map=` value and run via the
 `solarus-run-tests-msys2` skill (Windows) or directly with
 `solarus-test-lua-map` (macOS).
-
-## Rough status (snapshot — grep to confirm before trusting)
-
-Already LuaBind-style (fully or mostly):
-- `src/lua/`: `AudioApi.cpp`, `ControlsApi.cpp`, `FileApi.cpp`,
-  `JoypadApi.cpp`, `MainApi.cpp`, `MovementApi.cpp`, `MusicApi.cpp`,
-  `SoundApi.cpp`, `TimerApi.cpp`, `VideoApi.cpp`
-- `src/lua/entity/`: `CameraApi.cpp`, `ChestApi.cpp`
-
-Partially migrated: `GameApi.cpp`, `MapApi.cpp`, `MenuApi.cpp`.
-
-Still fully raw: `DrawableApi.cpp`, `EntityApi.cpp` (the common/shared
-entity methods), `InputApi.cpp`, `ItemApi.cpp`, `LanguageApi.cpp`,
-`ShaderApi.cpp`, `SpriteApi.cpp`, `StateApi.cpp`, `SurfaceApi.cpp`,
-`TextSurfaceApi.cpp`, `src/lua/entity/DestinationApi.cpp`.
