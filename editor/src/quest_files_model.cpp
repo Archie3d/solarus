@@ -864,8 +864,15 @@ bool QuestFilesModel::filterAcceptsRow(int source_row, const QModelIndex& source
   const QString& data_path = get_quest().get_data_path();
   const bool is_data_path_or_descendant =
       file_path == data_path || file_path.startsWith(data_path + "/");
-  const bool is_data_path_ancestor =
-      data_path.startsWith(file_path + "/");
+  // Filesystem roots are reported with a trailing slash already included
+  // (e.g. "/" on Unix, "C:/" on Windows). Only append our own separator if
+  // one is not already there, otherwise the comparison below never matches
+  // (data_path cannot start with "//" or "C://") and the root row gets
+  // rejected, breaking the ancestor chain that get_quest_root_index()
+  // relies on to map down to the data directory.
+  const QString file_path_with_separator =
+      file_path.endsWith('/') ? file_path : file_path + "/";
+  const bool is_data_path_ancestor = data_path.startsWith(file_path_with_separator);
   if (!is_data_path_or_descendant && !is_data_path_ancestor) {
     return false;
   }
