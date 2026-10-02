@@ -90,7 +90,8 @@ constexpr int USER_PROPERTY_TYPE_INDEX_NUMBER = 2;
 constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION4 = 3;
 constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION8 = 4;
 constexpr int USER_PROPERTY_TYPE_INDEX_ENEMY = 5;
-constexpr int USER_PROPERTY_TYPE_INDEX_ENUM = 6;
+constexpr int USER_PROPERTY_TYPE_INDEX_ITEM = 6;
+constexpr int USER_PROPERTY_TYPE_INDEX_ENUM = 7;
 
 // Width of the type column, just enough for its combo box
 // ("Direction8" plus the dropdown arrow) and the "..." button shown next
@@ -2459,6 +2460,7 @@ void EditEntityDialog::setup_user_property_type_combo_box(
   type_combo_box->addItem(tr("Direction4"));
   type_combo_box->addItem(tr("Direction8"));
   type_combo_box->addItem(tr("Enemy"));
+  type_combo_box->addItem(tr("Item"));
   type_combo_box->addItem(tr("Enum"));
   // Never let the combo box ask for more than the (fixed-width) type column:
   // its natural size hint can otherwise overflow into the value column.
@@ -2475,6 +2477,8 @@ void EditEntityDialog::setup_user_property_type_combo_box(
     type_index = USER_PROPERTY_TYPE_INDEX_DIRECTION8;
   } else if (value.canConvert<UserPropertyEnemyValue>()) {
     type_index = USER_PROPERTY_TYPE_INDEX_ENEMY;
+  } else if (value.canConvert<UserPropertyItemValue>()) {
+    type_index = USER_PROPERTY_TYPE_INDEX_ITEM;
   } else if (value.canConvert<UserPropertyEnumValue>()) {
     type_index = USER_PROPERTY_TYPE_INDEX_ENUM;
   }
@@ -2689,6 +2693,8 @@ void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int typ
     value = QVariant::fromValue(UserPropertyDirection8Value());
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_ENEMY) {
     value = QVariant::fromValue(UserPropertyEnemyValue());
+  } else if (type_index == USER_PROPERTY_TYPE_INDEX_ITEM) {
+    value = QVariant::fromValue(UserPropertyItemValue());
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {
     value = QVariant::fromValue(UserPropertyEnumValue());
   } else {
@@ -2780,6 +2786,22 @@ void EditEntityDialog::set_user_property_value_widget(
       // different one and corrupting the property when the dialog is accepted.
       combo_box->add_special_value(breed, tr("%1 (missing)").arg(breed), 0);
       combo_box->set_selected_id(breed);
+    }
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else if (value.canConvert<UserPropertyItemValue>()) {
+    const QString& item_name = value.value<UserPropertyItemValue>().value;
+    ResourceSelector* combo_box = new ResourceSelector();
+    combo_box->set_resource_type(ResourceType::ITEM);
+    combo_box->set_quest(get_quest());
+    combo_box->set_selected_id(item_name);
+    if (!item_name.isEmpty() && combo_box->get_selected_id() != item_name) {
+      // The stored item name no longer matches any item resource (renamed
+      // or deleted): show it as a placeholder instead of silently selecting
+      // a different one and corrupting the property when the dialog is
+      // accepted.
+      combo_box->add_special_value(item_name, tr("%1 (missing)").arg(item_name), 0);
+      combo_box->set_selected_id(item_name);
     }
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
@@ -2880,7 +2902,7 @@ void EditEntityDialog::update_user_property_direction_icon_colors() {
  * @param item The row to read.
  * @return The corresponding value (a QString, a bool, a double, a
  * UserPropertyDirection4Value, a UserPropertyDirection8Value, a
- * UserPropertyEnemyValue or a UserPropertyEnumValue).
+ * UserPropertyEnemyValue, a UserPropertyItemValue or a UserPropertyEnumValue).
  */
 QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const {
 
@@ -2910,6 +2932,13 @@ QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const 
           ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
     const QString breed = value_widget != nullptr ? value_widget->get_selected_id() : QString();
     return QVariant::fromValue(UserPropertyEnemyValue{ breed });
+  }
+
+  if (type_index == USER_PROPERTY_TYPE_INDEX_ITEM) {
+    const ResourceSelector* value_widget = qobject_cast<const ResourceSelector*>(
+          ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
+    const QString item_name = value_widget != nullptr ? value_widget->get_selected_id() : QString();
+    return QVariant::fromValue(UserPropertyItemValue{ item_name });
   }
 
   if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {

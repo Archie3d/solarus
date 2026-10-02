@@ -2390,6 +2390,11 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <source>Bottom</source>
         <translation>Unten</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2463"/>
+        <source>Item</source>
+        <translation>Gegenstand</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>

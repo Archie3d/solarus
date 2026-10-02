@@ -66,6 +66,11 @@ sensor{
       type = "enemy",
     },
     {
+      key = "item_prop",
+      value = "sword",
+      type = "item",
+    },
+    {
       key = "enum_prop",
       value = "red",
       type = "enum",

@@ -2145,6 +2145,11 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Bottom</source>
         <translation>下</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2463"/>
+        <source>Item</source>
+        <translation>物品</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>

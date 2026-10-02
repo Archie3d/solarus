@@ -602,7 +602,7 @@ bool EntityData::is_user_property_key_valid(const std::string& key) {
  *
  * The table must have a \c key field, a \c value field, and an optional
  * \c type field (\c "string", \c "boolean", \c "number", \c "direction4",
- * \c "direction8", \c "enemy" or \c "enum", \c "string" being the default).
+ * \c "direction8", \c "enemy", \c "item" or \c "enum", \c "string" being the default).
  * The type of the \c value field must match this type.
  *
  * \param l A Lua state.
@@ -649,6 +649,11 @@ EntityData::UserProperty EntityData::check_user_property(lua_State* l, int index
   if (type == "enemy") {
     const std::string& value = LuaTools::check_string_field(l, index, "value");
     return std::make_pair(key, UserPropertyValue::make_enemy(value));
+  }
+
+  if (type == "item") {
+    const std::string& value = LuaTools::check_string_field(l, index, "value");
+    return std::make_pair(key, UserPropertyValue::make_item(value));
   }
 
   if (type == "enum") {
@@ -705,6 +710,11 @@ void EntityData::export_user_property(std::ostream& out, const UserProperty& use
     case UserPropertyValue::Type::ENEMY:
       out << "      value = \"" << escape_string(value.get_enemy()) << "\",\n";
       out << "      type = \"enemy\",\n";
+      break;
+
+    case UserPropertyValue::Type::ITEM:
+      out << "      value = \"" << escape_string(value.get_item()) << "\",\n";
+      out << "      type = \"item\",\n";
       break;
 
     case UserPropertyValue::Type::ENUM:

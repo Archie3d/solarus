@@ -2389,6 +2389,11 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Bottom</source>
         <translation>Bas</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2463"/>
+        <source>Item</source>
+        <translation>Item</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>

@@ -74,6 +74,20 @@ struct UserPropertyEnemyValue {
 };
 
 /**
+ * @brief Value of an "item" user property (an equipment item name), wrapped
+ * in its own type so that it can be told apart from a plain string once
+ * stored in a QVariant.
+ */
+struct UserPropertyItemValue {
+
+  QString value;
+
+  bool operator==(const UserPropertyItemValue& other) const {
+    return value == other.value;
+  }
+};
+
+/**
  * @brief Value of an "enum" user property (a string chosen among a
  * quest-defined list of values for its key), wrapped in its own type so
  * that it can be told apart from a plain string once stored in a QVariant.
@@ -371,6 +385,7 @@ private:
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection4Value)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection8Value)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyEnemyValue)
+Q_DECLARE_METATYPE(SolarusEditor::UserPropertyItemValue)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyEnumValue)
 
 #endif

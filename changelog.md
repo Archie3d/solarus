@@ -46,6 +46,7 @@ See the migration guide for more detailed instructions.
 * Add number type for custom entity properties (#2025).
 * Add direction4 and direction8 types for custom entity properties (#2040).
 * Add enemy breed type for custom entity properties (#2064).
+* Add equipment item type for custom entity properties (#2065).
 * Stream entities can be resized (#2030).
 * Blocks can now be resized to a multiple of 8 pixels (#2053).
 * Chests can now be resized to a multiple of 8 pixels, and their origin point can be customized (#2066).

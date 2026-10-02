@@ -87,9 +87,9 @@ UserPropertyValue::UserPropertyValue(Type type, int direction):
 }
 
 /**
- * \brief Creates a value of type enemy or enum.
- * \param type Type::ENEMY or Type::ENUM.
- * \param value The enemy breed or enum value.
+ * \brief Creates a value of type enemy, item or enum.
+ * \param type Type::ENEMY, Type::ITEM or Type::ENUM.
+ * \param value The enemy breed, item name or enum value.
  */
 UserPropertyValue::UserPropertyValue(Type type, const std::string& value):
     type(type),
@@ -128,6 +128,16 @@ UserPropertyValue UserPropertyValue::make_direction8(int direction) {
 UserPropertyValue UserPropertyValue::make_enemy(const std::string& breed) {
 
   return UserPropertyValue(Type::ENEMY, breed);
+}
+
+/**
+ * \brief Creates a value of type item.
+ * \param item_name The equipment item name.
+ * \return The corresponding value.
+ */
+UserPropertyValue UserPropertyValue::make_item(const std::string& item_name) {
+
+  return UserPropertyValue(Type::ITEM, item_name);
 }
 
 /**
@@ -293,6 +303,27 @@ const std::string& UserPropertyValue::get_enemy() const {
 }
 
 /**
+ * \brief Returns whether this value is an equipment item name.
+ * \return \c true if this value is an equipment item name.
+ */
+bool UserPropertyValue::is_item() const {
+  return type == Type::ITEM;
+}
+
+/**
+ * \brief Returns the equipment item name value.
+ *
+ * This value must be an equipment item name.
+ *
+ * \return The equipment item name.
+ */
+const std::string& UserPropertyValue::get_item() const {
+
+  SOLARUS_REQUIRE(is_item(), "This user property value is not an equipment item name");
+  return string_value;
+}
+
+/**
  * \brief Returns whether this value is an enum value.
  * \return \c true if this value is an enum value.
  */
@@ -327,6 +358,7 @@ bool UserPropertyValue::operator==(const UserPropertyValue& other) const {
   switch (type) {
     case Type::STRING:
     case Type::ENEMY:
+    case Type::ITEM:
     case Type::ENUM:
       return string_value == other.string_value;
     case Type::BOOLEAN:

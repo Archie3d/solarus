@@ -2377,6 +2377,11 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
         <source>Bottom</source>
         <translation>Abajo</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2463"/>
+        <source>Item</source>
+        <translation>Ítem</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::Editor</name>

@@ -9,6 +9,7 @@
 * Custom properties can be number values (#2025).
 * Custom properties can be direction4 or direction8 values (#2040).
 * Custom properties can be enemy breeds (#2064).
+* Custom properties can be equipement items (#2065).
 * Custom properties can be an enum of string values (#2044).
 * Move selection with arrows in map editor (#1884).
 * Default destination entity icon has a star to distinguish it (#1830).
