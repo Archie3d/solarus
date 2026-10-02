@@ -1238,7 +1238,7 @@ int EntityModel::get_user_property_count() const {
  * @param value The value to convert.
  * @return The corresponding QVariant (a QString, a bool, a double, or a
  * UserPropertyDirection4Value / UserPropertyDirection8Value / UserPropertyEnemyValue /
- * UserPropertyItemValue / UserPropertyEnumValue).
+ * UserPropertyItemValue / UserPropertySpriteValue / UserPropertyEnumValue).
  */
 QVariant EntityModel::to_qvariant(const Solarus::UserPropertyValue& value) {
 
@@ -1260,6 +1260,9 @@ QVariant EntityModel::to_qvariant(const Solarus::UserPropertyValue& value) {
   if (value.is_item()) {
     return QVariant::fromValue(UserPropertyItemValue{ QString::fromStdString(value.get_item()) });
   }
+  if (value.is_sprite()) {
+    return QVariant::fromValue(UserPropertySpriteValue{ QString::fromStdString(value.get_sprite()) });
+  }
   if (value.is_enum()) {
     return QVariant::fromValue(UserPropertyEnumValue{ QString::fromStdString(value.get_enum()) });
   }
@@ -1270,7 +1273,8 @@ QVariant EntityModel::to_qvariant(const Solarus::UserPropertyValue& value) {
  * @brief Converts a QVariant to a Solarus user property value.
  * @param value The value to convert. It must be a QString, a bool, a double,
  * a UserPropertyDirection4Value, a UserPropertyDirection8Value, a
- * UserPropertyEnemyValue, a UserPropertyItemValue or a UserPropertyEnumValue.
+ * UserPropertyEnemyValue, a UserPropertyItemValue, a UserPropertySpriteValue
+ * or a UserPropertyEnumValue.
  * @return The corresponding user property value.
  */
 Solarus::UserPropertyValue EntityModel::to_user_property_value(const QVariant& value) {
@@ -1292,6 +1296,9 @@ Solarus::UserPropertyValue EntityModel::to_user_property_value(const QVariant& v
   }
   if (value.canConvert<UserPropertyItemValue>()) {
     return Solarus::UserPropertyValue::make_item(value.value<UserPropertyItemValue>().value.toStdString());
+  }
+  if (value.canConvert<UserPropertySpriteValue>()) {
+    return Solarus::UserPropertyValue::make_sprite(value.value<UserPropertySpriteValue>().value.toStdString());
   }
   if (value.canConvert<UserPropertyEnumValue>()) {
     return Solarus::UserPropertyValue::make_enum(value.value<UserPropertyEnumValue>().value.toStdString());

@@ -87,9 +87,9 @@ UserPropertyValue::UserPropertyValue(Type type, int direction):
 }
 
 /**
- * \brief Creates a value of type enemy, item or enum.
- * \param type Type::ENEMY, Type::ITEM or Type::ENUM.
- * \param value The enemy breed, item name or enum value.
+ * \brief Creates a value of type enemy, item, sprite or enum.
+ * \param type Type::ENEMY, Type::ITEM, Type::SPRITE or Type::ENUM.
+ * \param value The enemy breed, item name, sprite id or enum value.
  */
 UserPropertyValue::UserPropertyValue(Type type, const std::string& value):
     type(type),
@@ -138,6 +138,16 @@ UserPropertyValue UserPropertyValue::make_enemy(const std::string& breed) {
 UserPropertyValue UserPropertyValue::make_item(const std::string& item_name) {
 
   return UserPropertyValue(Type::ITEM, item_name);
+}
+
+/**
+ * \brief Creates a value of type sprite.
+ * \param sprite_id The sprite animation set id.
+ * \return The corresponding value.
+ */
+UserPropertyValue UserPropertyValue::make_sprite(const std::string& sprite_id) {
+
+  return UserPropertyValue(Type::SPRITE, sprite_id);
 }
 
 /**
@@ -324,6 +334,27 @@ const std::string& UserPropertyValue::get_item() const {
 }
 
 /**
+ * \brief Returns whether this value is a sprite id.
+ * \return \c true if this value is a sprite id.
+ */
+bool UserPropertyValue::is_sprite() const {
+  return type == Type::SPRITE;
+}
+
+/**
+ * \brief Returns the sprite id value.
+ *
+ * This value must be a sprite id.
+ *
+ * \return The sprite id.
+ */
+const std::string& UserPropertyValue::get_sprite() const {
+
+  SOLARUS_REQUIRE(is_sprite(), "This user property value is not a sprite id");
+  return string_value;
+}
+
+/**
  * \brief Returns whether this value is an enum value.
  * \return \c true if this value is an enum value.
  */
@@ -359,6 +390,7 @@ bool UserPropertyValue::operator==(const UserPropertyValue& other) const {
     case Type::STRING:
     case Type::ENEMY:
     case Type::ITEM:
+    case Type::SPRITE:
     case Type::ENUM:
       return string_value == other.string_value;
     case Type::BOOLEAN:

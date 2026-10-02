@@ -143,6 +143,26 @@ local function check_item_type()
   assert_equal(sensor_1:get_property("item_prop"), "sword")
 end
 
+local function check_sprite_type()
+
+  -- Properties with an explicit sprite type are plain Lua strings.
+  assert_equal(sensor_1:get_property("sprite_prop"), "entities/bomb")
+
+  -- Updating an existing sprite property with a bare string keeps it
+  -- a sprite (sticky typing): no cast argument needed.
+  sensor_1:set_property("sprite_prop", "entities/items")
+  assert_equal(sensor_1:get_property("sprite_prop"), "entities/items")
+  sensor_1:set_property("sprite_prop", "entities/bomb")
+  assert_equal(sensor_1:get_property("sprite_prop"), "entities/bomb")
+
+  -- An unknown sprite id is rejected and the property is left unchanged.
+  local success = pcall(function()
+    sensor_1:set_property("sprite_prop", "no_such_sprite")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("sprite_prop"), "entities/bomb")
+end
+
 local function check_enum_type()
 
   -- Properties with an explicit enum type are plain Lua strings.
@@ -287,6 +307,47 @@ local function check_new_item_properties()
   assert_equal(sensor_1:get_property("brand_new_string_not_item"), nil)
 end
 
+local function check_new_sprite_properties()
+
+  -- A new property can be created as a sprite by passing the explicit
+  -- type as a third argument.
+  assert_equal(sensor_1:get_property("brand_new_sprite"), nil)
+  sensor_1:set_property("brand_new_sprite", "entities/bomb", "sprite")
+  assert_equal(sensor_1:get_property("brand_new_sprite"), "entities/bomb")
+
+  -- Without the cast argument, a brand new property is a plain string.
+  sensor_1:set_property("brand_new_string_not_sprite", "entities/bomb")
+  assert_equal(sensor_1:get_property("brand_new_string_not_sprite"), "entities/bomb")
+  -- It stays a plain string afterwards too (no sticky typing without
+  -- an existing sprite property).
+  sensor_1:set_property("brand_new_string_not_sprite", "entities/items")
+  assert_equal(sensor_1:get_property("brand_new_string_not_sprite"), "entities/items")
+
+  -- An invalid type name is rejected.
+  local success = pcall(function()
+    sensor_1:set_property("brand_new_sprite", "entities/bomb", "not_a_type")
+  end)
+  assert_equal(success, false)
+
+  -- An unknown sprite id with an explicit type is rejected.
+  success = pcall(function()
+    sensor_1:set_property("brand_new_sprite_invalid", "no_such_sprite", "sprite")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("brand_new_sprite_invalid"), nil)
+
+  -- A sprite property can be explicitly retyped back to a plain
+  -- boolean/number by passing a non-string value (no cast needed).
+  sensor_1:set_property("brand_new_sprite", 42)
+  assert_equal(sensor_1:get_property("brand_new_sprite"), 42)
+
+  -- Clean up so later checks see a stable set of properties.
+  sensor_1:set_property("brand_new_sprite", nil)
+  sensor_1:set_property("brand_new_string_not_sprite", nil)
+  assert_equal(sensor_1:get_property("brand_new_sprite"), nil)
+  assert_equal(sensor_1:get_property("brand_new_string_not_sprite"), nil)
+end
+
 local function check_new_direction_properties()
 
   -- A new property can be created as a direction4/direction8 by passing
@@ -375,9 +436,9 @@ local function check_get_properties()
 
   -- get_properties() reports each value with its own type, including a
   -- "type" field that also distinguishes direction4/direction8 from a
-  -- plain number, and enemy/item/enum from a plain string.
+  -- plain number, and enemy/item/sprite/enum from a plain string.
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 9)
+  assert_equal(#properties, 10)
   check_typed_property(properties[1], "default_type_prop", "a string", "string")
   check_typed_property(properties[2], "true_prop", true, "boolean")
   check_typed_property(properties[3], "false_prop", false, "boolean")
@@ -386,14 +447,15 @@ local function check_get_properties()
   check_typed_property(properties[6], "direction8_prop", 5, "direction8")
   check_typed_property(properties[7], "enemy_prop", "slime_green", "enemy")
   check_typed_property(properties[8], "item_prop", "sword", "item")
-  check_typed_property(properties[9], "enum_prop", "red", "enum")
+  check_typed_property(properties[9], "sprite_prop", "entities/bomb", "sprite")
+  check_typed_property(properties[10], "enum_prop", "red", "enum")
 end
 
 local function check_set_properties()
 
   -- set_properties() accepts a mix of string, boolean, number,
-  -- direction4/direction8, enemy, item and enum values (the latter five
-  -- need an explicit "type" field since a bare number or string is
+  -- direction4/direction8, enemy, item, sprite and enum values (the latter
+  -- six need an explicit "type" field since a bare number or string is
   -- ambiguous).
   sensor_1:set_properties({
     { key = "prop_a", value = "some text" },
@@ -405,9 +467,10 @@ local function check_set_properties()
     { key = "prop_g", value = "slime_green", type = "enemy" },
     { key = "prop_h", value = "x", type = "enum" },
     { key = "prop_i", value = "sword", type = "item" },
+    { key = "prop_j", value = "entities/bomb", type = "sprite" },
   })
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 9)
+  assert_equal(#properties, 10)
   check_typed_property(properties[1], "prop_a", "some text", "string")
   check_typed_property(properties[2], "prop_b", true, "boolean")
   check_typed_property(properties[3], "prop_c", false, "boolean")
@@ -417,6 +480,7 @@ local function check_set_properties()
   check_typed_property(properties[7], "prop_g", "slime_green", "enemy")
   check_typed_property(properties[8], "prop_h", "x", "enum")
   check_typed_property(properties[9], "prop_i", "sword", "item")
+  check_typed_property(properties[10], "prop_j", "entities/bomb", "sprite")
 
   -- An out-of-range direction value in set_properties() is rejected.
   local success = pcall(function()
@@ -442,6 +506,14 @@ local function check_set_properties()
   end)
   assert_equal(success, false)
 
+  -- An unknown sprite id in set_properties() is rejected.
+  success = pcall(function()
+    sensor_1:set_properties({
+      { key = "prop_bad", value = "no_such_sprite", type = "sprite" },
+    })
+  end)
+  assert_equal(success, false)
+
   -- A value not declared for the property's key in set_properties() is
   -- rejected.
   success = pcall(function()
@@ -461,6 +533,7 @@ local function check_set_properties()
     { key = "direction8_prop", value = 5, type = "direction8" },
     { key = "enemy_prop", value = "slime_green", type = "enemy" },
     { key = "item_prop", value = "sword", type = "item" },
+    { key = "sprite_prop", value = "entities/bomb", type = "sprite" },
     { key = "enum_prop", value = "red", type = "enum" },
   })
 end
@@ -474,10 +547,12 @@ function map:on_started()
   check_direction8_type()
   check_enemy_type()
   check_item_type()
+  check_sprite_type()
   check_enum_type()
   check_new_direction_properties()
   check_new_enemy_properties()
   check_new_item_properties()
+  check_new_sprite_properties()
   check_new_enum_properties()
   check_new_properties()
   check_invalid_types()

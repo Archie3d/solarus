@@ -71,6 +71,11 @@ sensor{
       type = "item",
     },
     {
+      key = "sprite_prop",
+      value = "entities/bomb",
+      type = "sprite",
+    },
+    {
       key = "enum_prop",
       value = "red",
       type = "enum",

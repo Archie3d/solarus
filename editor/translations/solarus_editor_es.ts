@@ -1539,6 +1539,7 @@ Por favor, actualiza los archivos de datos del proyecto para Solarus %2.</transl
     <message>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="248"/>
         <location filename="../src/widgets/edit_entity_dialog.ui" line="255"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2465"/>
         <source>Sprite</source>
         <translation>Sprite</translation>
     </message>

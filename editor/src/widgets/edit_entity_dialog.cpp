@@ -91,7 +91,8 @@ constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION4 = 3;
 constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION8 = 4;
 constexpr int USER_PROPERTY_TYPE_INDEX_ENEMY = 5;
 constexpr int USER_PROPERTY_TYPE_INDEX_ITEM = 6;
-constexpr int USER_PROPERTY_TYPE_INDEX_ENUM = 7;
+constexpr int USER_PROPERTY_TYPE_INDEX_SPRITE = 7;
+constexpr int USER_PROPERTY_TYPE_INDEX_ENUM = 8;
 
 // Width of the type column, just enough for its combo box
 // ("Direction8" plus the dropdown arrow) and the "..." button shown next
@@ -2461,6 +2462,7 @@ void EditEntityDialog::setup_user_property_type_combo_box(
   type_combo_box->addItem(tr("Direction8"));
   type_combo_box->addItem(tr("Enemy"));
   type_combo_box->addItem(tr("Item"));
+  type_combo_box->addItem(tr("Sprite"));
   type_combo_box->addItem(tr("Enum"));
   // Never let the combo box ask for more than the (fixed-width) type column:
   // its natural size hint can otherwise overflow into the value column.
@@ -2479,6 +2481,8 @@ void EditEntityDialog::setup_user_property_type_combo_box(
     type_index = USER_PROPERTY_TYPE_INDEX_ENEMY;
   } else if (value.canConvert<UserPropertyItemValue>()) {
     type_index = USER_PROPERTY_TYPE_INDEX_ITEM;
+  } else if (value.canConvert<UserPropertySpriteValue>()) {
+    type_index = USER_PROPERTY_TYPE_INDEX_SPRITE;
   } else if (value.canConvert<UserPropertyEnumValue>()) {
     type_index = USER_PROPERTY_TYPE_INDEX_ENUM;
   }
@@ -2695,6 +2699,8 @@ void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int typ
     value = QVariant::fromValue(UserPropertyEnemyValue());
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_ITEM) {
     value = QVariant::fromValue(UserPropertyItemValue());
+  } else if (type_index == USER_PROPERTY_TYPE_INDEX_SPRITE) {
+    value = QVariant::fromValue(UserPropertySpriteValue());
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {
     value = QVariant::fromValue(UserPropertyEnumValue());
   } else {
@@ -2805,6 +2811,22 @@ void EditEntityDialog::set_user_property_value_widget(
     }
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else if (value.canConvert<UserPropertySpriteValue>()) {
+    const QString& sprite_id = value.value<UserPropertySpriteValue>().value;
+    ResourceSelector* combo_box = new ResourceSelector();
+    combo_box->set_resource_type(ResourceType::SPRITE);
+    combo_box->set_quest(get_quest());
+    combo_box->set_selected_id(sprite_id);
+    if (!sprite_id.isEmpty() && combo_box->get_selected_id() != sprite_id) {
+      // The stored sprite id no longer matches any sprite resource (renamed
+      // or deleted): show it as a placeholder instead of silently selecting
+      // a different one and corrupting the property when the dialog is
+      // accepted.
+      combo_box->add_special_value(sprite_id, tr("%1 (missing)").arg(sprite_id), 0);
+      combo_box->set_selected_id(sprite_id);
+    }
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
   } else if (value.canConvert<UserPropertyEnumValue>()) {
     const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
     const QString& current_value = value.value<UserPropertyEnumValue>().value;
@@ -2902,7 +2924,8 @@ void EditEntityDialog::update_user_property_direction_icon_colors() {
  * @param item The row to read.
  * @return The corresponding value (a QString, a bool, a double, a
  * UserPropertyDirection4Value, a UserPropertyDirection8Value, a
- * UserPropertyEnemyValue, a UserPropertyItemValue or a UserPropertyEnumValue).
+ * UserPropertyEnemyValue, a UserPropertyItemValue, a UserPropertySpriteValue
+ * or a UserPropertyEnumValue).
  */
 QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const {
 
@@ -2939,6 +2962,13 @@ QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const 
           ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
     const QString item_name = value_widget != nullptr ? value_widget->get_selected_id() : QString();
     return QVariant::fromValue(UserPropertyItemValue{ item_name });
+  }
+
+  if (type_index == USER_PROPERTY_TYPE_INDEX_SPRITE) {
+    const ResourceSelector* value_widget = qobject_cast<const ResourceSelector*>(
+          ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
+    const QString sprite_id = value_widget != nullptr ? value_widget->get_selected_id() : QString();
+    return QVariant::fromValue(UserPropertySpriteValue{ sprite_id });
   }
 
   if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {

@@ -88,6 +88,20 @@ struct UserPropertyItemValue {
 };
 
 /**
+ * @brief Value of a "sprite" user property (a sprite animation set id),
+ * wrapped in its own type so that it can be told apart from a plain string
+ * once stored in a QVariant.
+ */
+struct UserPropertySpriteValue {
+
+  QString value;
+
+  bool operator==(const UserPropertySpriteValue& other) const {
+    return value == other.value;
+  }
+};
+
+/**
  * @brief Value of an "enum" user property (a string chosen among a
  * quest-defined list of values for its key), wrapped in its own type so
  * that it can be told apart from a plain string once stored in a QVariant.
@@ -386,6 +400,7 @@ Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection4Value)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyDirection8Value)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyEnemyValue)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyItemValue)
+Q_DECLARE_METATYPE(SolarusEditor::UserPropertySpriteValue)
 Q_DECLARE_METATYPE(SolarusEditor::UserPropertyEnumValue)
 
 #endif
