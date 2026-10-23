@@ -30,6 +30,8 @@ public:
 
   Stairs(MapModel& map, const EntityIndex& index);
 
+  QList<int> get_allowed_directions() const override;
+
 protected:
 
   void notify_field_changed(const QString& key, const QVariant& value) override;

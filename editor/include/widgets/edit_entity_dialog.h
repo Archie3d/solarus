@@ -84,6 +84,7 @@ private:
   void initialize_destination_map();
   void apply_destination_map();
   void initialize_direction();
+  void fill_direction_field(const EntityModel& entity, int selected_direction);
   void apply_direction();
   void initialize_enabled_at_start();
   void apply_enabled_at_start();
@@ -122,6 +123,7 @@ private:
   void initialize_subtype();
   void apply_subtype();
   void update_switch_subtype_dependent_fields();
+  void update_direction_choices();
   void initialize_tiled();
   void apply_tiled();
   void initialize_tileset();

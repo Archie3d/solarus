@@ -28,7 +28,6 @@ Stairs::Stairs(MapModel& map, const EntityIndex& index) :
   EntityModel(map, index, EntityType::STAIRS) {
 
   set_num_directions(4);
-  set_allowed_directions({ 1, 3 });  // Up and down: the engine does not support left/right stairs.
 
   SubtypeList subtypes = {
     { "0", MapModel::tr("Spiral staircase (going upstairs)") },
@@ -39,6 +38,21 @@ Stairs::Stairs(MapModel& map, const EntityIndex& index) :
   };
   set_existing_subtypes(subtypes);
   set_traversable(false);
+}
+
+/**
+ * @copydoc EntityModel::get_allowed_directions
+ *
+ * Stairs that change the floor can only go up or down.
+ * Stairs inside a single floor can go in any of the four directions.
+ */
+QList<int> Stairs::get_allowed_directions() const {
+
+  constexpr int inside_floor_subtype = 4;
+  if (get_subtype().toInt() == inside_floor_subtype) {
+    return EntityModel::get_allowed_directions();
+  }
+  return { 1, 3 };
 }
 
 /**

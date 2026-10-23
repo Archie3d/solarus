@@ -1178,9 +1178,24 @@ void EditEntityDialog::initialize_direction() {
     return;
   }
 
-  int num_directions = entity_before.get_num_directions();
-  if (entity_before.is_no_direction_allowed()) {
-    ui.direction_field->addItem(entity_before.get_no_direction_text(), -1);
+  fill_direction_field(entity_before, entity_before.get_direction());
+
+  connect(ui.direction_field, SIGNAL(currentIndexChanged(int)),
+          this, SLOT(direction_changed()));
+}
+
+/**
+ * @brief Fills the direction field with the directions allowed by an entity.
+ * @param entity The entity whose direction rules to use.
+ * @param selected_direction The direction to select if it is allowed.
+ * Otherwise, the first choice is selected.
+ */
+void EditEntityDialog::fill_direction_field(const EntityModel& entity, int selected_direction) {
+
+  ui.direction_field->clear();
+  int num_directions = entity.get_num_directions();
+  if (entity.is_no_direction_allowed()) {
+    ui.direction_field->addItem(entity.get_no_direction_text(), -1);
   }
 
   QStringList texts;
@@ -1209,15 +1224,12 @@ void EditEntityDialog::initialize_direction() {
       texts.append(QString::number(i));
     }
   }
-  for (int i : entity_before.get_allowed_directions()) {
+  for (int i : entity.get_allowed_directions()) {
     ui.direction_field->addItem(texts[i], i);
   }
 
-  int index = ui.direction_field->findData(entity_before.get_direction());
+  int index = ui.direction_field->findData(selected_direction);
   ui.direction_field->setCurrentIndex(qMax(index, 0));
-
-  connect(ui.direction_field, SIGNAL(currentIndexChanged(int)),
-          this, SLOT(direction_changed()));
 }
 
 /**
@@ -2026,6 +2038,29 @@ void EditEntityDialog::initialize_subtype() {
             this, &EditEntityDialog::update_switch_subtype_dependent_fields);
     update_switch_subtype_dependent_fields();
   }
+
+  if (entity_before.has_direction_field()) {
+    connect(ui.subtype_field, qOverload<int>(&QComboBox::currentIndexChanged),
+            this, &EditEntityDialog::update_direction_choices);
+  }
+}
+
+/**
+ * @brief Refreshes the allowed directions after the subtype was changed.
+ *
+ * The directions allowed by some entities depend on their subtype.
+ */
+void EditEntityDialog::update_direction_choices() {
+
+  EntityModelPtr entity =
+      EntityModel::clone(get_map(), entity_before.get_index());
+  entity->set_subtype(ui.subtype_field->currentData().toString());
+
+  ui.direction_field->blockSignals(true);
+  fill_direction_field(*entity, ui.direction_field->currentData().toInt());
+  ui.direction_field->blockSignals(false);
+
+  direction_changed();
 }
 
 /**
