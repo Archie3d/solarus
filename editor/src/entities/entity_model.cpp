@@ -951,9 +951,8 @@ void EntityModel::set_num_directions(int num_directions) {
  * @brief Returns the direction values actually allowed for this entity.
  *
  * By default, all values from 0 to get_num_directions() - 1 are allowed.
- * Some entity types restrict this to a subset
- * (for example, stairs can only be oriented vertically because the
- * engine does not support horizontal stairs).
+ * Entity types where only some of them make sense (possibly depending on
+ * the current subtype) can override this function.
  *
  * This does not include the special value -1 (if it is allowed).
  *
@@ -961,29 +960,11 @@ void EntityModel::set_num_directions(int num_directions) {
  */
 QList<int> EntityModel::get_allowed_directions() const {
 
-  if (!allowed_directions.isEmpty()) {
-    return allowed_directions;
-  }
-
   QList<int> directions;
   for (int i = 0; i < get_num_directions(); ++i) {
     directions << i;
   }
   return directions;
-}
-
-/**
- * @brief Restricts the directions allowed for this entity to a subset.
- *
- * By default, all values from 0 to get_num_directions() - 1 are allowed.
- * Call this function when only some of them make sense for this entity
- * type.
- *
- * @param allowed_directions The direction values to allow, or an empty
- * list to allow all of them again.
- */
-void EntityModel::set_allowed_directions(const QList<int>& allowed_directions) {
-  this->allowed_directions = allowed_directions;
 }
 
 /**
