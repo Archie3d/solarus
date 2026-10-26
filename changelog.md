@@ -55,6 +55,7 @@ See the migration guide for more detailed instructions.
 * Destructible objects can now be resized to a multiple of 8 pixels, and their origin point can be customized (#1955).
 * Add 6 more equipment item slots (`item_3` to `item_8`), for a total of 8 (#2045).
 * Allow arrow_target and solid switches to be deactivated again once activated (#2051).
+* Enemy default animation is played on creation instead of 'walking' (#1653).
 
 ### Engine bug fixes
 

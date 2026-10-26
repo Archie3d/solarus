@@ -619,7 +619,10 @@ Changes the sound to play when the enemy is hurt. You can use this function if y
 
 Restarts this enemy.
 
-This plays animation `"walking"` on its [sprites](../drawable-objects/sprite.md), destroys any timer of the enemy and calls the event [`enemy:on_restarted()`](#enemyon_restarted).
+This plays the default animation of each of its [sprites](../drawable-objects/sprite.md), destroys any timer of the enemy and calls the event [`enemy:on_restarted()`](#enemyon_restarted).
+
+!!! note
+    In quests made for Solarus 2.1 or lower, animation `"walking"` is played instead of the default animation of the sprites.
 
 This function has no effect if the enemy is dying.
 

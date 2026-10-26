@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/audio/Sound.h"
+#include "solarus/core/CurrentQuest.h"
 #include "solarus/core/Debug.h"
 #include "solarus/core/Equipment.h"
 #include "solarus/core/Game.h"
@@ -1245,7 +1246,8 @@ void Enemy::play_hurt_sound() {
  * This function is called when the enemy needs to restart its movement
  * because something happened (for example the enemy has just been created,
  * or it was just hurt).
- * By default, the "walking" animation is set on the enemy's sprites.
+ * By default, the default animation of each sprite is set on the enemy's
+ * sprites (or "walking" for quests with a format older than 2.2).
  *
  * Nothing happens if the enemy is dying.
  */
@@ -1258,7 +1260,14 @@ void Enemy::restart() {
   if (is_immobilized()) {
     stop_immobilized();
   }
-  set_animation("walking");
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    for (const SpritePtr& sprite: get_sprites()) {
+      sprite->set_current_animation(sprite->get_animation_set().get_default_animation());
+    }
+  }
+  else {
+    set_animation("walking");
+  }
   get_lua_context()->enemy_on_restarted(*this);
 }
 
