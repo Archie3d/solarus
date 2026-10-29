@@ -85,15 +85,20 @@ if(SOLARUS_FOUND AND NOT TARGET solarus)
   find_package(SDL2 REQUIRED CONFIG)
   list(APPEND SOLARUS_INCLUDE_DIRS "${SDL2_INCLUDE_DIR}")
 
-  find_path(VORBIS_INCLUDE_DIR NAMES vorbis/vorbisfile.h)
-  if(VORBIS_INCLUDE_DIR)
-    list(APPEND SOLARUS_INCLUDE_DIRS "${VORBIS_INCLUDE_DIR}")
-  endif()
-
-  find_path(GLM_INCLUDE_DIR NAMES glm/glm.hpp)
-  if(GLM_INCLUDE_DIR)
-    list(APPEND SOLARUS_INCLUDE_DIRS "${GLM_INCLUDE_DIR}")
-  endif()
+  # Solarus public headers include these third-party headers.
+  find_path(SOLARUS_GLM_INCLUDE_DIR NAMES glm/vec2.hpp REQUIRED)
+  find_path(SOLARUS_VORBIS_INCLUDE_DIR NAMES vorbis/vorbisfile.h REQUIRED)
+  find_path(SOLARUS_MODPLUG_INCLUDE_DIR NAMES libmodplug/modplug.h REQUIRED)
+  find_path(SOLARUS_LUA_INCLUDE_DIR NAMES lua.hpp
+    PATH_SUFFIXES luajit-2.1 lua5.1 lua REQUIRED)
+  list(APPEND SOLARUS_INCLUDE_DIRS
+    "${SOLARUS_GLM_INCLUDE_DIR}"
+    "${SOLARUS_VORBIS_INCLUDE_DIR}"
+    "${SOLARUS_MODPLUG_INCLUDE_DIR}"
+    "${SOLARUS_LUA_INCLUDE_DIR}"
+    "${SOLARUS_INCLUDE_DIR}/solarus/third_party"
+  )
+  list(REMOVE_DUPLICATES SOLARUS_INCLUDE_DIRS)
 
   add_library(solarus UNKNOWN IMPORTED)
   set_target_properties(solarus PROPERTIES

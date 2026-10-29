@@ -16,6 +16,17 @@ if(NOT MAC_DEPLOY_QT)
   message(FATAL_ERROR "macdeployqt not found. Please install Qt and add it to your PATH.")
 endif()
 
+# -no-codesign only exists in recent macdeployqt versions (older ones reject it and abort).
+execute_process(COMMAND ${MAC_DEPLOY_QT}
+  OUTPUT_VARIABLE _MACDEPLOYQT_USAGE
+  ERROR_VARIABLE _MACDEPLOYQT_USAGE_ERR
+)
+if("${_MACDEPLOYQT_USAGE}${_MACDEPLOYQT_USAGE_ERR}" MATCHES "-no-codesign")
+  set(SOLARUSLAUNCHER_MACDEPLOYQT_NO_CODESIGN "-no-codesign")
+else()
+  set(SOLARUSLAUNCHER_MACDEPLOYQT_NO_CODESIGN "")
+endif()
+
 get_target_property(SOLARUSLAUNCHER_BUNDLE_BASENAME ${PROJECT_NAME} OUTPUT_NAME)
 set(SOLARUSLAUNCHER_BUNDLE_NAME "${SOLARUSLAUNCHER_BUNDLE_BASENAME}.app")
 
@@ -76,12 +87,40 @@ bundle_copy_lib(libsharpyuv.0.dylib)
 bundle_copy_lib(libjxl_cms.0.12.dylib)
 bundle_copy_lib(libbrotlicommon.1.dylib)
 
+# --- libsolarus ---
+# The installed executable references @rpath/libsolarus.N.dylib but CMake strips
+# its build rpaths on install, so macdeployqt can't resolve it. Bundle the library
+# and give the executable an rpath to Contents/Frameworks before running macdeployqt.
+file(REAL_PATH "@SOLARUS_LIBRARY@" _solarus_real)
+execute_process(COMMAND otool -D "${_solarus_real}"
+  OUTPUT_VARIABLE _solarus_install_name
+  COMMAND_ERROR_IS_FATAL ANY
+)
+if(NOT _solarus_install_name MATCHES "@rpath/(libsolarus[^\n]*\\.dylib)")
+  message(FATAL_ERROR "Cannot determine the install name of ${_solarus_real}")
+endif()
+set(_solarus_soname "${CMAKE_MATCH_1}")
+file(MAKE_DIRECTORY "${BUNDLE_PATH}/Contents/Frameworks")
+file(COPY_FILE "${_solarus_real}" "${BUNDLE_PATH}/Contents/Frameworks/${_solarus_soname}")
+file(CHMOD "${BUNDLE_PATH}/Contents/Frameworks/${_solarus_soname}"
+  PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
+file(GLOB _bundle_executables "${BUNDLE_PATH}/Contents/MacOS/*")
+foreach(_bundle_executable ${_bundle_executables})
+  execute_process(COMMAND otool -l "${_bundle_executable}" OUTPUT_VARIABLE _exe_load_commands)
+  if(NOT _exe_load_commands MATCHES "path @executable_path/\\.\\./Frameworks ")
+    execute_process(COMMAND install_name_tool
+      -add_rpath "@executable_path/../Frameworks" "${_bundle_executable}"
+      COMMAND_ERROR_IS_FATAL ANY
+    )
+  endif()
+endforeach()
+
 # Deploy Qt frameworks and plugins.
-# -no-codesign: disable macdeployqt's built-in ad-hoc signing.
+# -no-codesign (when supported): disable macdeployqt's built-in ad-hoc signing.
 # Signing is handled separately in codesign_bundle.cmake to support proper
 # identity signing and to avoid failures from unsigned subcomponents (libsolarus).
 execute_process(COMMAND @MAC_DEPLOY_QT@ "${BUNDLE_PATH}"
-  -no-codesign
+  @SOLARUSLAUNCHER_MACDEPLOYQT_NO_CODESIGN@
   -libpath=/usr/local/lib
   -libpath=/opt/homebrew/lib
 )

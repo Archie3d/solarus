@@ -4,6 +4,14 @@ set(CMAKE_MODULE_PATH "${CMAKE_MODULE_PATH}" "${CMAKE_SOURCE_DIR}/cmake/modules/
 # Wheither LuaJIT should be used instead of vanilla Lua.
 option(SOLARUS_USE_LUAJIT "Use LuaJIT instead of default Lua (recommended)" ON)
 
+if(APPLE AND NOT TARGET WrapOpenGL::WrapOpenGL)
+  # Qt's FindWrapOpenGL links the AGL framework, which recent macOS SDKs no longer ship.
+  find_package(OpenGL REQUIRED)
+  add_library(WrapOpenGL::WrapOpenGL INTERFACE IMPORTED)
+  target_link_libraries(WrapOpenGL::WrapOpenGL INTERFACE "-framework OpenGL")
+  set(WrapOpenGL_FOUND ON)
+endif()
+
 find_package(Qt6Core "6.8" REQUIRED)
 find_package(Qt6Widgets REQUIRED)
 find_package(Qt6OpenGL REQUIRED)

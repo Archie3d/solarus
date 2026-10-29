@@ -1,3 +1,11 @@
+if(APPLE AND NOT TARGET WrapOpenGL::WrapOpenGL)
+  # Qt's FindWrapOpenGL links the AGL framework, which recent macOS SDKs no longer ship.
+  find_package(OpenGL REQUIRED)
+  add_library(WrapOpenGL::WrapOpenGL INTERFACE IMPORTED)
+  target_link_libraries(WrapOpenGL::WrapOpenGL INTERFACE "-framework OpenGL")
+  set(WrapOpenGL_FOUND ON)
+endif()
+
 # Find Qt.
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Svg Network LinguistTools)
 if (NOT Qt6LinguistTools_FOUND AND QT_HOST_PATH)
