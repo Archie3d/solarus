@@ -48,7 +48,7 @@ Sets the delay before the jump is triggered, once the hero is correctly
 positioned in front of the jumper.
 
 This delay applies uniformly in all states, including built-in ones like the
-normal walking state. See [`state:set_jumper_delay()`](../custom-states.md#statesetjumper_delayjumper_delay)
+normal walking state. See [`state:set_jumper_delay()`](../custom-states.md#stateset_jumper_delayjumper_delay)
 for a way to override it from a specific custom state.
 
 `delay` (number, default: `200`)

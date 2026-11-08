@@ -541,7 +541,7 @@ Return value (number)
 
 Sets the delay before jumping when taking a jumper during this state,
 overriding the delay of the jumper itself
-(see [`jumper:set_delay()`](map-entities/jumper.md#jumpersetdelaydelay)) for this state.
+(see [`jumper:set_delay()`](map-entities/jumper.md#jumperset_delaydelay)) for this state.
 
 This only has an effect if [`state:get_can_use_jumper()`](#stateget_can_use_jumper) is `true`.
 
