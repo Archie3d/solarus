@@ -311,7 +311,7 @@ void Controls::keyboard_key_pressed(InputEvent::KeyboardKey keyboard_key_pressed
       set_keyboard_binding(command_to_customize, keyboard_key_pressed);
       commands_pressed.insert(command_to_customize);
     }
-    do_customization_callback();
+    do_customization_callback(keyboard_key_pressed);
   }
 }
 
@@ -356,7 +356,7 @@ void Controls::joypad_button_pressed(JoyPadButton button) {
       set_joypad_binding(command_to_customize, binding);
       commands_pressed.insert(command_to_customize);
     }
-    do_customization_callback();
+    do_customization_callback(binding);
   }
 }
 
@@ -420,7 +420,7 @@ void Controls::joypad_axis_moved(JoyPadAxis axis, double state) {
         set_joypad_binding(command_to_customize, binding);
         commands_pressed.insert(command_to_customize);
       }
-      do_customization_callback();
+      do_customization_callback(binding);
     }
   }
 
@@ -949,12 +949,41 @@ Command Controls::get_command_to_customize() const {
   return command_to_customize;
 }
 
-  /**
+/**
  * \brief Calls the Lua function that was registered to be called after a
- * command customization phase.
+ * command customization phase, for a keyboard key.
+ *
+ * The function receives the name of the key and the string "keyboard".
+ *
+ * \param keyboard_key The keyboard key that was captured.
  */
-void Controls::do_customization_callback() {
-  customize_callback_ref.clear_and_call("capture command callback");
+void Controls::do_customization_callback(InputEvent::KeyboardKey keyboard_key) {
+  customize_callback_ref.clear_and_call("capture command callback",
+      [&](lua_State* l) {
+        const std::string key_name = enum_to_name(keyboard_key);
+        lua_pushlstring(l, key_name.c_str(), key_name.size());
+        lua_pushstring(l, "keyboard");
+        return 2;
+      });
+}
+
+/**
+ * \brief Calls the Lua function that was registered to be called after a
+ * command customization phase, for a joypad input.
+ *
+ * The function receives the joypad binding string (like "button 0" or
+ * "axis 1 +") and the string "joypad".
+ *
+ * \param joypad_binding The joypad binding that was captured.
+ */
+void Controls::do_customization_callback(const JoypadBinding& joypad_binding) {
+  customize_callback_ref.clear_and_call("capture command callback",
+      [&](lua_State* l) {
+        const std::string binding_string = joypad_binding.to_string();
+        lua_pushlstring(l, binding_string.c_str(), binding_string.size());
+        lua_pushstring(l, "joypad");
+        return 2;
+      });
 }
 
   /**

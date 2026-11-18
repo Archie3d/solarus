@@ -966,7 +966,7 @@ This function returns immediately. After you call it, the next time the player p
     - `"down"`
 
 `callback` (function, optional)
-: A function to call when the new input occurs.
+: A function to call when the new input occurs. It receives the captured `input` (string) and its `input_type` (string, `"keyboard"` or `"joypad"`). See [`controls:capture_bindings()`](./controls/index.md#controlscapture_bindingscommand-callback) for details.
 
 !!! note "Note"
 

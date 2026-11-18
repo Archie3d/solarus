@@ -272,6 +272,25 @@ Gets the joypad axes bindings.
 Return value (table)
 : A table of joypad axis names -> array of axes bindings.
 
+### `controls:capture_bindings(command, [callback])`
+
+Makes the next keyboard or joypad input become the new binding for the specified command.
+
+This function returns immediately. After you call it, the next time the player presses a keyboard key or performs a joypad input, this input is treated differently: instead of being forwarded to your script or handled by the engine as usual, it automatically becomes the new keyboard or joypad binding for the command.
+
+`command` (string)
+: Any valid command name.
+
+`callback` (function, optional)
+: A function to call when the new input occurs. The binding is already applied when the callback is called, so you can still roll it back with [`controls:set_keyboard_binding()`](#controlsset_keyboard_bindingcommand-key) or [`controls:set_joypad_binding()`](#controlsset_joypad_bindingcommand-button) if you don't want it. It receives the following arguments:
+
+    - `input` (string): The captured input. For a keyboard key, this is a key code (see [inputs](./inputs.md)). For a joypad input, this is a joypad binding code, like the ones returned by [`controls:get_joypad_binding()`](#controlsget_joypad_bindingcommand).
+    - `input_type` (string): `"keyboard"` or `"joypad"`.
+
+!!! note "Note"
+
+    If the keyboard (or joypad) input was already mapped to a command, keyboard (or joypad) inputs of both commands are switched.
+
 ### `controls:get_effect(command)`
 
 Gets the corresponding effect to the given command.
