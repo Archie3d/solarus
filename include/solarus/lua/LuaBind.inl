@@ -457,6 +457,8 @@ struct ValueContext final : public CheckContext {
       auto key_str = [this](){
         if constexpr(std::is_enum_v<K>) {
           return enum_to_name<K>(key);
+        } else if constexpr(std::is_convertible_v<const K&, std::string>) {
+          return std::string(key);
         } else {
           return key.to_string();
         }

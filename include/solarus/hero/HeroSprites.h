@@ -23,6 +23,7 @@
 #include "solarus/entities/Camera.h"
 #include "solarus/graphics/SpritePtr.h"
 #include "solarus/lua/ScopedLuaRef.h"
+#include <map>
 #include <memory>
 #include <string>
 
@@ -130,6 +131,12 @@ class HeroSprites {
         const std::string& animation,
         const ScopedLuaRef& callback_ref
     );
+    void start_state_animation(const std::string& state);
+
+    static bool is_state_animation_key(const std::string& state);
+    std::string get_state_animation(const std::string& state) const;
+    std::map<std::string, std::string> get_state_animations() const;
+    void set_state_animation(const std::string& state, const std::string& animation);
 
     void create_ground(Ground grond);
     void destroy_ground();
@@ -161,6 +168,13 @@ class HeroSprites {
 
     void set_tunic_animation(const std::string& animation);
     void set_tunic_animation(const std::string& animation, const ScopedLuaRef& callback_ref);
+    void set_tunic_state_animation(const std::string& state);
+    std::string resolve_state_animation(const std::string& state, bool use_overrides) const;
+    void set_animation_all_sprites(
+        const std::string& tunic_animation,
+        const std::string& animation,
+        const ScopedLuaRef& callback_ref
+    );
 
     LuaContext& get_lua_context();
 
@@ -228,6 +242,9 @@ class HeroSprites {
                                              * (usually, the whole map is considered and this rectangle's values are all 0) */
     std::shared_ptr<CarriedObject>
         lifted_item;                        /**< if not nullptr, an item to display above the hero */
+
+    std::map<std::string, std::string>
+        state_animations;                   /**< Tunic animation names overriding the default ones, by state. */
 
     ScopedLuaRef animation_callback_ref;    /**< Lua ref of a function to call when a custom animation ends. */
 };

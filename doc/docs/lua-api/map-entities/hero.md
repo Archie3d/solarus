@@ -191,19 +191,77 @@ Sets the offset at which a brandished treasure is displayed, i.e. the treasure's
 `y` (number)
 : Y offset of the brandished treasure in pixels.
 
-### `hero:get_brandish_animation()`
+### `hero:get_state_animation(state)`
 
-Returns the animation name that will be played when the hero starts its treasure state. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback).
+Returns the animation of the tunic sprite that the hero uses for a state.
+
+This is the default animation unless [`hero:set_state_animation()`](#heroset_state_animationstate-animation) was called for this state.
+
+`state` (string)
+: A state, see the [list of states](#hero-state-animations).
 
 Return value (string)
-: The animation name
-
-### `hero:set_brandish_animation(animation)`
-
-Sets the animation that will be played when the hero starts its treasure state. See [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback).
-
-`animation` (string)
 : The animation name.
+
+### `hero:set_state_animation(state, animation)`
+
+Sets the animation of the tunic sprite that the hero uses for a state.
+
+The change takes effect the next time the hero starts this state. If the animation does not exist in the tunic sprite at that time, an error is reported and the default animation is used instead.
+
+Only the tunic sprite is affected: the sword, shield and other sprites of the hero keep using the default animation names.
+
+`state` (string)
+: A state, see the [list of states](#hero-state-animations).
+
+`animation` (string or nil)
+: Name of an animation of the tunic sprite, or `nil` to restore the default animation of this state.
+
+### `hero:get_state_animations()`
+
+Returns the animation of the tunic sprite that the hero uses for each state.
+
+Return value (table)
+: A table whose keys are the [states](#hero-state-animations) and whose values are the animation names.
+
+### `hero:set_state_animations(animations)`
+
+Sets the animation of the tunic sprite for several states at once.
+
+This is equivalent to calling [`hero:set_state_animation()`](#heroset_state_animationstate-animation) for each entry. States that are not in the table are left unchanged. If the table contains an unknown state, an error is raised and nothing is changed.
+
+`animations` (table)
+: A table whose keys are [states](#hero-state-animations) and whose values are animation names.
+
+Example:
+
+```lua
+hero:set_state_animations({
+  running = "dash",
+  brandish = "victory",
+})
+```
+
+#### Hero state animations
+
+The states whose animation can be customized are listed below. Unless stated otherwise, the default animation has the same name as the state.
+
+- `"stopped"`, `"stopped_with_shield"`
+- `"walking"`, `"walking_with_shield"`, `"walking_diagonal"`
+- `"sword_loading_stopped"`, `"sword_loading_walking"`
+- `"sword"`, `"sword_tapping"`, `"spin_attack"`, `"super_spin_attack"`
+- `"carrying_stopped"`, `"carrying_walking"`, `"lifting"`
+- `"swimming_stopped"`, `"swimming_slow"`, `"swimming_fast"`
+- `"grabbing"`, `"pulling"`, `"pushing"`
+- `"jumping"`, `"hurt"`, `"falling"`, `"plunging_water"`, `"plunging_lava"`
+- `"bow"`, `"hookshot"`, `"victory"`
+- `"brandish"`: animation played when the hero starts its treasure state, see [hero:start_treasure()](#herostart_treasuretreasure_name-treasure_variant-treasure_savegame_variable-callback).
+- `"prepare_running"`: animation used while the hero prepares to run. By default, the same as `"walking"`.
+- `"running"`: animation used while the hero is running. By default, the same as `"sword_loading_walking"`.
+
+The boomerang animation is not in this list because it is given to [`hero:start_boomerang()`](#herostart_boomerangmax_distance-speed-tunic_preparing_animation-sprite_name).
+
+Custom animations started with [`hero:set_animation()`](#heroset_animationanimation-callback) and [custom states](../custom-states.md) are not affected.
 
 ### `hero:get_hitbox_size()`
 

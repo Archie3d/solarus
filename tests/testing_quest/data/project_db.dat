@@ -281,6 +281,7 @@ map{ id = "features/1952_hero_damage_hitbox", description = "#1952: hero:get/set
 map{ id = "features/1978_enemy_can_traverse_ground", description = "enemy:can_traverse_ground() and enemy:set_can_traverse_ground()" }
 map{ id = "features/2045_item_slots/getter_setter", description = "#2045: game/hero get/set_item_assigned() with 8 item slots" }
 map{ id = "features/2045_item_slots/press_behavior", description = "#2045: pressing item_3..item_8 commands uses the assigned item" }
+map{ id = "features/2073_hero_state_animations", description = "#2073: hero:get/set_state_animation(s)()" }
 map{ id = "features/audio/audio_api_tests", description = "sol.audio: full API coverage" }
 map{ id = "features/audio/audio_context_tests", description = "sol.audio.create_context() and the audio_context type" }
 map{ id = "features/audio/music_pitch", description = "music:get_pitch() and music:set_pitch()" }
@@ -1137,6 +1138,8 @@ file{ path = "maps/features/2045_item_slots/getter_setter.dat", author = "Metall
 file{ path = "maps/features/2045_item_slots/getter_setter.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/2045_item_slots/press_behavior.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/2045_item_slots/press_behavior.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/2073_hero_state_animations.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/2073_hero_state_animations.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/audio/audio_api_tests.dat", author = "Metallizer", license = "CC BY-SA" }
 file{ path = "maps/features/audio/audio_api_tests.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/audio/audio_context_tests.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

@@ -28,6 +28,7 @@
 #include "solarus/graphics/SpriteAnimationSet.h"
 #include "solarus/lua/LuaContext.h"
 #include <algorithm>
+#include <map>
 #include <lua.hpp>
 #include <sstream>
 
@@ -1077,14 +1078,14 @@ void HeroSprites::set_animation_stopped_normal() {
 
   if (equipment.has_ability(Ability::SHIELD)) {
 
-    set_tunic_animation("stopped_with_shield");
+    set_tunic_state_animation("stopped_with_shield");
     if (shield_sprite != nullptr) {
       shield_sprite->set_current_animation("stopped");
       shield_sprite->set_current_direction(get_animation_direction());
     }
   }
   else {
-    set_tunic_animation("stopped");
+    set_tunic_state_animation("stopped");
   }
   stop_displaying_sword();
   stop_displaying_trail();
@@ -1099,7 +1100,7 @@ void HeroSprites::set_animation_stopped_sword_loading() {
 
   int direction = get_animation_direction();
 
-  set_tunic_animation("sword_loading_stopped");
+  set_tunic_state_animation("sword_loading_stopped");
   sword_sprite->set_current_animation("sword_loading_stopped");
   sword_sprite->set_current_direction(direction);
   if (sword_stars_sprite != nullptr) {
@@ -1124,7 +1125,7 @@ void HeroSprites::set_animation_stopped_sword_loading() {
 void HeroSprites::set_animation_stopped_carrying() {
 
   set_animation_stopped_common();
-  set_tunic_animation("carrying_stopped");
+  set_tunic_state_animation("carrying_stopped");
 
   if (lifted_item != nullptr) {
     lifted_item->set_animation_stopped();
@@ -1139,7 +1140,7 @@ void HeroSprites::set_animation_stopped_carrying() {
 void HeroSprites::set_animation_stopped_swimming() {
 
   set_animation_stopped_common();
-  set_tunic_animation("swimming_stopped");
+  set_tunic_state_animation("swimming_stopped");
   stop_displaying_sword();
   stop_displaying_shield();
   stop_displaying_trail();
@@ -1169,13 +1170,13 @@ void HeroSprites::set_animation_walking_normal() {
 
   if (equipment.has_ability(Ability::SHIELD)) {
 
-    set_tunic_animation("walking_with_shield");
+    set_tunic_state_animation("walking_with_shield");
 
     shield_sprite->set_current_animation("walking");
     shield_sprite->set_current_direction(get_animation_direction());
   }
   else {
-    set_tunic_animation("walking");
+    set_tunic_state_animation("walking");
   }
   stop_displaying_sword();
   stop_displaying_trail();
@@ -1190,7 +1191,7 @@ void HeroSprites::set_animation_walking_sword_loading() {
 
   int direction = get_animation_direction();
 
-  set_tunic_animation("sword_loading_walking");
+  set_tunic_state_animation("sword_loading_walking");
   if (equipment.has_ability(Ability::SWORD)) {
     sword_sprite->set_current_animation("sword_loading_walking");
     sword_sprite->set_current_direction(direction);
@@ -1217,7 +1218,7 @@ void HeroSprites::set_animation_walking_carrying() {
 
   set_animation_walking_common();
 
-  set_tunic_animation("carrying_walking");
+  set_tunic_state_animation("carrying_walking");
 
   if (lifted_item != nullptr) {
     lifted_item->set_animation_walking();
@@ -1233,7 +1234,7 @@ void HeroSprites::set_animation_swimming_slow() {
 
   set_animation_walking_common();
 
-  set_tunic_animation("swimming_slow");
+  set_tunic_state_animation("swimming_slow");
   stop_displaying_sword();
   stop_displaying_shield();
   stop_displaying_trail();
@@ -1246,7 +1247,7 @@ void HeroSprites::set_animation_swimming_fast() {
 
   set_animation_walking_common();
 
-  set_tunic_animation("swimming_fast");
+  set_tunic_state_animation("swimming_fast");
   stop_displaying_sword();
   stop_displaying_shield();
   stop_displaying_trail();
@@ -1261,7 +1262,7 @@ void HeroSprites::set_animation_walking_diagonal(int direction8) {
   stop_displaying_sword();
   stop_displaying_shield();
   stop_displaying_trail();
-  set_tunic_animation("walking_diagonal");
+  set_tunic_state_animation("walking_diagonal");
   tunic_sprite->set_current_direction(direction8 / 2);
 }
 
@@ -1272,7 +1273,7 @@ void HeroSprites::set_animation_sword() {
 
   int direction = get_animation_direction();
 
-  set_tunic_animation("sword");
+  set_tunic_state_animation("sword");
   tunic_sprite->restart_animation();
 
   sword_sprite->set_current_animation("sword");
@@ -1318,7 +1319,7 @@ void HeroSprites::set_animation_sword_tapping() {
 
   int direction = get_animation_direction();
 
-  set_tunic_animation("sword_tapping");
+  set_tunic_state_animation("sword_tapping");
   tunic_sprite->restart_animation();
 
   sword_sprite->set_current_animation("sword_tapping");
@@ -1342,7 +1343,7 @@ void HeroSprites::set_animation_sword_tapping() {
  */
 void HeroSprites::set_animation_spin_attack() {
 
-  set_tunic_animation("spin_attack");
+  set_tunic_state_animation("spin_attack");
   sword_sprite->set_current_animation("spin_attack");
   stop_displaying_sword_stars();
   stop_displaying_shield();
@@ -1354,7 +1355,7 @@ void HeroSprites::set_animation_spin_attack() {
  */
 void HeroSprites::set_animation_super_spin_attack() {
 
-  set_tunic_animation("super_spin_attack");
+  set_tunic_state_animation("super_spin_attack");
   sword_sprite->set_current_animation("super_spin_attack");
   stop_displaying_sword_stars();
   stop_displaying_shield();
@@ -1366,7 +1367,7 @@ void HeroSprites::set_animation_super_spin_attack() {
  */
 void HeroSprites::set_animation_grabbing() {
 
-  set_tunic_animation("grabbing");
+  set_tunic_state_animation("grabbing");
   stop_displaying_shield();
   stop_displaying_trail();
 }
@@ -1376,7 +1377,7 @@ void HeroSprites::set_animation_grabbing() {
  */
 void HeroSprites::set_animation_pulling() {
 
-  set_tunic_animation("pulling");
+  set_tunic_state_animation("pulling");
   stop_displaying_shield();
   stop_displaying_trail();
 }
@@ -1386,7 +1387,7 @@ void HeroSprites::set_animation_pulling() {
  */
 void HeroSprites::set_animation_pushing() {
 
-  set_tunic_animation("pushing");
+  set_tunic_state_animation("pushing");
   stop_displaying_shield();
   stop_displaying_trail();
 }
@@ -1396,7 +1397,7 @@ void HeroSprites::set_animation_pushing() {
  */
 void HeroSprites::set_animation_lifting() {
 
-  set_tunic_animation("lifting");
+  set_tunic_state_animation("lifting");
   stop_displaying_shield();
   stop_displaying_trail();
 }
@@ -1406,7 +1407,7 @@ void HeroSprites::set_animation_lifting() {
  */
 void HeroSprites::set_animation_jumping() {
 
-  set_tunic_animation("jumping");
+  set_tunic_state_animation("jumping");
 
   if (equipment.has_ability(Ability::SHIELD)) {
     shield_sprite->set_current_animation("stopped");
@@ -1421,7 +1422,7 @@ void HeroSprites::set_animation_jumping() {
  */
 void HeroSprites::set_animation_hurt() {
 
-  set_tunic_animation("hurt");
+  set_tunic_state_animation("hurt");
   stop_displaying_sword();
   stop_displaying_shield();
   stop_displaying_trail();
@@ -1433,7 +1434,7 @@ void HeroSprites::set_animation_hurt() {
 void HeroSprites::set_animation_falling() {
 
   // show the animation
-  set_tunic_animation("falling");
+  set_tunic_state_animation("falling");
   stop_displaying_sword();
   stop_displaying_shield();
   stop_displaying_trail();
@@ -1444,7 +1445,7 @@ void HeroSprites::set_animation_falling() {
  */
 void HeroSprites::set_animation_brandish() {
 
-  set_tunic_animation(hero.get_brandish_animation());
+  set_tunic_state_animation("brandish");
   tunic_sprite->set_current_direction(1);
   stop_displaying_sword();
   stop_displaying_shield();
@@ -1456,7 +1457,7 @@ void HeroSprites::set_animation_brandish() {
  */
 void HeroSprites::set_animation_victory() {
 
-  set_tunic_animation("victory");
+  set_tunic_state_animation("victory");
   tunic_sprite->set_current_direction(1);
   if (sword_sprite != nullptr) {
     sword_sprite->set_current_animation("victory");
@@ -1473,6 +1474,9 @@ void HeroSprites::set_animation_victory() {
 void HeroSprites::set_animation_prepare_running() {
 
   set_animation_walking_normal();
+  if (state_animations.count("prepare_running") > 0) {
+    set_tunic_state_animation("prepare_running");
+  }
   if (trail_sprite != nullptr) {
     trail_sprite->set_current_animation("running");
     if (tunic_sprite->get_current_direction() < trail_sprite->get_nb_directions()) {
@@ -1487,6 +1491,9 @@ void HeroSprites::set_animation_prepare_running() {
 void HeroSprites::set_animation_running() {
 
   set_animation_walking_sword_loading();
+  if (state_animations.count("running") > 0) {
+    set_tunic_state_animation("running");
+  }
   stop_displaying_sword_stars();
   if (trail_sprite != nullptr) {
     trail_sprite->set_current_animation("running");
@@ -1570,6 +1577,147 @@ void HeroSprites::set_tunic_animation(
   }
 }
 
+namespace {
+
+/**
+ * \brief Keys of the states whose tunic animation can be customized.
+ *
+ * The value is the key whose animation is used when this one has no override,
+ * or an empty string if the default animation has the same name as the key.
+ */
+const std::map<std::string, std::string> state_animation_keys = {
+  { "stopped", "" },
+  { "stopped_with_shield", "" },
+  { "walking", "" },
+  { "walking_with_shield", "" },
+  { "walking_diagonal", "" },
+  { "sword_loading_stopped", "" },
+  { "sword_loading_walking", "" },
+  { "sword", "" },
+  { "sword_tapping", "" },
+  { "spin_attack", "" },
+  { "super_spin_attack", "" },
+  { "carrying_stopped", "" },
+  { "carrying_walking", "" },
+  { "lifting", "" },
+  { "swimming_stopped", "" },
+  { "swimming_slow", "" },
+  { "swimming_fast", "" },
+  { "grabbing", "" },
+  { "pulling", "" },
+  { "pushing", "" },
+  { "jumping", "" },
+  { "hurt", "" },
+  { "falling", "" },
+  { "plunging_water", "" },
+  { "plunging_lava", "" },
+  { "bow", "" },
+  { "hookshot", "" },
+  { "brandish", "" },
+  { "victory", "" },
+  { "prepare_running", "walking" },
+  { "running", "sword_loading_walking" },
+};
+
+}
+
+/**
+ * \brief Returns whether a string is a valid state animation key.
+ * \param state The string to check.
+ * \return \c true if the tunic animation of this state can be customized.
+ */
+bool HeroSprites::is_state_animation_key(const std::string& state) {
+
+  return state_animation_keys.find(state) != state_animation_keys.end();
+}
+
+/**
+ * \brief Returns the tunic animation name to use for a state.
+ * \param state A valid state animation key.
+ * \param use_overrides \c false to ignore the animations set by the user.
+ * \return The animation name.
+ */
+std::string HeroSprites::resolve_state_animation(
+    const std::string& state, bool use_overrides) const {
+
+  if (use_overrides) {
+    const auto it = state_animations.find(state);
+    if (it != state_animations.end()) {
+      return it->second;
+    }
+  }
+
+  const auto it = state_animation_keys.find(state);
+  if (it == state_animation_keys.end() || it->second.empty()) {
+    return state;
+  }
+  return resolve_state_animation(it->second, use_overrides);
+}
+
+/**
+ * \brief Returns the tunic animation currently configured for a state.
+ * \param state A valid state animation key.
+ * \return The animation name, which is the default one if none was set.
+ */
+std::string HeroSprites::get_state_animation(const std::string& state) const {
+
+  return resolve_state_animation(state, true);
+}
+
+/**
+ * \brief Returns the tunic animation currently configured for each state.
+ * \return The animation names, indexed by state animation key.
+ */
+std::map<std::string, std::string> HeroSprites::get_state_animations() const {
+
+  std::map<std::string, std::string> result;
+  for (const auto& kvp : state_animation_keys) {
+    result[kvp.first] = get_state_animation(kvp.first);
+  }
+  return result;
+}
+
+/**
+ * \brief Sets the tunic animation to use for a state.
+ *
+ * The change applies the next time the hero enters this state.
+ *
+ * \param state A valid state animation key.
+ * \param animation The animation name, or an empty string to restore the
+ * default one.
+ */
+void HeroSprites::set_state_animation(
+    const std::string& state, const std::string& animation) {
+
+  if (animation.empty()) {
+    state_animations.erase(state);
+  }
+  else {
+    state_animations[state] = animation;
+  }
+}
+
+/**
+ * \brief Changes the tunic animation to the one configured for a state.
+ *
+ * If the configured animation does not exist in the tunic sprite, an error
+ * is reported and the default animation is used instead.
+ *
+ * \param state A valid state animation key.
+ */
+void HeroSprites::set_tunic_state_animation(const std::string& state) {
+
+  std::string animation = resolve_state_animation(state, true);
+  if (tunic_sprite != nullptr
+      && state_animations.count(state) > 0
+      && !tunic_sprite->has_animation(animation)) {
+    Debug::error("Sprite '" + tunic_sprite->get_animation_set_id() + "': Animation '" + animation
+        + "' not found for state '" + state + "', using the default one.");
+    animation = resolve_state_animation(state, false);
+  }
+  set_tunic_animation(animation);
+}
+
 /**
  * \brief Starts a custom animation of the hero's sprites.
  *
@@ -1602,11 +1750,42 @@ void HeroSprites::set_animation(
     const ScopedLuaRef& callback_ref
 ) {
 
-  if (tunic_sprite->has_animation(animation)) {
-    set_tunic_animation(animation, callback_ref);
+  set_animation_all_sprites(animation, animation, callback_ref);
+}
+
+/**
+ * \brief Starts the animation of the hero's sprites for a state.
+ *
+ * Like set_animation(), but the tunic sprite uses the animation configured
+ * for this state (see set_state_animation()) while the other sprites use the
+ * default animation name.
+ *
+ * \param state A state animation key.
+ */
+void HeroSprites::start_state_animation(const std::string& state) {
+
+  set_animation_all_sprites(
+      resolve_state_animation(state, true), state, ScopedLuaRef());
+}
+
+/**
+ * \brief Starts an animation on all sprites of the hero.
+ * \param tunic_animation Animation name for the tunic sprite.
+ * \param animation Animation name for the other sprites.
+ * \param callback_ref Lua ref of a function to call when the animation ends
+ * or an empty ref.
+ */
+void HeroSprites::set_animation_all_sprites(
+    const std::string& tunic_animation,
+    const std::string& animation,
+    const ScopedLuaRef& callback_ref
+) {
+
+  if (tunic_sprite->has_animation(tunic_animation)) {
+    set_tunic_animation(tunic_animation, callback_ref);
   }
   else {
-    Debug::error("Sprite '" + tunic_sprite->get_animation_set_id() + "': Animation '" + animation + "' not found.");
+    Debug::error("Sprite '" + tunic_sprite->get_animation_set_id() + "': Animation '" + tunic_animation + "' not found.");
   }
 
   if (shield_sprite != nullptr
