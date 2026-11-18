@@ -209,6 +209,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1534_unicode_filenames"
   "bugs/1535_collision_moving_sprite"
   "bugs/1541_separator_x_sensor"
+  "bugs/1543_custom_entity_can_traverse_enemy"
   "bugs/1546_custom_entities_collisions"
   "bugs/1575_custom_entity_below_destructibles"
   "bugs/1547_teletransporter_on_activated_twice/map_1"
