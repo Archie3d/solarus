@@ -4,7 +4,7 @@ You can create, play, or pause sound effects through `sol.sound`.
 
 An object of type `sound` represents a sound effect with its current playing state. Multiple sounds effects can be played, paused, resumed or stopped independently, even from the same sound file.
 
-Sound effects are played into an [audio context](./index.md#audio-contexts). The `context` parameter accepted by [`sol.sound.create()`](#solsoundcreatecontext-sound_id) and [`sol.sound.stop_all()`](#solsoundstop_allcontext) is available in quest format 2.1 and later. With an earlier quest format, sounds always play in the global context of `sol.main` and these functions do not accept this extra parameter.
+Sound effects are played into an [audio context](./index.md#audio-contexts). The `context` parameter accepted by [`sol.sound.create()`](#solsoundcreatecontext-sound_id) and [`sol.sound.stop_all([context])`](#solsoundstop_allcontext) is available in quest format 2.1 and later. With an earlier quest format, sounds always play in the global context of `sol.main` and these functions do not accept this extra parameter.
 
 ## Functions of `sol.sound`
 
@@ -74,7 +74,7 @@ Sets that the sound effect should be played in a loop.
 
 !!! note "Note"
 
-    Sounds (especially when they are looped) are played accross maps and games. You will certainly want to stop all playing sound when the hero is leaving a map or exiting a game. For this, use the function [`sol.sound.stop_all()`](#solsoundstop_all).
+    Sounds (especially when they are looped) are played accross maps and games. You will certainly want to stop all playing sound when the hero is leaving a map or exiting a game. For this, use the function [`sol.sound.stop_all([context])`](#solsoundstop_allcontext).
 
 ### `sound:get_volume()`
 

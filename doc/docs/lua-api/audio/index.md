@@ -25,7 +25,7 @@ Multiple sounds can be played in parallel. But to get more control of your sound
 
 Unlike music files, sound files are entirely read before being played.
 
-This is equivalent to [`sol.sound.create(sound_id):play()`](./sound.md#solsoundcreatesound_id).
+This is equivalent to [`sol.sound.create([context,] sound_id):play()`](./sound.md#solsoundcreatecontext-sound_id).
 
 `context` (`sol.main`, [game](../game.md), [map](../map.md) or [audio context](./audio-context.md), optional, default: `sol.main`)
 : The [audio context](#audio-contexts) in which to play the sound.
