@@ -30,92 +30,177 @@ Shaders can also alter how [drawable objects](./drawable-objects/index.md) are r
 
 For example, if you want to apply a shader to the map surface without affecting what is displayed above, like the HUD elements or the dialog box, you can apply the shader to the [camera](./map-entities/camera.md)'s surface, with `map:get_camera():get_surface():set_shader(my_shader)`.
 
-### Built-In Attributes and Uniforms
+### Built-In Attributes, Uniforms and Varyings
 
 Additionally to the modern OpenGL or OpenGL ES built-in variables, Solarus automatically passes some additional useful variables to your shaders. Solarus built-in variables are always prefixed with `"sol_"`. Note that using the Lua API described below, you can also pass your own variables.
 
-In a vertex shader, the following three attributes are automatically passed as input:
+Built-in variables only receive a value if you declare them in your shader, with the exact name and type given below. Declare them with the types listed here.
+
+#### Vertex attributes
+
+In a vertex shader, the following three attributes are automatically passed as input. They are different for each of the four vertices of the quad being drawn.
 
 `attribute vec2 sol_vertex`
-: Coordinates of the current vertex in the 3D space (same as `gl_Vertex` in old GLSL versions).
+: Position of the current vertex, in pixels, in the coordinate space of the destination surface (2D, floating point). You normally don't use it directly: multiply it by [`sol_mvp_matrix`](#uniforms) to get the final `gl_Position`. This is the equivalent of the `gl_Vertex` of old GLSL versions, which is no longer available in modern GLSL.
 
 `attribute vec2 sol_tex_coord`
-: Texture coordinates of the current vertex (same as `gl_MultiTexCoord0` in old GLSL versions).
+: Texture coordinates of the current vertex, in pixels of the input texture (not normalized). Multiply them by `sol_uv_matrix` to get normalized coordinates between `0.0` and `1.0`. This is the equivalent of `gl_MultiTexCoord0` of old GLSL versions.
 
 `attribute vec4 sol_color`
-: Color of the vertex
+: Color of the current vertex, as four floating point components between `0.0` and `1.0`. It includes the opacity of the object being drawn in its alpha component.
 
-The following uniforms are automatically passed as input if they are declared in a vertex shader or in a fragment shader:
+In GLSL 1.30 and above, and in GLSL ES 3.00 and above, the `attribute` keyword is replaced by `in`.
+
+#### Varyings
+
+Varyings are values written by the vertex shader and then interpolated for each pixel before being read by the fragment shader. Solarus does not set them itself: the default vertex shader writes them, and the default fragment shader and all the shaders bundled with Solarus read them. Their names and types below are just a convention, but if you write your own vertex shader and want to keep using the same fragment shader, you should follow it.
+
+`varying vec2 sol_vtex_coord`
+: Texture coordinates of the current pixel, to be used with `texture2D()` or `texture()` to read `sol_texture`. These coordinates are **normalized**: they are between `0.0` and `1.0` (not in pixels). `(0.0, 0.0)` is the top-left corner of the input texture and `(1.0, 1.0)` is the bottom-right corner. To get a position in pixels, multiply them by [`sol_input_size`](#uniforms). The default vertex shader computes this value as `(sol_uv_matrix * vec3(sol_tex_coord, 1.0)).xy`.
+
+`varying vec4 sol_vcolor`
+: Color of the current pixel, interpolated from the `sol_color` vertex attribute. The default fragment shader multiplies the texture color by this value. Components are between `0.0` and `1.0`. The alpha component contains the opacity of the object being drawn, see [`sol_opacity`](#uniforms).
+
+In GLSL 1.30 and above, and in GLSL ES 3.00 and above, the `varying` keyword is replaced by `out` in the vertex shader and `in` in the fragment shader. See the [portability](#portability) section for a way to write shaders that work in both cases.
+
+#### Uniforms
+
+The following uniforms are automatically passed as input if they are declared in a vertex shader or in a fragment shader. They have the same value for all the vertices and pixels of a rendering pass.
 
 `uniform mat4 sol_mvp_matrix`
-: The model-view projection matrix (same as `gl_ModelViewProjectionMatrix` in old GLSL versions).
+: Model-view-projection matrix. It transforms a position in pixels of the destination surface (`sol_vertex`) into the clip space coordinates expected by `gl_Position`. The typical use is `gl_Position = sol_mvp_matrix * vec4(sol_vertex, 0.0, 1.0);`. This matrix replaces `gl_ModelViewProjectionMatrix`, which no longer exists since GLSL 1.40 (and in GLSL ES 3.00): in modern OpenGL, you have to provide this matrix yourself, which Solarus does for you. See the [OpenGL Wiki](https://www.khronos.org/opengl/wiki/Vertex_Transformation) for an explanation of the transformations involved.
 
 `uniform mat3 sol_uv_matrix`
-: The texture transform matrix.
+: Texture transform matrix. It converts texture coordinates in pixels (`sol_tex_coord`) into normalized texture coordinates between `0.0` and `1.0` that can be used to sample `sol_texture`. It takes into account the size of the texture and how it is stored on the GPU. As the matrix is `mat3`, use it with a homogeneous 2D vector: `(sol_uv_matrix * vec3(sol_tex_coord, 1.0)).xy`. It has no direct equivalent in the old fixed-function pipeline, where the closest thing was the texture matrix `gl_TextureMatrix[0]`.
 
 `uniform sampler2D sol_texture`
-: The input texture to render.
+: The input texture to render, that is, the surface, text surface, sprite frame or window content the shader is applied to.
 
 `uniform vec2 sol_input_size`
-: Size of the input texture `sol_texture` before any scaling. Equal to [`sol.video.get_quest_size()`](./video.md#solvideoget_quest_size).
+: Size in pixels of the input texture `sol_texture`, before any scaling. Both components are floating point values (that happen to be whole numbers). When the shader is applied to the window, this is the size of the quest surface, equal to [`sol.video.get_quest_size()`](./video.md#solvideoget_quest_size). When the shader is applied to a drawable object, this is the size of the input texture that Solarus uses to render that object.
 
 `uniform vec2 sol_output_size`
-: Size of the output area, including the black bars if any. In windowed mode, equal to [`sol.video.get_window_size()`](./video.md#solvideoget_window_size). In fullscreen mode, equal to the screen resolution.
+: Size in pixels of the destination being drawn to, as a `vec2` of floating point values. When the shader is applied to the window, this is the size of the output area, including the black bars if any: in windowed mode, equal to [`sol.video.get_window_size()`](./video.md#solvideoget_window_size), and in fullscreen mode, equal to the screen resolution. When the shader is applied to a drawable object, this is the size of the render target that the object is drawn on.
 
 `uniform int sol_time`
-: Simulated time elapsed since Solarus was started. Equal to [`sol.main.get_elapsed_time()`](./general-features.md#solmainget_elapsed_time).
+: Simulated time elapsed since Solarus was started, in milliseconds. Equal to [`sol.main.get_elapsed_time()`](./general-features.md#solmainget_elapsed_time). This is an integer, so you need to convert it to a float before doing most computations, for example `float(sol_time) / 1000.0` to get seconds. As it is a 32-bit signed integer, it wraps around after about 24 days, and on GLSL ES the precision of `int` may be lower than that.
 
-`uniform float opacity`
-: Opacity of the object the shader is applied to, between `0.0` and `1.0` Aways `1.0` if the shader is applied to the window.
+`uniform float sol_opacity`
+: Opacity of the object the shader is applied to, between `0.0` (transparent) and `1.0` (opaque). Always `1.0` if the shader is applied to the window. This uniform is only set when Solarus falls back to the legacy SDL renderer. With the normal OpenGL renderer, the opacity is already included in the alpha component of `sol_vcolor`, so you should multiply your output color by `sol_vcolor` (as the default fragment shader does) instead of relying on this uniform.
+
+Solarus also sets the uniforms `sol_vcolor_only` and `sol_alpha_mult` (both `bool`) for its own default fragment shader, which uses them to draw plain colored shapes and to handle premultiplied alpha. They are internal: your shaders can safely ignore them.
+
+#### Summary
+
+| Name | Type | Kind | Available in | Unit or range |
+| ---- | ---- | ---- | ------------ | ------------- |
+| `sol_vertex` | `vec2` | attribute | vertex shader | pixels of the destination |
+| `sol_tex_coord` | `vec2` | attribute | vertex shader | pixels of the input texture |
+| `sol_color` | `vec4` | attribute | vertex shader | components between `0.0` and `1.0` |
+| `sol_vtex_coord` | `vec2` | varying | both (written by the vertex shader) | normalized, `0.0` to `1.0` |
+| `sol_vcolor` | `vec4` | varying | both (written by the vertex shader) | components between `0.0` and `1.0` |
+| `sol_mvp_matrix` | `mat4` | uniform | both | pixels to clip space |
+| `sol_uv_matrix` | `mat3` | uniform | both | texel pixels to normalized `0.0` to `1.0` |
+| `sol_texture` | `sampler2D` | uniform | both | |
+| `sol_input_size` | `vec2` | uniform | both | pixels (float) |
+| `sol_output_size` | `vec2` | uniform | both | pixels (float) |
+| `sol_time` | `int` | uniform | both | milliseconds |
+| `sol_opacity` | `float` | uniform | both | `0.0` to `1.0` (SDL fallback renderer only) |
 
 ### Shader examples
 
-Here is a shader program that does nothing special: it just scales the input texture to fit the window, just like when no shader is set. Note that `\#version 100` tells the GLSL compiler to treat this shader as GLSL ES.
+The following examples are written to work on both GLSL (desktop) and GLSL ES (mobile and embedded). They don't use the `#version` directive: Solarus then adds one automatically that matches the OpenGL or OpenGL ES version in use. The `COMPAT_*` macros hide the differences between the old syntax (`attribute`, `varying`, `texture2D`, `gl_FragColor`) and the new one (`in`, `out`, `texture`, a user-defined output variable). See the [portability](#portability) section for more details.
+
+Here is a shader program that does nothing special: it just scales the input texture to fit the window, just like when no shader is set. This is equivalent to what Solarus uses when you don't provide any vertex shader or fragment shader.
 
 ```glsl
 // Vertex shader:
-#version 100
-
-precision mediump float;
+#if __VERSION__ >= 130
+#define COMPAT_VARYING out
+#define COMPAT_ATTRIBUTE in
+#else
+#define COMPAT_VARYING varying
+#define COMPAT_ATTRIBUTE attribute
+#endif
 
 uniform mat4 sol_mvp_matrix;
 uniform mat3 sol_uv_matrix;
-attribute vec2 sol_vertex;
-attribute vec2 sol_tex_coord;
-attribute vec4 sol_color;
+COMPAT_ATTRIBUTE vec2 sol_vertex;
+COMPAT_ATTRIBUTE vec2 sol_tex_coord;
+COMPAT_ATTRIBUTE vec4 sol_color;
 
-varying vec2 sol_vtex_coord;
-varying vec4 sol_vcolor;
+COMPAT_VARYING vec2 sol_vtex_coord;
+COMPAT_VARYING vec4 sol_vcolor;
 
 void main() {
   gl_Position = sol_mvp_matrix * vec4(sol_vertex, 0.0, 1.0);
   sol_vcolor = sol_color;
   sol_vtex_coord = (sol_uv_matrix * vec3(sol_tex_coord, 1.0)).xy;
 }
+```
 
+```glsl
 // Fragment shader:
-#version 100
-
+#ifdef GL_ES
 precision mediump float;
+#endif
+
+#if __VERSION__ >= 130
+#define COMPAT_VARYING in
+#define COMPAT_TEXTURE texture
+out vec4 FragColor;
+#else
+#define COMPAT_VARYING varying
+#define COMPAT_TEXTURE texture2D
+#define FragColor gl_FragColor
+#endif
+
 uniform sampler2D sol_texture;
-in vec2 sol_vtex_coord;
-in vec4 sol_vcolor;
+COMPAT_VARYING vec2 sol_vtex_coord;
+COMPAT_VARYING vec4 sol_vcolor;
 
 void main() {
-  vec4 tex_color = texture(sol_texture, sol_vtex_coord);
-  gl_FragColor = tex_color * sol_vcolor;
+  vec4 tex_color = COMPAT_TEXTURE(sol_texture, sol_vtex_coord);
+  FragColor = tex_color * sol_vcolor;
 }
 ```
 
-Now, another example of a shader program that removes the red component of all pixels:
+Now, another example of a shader program that removes the red component of all pixels. It has no vertex shader, so the default one is used.
 
 ```glsl
 // No vertex shader.
 
 // Fragment shader:
-#version 100
-
+#ifdef GL_ES
 precision mediump float;
+#endif
+
+#if __VERSION__ >= 130
+#define COMPAT_VARYING in
+#define COMPAT_TEXTURE texture
+out vec4 FragColor;
+#else
+#define COMPAT_VARYING varying
+#define COMPAT_TEXTURE texture2D
+#define FragColor gl_FragColor
+#endif
+
+uniform sampler2D sol_texture;
+COMPAT_VARYING vec2 sol_vtex_coord;
+COMPAT_VARYING vec4 sol_vcolor;
+
+void main() {
+  vec4 tex_color = COMPAT_TEXTURE(sol_texture, sol_vtex_coord);
+  FragColor = tex_color * sol_vcolor * vec4(0.0, 1.0, 1.0, 1.0);
+}
+```
+
+For comparison, here is the same fragment shader written only for desktop GLSL 1.30 and above, without any portability macro:
+
+```glsl
+// Fragment shader (desktop GLSL only):
+#version 130
+
 uniform sampler2D sol_texture;
 in vec2 sol_vtex_coord;
 in vec4 sol_vcolor;
@@ -127,17 +212,57 @@ void main() {
 }
 ```
 
+And here is the same fragment shader written only for GLSL ES 1.00, which uses the old syntax even though it is a recent language:
+
+```glsl
+// Fragment shader (GLSL ES 1.00 only):
+#version 100
+precision mediump float;
+
+uniform sampler2D sol_texture;
+varying vec2 sol_vtex_coord;
+varying vec4 sol_vcolor;
+
+void main() {
+  vec4 tex_color = texture2D(sol_texture, sol_vtex_coord);
+  gl_FragColor = tex_color * sol_vcolor * vec4(0.0, 1.0, 1.0, 1.0);
+}
+```
+
+### Debugging shaders
+
+There is no way to print values from a shader, since it runs on the GPU. Here are some tips:
+
+- When a shader fails to compile or to link, the error log of the GLSL compiler is written to the Solarus log output. Start there if [`sol.shader.create()`](#solshadercreateshader_id-solshadercreateproperties) raises an error or if the shader does nothing. Error messages and accepted syntax depend on your graphics driver, so a shader that works on your machine may fail on another one.
+- The classic way to inspect a value is to display it as a color. For example, `FragColor = vec4(sol_vtex_coord, 0.0, 1.0);` shows the normalized texture coordinates as a red-green gradient, and `FragColor = vec4(vec3(mod(float(sol_time), 1000.0) / 1000.0), 1.0);` shows a value that evolves over time.
+- Remember that most values are floating point and normalized. For example, to work in pixels, multiply `sol_vtex_coord` by `sol_input_size`.
+- [`sol.shader.get_opengl_version()`](#solshaderget_opengl_version) and [`sol.shader.get_shading_language_version()`](#solshaderget_shading_language_version) tell you which versions are really in use, so that you can find out which syntax is supported.
+- A uniform that you set with [`shader:set_uniform()`](#shaderset_uniformuniform_name-value) is silently ignored if the shader has no uniform of that name (for example because the compiler optimized it away because it is unused, or because of a typo).
+
 ### Portability
 
 The exact supported shader language depends on the OpenGL or OpenGL ES version Solarus is compiled with on every platform. Typically, on desktop platforms, Solarus is compiled with OpenGL support and the shader language used is some version of GLSL. On mobile platforms, OpenGL ES and GLSL ES are normally used instead.
 
+If your shader source code does not contain a `#version` directive, Solarus automatically adds one at the beginning, chosen from the OpenGL or OpenGL ES version in use:
+
+| OpenGL version | Added directive | OpenGL ES version | Added directive |
+| -------------- | --------------- | ----------------- | --------------- |
+| 2.0 | `#version 110` | 2.0 | `#version 100` |
+| 2.1 | `#version 120` | 3.0 | `#version 300 es` |
+| 3.0 | `#version 130` | 3.1 | `#version 310 es` |
+| 3.1 | `#version 140` | 3.2 | `#version 320 es` |
+| 3.2 | `#version 150` | | |
+| 3.3 and above | `#version 330`, `#version 400`, etc. | | |
+
+The `__VERSION__` macro is then defined by the GLSL compiler (for example `130` or `300`), and `GL_ES` is defined in GLSL ES. This is what the `COMPAT_*` macros in the examples rely on. If you write the `#version` directive yourself, Solarus uses your source as is, so your shader is then restricted to the platforms that support this version. Be careful because GLSL and GLSL ES have their own history of version numbers.
+
 For maximum portability, there are two possible approaches:
 
-- Shaders can be written carefully to make sure that they work with both GLSL and GLSL ES. This requires using portability macros because there are some incompatibilities. This is the approach that we use in all our shaders. If you use the `\#version` macro, be careful because GLSL and GLSL ES have their own history of version numbers.
+- Shaders can be written carefully to make sure that they work with both GLSL and GLSL ES. This requires using portability macros because there are some incompatibilities, as in the examples above. This is the approach that we use in all our shaders.
 
-- Another solution is to load different shaders for GLSL and GLSL ES (but there will be some duplicated code). To do this, you can try to load a first shader, and in case of failure, catch the Lua error and try to load an alternative one. Or you can try to guess the correct one using [`sol.shader.get_opengl_version()`](#solshaderget_opengl_version) and/or [`sol.shader.get_shader_language_version()`](#solshaderget_shading_language_version).
+- Another solution is to load different shaders for GLSL and GLSL ES (but there will be some duplicated code). To do this, you can try to load a first shader, and in case of failure, catch the Lua error and try to load an alternative one. Or you can try to guess the correct one using [`sol.shader.get_opengl_version()`](#solshaderget_opengl_version) and/or [`sol.shader.get_shading_language_version()`](#solshaderget_shading_language_version).
 
-In any case, the legacy OpenGL variables and attributes such as `gl_ModelViewProjectionMatrix` and `gl_Vertex`are not supported on modern plaftorms. You should therefore only use [Solarus built-in variables](#built-in-attributes-and-uniforms) plus your own ones.
+In any case, the legacy OpenGL variables and attributes such as `gl_ModelViewProjectionMatrix` and `gl_Vertex` are not supported on modern platforms. You should therefore only use [Solarus built-in variables](#built-in-attributes-uniforms-and-varyings) plus your own ones.
 
 ## Functions of `sol.shader`
 
@@ -229,7 +354,7 @@ If no value is set (the default), then the output texture of the shader will dir
 
 Sets a uniform value to this shader.
 
-Uniforms are input values to shader programs that are constant for all vertices and pixels during one rendering frame. Solarus automatically sets some uniform variables for you if you define them in the shader (see the [built-in variables](#built-in-attributes-and-uniforms) section above).
+Uniforms are input values to shader programs that are constant for all vertices and pixels during one rendering frame. Solarus automatically sets some uniform variables for you if you define them in the shader (see the [built-in variables](#built-in-attributes-uniforms-and-varyings) section above).
 
 Use this function if you want to pass additional uniform values.
 
