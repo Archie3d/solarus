@@ -32,6 +32,7 @@ enum class GridStyle {
 };
 
 using GridStyleTraits = EnumTraits<GridStyle>;
+using GridStyleSelector = EnumSelector<GridStyle>;
 
 /**
  * \brief Provides useful properties of grid style enum values.

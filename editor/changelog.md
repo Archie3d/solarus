@@ -24,6 +24,7 @@
 * Improved space in sprite editor (#2056).
 * Fix quest tree could lost the directory in case of branch switch (#1723).
 * Fix missing Left and Right for stairs inside a single floor (#2085).
+* Fix build with Qt 6.12 (#2082).
 
 ## Solarus Editor 2.1.4 (2026-09-08)
 

@@ -683,7 +683,7 @@
                <number>0</number>
               </property>
               <item row="0" column="4">
-               <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::GridStyle&gt;" name="map_grid_style_field"/>
+               <widget class="SolarusEditor::GridStyleSelector" name="map_grid_style_field"/>
               </item>
               <item row="1" column="1">
                <widget class="SolarusEditor::PairSpinBox" name="map_grid_size_field" native="true"/>
@@ -919,7 +919,7 @@
                <number>0</number>
               </property>
               <item row="0" column="4">
-               <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::GridStyle&gt;" name="sprite_grid_style_field"/>
+               <widget class="SolarusEditor::GridStyleSelector" name="sprite_grid_style_field"/>
               </item>
               <item row="1" column="1">
                <widget class="SolarusEditor::PairSpinBox" name="sprite_grid_size_field" native="true"/>
@@ -1270,7 +1270,7 @@
                <number>0</number>
               </property>
               <item row="0" column="4">
-               <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::GridStyle&gt;" name="tileset_grid_style_field"/>
+               <widget class="SolarusEditor::GridStyleSelector" name="tileset_grid_style_field"/>
               </item>
               <item row="1" column="1">
                <widget class="SolarusEditor::PairSpinBox" name="tileset_grid_size_field" native="true"/>
@@ -1391,7 +1391,7 @@
    <header>widgets/color_chooser.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::GridStyle&gt;</class>
+   <class>SolarusEditor::GridStyleSelector</class>
    <extends>QComboBox</extends>
    <header>grid_style.h</header>
   </customwidget>

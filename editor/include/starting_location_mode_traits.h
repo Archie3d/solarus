@@ -24,6 +24,7 @@ namespace SolarusEditor {
 
 using StartingLocationMode = Solarus::StartingLocationMode;
 using StartingLocationModeTraits = EnumTraits<StartingLocationMode>;
+using StartingLocationModeSelector = EnumSelector<StartingLocationMode>;
 
 /**
  * \brief Provides useful properties of starting location mode enum values.

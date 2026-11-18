@@ -307,7 +307,7 @@
                 </widget>
                </item>
                <item row="1" column="1">
-                <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::Ground&gt;" name="ground_field">
+                <widget class="SolarusEditor::GroundSelector" name="ground_field">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                    <horstretch>0</horstretch>
@@ -350,7 +350,7 @@
                 </widget>
                </item>
                <item row="3" column="1">
-                <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::PatternRepeatMode&gt;" name="repeat_mode_field">
+                <widget class="SolarusEditor::PatternRepeatModeSelector" name="repeat_mode_field">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                    <horstretch>0</horstretch>
@@ -367,7 +367,7 @@
                 </widget>
                </item>
                <item row="4" column="1">
-                <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::PatternScrolling&gt;" name="scrolling_field">
+                <widget class="SolarusEditor::PatternScrollingSelector" name="scrolling_field">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                    <horstretch>0</horstretch>
@@ -399,7 +399,7 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::PatternSeparation&gt;" name="animation_separation_field">
+                  <widget class="SolarusEditor::PatternSeparationSelector" name="animation_separation_field">
                    <property name="sizePolicy">
                     <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                      <horstretch>0</horstretch>
@@ -740,7 +740,7 @@
    <header>widgets/color_chooser.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::Ground&gt;</class>
+   <class>SolarusEditor::GroundSelector</class>
    <extends>QComboBox</extends>
    <header>ground_traits.h</header>
   </customwidget>
@@ -750,17 +750,17 @@
    <header>widgets/tile_patterns_list_view.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::PatternScrolling&gt;</class>
+   <class>SolarusEditor::PatternScrollingSelector</class>
    <extends>QComboBox</extends>
    <header>pattern_scrolling_traits.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::PatternSeparation&gt;</class>
+   <class>SolarusEditor::PatternSeparationSelector</class>
    <extends>QComboBox</extends>
    <header>pattern_separation_traits.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::PatternRepeatMode&gt;</class>
+   <class>SolarusEditor::PatternRepeatModeSelector</class>
    <extends>QComboBox</extends>
    <header>pattern_repeat_mode_traits.h</header>
   </customwidget>

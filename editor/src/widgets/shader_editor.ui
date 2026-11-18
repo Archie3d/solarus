@@ -223,7 +223,7 @@
              </widget>
             </item>
             <item row="0" column="1">
-             <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::ShaderPreviewMode&gt;" name="preview_mode_selector">
+             <widget class="SolarusEditor::ShaderPreviewModeSelector" name="preview_mode_selector">
               <property name="sizePolicy">
                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                 <horstretch>0</horstretch>
@@ -1055,7 +1055,7 @@
    <header>include/widgets/resource_selector.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::ShaderPreviewMode&gt;</class>
+   <class>SolarusEditor::ShaderPreviewModeSelector</class>
    <extends>QComboBox</extends>
    <header>include/shader_preview_mode_traits.h</header>
   </customwidget>
