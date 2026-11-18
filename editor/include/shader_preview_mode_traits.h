@@ -22,6 +22,8 @@
 
 namespace SolarusEditor {
 
+using ShaderPreviewModeSelector = EnumSelector<ShaderPreviewMode>;
+
 /**
  * \brief Provides useful properties of shader preview mode enum values.
  */

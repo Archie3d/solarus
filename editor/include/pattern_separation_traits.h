@@ -22,6 +22,8 @@
 
 namespace SolarusEditor {
 
+using PatternSeparationSelector = EnumSelector<PatternSeparation>;
+
 /**
  * \brief Provides useful properties of tile pattern separation enum values.
  */

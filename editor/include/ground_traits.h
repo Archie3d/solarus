@@ -24,6 +24,7 @@ namespace SolarusEditor {
 
 using Ground = Solarus::Ground;
 using GroundTraits = EnumTraits<Ground>;
+using GroundSelector = EnumSelector<Ground>;
 
 /**
  * \brief Provides useful properties of ground enum values.

@@ -24,6 +24,7 @@ namespace SolarusEditor {
 
 using PatternRepeatMode = Solarus::PatternRepeatMode;
 using PatternRepeatModeTraits = EnumTraits<PatternRepeatMode>;
+using PatternRepeatModeSelector = EnumSelector<PatternRepeatMode>;
 
 /**
  * \brief Provides useful properties of tile pattern repeat mode enum values.

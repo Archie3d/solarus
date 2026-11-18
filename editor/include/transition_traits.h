@@ -24,6 +24,7 @@ namespace SolarusEditor {
 
 using TransitionStyle = Solarus::Transition::Style;
 using TransitionTraits = EnumTraits<TransitionStyle>;
+using TransitionStyleSelector = EnumSelector<TransitionStyle>;
 
 /**
  * \brief Provides useful properties of TransitionStyle enum values.

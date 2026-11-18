@@ -24,6 +24,7 @@ namespace SolarusEditor {
 
 using PatternScrolling = Solarus::PatternScrolling;
 using PatternScrollingTraits = EnumTraits<PatternScrolling>;
+using PatternScrollingSelector = EnumSelector<PatternScrolling>;
 
 /**
  * \brief Provides useful properties of tile pattern scrolling enum values.

@@ -505,7 +505,7 @@
       </widget>
      </item>
      <item row="15" column="1">
-      <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::TransitionStyle&gt;" name="transition_field"/>
+      <widget class="SolarusEditor::TransitionStyleSelector" name="transition_field"/>
      </item>
      <item row="16" column="0">
       <widget class="QLabel" name="destination_map_label">
@@ -657,7 +657,7 @@
       </widget>
      </item>
      <item row="20" column="1">
-      <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::Ground&gt;" name="ground_field"/>
+      <widget class="SolarusEditor::GroundSelector" name="ground_field"/>
      </item>
      <item row="21" column="1">
       <widget class="QWidget" name="max_moves_layout" native="true">
@@ -1018,7 +1018,7 @@
       </widget>
      </item>
      <item row="24" column="1">
-      <widget class="SolarusEditor::EnumSelector&lt;SolarusEditor::StartingLocationMode&gt;" name="starting_location_mode_field">
+      <widget class="SolarusEditor::StartingLocationModeSelector" name="starting_location_mode_field">
        <property name="toolTip">
         <string>Only possible if the destination has a name</string>
        </property>
@@ -1351,7 +1351,7 @@
    <container>1</container>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::TransitionStyle&gt;</class>
+   <class>SolarusEditor::TransitionStyleSelector</class>
    <extends>QComboBox</extends>
    <header>transition_traits.h</header>
   </customwidget>
@@ -1361,12 +1361,12 @@
    <header>widgets/entity_selector.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::Ground&gt;</class>
+   <class>SolarusEditor::GroundSelector</class>
    <extends>QComboBox</extends>
    <header>ground_traits.h</header>
   </customwidget>
   <customwidget>
-   <class>SolarusEditor::EnumSelector&lt;SolarusEditor::StartingLocationMode&gt;</class>
+   <class>SolarusEditor::StartingLocationModeSelector</class>
    <extends>QComboBox</extends>
    <header>starting_location_mode_traits.h</header>
   </customwidget>
