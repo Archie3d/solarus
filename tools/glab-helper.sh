@@ -4,18 +4,17 @@
 
 set -Eeuo pipefail
 
-declare -r PROJECT_ID=${PROJECT_ID:-solarus-games/solarus}
-declare -r PACKAGE_NAME=${PACKAGE_NAME:-${PROJECT_ID##*/}}
+declare -r PROJECT_ID="${PROJECT_ID:-solarus-games/solarus}"
+declare -r PACKAGE_NAME="${PACKAGE_NAME:-${PROJECT_ID##*/}}"
 
-declare -r GITLAB_API_V4=https://gitlab.com/api/v4
-declare -r GITLAB_API_PROJECTS=$GITLAB_API_V4/projects
-declare -r GITLAB_API_JOB_ARTIFACTS=$GITLAB_API_PROJECTS/%s/jobs/artifacts
-declare -r GITLAB_API_PACKAGES=$GITLAB_API_PROJECTS/%s/packages
-declare -r GITLAB_API_GENERIC_PACKAGES=$GITLAB_API_PACKAGES/generic
-declare -r GITLAB_API_PIPELINES=$GITLAB_API_PROJECTS/%s/pipelines
-declare -r GITLAB_API_RELEASES=$GITLAB_API_PROJECTS/%s/releases
-declare -r GITLAB_API_REPOSITORY=$GITLAB_API_PROJECTS/%s/repository
-declare -r GITLAB_API_TAGS=$GITLAB_API_PROJECTS/%s/repository/tags
+declare -r GITLAB_API_V4="https://gitlab.com/api/v4"
+declare -r GITLAB_API_PROJECTS="$GITLAB_API_V4/projects"
+declare -r GITLAB_API_JOB_ARTIFACTS="$GITLAB_API_PROJECTS/{{pid:url}}/jobs/artifacts"
+declare -r GITLAB_API_PACKAGES="$GITLAB_API_PROJECTS/{{pid:url}}/packages"
+declare -r GITLAB_API_PIPELINES="$GITLAB_API_PROJECTS/{{pid:url}}/pipelines"
+declare -r GITLAB_API_RELEASES="$GITLAB_API_PROJECTS/{{pid:url}}/releases"
+declare -r GITLAB_API_REPOSITORY="$GITLAB_API_PROJECTS/{{pid:url}}/repository"
+declare -r GITLAB_API_TAGS="$GITLAB_API_PROJECTS/{{pid:url}}/repository/tags"
 
 log() { echo "$@" >&2; }
 die() { log "$@"; exit 1; }
@@ -30,16 +29,6 @@ check_req_tools() {
   done
 }
 
-urlfmt() {
-  local -r _format=$1
-  local _arg _args
-  for _arg in "${@:2}"; do  # percent-encode all arguments before formatting
-    _args+=("$(jq --arg v "$_arg" -nr '$v | @uri')")
-  done
-  # shellcheck disable=SC2059
-  printf "$_format" "${_args[@]}"
-}
-
 # https://github.com/semver/semver/issues/981
 is_semver() {
   local -r _d='0|[1-9][0-9]*'  # semver digit
@@ -49,10 +38,9 @@ is_semver() {
 }
 
 in_array() {
-  local -r _search=$1
   local _element
   for _element in "${@:2}"; do
-    [[ $_element == "$_search" ]] && return 0
+    [[ $_element == "$1" ]] && return 0
   done
   return 1
 }
@@ -62,14 +50,15 @@ curl_gitlab() {
     die "error: missing required environment variable: GITLAB_TOKEN"
   fi
   curl --silent --fail-with-body --location \
-    --header "PRIVATE-TOKEN: $GITLAB_TOKEN" "$@"
+    --variable %GITLAB_TOKEN \
+    --expand-header "PRIVATE-TOKEN: {{GITLAB_TOKEN}}" "$@"
 }
 
 curl_gitlab_paginate() {
   local _response _retval _page="1"
   while true; do
     _response=$(curl_gitlab "$@" \
-                  --data-urlencode page="$_page" \
+                  --url-query page="$_page" \
                   --write-out "\t%header{x-next-page}")
     _retval=$?
     echo "${_response%$'\t'*}"  # body part of the response
@@ -79,100 +68,92 @@ curl_gitlab_paginate() {
   done
 }
 
-# https://docs.gitlab.com/api/job_artifacts/#download-the-artifacts-archive
+# https://docs.gitlab.com/api/job_artifacts/#download-job-artifacts-by-reference-name
 api::jobs::artifacts::download() {
-  local -r _pid=$1
-  local -r _ref_name=$2
-  local -r _job=$3
   curl_gitlab --request GET \
-    --data-urlencode job="$_job" \
-    "$(urlfmt "$GITLAB_API_JOB_ARTIFACTS/%s/download" "$_pid" "$_ref_name")"
+    --variable pid="$1" \
+    --variable ref_name="$2" \
+    --url-query job="$3" \
+    --expand-url "$GITLAB_API_JOB_ARTIFACTS/{{ref_name:url}}/download"
 }
 
 # https://docs.gitlab.com/api/packages/#list-packages
 api::packages::list() {
-  local -r _pid=$1
-  local -r _name=$2
-  local -r _version=$3
   curl_gitlab_paginate --request GET \
-    --data-urlencode package_name="$_name" \
-    --data-urlencode package_version="$_version" \
-    --data-urlencode include_versionless=false \
-    "$(urlfmt "$GITLAB_API_PACKAGES" "$_pid")"
+    --variable pid="$1" \
+    --url-query package_name="$2" \
+    --url-query package_version="$3" \
+    --url-query include_versionless=false \
+    --expand-url "$GITLAB_API_PACKAGES"
 }
 
 # https://docs.gitlab.com/api/packages/#list-package-files
 api::packages::list_package_files() {
-  local -r _pid=$1
-  local -r _id=$2
   curl_gitlab_paginate --request GET \
-    "$(urlfmt "$GITLAB_API_PACKAGES/%s/package_files" "$_pid" "$_id")"
+    --variable pid="$1" \
+    --variable id="$2" \
+    --expand-url "$GITLAB_API_PACKAGES/{{id:url}}/package_files"
 }
 
 # https://docs.gitlab.com/user/packages/generic_packages/#publish-a-single-file
-api::generic_packages::upload_file() {
-  local -r _pid=$1
-  local -r _name=$2
-  local -r _version=$3
-  local -r _file=$4
-  local -r _file_name=$5
+api::packages::generic::upload_file() {
   curl_gitlab --request PUT \
-    --upload-file "$_file" \
-    "$(urlfmt "$GITLAB_API_GENERIC_PACKAGES/%s/%s/%s" "$_pid" "$_name" "$_version" "$_file_name")"
+    --variable pid="$1" \
+    --variable name="$2" \
+    --variable version="$3" \
+    --variable file_name="$4" \
+    --upload-file "$5" \
+    --expand-url "$GITLAB_API_PACKAGES/generic/{{name:url}}/{{version:url}}/{{file_name:url}}"
 }
 
 # https://docs.gitlab.com/api/pipelines/#list-project-pipelines
 api::pipelines::list() {
-  local -r _pid=$1
-  local -r _ref=$2
-  local -r _scope=$3
   curl_gitlab_paginate --request GET \
-    --data-urlencode ref="$_ref" \
-    --data-urlencode scope="$_scope" \
-    "$(urlfmt "$GITLAB_API_PIPELINES" "$_pid")"
+    --variable pid="$1" \
+    --url-query ref="$2" \
+    --url-query scope="$3" \
+    --expand-url "$GITLAB_API_PIPELINES"
 }
 
 # https://docs.gitlab.com/api/pipelines/#retrieve-the-latest-pipeline
 api::pipelines::get_latest() {
-  local -r _pid=$1
-  local -r _ref=$2
   curl_gitlab --request GET \
-    --data-urlencode ref="$_ref" \
-    "$(urlfmt "$GITLAB_API_PIPELINES/latest" "$_pid")"
+    --variable pid="$1" \
+    --url-query ref="$2" \
+    --expand-url "$GITLAB_API_PIPELINES/latest"
 }
 
 # https://docs.gitlab.com/api/pipelines/#delete-a-pipeline
 api::pipelines::delete() {
-  local -r _pid=$1
-  local -r _id=$2
   curl_gitlab --request DELETE \
-    "$(urlfmt "$GITLAB_API_PIPELINES/%s" "$_pid" "$_id")"
+    --variable pid="$1" \
+    --variable id="$2" \
+    --expand-url "$GITLAB_API_PIPELINES/{{id:url}}"
 }
 
 # https://docs.gitlab.com/api/releases/#create-a-release
 api::releases::create() {
-  local -r _pid=$1
   curl_gitlab --request POST \
+    --variable pid="$1" \
     --header "Content-Type: application/json" \
     --data-binary @- \
-    "$(urlfmt "$GITLAB_API_RELEASES" "$_pid")"
+    --expand-url "$GITLAB_API_RELEASES"
 }
 
 # https://docs.gitlab.com/api/repositories/#list-all-repository-trees-in-a-project
 api::repository::tree() {
-  local -r _pid=$1
-  local -r _ref=$2
   curl_gitlab_paginate --request GET \
-    --data-urlencode ref="$_ref" \
-    "$(urlfmt "$GITLAB_API_REPOSITORY/tree" "$_pid")"
+    --variable pid="$1" \
+    --url-query ref="$2" \
+    --expand-url "$GITLAB_API_REPOSITORY/tree"
 }
 
-# https://docs.gitlab.com/api/tags/#get-a-single-repository-tag
+# https://docs.gitlab.com/api/tags/#retrieve-a-single-repository-tag
 api::tags::get() {
-  local -r _pid=$1
-  local -r _tag_name=$2
   curl_gitlab --request GET \
-    "$(urlfmt "$GITLAB_API_TAGS/%s" "$_pid" "$_tag_name")"
+    --variable pid="$1" \
+    --variable tag_name="$2" \
+    --expand-url "$GITLAB_API_TAGS/{{tag_name:url}}"
 }
 
 glab_helper() {
@@ -280,8 +261,8 @@ __EOF__
   local _file
   for _file in "${@:2}"; do
     log "uploading file for generic package $PACKAGE_NAME/$_version: $_file"
-    api::generic_packages::upload_file \
-      "$PROJECT_ID" "$PACKAGE_NAME" "$_version" "$_file" "${_file##*/}" | jq -c
+    api::packages::generic::upload_file \
+      "$PROJECT_ID" "$PACKAGE_NAME" "$_version" "${_file##*/}" "$_file" | jq -c
   done
 }
 
@@ -311,11 +292,19 @@ __EOF__
     die "error: package $PACKAGE_NAME/$_version not found"
   fi
 
-  local -r _base_url=$(urlfmt "$GITLAB_API_PACKAGES/generic/%s/%s" \
-    "$PROJECT_ID" "$PACKAGE_NAME" "$_version")
+  # https://docs.gitlab.com/user/packages/generic_packages/#download-a-single-file
+  local -r _url="$GITLAB_API_PACKAGES/generic/{{name:url}}/{{version:url}}/{{file_name:url}}"
+
   api::packages::list_package_files "$PROJECT_ID" "$_id" \
-    | jq -c --arg base_url "$_base_url" \
-        'map({name:.file_name, url:"\($base_url)/\(.file_name | @uri)", link_type:"package"})'
+    | jq -c --arg url "$_url" \
+        --arg pid "$PROJECT_ID" --arg name "$PACKAGE_NAME" --arg version "$_version" \
+        'map(.file_name as $file_name
+             | {name:$file_name,
+                url:($url | gsub("{{pid:url}}"; $pid | @uri)
+                          | gsub("{{name:url}}"; $name | @uri)
+                          | gsub("{{version:url}}"; $version | @uri)
+                          | gsub("{{file_name:url}}"; $file_name | @uri)),
+                link_type:"package"})'
 }
 
 package::gen_checksums() {
