@@ -18,6 +18,7 @@
 #define SOLARUS_SCOPED_LUA_REF_H
 
 #include "solarus/core/Common.h"
+#include <functional>
 #include <string>
 #include "solarus/lua/ExportableToLua.h"
 
@@ -56,6 +57,8 @@ class ScopedLuaRef {
     void push(lua_State* dst) const;
     void call(const std::string& function_name) const;
     void clear_and_call(const std::string& function_name);
+    void clear_and_call(const std::string& function_name,
+                        const std::function<int(lua_State*)>& push_arguments);
 
 
     bool equals(lua_State* l, int index) const;

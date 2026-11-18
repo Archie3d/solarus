@@ -220,7 +220,8 @@ private:
     Command get_command_from_joypad(const JoypadBinding &joypad_binding) const;
     ControlAxisBinding get_axis_from_joypad(JoyPadAxis joypad_axis) const;
 
-    void do_customization_callback();
+    void do_customization_callback(InputEvent::KeyboardKey keyboard_key);
+    void do_customization_callback(const JoypadBinding& joypad_binding);
 
     MainLoop& main_loop;                          /**< The game we are controlling. */
     KeyboardMappings

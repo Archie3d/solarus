@@ -217,6 +217,30 @@ void ScopedLuaRef::clear_and_call(const std::string& function_name) {
   LuaTools::call_function(l, 0, 0, function_name.c_str());
 }
 
+/**
+ * \brief Like clear_and_call(const std::string&), but passes arguments to
+ * the function.
+ * \param function_name A name describing the Lua function (only used to
+ * print the error message if any).
+ * \param push_arguments A function that pushes the arguments of the call on
+ * the Lua stack and returns how many it pushed.
+ */
+void ScopedLuaRef::clear_and_call(
+    const std::string& function_name,
+    const std::function<int(lua_State*)>& push_arguments
+) {
+
+  if (is_empty()) {
+    return;
+  }
+
+  lua_State* l = this->l;
+  push(l);
+  clear();  // The function is still alive, onto the stack.
+  const int nb_arguments = push_arguments(l);
+  LuaTools::call_function(l, nb_arguments, 0, function_name.c_str());
+}
+
 bool ScopedLuaRef::equals(lua_State* l, int index) const {
   if (is_empty()) {
     return false;
