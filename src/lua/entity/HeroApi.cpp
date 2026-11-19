@@ -200,17 +200,53 @@ static void set_brandish_offset(Hero& hero, int x, int y) {
 }
 
 /**
- * \brief Implementation of hero:get_brandish_animation().
+ * \brief Implementation of hero:get_state_animation().
  */
-static std::string get_brandish_animation(Hero& hero) {
-  return hero.get_brandish_animation();
+static std::string get_state_animation(lua_State* l, Hero& hero, const std::string& state) {
+  if (!HeroSprites::is_state_animation_key(state)) {
+    LuaTools::arg_error(l, 2, "Invalid hero state animation: '" + state + "'");
+  }
+  return hero.get_hero_sprites().get_state_animation(state);
 }
 
 /**
- * \brief Implementation of hero:set_brandish_animation().
+ * \brief Implementation of hero:set_state_animation().
  */
-static void set_brandish_animation(Hero& hero, std::string animation) {
-  hero.set_brandish_animation(animation);
+static void set_state_animation(
+    lua_State* l,
+    Hero& hero,
+    const std::string& state,
+    std::optional<std::string> animation
+) {
+  if (!HeroSprites::is_state_animation_key(state)) {
+    LuaTools::arg_error(l, 2, "Invalid hero state animation: '" + state + "'");
+  }
+  hero.get_hero_sprites().set_state_animation(state, animation.value_or(""));
+}
+
+/**
+ * \brief Implementation of hero:get_state_animations().
+ */
+static std::map<std::string, std::string> get_state_animations(Hero& hero) {
+  return hero.get_hero_sprites().get_state_animations();
+}
+
+/**
+ * \brief Implementation of hero:set_state_animations().
+ */
+static void set_state_animations(
+    lua_State* l,
+    Hero& hero,
+    const std::map<std::string, std::string>& animations
+) {
+  for (const auto& kvp : animations) {
+    if (!HeroSprites::is_state_animation_key(kvp.first)) {
+      LuaTools::arg_error(l, 2, "Invalid hero state animation: '" + kvp.first + "'");
+    }
+  }
+  for (const auto& kvp : animations) {
+    hero.get_hero_sprites().set_state_animation(kvp.first, kvp.second);
+  }
 }
 
 /**
@@ -1657,8 +1693,10 @@ void LuaContext::register_hero_entity(
     hero_methods.insert(hero_methods.end(), {
       { "get_brandish_offset", LUA_TO_C_BIND(get_brandish_offset) },
       { "set_brandish_offset", LUA_TO_C_BIND(set_brandish_offset) },
-      { "get_brandish_animation", LUA_TO_C_BIND(get_brandish_animation) },
-      { "set_brandish_animation", LUA_TO_C_BIND(set_brandish_animation) },
+      { "get_state_animation", LUA_TO_C_BIND(get_state_animation) },
+      { "set_state_animation", LUA_TO_C_BIND(set_state_animation) },
+      { "get_state_animations", LUA_TO_C_BIND(get_state_animations) },
+      { "set_state_animations", LUA_TO_C_BIND(set_state_animations) },
       { "get_hitbox_size", LUA_TO_C_BIND(get_hitbox_size) },
       { "set_hitbox_size", LUA_TO_C_BIND(set_hitbox_size) },
       { "get_hitbox_offset", LUA_TO_C_BIND(get_hitbox_offset) },

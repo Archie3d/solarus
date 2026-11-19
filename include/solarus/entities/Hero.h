@@ -100,8 +100,6 @@ class Hero: public Entity {
     bool is_animation_finished() const;
     void rebuild_equipment();
     bool is_shadow_visible() const;
-    const std::string& get_brandish_animation() const;
-    void set_brandish_animation(const std::string& animation_name);
 
     /**
      * \name Changing map.
@@ -487,7 +485,6 @@ class Hero: public Entity {
     // brandishing treasures
     Point brandish_offset;                 /**< offset at which brandished treasures are displayed,
                                              * relative to the hero's position. */
-    std::string brandish_animation;        /**< animation played when hero is in treasure state. */
 
     // damage hitbox
     std::optional<Size>

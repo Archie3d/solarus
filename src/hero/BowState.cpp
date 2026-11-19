@@ -41,7 +41,7 @@ Hero::BowState::BowState(Hero& hero):
 void Hero::BowState::start(const State* previous_state) {
 
   HeroState::start(previous_state);
-  get_sprites().set_animation("bow");
+  get_sprites().start_state_animation("bow");
 }
 
 /**

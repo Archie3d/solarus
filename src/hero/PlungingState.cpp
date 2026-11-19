@@ -44,10 +44,10 @@ void Hero::PlungingState::start(const State* previous_state) {
   HeroState::start(previous_state);
 
   if (get_entity().get_ground_below() == Ground::DEEP_WATER) {
-    get_sprites().set_animation("plunging_water");
+    get_sprites().start_state_animation("plunging_water");
   }
   else {
-    get_sprites().set_animation("plunging_lava");
+    get_sprites().start_state_animation("plunging_lava");
   }
   const std::string& sinking_sound_id = get_entity().get_sinking_sound_id();
   if (!sinking_sound_id.empty()) {

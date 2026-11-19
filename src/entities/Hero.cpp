@@ -128,7 +128,6 @@ Hero::Hero(const EquipmentPtr &equipment, const std::string& name):
   walking_speed(normal_walking_speed),
   carry_height(18),
   brandish_offset(0, -24),
-  brandish_animation("brandish"),
   hitbox_size(std::nullopt),
   hitbox_offset(0, 0),
   delayed_teletransporter(nullptr),
@@ -918,22 +917,6 @@ void Hero::rebuild_equipment() {
  */
 bool Hero::is_shadow_visible() const {
   return get_displayed_xy().y != get_y();
-}
-
-/**
- * \brief Returns the brandish animation name set for this hero.
- * \return the animation name
- */
-const std::string& Hero::get_brandish_animation() const {
-  return brandish_animation;
-}
-
-/**
- * \brief Change the brandish animation for this hero
- * \param animation the animation name to set for treasure state
- */
-void Hero::set_brandish_animation(const std::string& animation) {
-  brandish_animation = animation;
 }
 
 /**

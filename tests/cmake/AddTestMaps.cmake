@@ -279,6 +279,7 @@ list(APPEND LUA_TEST_MAPS
   "features/1978_enemy_can_traverse_ground"
   "features/1603_capture_bindings_callback"
   "features/1952_hero_damage_hitbox"
+  "features/2073_hero_state_animations"
   "features/2045_item_slots/getter_setter"
   "features/2045_item_slots/press_behavior"
   "features/pickable/pickable_by_boomerang"
