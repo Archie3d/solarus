@@ -1773,8 +1773,8 @@ void MapEditor::build_entity_creation_toolbar() {
     { EntityType::DOOR, tr("Add door") },
     { EntityType::STAIRS, tr("Add stairs") },
     { EntityType::SEPARATOR, tr("Add separator") },
+    { EntityType::SPEAKER, tr("Add speaker") },
     { EntityType::CUSTOM, tr("Add custom entity") },
-    { EntityType::SPEAKER, tr("Add speaker") }
   };
 
   for (const auto& pair : types_in_toolbar) {
