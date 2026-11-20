@@ -17,6 +17,7 @@
 #include "solarus/core/CurrentQuest.h"
 #include "solarus/entities/CustomEntity.h"
 #include "solarus/entities/EntityTypeInfo.h"
+#include "solarus/entities/Hero.h"
 #include "solarus/entities/GroundInfo.h"
 #include "solarus/graphics/Sprite.h"
 #include "solarus/lua/LuaBind.h"
@@ -298,6 +299,21 @@ static void set_follow_streams(CustomEntity& entity, std::optional<bool> follow_
 }
 
 /**
+ * \brief Implementation of custom_entity:save_solid_ground().
+ */
+static void save_solid_ground(lua_State* l, CustomEntity& entity) {
+
+  HeroPtr hero;
+  if (lua_gettop(l) >= 2 && !lua_isnil(l, 2)) {
+    hero = LuaContext::check_hero(l, 2);
+  }
+  else {
+    hero = entity.get_default_hero().shared_from_this_cast<Hero>();
+  }
+  hero->set_target_solid_ground_callback(entity.make_solid_ground_callback(*hero));
+}
+
+/**
  * \brief Registers the custom entity type to Lua.
  */
 void LuaContext::register_custom_entity_entity(
@@ -338,6 +354,12 @@ void LuaContext::register_custom_entity_entity(
       { "set_tiled", LUA_TO_C_BIND(set_tiled) },
       { "get_follow_streams", LUA_TO_C_BIND(get_follow_streams) },
       { "set_follow_streams", LUA_TO_C_BIND(set_follow_streams) },
+    });
+  }
+
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    custom_entity_methods.insert(custom_entity_methods.end(), {
+      { "save_solid_ground", LUA_TO_C_BIND(save_solid_ground) },
     });
   }
 

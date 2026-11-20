@@ -103,6 +103,7 @@ map{ id = "bugs/1458_ground_sprite_when_jumping", description = "#1458: Ground s
 map{ id = "bugs/1461_tileset_sprite", description = "#1461 : Tileset sprite dynamicaly created cause crash" }
 map{ id = "bugs/1463_max_distance_resets_on_speed_change", description = "#1463: max_distance resets when changing movement speed" }
 map{ id = "bugs/1471_pickable_wrong_layer", description = "#1471: Pickables fall to the wrong layer" }
+map{ id = "bugs/1473_custom_entity_save_solid_ground", description = "#1473: custom_entity:save_solid_ground()" }
 map{ id = "bugs/1476_crash_command_binding", description = "#1476: Crash in game:set_command_keyboard_binding()" }
 map{ id = "bugs/1480_destructible_regeneration_pickup", description = "#1480: Picking up regenerating destructible plays destroy sound" }
 map{ id = "bugs/1490_mouse_on_released", description = "#1490: menu:on_mouse_released() called twice if a new menu is started from it" }
@@ -777,6 +778,8 @@ file{ path = "maps/bugs/1463_max_distance_resets_on_speed_change.dat", author = 
 file{ path = "maps/bugs/1463_max_distance_resets_on_speed_change.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1471_pickable_wrong_layer.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1471_pickable_wrong_layer.lua", author = "Christopho", license = "GPL v3" }
+file{ path = "maps/bugs/1473_custom_entity_save_solid_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/bugs/1473_custom_entity_save_solid_ground.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/bugs/1476_crash_command_binding.dat", author = "Christopho", license = "CC BY-SA 4.0" }
 file{ path = "maps/bugs/1476_crash_command_binding.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/bugs/1480_destructible_regeneration_pickup.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

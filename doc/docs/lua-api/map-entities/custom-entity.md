@@ -207,6 +207,17 @@ This property allows you to make a custom entity that modifies the ground of the
 
     If you only need to modify the ground of the map dynamically, for example to make a moving platform over holes, a [dynamic tile](./dynamic-tile.md) with a [movement](../movements/index.md) may be enough.
 
+### `custom_entity:save_solid_ground([hero])`
+
+Makes the [hero](./hero.md) go back to this custom entity when he falls into a hole, deep water, lava or other bad ground.
+
+This is useful when your custom entity is a platform that moves or disappears. The position where the hero goes back is not memorized once and for all: it is the current position and layer of this custom entity each time the hero needs it, so it follows the entity if it moves. If this custom entity is removed, the hero goes back to the last position of solid ground that was automatically detected, as usual.
+
+This replaces any position previously set with [`hero:save_solid_ground()`](./hero.md#herosave_solid_groundx-y-layer) or with this method. You can undo it with [`hero:reset_solid_ground()`](./hero.md#heroreset_solid_ground). It is also forgotten when the hero changes map.
+
+`hero` ([hero](./hero.md), optional)
+: The hero that will go back to this custom entity. The default is the hero of the map.
+
 ### `custom_entity:get_follow_streams()`
 
 Returns whether this custom entity follows [streams](./stream.md).

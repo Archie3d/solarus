@@ -175,6 +175,9 @@ class SOLARUS_API CustomEntity: public Entity {
     bool get_follow_streams() const;
     void set_follow_streams(bool follow_streams);
 
+    // Solid ground.
+    ScopedLuaRef make_solid_ground_callback(Hero& hero);
+
   private:
 
     /**
