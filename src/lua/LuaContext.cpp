@@ -42,6 +42,7 @@
 #include "solarus/entities/Tileset.h"
 #include "solarus/entities/Hero.h"
 #include "solarus/lua/ExportableToLuaPtr.h"
+#include "solarus/lua/LuaBind.h"
 #include "solarus/lua/LuaContext.h"
 #include "solarus/lua/LuaTools.h"
 #include "solarus/core/Arguments.h"
@@ -1942,46 +1943,24 @@ bool LuaContext::on_input(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_key_pressed(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_key_pressed")) {
 
-    const std::string& key_name = enum_to_name(event.get_keyboard_key());
-    if (!key_name.empty()) { // This key exists in the Solarus API.
-
-      push_string(current_l, key_name);
-      lua_newtable(current_l);
-
-      if (event.is_with_shift()) {
-        lua_pushboolean(current_l, 1);
-        lua_setfield(current_l, -2, "shift");
-      }
-
-      if (event.is_with_control()) {
-        lua_pushboolean(current_l, 1);
-        lua_setfield(current_l, -2, "control");
-      }
-
-      if (event.is_with_alt()) {
-        lua_pushboolean(current_l, 1);
-        lua_setfield(current_l, -2, "alt");
-      }
-      bool success = call_function(3, 1, "on_key_pressed");
-      if (!success) {
-        // Something was wrong in the script: don't propagate the input to other objects.
-        handled = true;
-      }
-      else {
-        handled = lua_toboolean(current_l, -1);
-        lua_pop(current_l, 1);
-      }
-    }
-    else {
-      // The method exists but the key is unknown.
-      lua_pop(current_l, 2);  // Pop the object and the method.
-    }
+  const std::string& key_name = enum_to_name(event.get_keyboard_key());
+  if (key_name.empty()) {
+    // This key does not exist in the Solarus API.
+    return false;
   }
-  return handled;
+
+  std::map<std::string, bool> modifiers;
+  if (event.is_with_shift()) {
+    modifiers["shift"] = true;
+  }
+  if (event.is_with_control()) {
+    modifiers["control"] = true;
+  }
+  if (event.is_with_alt()) {
+    modifiers["alt"] = true;
+  }
+  return call_handled_event("on_key_pressed", key_name, modifiers);
 }
 
 /**
@@ -1991,23 +1970,8 @@ bool LuaContext::on_key_pressed(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_character_pressed(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_character_pressed")) {
 
-    const std::string& character = event.get_character();
-    push_string(current_l, character);
-    bool success = call_function(2, 1, "on_character_pressed");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
-  }
-  return handled;
+  return call_handled_event("on_character_pressed", event.get_character());
 }
 
 /**
@@ -2018,29 +1982,14 @@ bool LuaContext::on_character_pressed(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_key_released(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_key_released")) {
 
-    const std::string& key_name = enum_to_name(event.get_keyboard_key());
-    if (!key_name.empty()) { // This key exists in the Solarus API.
-      push_string(current_l, key_name);
-      bool success = call_function(2, 1, "on_key_released");
-      if (!success) {
-        // Something was wrong in the script: don't propagate the input to other objects.
-        handled = true;
-      }
-      else {
-        handled = lua_toboolean(current_l, -1);
-        lua_pop(current_l, 1);
-      }
-    }
-    else {
-      // The method exists but the key is unknown.
-      lua_pop(current_l, 2);  // Pop the object and the method.
-    }
+  const std::string& key_name = enum_to_name(event.get_keyboard_key());
+  if (key_name.empty()) {
+    // This key does not exist in the Solarus API.
+    return false;
   }
-  return handled;
+
+  return call_handled_event("on_key_released", key_name);
 }
 
 /**
@@ -2050,28 +1999,16 @@ bool LuaContext::on_key_released(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_joypad_button_pressed(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_joypad_button_pressed")) {
-    JoyPadButton button = event.get_joypad_button();
 
-    if (CurrentQuest::is_format_at_least({2, 0})) {
-      push_string(current_l, enum_to_name(button));
-    } else { // Emulate old behaviour if quest is < 2.0
-      lua_pushinteger(current_l, Joypad::get_legacy_button_number(button));
-    }
-    push_joypad(current_l, *event.get_joypad());
-    bool success = call_function(3, 1, "on_joypad_button_pressed");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
+  const JoyPadButton button = event.get_joypad_button();
+  const JoypadPtr joypad = event.get_joypad();
+
+  if (CurrentQuest::is_format_at_least({2, 0})) {
+    return call_handled_event("on_joypad_button_pressed", enum_to_name(button), joypad.get());
   }
-  return handled;
+  // Emulate old behaviour if quest is < 2.0.
+  return call_handled_event(
+      "on_joypad_button_pressed", Joypad::get_legacy_button_number(button), joypad.get());
 }
 
 /**
@@ -2081,28 +2018,16 @@ bool LuaContext::on_joypad_button_pressed(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_joypad_button_released(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_joypad_button_released")) {
-    JoyPadButton button = event.get_joypad_button();
 
-    if (CurrentQuest::is_format_at_least({2, 0})) {
-      push_string(current_l, enum_to_name(button));
-    } else { // Emulate old behaviour if quest is < 2.0
-      lua_pushinteger(current_l, Joypad::get_legacy_button_number(button));
-    }
-    push_joypad(current_l, *event.get_joypad());
-    bool success = call_function(3, 1, "on_joypad_button_released");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
+  const JoyPadButton button = event.get_joypad_button();
+  const JoypadPtr joypad = event.get_joypad();
+
+  if (CurrentQuest::is_format_at_least({2, 0})) {
+    return call_handled_event("on_joypad_button_released", enum_to_name(button), joypad.get());
   }
-  return handled;
+  // Emulate old behaviour if quest is < 2.0.
+  return call_handled_event(
+      "on_joypad_button_released", Joypad::get_legacy_button_number(button), joypad.get());
 }
 
 /**
@@ -2112,30 +2037,17 @@ bool LuaContext::on_joypad_button_released(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_joypad_axis_moved(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_joypad_axis_moved")) {
-    JoyPadAxis axis = event.get_joypad_axis();
-    double state = event.get_joypad_axis_state();
 
-    if (CurrentQuest::is_format_at_least({2, 0})) {
-      push_string(current_l, enum_to_name(axis));
-    } else { // Emulate old behaviour if the quest is < 2.0
-      lua_pushinteger(current_l, static_cast<int>(axis));
-    }
-    lua_pushnumber(current_l, state);
-    push_joypad(current_l, *event.get_joypad());
-    bool success = call_function(4, 1, "on_joypad_axis_moved");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
+  const JoyPadAxis axis = event.get_joypad_axis();
+  const double state = event.get_joypad_axis_state();
+  const JoypadPtr joypad = event.get_joypad();
+
+  if (CurrentQuest::is_format_at_least({2, 0})) {
+    return call_handled_event("on_joypad_axis_moved", enum_to_name(axis), state, joypad.get());
   }
-  return handled;
+  // Emulate old behaviour if the quest is < 2.0.
+  return call_handled_event(
+      "on_joypad_axis_moved", static_cast<int>(axis), state, joypad.get());
 }
 
 /**
@@ -2154,31 +2066,25 @@ bool LuaContext::on_joypad_axis_moved(const InputEvent& event) {
  * There is only ever a single virtual hat (hat 0).
  */
 bool LuaContext::on_joypad_hat_moved(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_joypad_hat_moved")) {
-    warning_deprecated_removal(
-        { 2, 0 },
-        { 2, 4 },
-        "on_joypad_hat_moved()",
-        "Hat directions are reported as buttons: use on_joypad_button_pressed() and on_joypad_button_released() instead.");
-    int hat = 0;
-    int direction8 = event.get_direction();
 
-    lua_pushinteger(current_l, hat);
-    lua_pushinteger(current_l, direction8);
-    push_joypad(current_l, *event.get_joypad());
-    bool success = call_function(4, 1, "on_joypad_hat_moved");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
+  check_callback_thread();
+  // Only warn if the script actually defines the event.
+  lua_getfield(current_l, -1, "on_joypad_hat_moved");
+  const bool defined = lua_isfunction(current_l, -1);
+  lua_pop(current_l, 1);
+  if (!defined) {
+    return false;
   }
-  return handled;
+
+  warning_deprecated_removal(
+      { 2, 0 },
+      { 2, 4 },
+      "on_joypad_hat_moved()",
+      "Hat directions are reported as buttons: use on_joypad_button_pressed() and on_joypad_button_released() instead.");
+  const int hat = 0;
+  const int direction8 = event.get_direction();
+  const JoypadPtr joypad = event.get_joypad();
+  return call_handled_event("on_joypad_hat_moved", hat, direction8, joypad.get());
 }
 
 /**
@@ -2188,34 +2094,15 @@ bool LuaContext::on_joypad_hat_moved(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_mouse_button_pressed(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_mouse_pressed")) {
 
-    const std::string& button_name = enum_to_name(event.get_mouse_button());
-    const Point mouse_xy = event.get_mouse_position();
-
-    // Don't call the Lua event if this button doesn't exist in the Solarus API.
-    if (button_name.empty()) {
-      lua_pop(current_l, 2);  // Pop the object and the method.
-      return handled;
-    }
-
-    push_string(current_l, button_name);
-    lua_pushinteger(current_l, mouse_xy.x);
-    lua_pushinteger(current_l, mouse_xy.y);
-
-    bool success = call_function(4, 1, "on_mouse_pressed");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
+  const std::string& button_name = enum_to_name(event.get_mouse_button());
+  if (button_name.empty()) {
+    // This button does not exist in the Solarus API.
+    return false;
   }
-  return handled;
+
+  const Point mouse_xy = event.get_mouse_position();
+  return call_handled_event("on_mouse_pressed", button_name, mouse_xy.x, mouse_xy.y);
 }
 
 /**
@@ -2225,34 +2112,15 @@ bool LuaContext::on_mouse_button_pressed(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_mouse_button_released(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_mouse_released")) {
 
-    const std::string& button_name = enum_to_name(event.get_mouse_button());
-    Point mouse_xy = event.get_mouse_position();
-
-    // Don't call the Lua event if this button doesn't exist in the Solarus API.
-    if (button_name.empty()) {
-      lua_pop(current_l, 2);  // Pop the object and the method.
-      return handled;
-    }
-
-    push_string(current_l, button_name);
-    lua_pushinteger(current_l, mouse_xy.x);
-    lua_pushinteger(current_l, mouse_xy.y);
-
-    bool success = call_function(4, 1, "on_mouse_released");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
+  const std::string& button_name = enum_to_name(event.get_mouse_button());
+  if (button_name.empty()) {
+    // This button does not exist in the Solarus API.
+    return false;
   }
-  return handled;
+
+  const Point mouse_xy = event.get_mouse_position();
+  return call_handled_event("on_mouse_released", button_name, mouse_xy.x, mouse_xy.y);
 }
 
 /**
@@ -2262,30 +2130,14 @@ bool LuaContext::on_mouse_button_released(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_finger_pressed(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_finger_pressed")) {
 
-    const int finger_id = event.get_finger();
-    const Point& finger_xy = event.get_finger_position();
-    const float finger_pressure = event.get_finger_pressure();
-
-    lua_pushinteger(current_l, finger_id);
-    lua_pushinteger(current_l, finger_xy.x);
-    lua_pushinteger(current_l, finger_xy.y);
-    lua_pushnumber(current_l, finger_pressure);
-
-    bool success = call_function(5, 1, "on_finger_pressed");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
-  }
-  return handled;
+  const Point finger_xy = event.get_finger_position();
+  return call_handled_event(
+      "on_finger_pressed",
+      event.get_finger(),
+      finger_xy.x,
+      finger_xy.y,
+      static_cast<double>(event.get_finger_pressure()));
 }
 
 /**
@@ -2295,30 +2147,14 @@ bool LuaContext::on_finger_pressed(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_finger_released(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_finger_released")) {
 
-    const int finger_id = event.get_finger();
-    const Point& finger_xy = event.get_finger_position();
-    const float finger_pressure = event.get_finger_pressure();
-
-    lua_pushinteger(current_l, finger_id);
-    lua_pushinteger(current_l, finger_xy.x);
-    lua_pushinteger(current_l, finger_xy.y);
-    lua_pushnumber(current_l, finger_pressure);
-
-    bool success = call_function(5, 1, "on_finger_released");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
-  }
-  return handled;
+  const Point finger_xy = event.get_finger_position();
+  return call_handled_event(
+      "on_finger_released",
+      event.get_finger(),
+      finger_xy.x,
+      finger_xy.y,
+      static_cast<double>(event.get_finger_pressure()));
 }
 
 /**
@@ -2328,62 +2164,33 @@ bool LuaContext::on_finger_released(const InputEvent& event) {
  * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_finger_moved(const InputEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method("on_finger_moved")) {
 
-    const int finger_id = event.get_finger();
-    const Point& finger_xy = event.get_finger_position();
-    const Point& finger_distance = event.get_finger_distance();
-    const float finger_pressure = event.get_finger_pressure();
-
-    lua_pushinteger(current_l, finger_id);
-    lua_pushinteger(current_l, finger_xy.x);
-    lua_pushinteger(current_l, finger_xy.y);
-    lua_pushinteger(current_l, finger_distance.x);
-    lua_pushinteger(current_l, finger_distance.y);
-    lua_pushnumber(current_l, finger_pressure);
-
-    bool success = call_function(7, 1, "on_finger_moved");
-    if (!success) {
-      // Something was wrong in the script: don't propagate the input to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
-  }
-  return handled;
+  const Point finger_xy = event.get_finger_position();
+  const Point finger_distance = event.get_finger_distance();
+  return call_handled_event(
+      "on_finger_moved",
+      event.get_finger(),
+      finger_xy.x,
+      finger_xy.y,
+      finger_distance.x,
+      finger_distance.y,
+      static_cast<double>(event.get_finger_pressure()));
 }
 
 /**
- * @brief Notify the object on top of the stack that a command event happended
- * @param event the command event
- * @return
+ * \brief Notifies the object on top of the stack that a command event happened.
+ * \param event The command or axis event.
+ * \return \c true if the event was handled and should stop being propagated.
  */
 bool LuaContext::on_command(const ControlEvent& event) {
-  check_callback_thread();
-  bool handled = false;
-  if (find_method(event.event_name())) {
-    push_string(current_l, event.get_command_or_axis_name());
 
-    if(event.is_moved()) {
-        lua_pushnumber(current_l, event.get_axis_state());
-    }
-
-    push_controls(current_l, *event.emitter); //Push emmiting commands as well
-    bool success = call_function(event.is_moved() ? 4 : 3, 1, event.event_name());
-    if (!success) {
-      // Something was wrong in the script: don't propagate the command to other objects.
-      handled = true;
-    }
-    else {
-      handled = lua_toboolean(current_l, -1);
-      lua_pop(current_l, 1);
-    }
+  const std::string name = event.get_command_or_axis_name();
+  Controls* emitter = event.emitter.get();
+  if (event.is_moved()) {
+    return call_handled_event(
+        event.event_name(), name, event.get_axis_state(), emitter);
   }
-  return handled;
+  return call_handled_event(event.event_name(), name, emitter);
 }
 
 /**

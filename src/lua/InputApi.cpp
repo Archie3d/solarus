@@ -66,37 +66,26 @@ static bool is_key_pressed(InputEvent::KeyboardKey key) {
 /**
  * \brief Implementation of sol.input.get_key_modifiers().
  */
-static LuaBind::OnStack get_key_modifiers(lua_State* l) {
+static std::map<std::string, bool> get_key_modifiers() {
 
-  const bool shift = InputEvent::is_shift_down();
-  const bool control = InputEvent::is_control_down();
-  const bool alt = InputEvent::is_alt_down();
-  const bool caps_lock = InputEvent::is_caps_lock_on();
-  const bool num_lock = InputEvent::is_num_lock_on();
-
-  lua_newtable(l);
-  if (shift) {
-    lua_pushboolean(l, 1);
-    lua_setfield(l, -2, "shift");
+  // Only the modifiers that are active are present in the table.
+  std::map<std::string, bool> modifiers;
+  if (InputEvent::is_shift_down()) {
+    modifiers["shift"] = true;
   }
-  if (control) {
-    lua_pushboolean(l, 1);
-    lua_setfield(l, -2, "control");
+  if (InputEvent::is_control_down()) {
+    modifiers["control"] = true;
   }
-  if (alt) {
-    lua_pushboolean(l, 1);
-    lua_setfield(l, -2, "alt");
+  if (InputEvent::is_alt_down()) {
+    modifiers["alt"] = true;
   }
-  if (caps_lock) {
-    lua_pushboolean(l, 1);
-    lua_setfield(l, -2, "caps lock");
+  if (InputEvent::is_caps_lock_on()) {
+    modifiers["caps lock"] = true;
   }
-  if (num_lock) {
-    lua_pushboolean(l, 1);
-    lua_setfield(l, -2, "num lock");
+  if (InputEvent::is_num_lock_on()) {
+    modifiers["num lock"] = true;
   }
-
-  return { 1 };
+  return modifiers;
 }
 
 /**
@@ -223,51 +212,33 @@ static void set_joypad_deadzone(lua_State* l, double deadzone) {
 }
 
 /**
- * \brief Implementation of sol.input.simulate_mouse_pressed().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
+ * \brief Raises an argument error if a mouse button is not a real button.
  */
-int LuaContext::input_api_simulate_mouse_pressed(lua_State* l) {
+static void check_simulated_mouse_button(lua_State* l, InputEvent::MouseButton button) {
 
-  return state_boundary_handle(l, [&] {
+  if (button == InputEvent::MouseButton::NONE) {
+    LuaTools::arg_error(l, 1, "Unknown mouse button name: ''");
+  }
+}
 
-    const std::string& button_name = LuaTools::check_string(l, 1);
-    InputEvent::MouseButton button = name_to_enum(button_name, InputEvent::MouseButton::NONE);
-    int x = LuaTools::check_int(l, 2);
-    int y = LuaTools::check_int(l, 3);
+/**
+ * \brief Implementation of sol.input.simulate_mouse_pressed().
+ */
+static void simulate_mouse_pressed(
+    lua_State* l, InputEvent::MouseButton button, int x, int y) {
 
-    if (button == InputEvent::MouseButton::NONE) {
-      LuaTools::arg_error(l, 1, std::string(
-          "Unknown mouse button name: '") + button_name + "'");
-    }
-
-    InputEvent::simulate_mouse_pressed(button, Point(x, y));
-    return 0;
-  });
+  check_simulated_mouse_button(l, button);
+  InputEvent::simulate_mouse_pressed(button, Point(x, y));
 }
 
 /**
  * \brief Implementation of sol.input.simulate_mouse_released().
- * \param l The Lua context that is calling this function.
- * \return Number of values to return to Lua.
  */
-int LuaContext::input_api_simulate_mouse_released(lua_State* l) {
+static void simulate_mouse_released(
+    lua_State* l, InputEvent::MouseButton button, int x, int y) {
 
-  return state_boundary_handle(l, [&] {
-
-    const std::string& button_name = LuaTools::check_string(l, 1);
-    InputEvent::MouseButton button = name_to_enum(button_name, InputEvent::MouseButton::NONE);
-    int x = LuaTools::check_int(l, 2);
-    int y = LuaTools::check_int(l, 3);
-
-    if (button == InputEvent::MouseButton::NONE) {
-      LuaTools::arg_error(l, 1, std::string(
-          "Unknown mouse button name: '") + button_name + "'");
-    }
-
-    InputEvent::simulate_mouse_released(button, Point(x, y));
-    return 0;
-  });
+  check_simulated_mouse_button(l, button);
+  InputEvent::simulate_mouse_released(button, Point(x, y));
 }
 
 /**
@@ -305,8 +276,8 @@ void LuaContext::register_input_module() {
     functions.insert(functions.end(), {
       { "get_joypad_deadzone", LUA_TO_C_BIND(get_joypad_deadzone) },
       { "set_joypad_deadzone", LUA_TO_C_BIND(set_joypad_deadzone) },
-      { "simulate_mouse_pressed", input_api_simulate_mouse_pressed },
-      { "simulate_mouse_released", input_api_simulate_mouse_released },
+      { "simulate_mouse_pressed", LUA_TO_C_BIND(simulate_mouse_pressed) },
+      { "simulate_mouse_released", LUA_TO_C_BIND(simulate_mouse_released) },
     });
   }
 

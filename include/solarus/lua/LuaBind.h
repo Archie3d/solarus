@@ -245,6 +245,46 @@ bool LuaContext::call_lua_event(
   return true;
 }
 
+/**
+ * \brief Calls an event of the object on top of the stack and reports
+ * whether the script handled it.
+ *
+ * This is the typed replacement for the hand-written
+ * find_method() / push / call_function() / lua_toboolean() sequences used by
+ * input and control events, which must tell the engine whether the event
+ * should stop being propagated.
+ *
+ * The object stays on top of the stack, like before the call.
+ *
+ * \param event_name Name of the Lua method to call (e.g. "on_key_pressed").
+ * \param args Typed arguments to give to the event, after the object itself.
+ * \return \c true if the event was handled and should stop being propagated.
+ * This is the case when the script returned a true value, and also when the
+ * script raised an error, to avoid propagating an event that a broken script
+ * could not process.
+ * Returns \c false if the object has no such method.
+ */
+template<typename... Args>
+bool LuaContext::call_handled_event(
+    const char* event_name,
+    Args&&... args
+) {
+  check_callback_thread();
+  if (!find_method(event_name)) {
+    return false;
+  }
+  // Stack: [..., self, method, self_copy]
+  (LuaBind::Private::push_any(current_l, std::forward<Args>(args)), ...);
+  if (!call_function(1 + static_cast<int>(sizeof...(Args)), 1, event_name)) {
+    // Something was wrong in the script: don't propagate the event.
+    return true;
+  }
+  // Stack: [..., self, result]
+  const bool handled = lua_toboolean(current_l, -1);
+  lua_pop(current_l, 1);
+  return handled;
+}
+
 }  // namespace Solarus
 
 #endif

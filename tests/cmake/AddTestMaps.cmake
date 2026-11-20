@@ -298,6 +298,7 @@ list(APPEND LUA_TEST_MAPS
   "features/custom_property_types"
   "features/ground_damage"
   "features/hero_start_lifting"
+  "features/input/keyboard_and_command_events"
   "features/layer_visibility"
   "features/lua_api/main/get_os_language"
 )
@@ -316,4 +317,5 @@ list(APPEND LUA_TEST_MAPS_REQUIRE_WINDOW
   "bugs/1200_create_shader_from_source"
   "bugs/1210_shader_scaling_factor"
   "bugs/1490_mouse_on_released"
+  "features/input/mouse_events"
 )

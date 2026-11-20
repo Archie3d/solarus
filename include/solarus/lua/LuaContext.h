@@ -270,6 +270,11 @@ class LuaContext {
         ExportableToLua& self,
         Args&&... args
     );
+    template<typename... Args>
+    bool call_handled_event(
+        const char* event_name,
+        Args&&... args
+    );
     template<typename Entity, typename... Args>
     bool fire_entity_event(
         EntityType entity_type,
@@ -434,14 +439,6 @@ class LuaContext {
     void menu_on_draw(const ScopedLuaRef& menu_ref, const SurfacePtr& dst_surface);
     bool menu_on_input(const ScopedLuaRef& menu_ref, const InputEvent& event);
     bool menu_on_command(const ScopedLuaRef& menu_ref, const ControlEvent& event);
-    bool menu_on_command_pressed(
-        const ScopedLuaRef& menu_ref,
-        Command command
-    );
-    bool menu_on_command_released(
-        const ScopedLuaRef& menu_ref,
-        Command command
-    );
     void menus_on_update(int context_index);
     void menus_on_draw(int context_index, const SurfacePtr& dst_surface);
     bool menus_on_input(int context_index, const InputEvent& event);
@@ -507,8 +504,6 @@ class LuaContext {
     bool game_on_input(Game& game, const InputEvent& event);
 
     bool game_on_control(Game& game, const ControlEvent& event);
-    bool game_on_command_pressed(Game& game, Command command);
-    bool game_on_command_released(Game& game, Command command);
 
     // Map events.
     void map_on_started(Map& map, const std::shared_ptr<Destination>& destination);
@@ -652,10 +647,6 @@ class LuaContext {
 
     // All functions named <type>_api_<name> can be called by Lua.
     static FunctionExportedToLua
-
-      // TODO: Migrate to LuaBind
-      input_api_simulate_mouse_pressed,
-      input_api_simulate_mouse_released,
 
       // available to all userdata types
       userdata_rawget_as_table,

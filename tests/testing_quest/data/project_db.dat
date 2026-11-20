@@ -299,6 +299,8 @@ map{ id = "features/destructible_resize", description = "Destructible objects wi
 map{ id = "features/custom_property_types", description = "Typed custom properties" }
 map{ id = "features/ground_damage", description = "game:get/set_deep_water_ground_damage() and game:get/set_lava_ground_damage()" }
 map{ id = "features/hero_start_lifting", description = "hero:start_lifting()" }
+map{ id = "features/input/keyboard_and_command_events", description = "Keyboard and command events dispatched to main, game, map and menus" }
+map{ id = "features/input/mouse_events", description = "Mouse events dispatched to main, game, map and menus, and sol.input.simulate_mouse_*()" }
 map{ id = "features/layer_visibility", description = "map:is_layer_visible() and map:set_layer_visible()" }
 map{ id = "features/lua_api/main/get_os_language", description = "sol.main.get_os_language()" }
 map{ id = "features/npc_resize", description = "NPCs with a size other than 16x16, and map:create_npc() width/height validation" }
@@ -1182,6 +1184,10 @@ file{ path = "maps/features/ground_damage.dat", author = "Metallizer", license =
 file{ path = "maps/features/ground_damage.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/hero_start_lifting.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/hero_start_lifting.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/input/keyboard_and_command_events.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/input/keyboard_and_command_events.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/input/mouse_events.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/input/mouse_events.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/layer_visibility.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/layer_visibility.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/lua_api/main/get_os_language.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
