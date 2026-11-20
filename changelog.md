@@ -57,6 +57,7 @@ See the migration guide for more detailed instructions.
 * Add 6 more equipment item slots (`item_3` to `item_8`), for a total of 8 (#2045).
 * Allow arrow_target and solid switches to be deactivated again once activated (#2051).
 * Enemy default animation is played on creation instead of 'walking' (#1653).
+* `sol.game.delete()` now raises an error in case of failure (#1677).
 
 ### Engine bug fixes
 

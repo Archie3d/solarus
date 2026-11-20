@@ -114,7 +114,14 @@ static void game_delete(lua_State* l) {
     LuaTools::error(l, "Cannot delete savegame: no write directory was specified in quest.dat");
   }
 
-  QuestFiles::data_file_delete(file_name);
+  if (!QuestFiles::data_file_exists(file_name)) {
+    // Nothing to delete.
+    return;
+  }
+
+  if (!QuestFiles::data_file_delete(file_name)) {
+    LuaTools::error(l, "Failed to delete savegame file '" + file_name + "'");
+  }
 }
 
 /**

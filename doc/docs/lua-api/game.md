@@ -47,6 +47,7 @@ Return value (boolean)
 Deletes a savegame file.
 
 A valid quest write directory must be set (in your [quest.dat](../files-specs/properties-file.md) file or by calling [`sol.main.set_quest_write_dir()`](./general-features.md#solmainset_quest_write_dirquest_write_dir)), otherwise savegames cannot be used and this function generates a Lua error.
+A Lua error is also generated if the file exists but could not be deleted.
 
 `file_name` (string)
 : Name of the file to delete, relative to the [quest write directory](./general-features.md#solmainget_quest_write_dir).
