@@ -74,6 +74,22 @@ static void set_activated(Switch& sw, std::optional<bool> activated_arg) {
 }
 
 /**
+ * \brief Implementation of switch:activate().
+ * \param sw The switch to activate.
+ */
+static void activate(Switch& sw) {
+  sw.activate(nullptr);
+}
+
+/**
+ * \brief Implementation of switch:deactivate().
+ * \param sw The switch to deactivate.
+ */
+static void deactivate(Switch& sw) {
+  sw.deactivate(nullptr);
+}
+
+/**
  * \brief Implementation of switch:is_locked().
  * \param sw The switch to query.
  * \return \c true if the switch is locked.
@@ -217,6 +233,8 @@ void LuaContext::register_switch_entity(
       { "set_sound", LUA_TO_C_BIND(set_sound) },
       { "get_can_be_deactivated", LUA_TO_C_BIND(get_can_be_deactivated) },
       { "set_can_be_deactivated", LUA_TO_C_BIND(set_can_be_deactivated) },
+      { "activate", LUA_TO_C_BIND(activate) },
+      { "deactivate", LUA_TO_C_BIND(deactivate) },
     });
   }
 

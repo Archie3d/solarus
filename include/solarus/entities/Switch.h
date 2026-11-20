@@ -102,6 +102,7 @@ class Switch: public Entity {
         Sprite& this_sprite,
         Sprite& other_sprite
     ) override;
+    virtual bool notify_action_command_pressed(Hero& hero) override;
 
     static const std::map<Subtype, std::string> subtype_names;  /**< Lua names of the Subtype enum. */
 

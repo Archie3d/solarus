@@ -14,6 +14,8 @@ A switch may be activated by the [hero](./hero.md), by a [block](./block.md) or 
 
 When a switch is activated, the event [`switch:on_activated()`](#switchon_activatedentity) is called. Define that event to implement what happens: [opening a door](../map.md#mapopen_doorsprefix), [showing a chest](./index.md#entityset_enabledenabled), etc.
 
+Arrow target and solid switches can also react to the action command: when the [hero](./hero.md) faces such a switch and the player presses the [action command](../game.md#game-commands), the event [`switch:on_interaction()`](#switchon_interactionhero) is called, if you defined it. This is how to implement a lever that the hero pulls.
+
 Some switches get inactivated when the hero (or the entity that activated them) leaves them. In this case, when the switch is inactivated, the event [`switch:on_inactivated()`](#switchon_inactivatedentity) is called.
 
 The size of a switch is always 16×16 pixels. Its [sprite](../drawable-objects/sprite.md) can be defined at creation time, as well as the sound played when it gets activated.
@@ -68,16 +70,32 @@ Return value (boolean)
 
 Sets whether this switch is activated or not.
 
-The change is quiet and immediate: no sound is played and no event is triggered.
+The change is quiet and immediate: no sound is played and no event is triggered. To change the state with the sound and the event, use [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate) instead.
 
 `activated` (boolean, optional, default: `true`)
 : `true` to make the switch activated, `false` to make is inactivated.
+
+### `switch:activate()`
+
+Activates this switch, as if an entity had triggered it: the sound of the switch (if any) is played and the event [`switch:on_activated()`](#switchon_activatedentity) is called (with `nil` as entity).
+
+Nothing happens if the switch is already activated.
+
+This works even if the switch is [locked](#switchis_locked).
+
+### `switch:deactivate()`
+
+Inactivates this switch, as if an entity had triggered it: the sound of the switch (if any) is played and the event [`switch:on_inactivated()`](#switchon_inactivatedentity) is called (with `nil` as entity).
+
+Nothing happens if the switch is already inactivated.
+
+This works even if the switch is [locked](#switchis_locked).
 
 ### `switch:is_locked()`
 
 Returns whether this switch is current locked.
 
-When a switch is locked, its state cannot change anymore: it can no longer be activated or inactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated).
+When a switch is locked, its state cannot change anymore: it can no longer be activated or inactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated), [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate).
 
 Return value (boolean)
 : `true` if this switch is currently activated.
@@ -86,7 +104,7 @@ Return value (boolean)
 
 Locks this switch in its current state or unlocks it.
 
-When a switch is locked, its state cannot change anymore: it can no longer be activated or inactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated).
+When a switch is locked, its state cannot change anymore: it can no longer be activated or inactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated), [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate).
 
 `locked` (boolean, optional, default: `true`)
 : `true` to lock the switch, `false` to unlock it.
@@ -157,3 +175,16 @@ Called when an entity placed on a switch (like the [hero](./hero.md) or a [block
 
 `entity` ([entity](./index.md) or `nil`)
 : The entity that left the switch, or `nil`.
+
+### `switch:on_interaction(hero)`
+
+Called when the [hero](./hero.md) interacts (the player pressed the [action command](../game.md#game-commands)) in front of this switch. This only applies to arrow target and solid switches.
+
+If this event is defined, the [action command effect](../game.md#gameget_command_effectcommand) is `"look"` while the hero faces the switch.
+
+This event does not change the state of the switch by itself. Call [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate) from it to make the switch behave like a lever.
+
+`hero` ([hero](./hero.md))
+: The hero who is triggering the interaction.
+
+This event is called even if the switch is [locked](#switchis_locked).

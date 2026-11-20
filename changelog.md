@@ -32,6 +32,8 @@ See the migration guide for more detailed instructions.
 * Add `hero:get/set_walking_on_grass_sprite_id()` methods (#2076).
 * Add `hero:get/set_walking_on_water_sprite_id()` methods (#2076).
 * Add `switch:get/set_sound()` methods (#1981).
+* Add `switch:activate()` and `switch:deactivate()` methods (#1489).
+* Add `switch:on_interaction()` event (#1489).
 * Add `enemy:set_can_traverse_ground()` and `enemy:can_traverse_ground()` methods (#1978).
 * Add `pickable:set_pickable_by()` and. `pickable:is_pickable_by()` methods (#1197).
 * Add `block:get_required_push_ability()` and `block:set_required_push_ability()` methods.

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "solarus/audio/Sound.h"
+#include "solarus/core/CommandsEffects.h"
 #include "solarus/entities/Arrow.h"
 #include "solarus/entities/Block.h"
 #include "solarus/entities/Hero.h"
@@ -86,7 +87,12 @@ Switch::Switch(
     set_collision_modes(CollisionMode::COLLISION_FACING);
   }
   else if (subtype == Subtype::SOLID) {
-    set_collision_modes(CollisionMode::COLLISION_SPRITE | CollisionMode::COLLISION_OVERLAPPING);
+    // The facing mode is only used to let the hero interact with the switch.
+    set_collision_modes(
+        CollisionMode::COLLISION_SPRITE |
+        CollisionMode::COLLISION_OVERLAPPING |
+        CollisionMode::COLLISION_FACING
+    );
   }
 }
 
@@ -176,11 +182,15 @@ bool Switch::is_activated() const {
 /**
  * \brief Activates the switch, playing a sound and notifying the map script.
  *
- * This function does nothing if the switch is locked or already activated.
+ * This function does nothing if the switch is already activated.
+ * It works even if the switch is locked: callers that represent other
+ * entities are responsible for checking is_locked() beforehand.
+ *
+ * \param opt_entity The entity that activates the switch, or nullptr.
  */
 void Switch::activate(Entity* opt_entity) {
 
-  if (!activated && !locked) {
+  if (!activated) {
 
     set_activated(true);
 
@@ -195,11 +205,15 @@ void Switch::activate(Entity* opt_entity) {
 /**
  * \brief Inactivates the switch, playing a sound and notifying the map script.
  *
- * This function does nothing if the switch is locked or already inactivated.
+ * This function does nothing if the switch is already inactivated.
+ * It works even if the switch is locked: callers that represent other
+ * entities are responsible for checking is_locked() beforehand.
+ *
+ * \param opt_entity The entity that inactivates the switch, or nullptr.
  */
 void Switch::deactivate(Entity* opt_entity) {
 
-  if (activated && !locked) {
+  if (activated) {
 
     set_activated(false);
 
@@ -356,6 +370,24 @@ bool Switch::test_collision_custom(Entity& entity) {
 void Switch::notify_collision(
     Entity& entity_overlapping, CollisionMode collision_mode) {
 
+  if (collision_mode == CollisionMode::COLLISION_FACING &&
+      entity_overlapping.is_hero()) {
+    // The hero is facing this switch: show the action icon if the script
+    // wants to handle the interaction.
+    Hero& hero = static_cast<Hero&>(entity_overlapping);
+    CommandsEffects& commands_effects = hero.get_commands_effects();
+    if (commands_effects.get_action_key_effect() == CommandsEffects::ACTION_KEY_NONE &&
+        hero.is_free() &&
+        get_lua_context()->userdata_has_field(*this, "on_interaction")) {
+      commands_effects.set_action_key_effect(CommandsEffects::ACTION_KEY_LOOK);
+    }
+  }
+
+  if (is_solid() && collision_mode == CollisionMode::COLLISION_FACING) {
+    // Other entities must keep triggering solid switches by overlapping only.
+    return;
+  }
+
   if (&entity_overlapping == this->entity_overlapping) {
     // already overlapping
     entity_overlapping_still_present = true;
@@ -381,6 +413,18 @@ void Switch::notify_collision(
 }
 
 /**
+ * \copydoc Entity::notify_action_command_pressed
+ */
+bool Switch::notify_action_command_pressed(Hero& hero) {
+
+  if (!is_walkable() &&
+      get_lua_context()->entity_on_interaction(*this, hero)) {
+    return true;
+  }
+  return Entity::notify_action_command_pressed(hero);
+}
+
+/**
  * \brief This function is called when the hero overlaps this switch.
  *
  * The switch is activated if its properties allow it.
@@ -391,7 +435,8 @@ void Switch::try_activate(Hero& hero) {
 
   if (is_walkable() &&
       !needs_block &&
-      !is_activated()) {
+      !is_activated() &&
+      !locked) {
     // this switch allows the hero to activate it
     activate(&hero);
   }
@@ -408,7 +453,8 @@ void Switch::try_activate(Hero& hero) {
 void Switch::try_activate(Block& block) {
 
   if (is_walkable() &&
-      !is_activated()) {
+      !is_activated() &&
+      !locked) {
     // blocks can only activate walkable, visible switches
     activate(&block);
   }
@@ -424,7 +470,8 @@ void Switch::try_activate(Block& block) {
  */
 void Switch::try_activate(Arrow& arrow) {
 
-  if (subtype == Subtype::ARROW_TARGET || subtype == Subtype::SOLID) {
+  if (!locked &&
+      (subtype == Subtype::ARROW_TARGET || subtype == Subtype::SOLID)) {
     // arrows can only activate arrow targets and solid switches
     if (!can_be_deactivated) {
       if (!is_activated()) {
@@ -453,7 +500,7 @@ void Switch::try_activate(Arrow& arrow) {
 void Switch::try_activate() {
 
   // arbitrary entities can activate solid switches
-  if (subtype == Subtype::SOLID) {
+  if (!locked && subtype == Subtype::SOLID) {
     if (!can_be_deactivated) {
       if (!is_activated()) {
         activate(nullptr);
