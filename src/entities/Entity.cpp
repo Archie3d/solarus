@@ -3582,29 +3582,45 @@ bool Entity::notify_action_command_pressed(Hero& hero) {
   if(hero.get_commands_effects().get_action_key_effect() == CommandsEffects::ACTION_KEY_LIFT &&
      hero.get_facing_entity() == this &&
      hero.is_facing_point_in(get_bounding_box())) {
-    std::string sprite_id;
-    if (has_sprite()) {
-      sprite_id = get_sprite()->get_animation_set_id();
-    }
-    std::shared_ptr<CarriedObject> carried_object = std::make_shared<CarriedObject>(
-        hero,
-        *this,
-        sprite_id,
-        "stone",
-        1,  // damage_on_enemies
-        0   // explosion_date
-    );
-    hero.start_lifting(carried_object);
-
-    if (!hero.get_lifting_sound_id().empty()) {
-      Sound::play_on_map(hero.get_lifting_sound_id());
-    }
-    remove_from_map();
-    get_lua_context()->entity_on_lifting(*this, hero, *carried_object);
+    start_lifted_by(hero);
     return true;
   }
 
   return false;
+}
+
+/**
+ * \brief Makes the given hero lift this entity.
+ *
+ * This function does not check whether the hero is allowed to lift this
+ * entity: the caller is responsible for calling can_be_lifted() first.
+ * The entity is removed from the map and replaced by a carried object.
+ *
+ * Redefine this function in subclasses that need a specific lifting behavior.
+ *
+ * \param hero The hero who lifts this entity.
+ */
+void Entity::start_lifted_by(Hero& hero) {
+
+  std::string sprite_id;
+  if (has_sprite()) {
+    sprite_id = get_sprite()->get_animation_set_id();
+  }
+  std::shared_ptr<CarriedObject> carried_object = std::make_shared<CarriedObject>(
+      hero,
+      *this,
+      sprite_id,
+      "stone",
+      1,  // damage_on_enemies
+      0   // explosion_date
+  );
+  hero.start_lifting(carried_object);
+
+  if (!hero.get_lifting_sound_id().empty()) {
+    Sound::play_on_map(hero.get_lifting_sound_id());
+  }
+  remove_from_map();
+  get_lua_context()->entity_on_lifting(*this, hero, *carried_object);
 }
 
 /**

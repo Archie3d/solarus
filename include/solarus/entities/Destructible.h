@@ -108,6 +108,7 @@ class Destructible: public Entity {
     using Entity::notify_collision_with_hero;
     void notify_collision_with_hero(Hero& hero, CollisionMode collision_mode);
     virtual bool notify_action_command_pressed(Hero& hero) override;
+    virtual void start_lifted_by(Hero& hero) override;
 
     // Game loop.
     virtual void set_suspended(bool suspended) override;

@@ -25,6 +25,7 @@ See the migration guide for more detailed instructions.
 * Add `hero:get/set_state_animation()` and `hero:get/set_state_animations()` (plural) methods (#1432, #2073).
 * Add `hero:get/set_sword_tapping_sound_against()` and `hero:get/set_sword_tapping_sounds()` methods, to customize sword tapping sounds (#2038).
 * Add `hero:start_plunging()`, `hero:start_falling()` and `hero:start_back_to_solid_ground()` methods (#923).
+* Add `hero:start_lifting()` method (#1231).
 * Add `hero:get/set_sword_stars_sprite_id()` methods (#2076).
 * Add `hero:get/set_shadow_sprite_id()` methods (#2076).
 * Add `hero:get/set_trail_sprite_id()` methods (#2076).

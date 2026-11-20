@@ -410,42 +410,7 @@ bool Destructible::notify_action_command_pressed(Hero &hero) {
       && !is_regenerating) {
 
     if (hero.get_equipment().has_ability(Ability::LIFT, get_weight())) {
-
-      uint32_t explosion_date = get_can_explode() ? System::now_ms() + 6000 : 0;
-      std::shared_ptr<CarriedObject> carried_object = std::make_shared<CarriedObject>(
-          hero,
-          *this,
-          get_animation_set_id(),
-          get_destruction_sound(),
-          get_damage_on_enemies(),
-          explosion_date
-      );
-      hero.start_lifting(carried_object);
-
-      // Play the sound.
-      if (!hero.get_lifting_sound_id().empty()) {
-        Sound::play_on_map(hero.get_lifting_sound_id());
-      }
-
-      // Create the pickable treasure.
-      create_treasure();
-
-      if (!get_can_regenerate()) {
-        // Remove this destructible from the map.
-        remove_from_map();
-      }
-      else {
-        // The item can actually regenerate: schedule regeneration without
-        // playing the destroy animation or sound (this is a pickup, not a cut).
-        regeneration_date = System::now_ms() + 10000;
-        set_visible(false);
-        if (is_ground_modifier()) {
-          update_ground_observers();
-        }
-      }
-
-      // Notify Lua.
-      get_lua_context()->entity_on_lifting(*this, hero, *carried_object);
+      start_lifted_by(hero);
     }
     else {
       // Cannot lift the object.
@@ -459,6 +424,48 @@ bool Destructible::notify_action_command_pressed(Hero &hero) {
   }
 
   return false;
+}
+
+/**
+ * \copydoc Entity::start_lifted_by
+ */
+void Destructible::start_lifted_by(Hero& hero) {
+
+  uint32_t explosion_date = get_can_explode() ? System::now_ms() + 6000 : 0;
+  std::shared_ptr<CarriedObject> carried_object = std::make_shared<CarriedObject>(
+      hero,
+      *this,
+      get_animation_set_id(),
+      get_destruction_sound(),
+      get_damage_on_enemies(),
+      explosion_date
+  );
+  hero.start_lifting(carried_object);
+
+  // Play the sound.
+  if (!hero.get_lifting_sound_id().empty()) {
+    Sound::play_on_map(hero.get_lifting_sound_id());
+  }
+
+  // Create the pickable treasure.
+  create_treasure();
+
+  if (!get_can_regenerate()) {
+    // Remove this destructible from the map.
+    remove_from_map();
+  }
+  else {
+    // The item can actually regenerate: schedule regeneration without
+    // playing the destroy animation or sound (this is a pickup, not a cut).
+    regeneration_date = System::now_ms() + 10000;
+    set_visible(false);
+    if (is_ground_modifier()) {
+      update_ground_observers();
+    }
+  }
+
+  // Notify Lua.
+  get_lua_context()->entity_on_lifting(*this, hero, *carried_object);
 }
 
 /**

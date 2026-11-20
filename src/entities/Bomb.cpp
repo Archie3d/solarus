@@ -196,20 +196,28 @@ bool Bomb::notify_action_command_pressed(Hero &hero) {
       hero.get_facing_entity() == this &&
       hero.is_facing_point_in(get_bounding_box())) {
 
-    hero.start_lifting(std::make_shared<CarriedObject>(
-        hero,
-        *this,
-        "entities/bomb",
-        "",
-        0,
-        explosion_date)
-    );
-    Sound::play_on_map("lift");
-    remove_from_map();
+    start_lifted_by(hero);
     return true;
   }
 
   return false;
+}
+
+/**
+ * \copydoc Entity::start_lifted_by
+ */
+void Bomb::start_lifted_by(Hero& hero) {
+
+  hero.start_lifting(std::make_shared<CarriedObject>(
+      hero,
+      *this,
+      "entities/bomb",
+      "",
+      0,
+      explosion_date)
+  );
+  Sound::play_on_map("lift");
+  remove_from_map();
 }
 
 /**

@@ -977,6 +977,39 @@ static void start_grabbing(lua_State* l, Hero& hero) {
 }
 
 /**
+ * \brief Implementation of hero:start_lifting().
+ */
+static bool start_lifting(lua_State* l, Hero& hero, Entity* entity_arg) {
+
+  if (hero.get_state()->is_stopping()) {
+    LuaTools::error(l, "Cannot change state: another state is already about to start");
+  }
+
+  Entity* entity = entity_arg;
+  if (entity == nullptr) {
+    entity = hero.get_facing_entity();
+    if (entity == nullptr) {
+      // Nothing to lift.
+      return false;
+    }
+  }
+
+  if (!entity->is_on_map() || entity->is_being_removed()) {
+    LuaTools::arg_error(l, 2, "Cannot lift an entity that is not on a map");
+  }
+  if (&entity->get_map() != &hero.get_map()) {
+    LuaTools::arg_error(l, 2, "Cannot lift an entity that is on another map");
+  }
+
+  if (hero.get_carried_object() != nullptr || !entity->can_be_lifted(hero)) {
+    return false;
+  }
+
+  entity->start_lifted_by(hero);
+  return true;
+}
+
+/**
  * \brief Implementation of hero:start_jumping().
  */
 static void start_jumping(
@@ -1596,6 +1629,7 @@ void LuaContext::register_hero_entity(
     { "start_attack_loading", LUA_TO_C_BIND(start_attack_loading) },
     { "start_item", LUA_TO_C_BIND(start_item) },
     { "start_grabbing", LUA_TO_C_BIND(start_grabbing) },
+    { "start_lifting", LUA_TO_C_BIND(start_lifting) },
     { "start_jumping", LUA_TO_C_BIND(start_jumping) },
     { "start_treasure", LUA_TO_C_BIND(start_treasure) },
     { "start_victory", LUA_TO_C_BIND(start_victory) },

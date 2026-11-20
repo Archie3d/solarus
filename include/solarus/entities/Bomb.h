@@ -48,6 +48,7 @@ class Bomb: public Entity {
     void notify_collision_with_stream(Stream& stream, int dx, int dy) override;
     void notify_position_changed() override;
     bool notify_action_command_pressed(Hero& hero) override;
+    void start_lifted_by(Hero& hero) override;
     void set_suspended(bool suspended) override;
     void update() override;
 
