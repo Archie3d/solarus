@@ -707,7 +707,77 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Swipe</source>
         <translation>Swipe</translation>
     </message>
-<message><location filename="../src/entities/entity_traits.cpp" line="119"/><source>Speaker</source><translation>喇叭</translation></message><message><source>Ctrl+E,Ctrl+Shift+T</source><translation>Ctrl+E,Ctrl+Shift+T</translation></message><message><source>Ctrl+E,Ctrl+Shift+H</source><translation>Ctrl+E,Ctrl+Shift+H</translation></message><message><location filename="../src/entities/entity_traits.cpp" line="243"/><source>Ctrl+E,Ctrl+Q</source><translation>Ctrl+E,Ctrl+Q</translation></message><message><source>Low</source><translation>低</translation></message><message><source>Intermediate</source><translation>中等</translation></message><message><source>High</source><translation>高</translation></message><message><source>Frames 1-2-3-1</source><translation>幀 1-2-3-1</translation></message><message><source>Frames 1-2-3-2-1</source><translation>幀 1-2-3-2-1</translation></message><message><source>Frames 1-2-3-1, parallax</source><translation>幀 1-2-3-1，視差</translation></message><message><source>Frames 1-2-3-2-1, parallax</source><translation>幀 1-2-3-2-1，視差</translation></message><message><source>No such file or directory: '%1'</source><translation>沒有這樣的檔案或目錄：「%1」</translation></message><message><source>No such directory: '%1'</source><translation>沒有這樣的目錄：「%1」</translation></message><message><source>Cannot copy directory '%1' to one of its own subdirectories: '%2'</source><translation>無法將目錄「%1」複製到其自己的子目錄之一：「%2」</translation></message><message><source>Low layer</source><translation>低圖層</translation></message><message><source>Intermediate layer</source><translation>中等圖層</translation></message><message><source>High layer</source><translation>高圖層</translation></message></context>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="119"/>
+        <source>Speaker</source>
+        <translation>喇叭</translation>
+    </message>
+    <message>
+        <source>Ctrl+E,Ctrl+Shift+T</source>
+        <translation>Ctrl+E,Ctrl+Shift+T</translation>
+    </message>
+    <message>
+        <source>Ctrl+E,Ctrl+Shift+H</source>
+        <translation>Ctrl+E,Ctrl+Shift+H</translation>
+    </message>
+    <message>
+        <location filename="../src/entities/entity_traits.cpp" line="243"/>
+        <source>Ctrl+E,Ctrl+Q</source>
+        <translation>Ctrl+E,Ctrl+Q</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>低</translation>
+    </message>
+    <message>
+        <source>Intermediate</source>
+        <translation>中等</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>高</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-1</source>
+        <translation>幀 1-2-3-1</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-2-1</source>
+        <translation>幀 1-2-3-2-1</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-1, parallax</source>
+        <translation>幀 1-2-3-1，視差</translation>
+    </message>
+    <message>
+        <source>Frames 1-2-3-2-1, parallax</source>
+        <translation>幀 1-2-3-2-1，視差</translation>
+    </message>
+    <message>
+        <source>No such file or directory: '%1'</source>
+        <translation>沒有這樣的檔案或目錄：「%1」</translation>
+    </message>
+    <message>
+        <source>No such directory: '%1'</source>
+        <translation>沒有這樣的目錄：「%1」</translation>
+    </message>
+    <message>
+        <source>Cannot copy directory '%1' to one of its own subdirectories: '%2'</source>
+        <translation>無法將目錄「%1」複製到其自己的子目錄之一：「%2」</translation>
+    </message>
+    <message>
+        <source>Low layer</source>
+        <translation>低圖層</translation>
+    </message>
+    <message>
+        <source>Intermediate layer</source>
+        <translation>中等圖層</translation>
+    </message>
+    <message>
+        <source>High layer</source>
+        <translation>高圖層</translation>
+    </message>
+</context>
 <context>
     <name>QMessageBox</name>
     <message>
@@ -764,7 +834,15 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>New id for contour '%1':</source>
         <translation>輪廓 '%1' 的新id:</translation>
     </message>
-<message><source>New border set id:</source><translation>新邊框組識別碼：</translation></message><message><source>New id for border set '%1':</source><translation>邊框組「%1」的新識別碼：</translation></message></context>
+    <message>
+        <source>New border set id:</source>
+        <translation>新邊框組識別碼：</translation>
+    </message>
+    <message>
+        <source>New id for border set '%1':</source>
+        <translation>邊框組「%1」的新識別碼：</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::ChangeDialogIdDialog</name>
     <message>
@@ -946,7 +1024,11 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>The string '%1' already exists</source>
         <translation>字串'%1'已存在</translation>
     </message>
-<message><source>Change the key of all string with this key as prefix</source><translation>變更所有以此鍵作為前置字的字串鍵</translation></message></context>
+    <message>
+        <source>Change the key of all string with this key as prefix</source>
+        <translation>變更所有以此鍵作為前置字的字串鍵</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::ColorChooser</name>
     <message>
@@ -1288,7 +1370,15 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>The property key cannot be empty</source>
         <translation>屬性鍵不能為空</translation>
     </message>
-<message><source>Dialogss editor</source><translation>對話編輯器</translation></message><message><source>Dialogs '%1' has been modified. Save changes?</source><translation>對話「%1」已被修改。保存變更？</translation></message></context>
+    <message>
+        <source>Dialogss editor</source>
+        <translation>對話編輯器</translation>
+    </message>
+    <message>
+        <source>Dialogs '%1' has been modified. Save changes?</source>
+        <translation>對話「%1」已被修改。保存變更？</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::DialogsModel</name>
     <message>
@@ -1326,7 +1416,11 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Invalid dialog id: '%1'</source>
         <translation>無效對話框 id: %1</translation>
     </message>
-<message><source>Dialog '%1' no exists</source><translation>對話「%1」不存在</translation></message></context>
+    <message>
+        <source>Dialog '%1' no exists</source>
+        <translation>對話「%1」不存在</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::DialogsTreeView</name>
     <message>
@@ -2113,7 +2207,115 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Vertically</source>
         <translation>垂直的</translation>
     </message>
-<message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/><source>Enemy</source><translation>敵人</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/><location filename="../src/widgets/edit_entity_dialog.cpp" line="2881"/><source>%1 (missing)</source><translation>%1 (缺少)</translation></message><message><source>,</source><translation>,</translation></message><message><source>x</source><translation>x</translation></message><message><source>Damage on enemies</source><translation>對敵人造成傷害</translation></message><message><source>Rank</source><translation>等級</translation></message><message><source>Call a custom entity script</source><translation>呼叫自訂實體腳本</translation></message><message><source>Savegame variable</source><translation>遊戲存檔變數</translation></message><message><source>Stay on switch</source><translation>停留在開關上</translation></message><message><source>Inactivate the switch when leaving</source><translation>離開時停用開關</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Playback</source><translation>播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Play in a loop</source><translation>迴圈播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/><source>Inner radius</source><translation>內半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/><source>Outer radius</source><translation>外半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/><source>Gain (%)</source><translation>增益 (%)</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/><source>Required push ability</source><translation>需要推動能力</translation></message><message><source>Cannot move</source><translation>無法移動</translation></message><message><source>1 move only</source><translation>只能移動1次</translation></message><message><source>Unlimited</source><translation>無限</translation></message><message><source>Unlimited moves</source><translation>無限移動</translation></message><message><source>One move only</source><translation>只能移動1次</translation></message><message><source>Infinite moves</source><translation>無限移動</translation></message><message><source>Normal</source><translation>正常</translation></message><message><source>Miniboss</source><translation>小首領</translation></message><message><source>Boss</source><translation>首領</translation></message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/>
+        <source>Enemy</source>
+        <translation>敵人</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2881"/>
+        <source>%1 (missing)</source>
+        <translation>%1 (缺少)</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>Damage on enemies</source>
+        <translation>對敵人造成傷害</translation>
+    </message>
+    <message>
+        <source>Rank</source>
+        <translation>等級</translation>
+    </message>
+    <message>
+        <source>Call a custom entity script</source>
+        <translation>呼叫自訂實體腳本</translation>
+    </message>
+    <message>
+        <source>Savegame variable</source>
+        <translation>遊戲存檔變數</translation>
+    </message>
+    <message>
+        <source>Stay on switch</source>
+        <translation>停留在開關上</translation>
+    </message>
+    <message>
+        <source>Inactivate the switch when leaving</source>
+        <translation>離開時停用開關</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Playback</source>
+        <translation>播放</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/>
+        <source>Play in a loop</source>
+        <translation>迴圈播放</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/>
+        <source>Inner radius</source>
+        <translation>內半徑</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/>
+        <source>Outer radius</source>
+        <translation>外半徑</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/>
+        <source>Gain (%)</source>
+        <translation>增益 (%)</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/>
+        <source>Required push ability</source>
+        <translation>需要推動能力</translation>
+    </message>
+    <message>
+        <source>Cannot move</source>
+        <translation>無法移動</translation>
+    </message>
+    <message>
+        <source>1 move only</source>
+        <translation>只能移動1次</translation>
+    </message>
+    <message>
+        <source>Unlimited</source>
+        <translation>無限</translation>
+    </message>
+    <message>
+        <source>Unlimited moves</source>
+        <translation>無限移動</translation>
+    </message>
+    <message>
+        <source>One move only</source>
+        <translation>只能移動1次</translation>
+    </message>
+    <message>
+        <source>Infinite moves</source>
+        <translation>無限移動</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>正常</translation>
+    </message>
+    <message>
+        <source>Miniboss</source>
+        <translation>小首領</translation>
+    </message>
+    <message>
+        <source>Boss</source>
+        <translation>首領</translation>
+    </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2395"/>
         <source>Enum</source>
@@ -2501,7 +2703,23 @@ Do you want to overwrite it?</source>
         <source>Destination path already exists and is not a directory: '%1'</source>
         <translation>目標路徑已存在且不是目錄:'%1'</translation>
     </message>
-<message><source>Find missing</source><translation>尋找遺失的</translation></message><message><source>Import</source><translation>導入</translation></message><message><source>Destination folder already exists</source><translation>目的地資料夾已存在</translation></message><message><source>Destination file already exists</source><translation>目的地檔案已存在</translation></message></context>
+    <message>
+        <source>Find missing</source>
+        <translation>尋找遺失的</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>導入</translation>
+    </message>
+    <message>
+        <source>Destination folder already exists</source>
+        <translation>目的地資料夾已存在</translation>
+    </message>
+    <message>
+        <source>Destination file already exists</source>
+        <translation>目的地檔案已存在</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::InputDialogWithCheckBox</name>
     <message>
@@ -3133,7 +3351,125 @@ Please save it or close it before renaming.</source>
         <source>Select all similar tiles</source>
         <translation>選取所有相似圖塊</translation>
     </message>
-<message><source>Ctrl+B</source><translation>Ctrl+B</translation></message><message><source>Find...</source><translation>尋找...</translation></message><message><source>Settings</source><translation>設置</translation></message><message><source>Show low layer</source><translation>顯示低圖層</translation></message><message><source>Ctrl+1</source><translation>Ctrl+1</translation></message><message><source>Show intermediate layer</source><translation>顯示中等圖層</translation></message><message><source>Ctrl+2</source><translation>Ctrl+2</translation></message><message><source>Show high layer</source><translation>顯示高圖層</translation></message><message><source>Ctrl+3</source><translation>Ctrl+3</translation></message><message><source>Quest created</source><translation>冒險已建立</translation></message><message><source>Show entity types</source><translation>顯示實體類型</translation></message><message><source>Show all</source><translation>顯示全部</translation></message><message><source>Hide all</source><translation>隱藏全部</translation></message><message><location filename="../src/widgets/main_window.cpp" line="369"/><source>Split the view into several panes</source><translation>將檢視分割成多個窗格</translation></message><message><location filename="../src/widgets/main_window.cpp" line="1236"/><source>Layout</source><translation>佈局</translation></message><message><location filename="../src/widgets/main_window.cpp" line="1252"/><source>Single view</source><translation>單一檢視</translation></message><message><location filename="../src/widgets/main_window.cpp" line="1253"/><source>Split left/right</source><translation>左/右分割</translation></message><message><location filename="../src/widgets/main_window.cpp" line="1254"/><source>Split top/bottom</source><translation>上/下分割</translation></message><message><location filename="../src/widgets/main_window.cpp" line="1255"/><source>2×2 grid</source><translation>2×2 網格</translation></message><message><source>Quest terminated unexpectedly: %1</source><translation>冒險意外終止：%1</translation></message><message><source>Rename resource</source><translation>重新命名資源</translation></message><message><source>New id for %1 '%2':</source><translation>%1「%2」的新識別碼：</translation></message><message><source>Invalid layer: %1</source><translation>無效的圖層：%1</translation></message><message><source>Solarus Editor %1</source><translation>Solarus 編輯器 %1</translation></message><message><source>Ctrl+N</source><translation>Ctrl+N</translation></message><message><source>Ctrl+O</source><translation>Ctrl+O</translation></message><message><source>Ctrl+Q</source><translation>Ctrl+Q</translation></message><message><source>Quest</source><translation>冒險</translation></message></context>
+    <message>
+        <source>Ctrl+B</source>
+        <translation>Ctrl+B</translation>
+    </message>
+    <message>
+        <source>Find...</source>
+        <translation>尋找...</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>設置</translation>
+    </message>
+    <message>
+        <source>Show low layer</source>
+        <translation>顯示低圖層</translation>
+    </message>
+    <message>
+        <source>Ctrl+1</source>
+        <translation>Ctrl+1</translation>
+    </message>
+    <message>
+        <source>Show intermediate layer</source>
+        <translation>顯示中等圖層</translation>
+    </message>
+    <message>
+        <source>Ctrl+2</source>
+        <translation>Ctrl+2</translation>
+    </message>
+    <message>
+        <source>Show high layer</source>
+        <translation>顯示高圖層</translation>
+    </message>
+    <message>
+        <source>Ctrl+3</source>
+        <translation>Ctrl+3</translation>
+    </message>
+    <message>
+        <source>Quest created</source>
+        <translation>冒險已建立</translation>
+    </message>
+    <message>
+        <source>Show entity types</source>
+        <translation>顯示實體類型</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>顯示全部</translation>
+    </message>
+    <message>
+        <source>Hide all</source>
+        <translation>隱藏全部</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="369"/>
+        <source>Split the view into several panes</source>
+        <translation>將檢視分割成多個窗格</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1236"/>
+        <source>Layout</source>
+        <translation>佈局</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1252"/>
+        <source>Single view</source>
+        <translation>單一檢視</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1253"/>
+        <source>Split left/right</source>
+        <translation>左/右分割</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1254"/>
+        <source>Split top/bottom</source>
+        <translation>上/下分割</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/main_window.cpp" line="1255"/>
+        <source>2×2 grid</source>
+        <translation>2×2 網格</translation>
+    </message>
+    <message>
+        <source>Quest terminated unexpectedly: %1</source>
+        <translation>冒險意外終止：%1</translation>
+    </message>
+    <message>
+        <source>Rename resource</source>
+        <translation>重新命名資源</translation>
+    </message>
+    <message>
+        <source>New id for %1 '%2':</source>
+        <translation>%1「%2」的新識別碼：</translation>
+    </message>
+    <message>
+        <source>Invalid layer: %1</source>
+        <translation>無效的圖層：%1</translation>
+    </message>
+    <message>
+        <source>Solarus Editor %1</source>
+        <translation>Solarus 編輯器 %1</translation>
+    </message>
+    <message>
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <source>Ctrl+O</source>
+        <translation>Ctrl+O</translation>
+    </message>
+    <message>
+        <source>Ctrl+Q</source>
+        <translation>Ctrl+Q</translation>
+    </message>
+    <message>
+        <source>Quest</source>
+        <translation>冒險</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::MapEditor</name>
     <message>
@@ -3628,7 +3964,112 @@ Please fix it in the tileset.</source>
         <source>Flip vertically</source>
         <translation>垂直翻轉</translation>
     </message>
-<message><location filename="../src/widgets/map_editor.ui" line="75"/><source>Drag to dock this panel to the left or right</source><translation>拖動以將此面板停靠在左邊或右邊</translation></message><message><location filename="../src/widgets/map_editor.ui" line="78"/><source>Map properties</source><translation>地圖屬性</translation></message><message><source>Open map script</source><translation>打開地圖腳本</translation></message><message><source>Countour</source><translation>邊框</translation></message><message><source>Generate contour tiles</source><translation>產生邊框磚塊</translation></message><message><source>Border generator</source><translation>邊框產生器</translation></message><message><source>Generate borders around the selection</source><translation>在選擇周圍產生邊框</translation></message><message><source>Border set</source><translation>邊框組</translation></message><message><source>Generate border tiles around the selection (Ctrl+B)</source><translation>在選擇周圍產生邊框磚塊 (Ctrl+B)</translation></message><message><source>Generate borders</source><translation>產生邊框</translation></message><message><source>Tiles</source><translation>磚塊</translation></message><message><source>Autotiles</source><translation>自動磚塊</translation></message><message><source>Current border set</source><translation>目前邊框組</translation></message><message><source>x</source><translation>x</translation></message><message><source>,</source><translation>,</translation></message><message><source>Refresh tileset</source><translation>重新整理磚塊組</translation></message><message><source>Edit tileset</source><translation>編輯磚塊組</translation></message><message><source>Background music of the map</source><translation>地圖的背景音樂</translation></message><message><source>Number of layers</source><translation>圖層數</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="538"/><source>Change entity property</source><translation>變更實體屬性</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="1774"/><source>Add speaker</source><translation>新增喇叭</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="3178"/><source>Dock panel to the left</source><translation>將面板停靠在左邊</translation></message><message><location filename="../src/widgets/map_editor.cpp" line="3181"/><source>Dock panel to the right</source><translation>將面板停靠在右邊</translation></message><message><source>%1,%2 </source><translation>「%1,%2 」</translation></message><message><source>%1,%2</source><translation>「%1,%2」</translation></message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="75"/>
+        <source>Drag to dock this panel to the left or right</source>
+        <translation>拖動以將此面板停靠在左邊或右邊</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.ui" line="78"/>
+        <source>Map properties</source>
+        <translation>地圖屬性</translation>
+    </message>
+    <message>
+        <source>Open map script</source>
+        <translation>打開地圖腳本</translation>
+    </message>
+    <message>
+        <source>Countour</source>
+        <translation>邊框</translation>
+    </message>
+    <message>
+        <source>Generate contour tiles</source>
+        <translation>產生邊框磚塊</translation>
+    </message>
+    <message>
+        <source>Border generator</source>
+        <translation>邊框產生器</translation>
+    </message>
+    <message>
+        <source>Generate borders around the selection</source>
+        <translation>在選擇周圍產生邊框</translation>
+    </message>
+    <message>
+        <source>Border set</source>
+        <translation>邊框組</translation>
+    </message>
+    <message>
+        <source>Generate border tiles around the selection (Ctrl+B)</source>
+        <translation>在選擇周圍產生邊框磚塊 (Ctrl+B)</translation>
+    </message>
+    <message>
+        <source>Generate borders</source>
+        <translation>產生邊框</translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation>磚塊</translation>
+    </message>
+    <message>
+        <source>Autotiles</source>
+        <translation>自動磚塊</translation>
+    </message>
+    <message>
+        <source>Current border set</source>
+        <translation>目前邊框組</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>Refresh tileset</source>
+        <translation>重新整理磚塊組</translation>
+    </message>
+    <message>
+        <source>Edit tileset</source>
+        <translation>編輯磚塊組</translation>
+    </message>
+    <message>
+        <source>Background music of the map</source>
+        <translation>地圖的背景音樂</translation>
+    </message>
+    <message>
+        <source>Number of layers</source>
+        <translation>圖層數</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="538"/>
+        <source>Change entity property</source>
+        <translation>變更實體屬性</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="1774"/>
+        <source>Add speaker</source>
+        <translation>新增喇叭</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3178"/>
+        <source>Dock panel to the left</source>
+        <translation>將面板停靠在左邊</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/map_editor.cpp" line="3181"/>
+        <source>Dock panel to the right</source>
+        <translation>將面板停靠在右邊</translation>
+    </message>
+    <message>
+        <source>%1,%2 </source>
+        <translation>「%1,%2 」</translation>
+    </message>
+    <message>
+        <source>%1,%2</source>
+        <translation>「%1,%2」</translation>
+    </message>
     <message>
         <location filename="../src/widgets/map_editor.cpp" line="2739"/>
         <source>Cannot read file '%1'</source>
@@ -3733,7 +4174,55 @@ Please fix it in the tileset.</source>
         <source>Solid</source>
         <translation>固體</translation>
     </message>
-<message><source>Entity exists in the editor but not in the data</source><translation>實體在編輯器中但不在資料中</translation></message><message><source>Entity exists in the data but not in the editor</source><translation>實體存在於資料但不在編輯器中</translation></message><message><source>Missing entity</source><translation>缺少實體</translation></message><message><source>This entity is already on the map</source><translation>此實體已在地圖上</translation></message><message><source>Invalid index of entity to add</source><translation>要新增的實體的索引無效</translation></message><message><source>Cannot find entity to remove</source><translation>無法找到要移除的實體</translation></message><message><source>Missing index of entity added</source><translation>缺少新增實體的索引</translation></message><message><source>This entity already has a map index</source><translation>此實體已具有地圖索引</translation></message><message><source>Entity being removed is not on the map</source><translation>要移除的實體不在地圖上</translation></message><message><source>This entity is not on the map</source><translation>此實體不在地圖上</translation></message><message><source>Missing new index of entity</source><translation>缺少實體的新索引</translation></message><message><source>Inside a single floor</source><translation>在單一樓層內</translation></message></context>
+    <message>
+        <source>Entity exists in the editor but not in the data</source>
+        <translation>實體在編輯器中但不在資料中</translation>
+    </message>
+    <message>
+        <source>Entity exists in the data but not in the editor</source>
+        <translation>實體存在於資料但不在編輯器中</translation>
+    </message>
+    <message>
+        <source>Missing entity</source>
+        <translation>缺少實體</translation>
+    </message>
+    <message>
+        <source>This entity is already on the map</source>
+        <translation>此實體已在地圖上</translation>
+    </message>
+    <message>
+        <source>Invalid index of entity to add</source>
+        <translation>要新增的實體的索引無效</translation>
+    </message>
+    <message>
+        <source>Cannot find entity to remove</source>
+        <translation>無法找到要移除的實體</translation>
+    </message>
+    <message>
+        <source>Missing index of entity added</source>
+        <translation>缺少新增實體的索引</translation>
+    </message>
+    <message>
+        <source>This entity already has a map index</source>
+        <translation>此實體已具有地圖索引</translation>
+    </message>
+    <message>
+        <source>Entity being removed is not on the map</source>
+        <translation>要移除的實體不在地圖上</translation>
+    </message>
+    <message>
+        <source>This entity is not on the map</source>
+        <translation>此實體不在地圖上</translation>
+    </message>
+    <message>
+        <source>Missing new index of entity</source>
+        <translation>缺少實體的新索引</translation>
+    </message>
+    <message>
+        <source>Inside a single floor</source>
+        <translation>在單一樓層內</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::MapView</name>
     <message>
@@ -3955,14 +4444,30 @@ Please fix it in the tileset.</source>
         <source>Shift+V</source>
         <translation>Shift+V</translation>
     </message>
-<message><source>Return</source><translation>返回</translation></message><message><source>Add border tiles</source><translation>新增邊框磚塊</translation></message></context>
+    <message>
+        <source>Return</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Add border tiles</source>
+        <translation>新增邊框磚塊</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::MovingPatternsState</name>
     <message>
         <source>Cancel</source>
         <translation type="obsolete">取消</translation>
     </message>
-<message><source>Move here</source><translation>在此移動</translation></message><message><source>Duplicate here</source><translation>在此複製</translation></message></context>
+    <message>
+        <source>Move here</source>
+        <translation>在此移動</translation>
+    </message>
+    <message>
+        <source>Duplicate here</source>
+        <translation>在此複製</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::MusicChooser</name>
     <message>
@@ -4044,7 +4549,15 @@ Please fix it in the tileset.</source>
         <source>Value:</source>
         <translation type="vanished">值:</translation>
     </message>
-<message><source>New property key:</source><translation>新屬性鍵：</translation></message><message><source>New property value:</source><translation>新屬性值：</translation></message></context>
+    <message>
+        <source>New property key:</source>
+        <translation>新屬性鍵：</translation>
+    </message>
+    <message>
+        <source>New property value:</source>
+        <translation>新屬性值：</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::NewQuestDialog</name>
     <message>
@@ -4181,7 +4694,11 @@ Please fix it in the tileset.</source>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Start from no quest data.&lt;br/&gt;You will have to create data files from scratch.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Commencer sans données de quête.&lt;br/&gt;Vous devrez créer les fichiers de données à partir de zéro.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
-<message><source>WizardPage</source><translation>嚮導頁面</translation></message></context>
+    <message>
+        <source>WizardPage</source>
+        <translation>嚮導頁面</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::NewQuestDialogDirectoryPage</name>
     <message>
@@ -4203,7 +4720,31 @@ Please fix it in the tileset.</source>
         <source>Select quest directory</source>
         <translation type="obsolete">選擇任務目錄</translation>
     </message>
-<message><source>WizardPage</source><translation>嚮導頁面</translation></message><message><source>Error Message</source><translation>錯誤訊息</translation></message><message><source>Directory not empty</source><translation>目錄不為空</translation></message><message><source>The quest directory is not empty, are you sure you wish to continue?</source><translation>冒險目錄不為空，您確定要繼續嗎？</translation></message><message><source>A quest already exists in this directory.</source><translation>此目錄中已存在一個冒險。</translation></message><message><source>Parent directory does not exist.</source><translation>父目錄不存在。</translation></message></context>
+    <message>
+        <source>WizardPage</source>
+        <translation>嚮導頁面</translation>
+    </message>
+    <message>
+        <source>Error Message</source>
+        <translation>錯誤訊息</translation>
+    </message>
+    <message>
+        <source>Directory not empty</source>
+        <translation>目錄不為空</translation>
+    </message>
+    <message>
+        <source>The quest directory is not empty, are you sure you wish to continue?</source>
+        <translation>冒險目錄不為空，您確定要繼續嗎？</translation>
+    </message>
+    <message>
+        <source>A quest already exists in this directory.</source>
+        <translation>此目錄中已存在一個冒險。</translation>
+    </message>
+    <message>
+        <source>Parent directory does not exist.</source>
+        <translation>父目錄不存在。</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::NewQuestDialogTitlePage</name>
     <message>
@@ -4217,7 +4758,11 @@ Please fix it in the tileset.</source>
         <source>Enter the title of the new quest.</source>
         <translation>Entrez le titre de la nouvelle quête.</translation>
     </message>
-<message><source>WizardPage</source><translation>嚮導頁面</translation></message></context>
+    <message>
+        <source>WizardPage</source>
+        <translation>嚮導頁面</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::NewResourceElementDialog</name>
     <message>
@@ -5003,7 +5548,19 @@ Please fix it in the tileset.</source>
         <source>%1 (not in the quest)</source>
         <translation>%1(不在任務中)</translation>
     </message>
-<message><source>Resource</source><translation>資源</translation></message><message><source>Resource description</source><translation>資源描述</translation></message><message><source>Lua script</source><translation>Lua 腳本</translation></message></context>
+    <message>
+        <source>Resource</source>
+        <translation>資源</translation>
+    </message>
+    <message>
+        <source>Resource description</source>
+        <translation>資源描述</translation>
+    </message>
+    <message>
+        <source>Lua script</source>
+        <translation>Lua 腳本</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::QuestProperties</name>
     <message>
@@ -5450,9 +6007,57 @@ Titre de la fenêtre. Vous devriez probablement mettre le titre de votre jeu ici
         <source>Quest properties have been modified. Save changes?</source>
         <translation>任務屬性已被修改。 儲存變更?</translation>
     </message>
-<message><source>Yout Quest Title</source><translation>您的冒險標題</translation></message><message><source>Window title</source><translation>視窗標題</translation></message><message><source>Usually the title of your game.</source><translation>通常是您遊戲的標題。</translation></message><message><source>Directory where your quest will write its savegames and setting files</source><translation>您的冒險將寫入遊戲存檔和設定檔案的目錄</translation></message><message><source>Title bar</source><translation>標題列</translation></message><message><source>Title of the window</source><translation>視窗的標題</translation></message><message><source>Size of the logical game area (before any scaling).
-This is the visible space of the current map.</source><translation>邏輯遊戲區域的大小（在任何縮放之前）。
-這是目前地圖的可見空間。</translation></message><message><source>Usual size of the game screen in pixels</source><translation>遊戲螢幕的通常大小（以像素為單位）</translation></message><message><source>Minimum size of the game screen in pixels</source><translation>遊戲螢幕的最小大小（以像素為單位）</translation></message><message><source>Maximum size of the game screen in pixels</source><translation>遊戲螢幕的最大大小（以像素為單位）</translation></message><message><source>Change title bar</source><translation>變更標題列</translation></message><message><source>Quest properties has been modified. Save changes?</source><translation>冒險屬性已被修改。保存變更？</translation></message></context>
+    <message>
+        <source>Yout Quest Title</source>
+        <translation>您的冒險標題</translation>
+    </message>
+    <message>
+        <source>Window title</source>
+        <translation>視窗標題</translation>
+    </message>
+    <message>
+        <source>Usually the title of your game.</source>
+        <translation>通常是您遊戲的標題。</translation>
+    </message>
+    <message>
+        <source>Directory where your quest will write its savegames and setting files</source>
+        <translation>您的冒險將寫入遊戲存檔和設定檔案的目錄</translation>
+    </message>
+    <message>
+        <source>Title bar</source>
+        <translation>標題列</translation>
+    </message>
+    <message>
+        <source>Title of the window</source>
+        <translation>視窗的標題</translation>
+    </message>
+    <message>
+        <source>Size of the logical game area (before any scaling).
+This is the visible space of the current map.</source>
+        <translation>邏輯遊戲區域的大小（在任何縮放之前）。
+這是目前地圖的可見空間。</translation>
+    </message>
+    <message>
+        <source>Usual size of the game screen in pixels</source>
+        <translation>遊戲螢幕的通常大小（以像素為單位）</translation>
+    </message>
+    <message>
+        <source>Minimum size of the game screen in pixels</source>
+        <translation>遊戲螢幕的最小大小（以像素為單位）</translation>
+    </message>
+    <message>
+        <source>Maximum size of the game screen in pixels</source>
+        <translation>遊戲螢幕的最大大小（以像素為單位）</translation>
+    </message>
+    <message>
+        <source>Change title bar</source>
+        <translation>變更標題列</translation>
+    </message>
+    <message>
+        <source>Quest properties has been modified. Save changes?</source>
+        <translation>冒險屬性已被修改。保存變更？</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::QuestTreeView</name>
     <message>
@@ -5613,7 +6218,43 @@ This is the visible space of the current map.</source><translation>邏輯遊戲�
         <source>No tileset present. Create a tileset before creating a new map.</source>
         <translation>目前沒有圖塊集。請先建立圖塊集，然後再建立地圖。</translation>
     </message>
-<message><source>Return</source><translation>返回</translation></message><message><source>Rename resource</source><translation>重新命名資源</translation></message><message><source>New id for %1 '%2':</source><translation>%1「%2」的新識別碼：</translation></message><message><source>Rename file</source><translation>重新命名檔案</translation></message><message><source>New name for file '%1':</source><translation>檔案「%1」的新名稱：</translation></message><message><source>Do you really want to delete %1 '%2'?</source><translation>您確定要刪除 %1「%2」嗎？</translation></message><message><source>Folder is not empty</source><translation>資料夾不為空</translation></message><message><source>Do you really want to delete folder '%1'?</source><translation>您確定要刪除資料夾「%1」嗎？</translation></message><message><source>Do you really want to delete file '%1'?</source><translation>您確定要刪除檔案「%1」嗎？</translation></message></context>
+    <message>
+        <source>Return</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <source>Rename resource</source>
+        <translation>重新命名資源</translation>
+    </message>
+    <message>
+        <source>New id for %1 '%2':</source>
+        <translation>%1「%2」的新識別碼：</translation>
+    </message>
+    <message>
+        <source>Rename file</source>
+        <translation>重新命名檔案</translation>
+    </message>
+    <message>
+        <source>New name for file '%1':</source>
+        <translation>檔案「%1」的新名稱：</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete %1 '%2'?</source>
+        <translation>您確定要刪除 %1「%2」嗎？</translation>
+    </message>
+    <message>
+        <source>Folder is not empty</source>
+        <translation>資料夾不為空</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete folder '%1'?</source>
+        <translation>您確定要刪除資料夾「%1」嗎？</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete file '%1'?</source>
+        <translation>您確定要刪除檔案「%1」嗎？</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::SettingsDialog</name>
     <message>
@@ -5916,7 +6557,60 @@ This is the visible space of the current map.</source><translation>邏輯遊戲�
         <source>400 %</source>
         <translation>400 %</translation>
     </message>
-<message><source>Settings</source><translation>設置</translation></message><message><source>Directory</source><translation>目錄</translation></message><message><source>Video acceleration</source><translation>視頻加速</translation></message><message><source>Show console (only needed on Windows)</source><translation>顯示控制臺（僅在 Windows 上需要）</translation></message><message><location filename="../src/widgets/settings_dialog.ui" line="445"/><source>Show indent guides</source><translation>顯示縮排指南</translation></message><message><source>x</source><translation>x</translation></message><message><source>Default grid size:</source><translation>預設網格大小：</translation></message><message><source>Select background color</source><translation>選擇背景顏色</translation></message><message><location filename="../src/widgets/settings_dialog.ui" line="109"/><source>Language:</source><translation>語言:</translation></message><message><location filename="../src/widgets/settings_dialog.ui" line="143"/><source>The application must be restarted for the language change to take effect.</source><translation>必須重新啟動應用程式才能使語言變更生效。</translation></message><message><location filename="../src/widgets/settings_dialog.ui" line="153"/><source>Restart now</source><translation>立即重新啟動</translation></message><message><location filename="../src/widgets/settings_dialog.cpp" line="61"/><source>System language</source><translation>系統語言</translation></message></context>
+    <message>
+        <source>Settings</source>
+        <translation>設置</translation>
+    </message>
+    <message>
+        <source>Directory</source>
+        <translation>目錄</translation>
+    </message>
+    <message>
+        <source>Video acceleration</source>
+        <translation>視頻加速</translation>
+    </message>
+    <message>
+        <source>Show console (only needed on Windows)</source>
+        <translation>顯示控制臺（僅在 Windows 上需要）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="445"/>
+        <source>Show indent guides</source>
+        <translation>顯示縮排指南</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>Default grid size:</source>
+        <translation>預設網格大小：</translation>
+    </message>
+    <message>
+        <source>Select background color</source>
+        <translation>選擇背景顏色</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="109"/>
+        <source>Language:</source>
+        <translation>語言:</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="143"/>
+        <source>The application must be restarted for the language change to take effect.</source>
+        <translation>必須重新啟動應用程式才能使語言變更生效。</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.ui" line="153"/>
+        <source>Restart now</source>
+        <translation>立即重新啟動</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/settings_dialog.cpp" line="61"/>
+        <source>System language</source>
+        <translation>系統語言</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::ShaderEditor</name>
     <message>
@@ -6460,7 +7154,19 @@ This is the visible space of the current map.</source><translation>邏輯遊戲�
         <source>Invalid description</source>
         <translation>描述無效</translation>
     </message>
-<message><source>,</source><translation>,</translation></message><message><source>x</source><translation>x</translation></message><message><source>Change direction num frames</source><translation>變更方向幀數</translation></message></context>
+    <message>
+        <source>,</source>
+        <translation>,</translation>
+    </message>
+    <message>
+        <source>x</source>
+        <translation>x</translation>
+    </message>
+    <message>
+        <source>Change direction num frames</source>
+        <translation>變更方向幀數</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::SpriteModel</name>
     <message>
@@ -6531,7 +7237,15 @@ This is the visible space of the current map.</source><translation>邏輯遊戲�
         <source>Direction %1 does not exist in animation '%2'</source>
         <translation>動畫'%2'中不存在方位 %1</translation>
     </message>
-<message><source>Animation '%1' don't exists</source><translation>動畫「%1」不存在</translation></message><message><source>Direction %1 don't exists in animation '%2'</source><translation>方向 %1 在動畫「%2」中不存在</translation></message></context>
+    <message>
+        <source>Animation '%1' don't exists</source>
+        <translation>動畫「%1」不存在</translation>
+    </message>
+    <message>
+        <source>Direction %1 don't exists in animation '%2'</source>
+        <translation>方向 %1 在動畫「%2」中不存在</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::SpritePreviewer</name>
     <message>
@@ -6673,7 +7387,23 @@ Please select another tileset.</source>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
-<message><source>Duplicate...</source><translation>複製...</translation></message><message><source>Move up...</source><translation>向上移動...</translation></message><message><source>Move down...</source><translation>向下移動...</translation></message><message><source>Delete...</source><translation>刪除...</translation></message></context>
+    <message>
+        <source>Duplicate...</source>
+        <translation>複製...</translation>
+    </message>
+    <message>
+        <source>Move up...</source>
+        <translation>向上移動...</translation>
+    </message>
+    <message>
+        <source>Move down...</source>
+        <translation>向下移動...</translation>
+    </message>
+    <message>
+        <source>Delete...</source>
+        <translation>刪除...</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::SpriteView</name>
     <message>
@@ -6875,7 +7605,11 @@ Please select another tileset.</source>
         <source>Do you really want to delete all strings prefixed by '%1'?</source>
         <translation>您確實要刪除所有以'%1'為前綴的字串嗎?</translation>
     </message>
-<message><source>Strings '%1' has been modified. Save changes?</source><translation>字串「%1」已被修改。保存變更？</translation></message></context>
+    <message>
+        <source>Strings '%1' has been modified. Save changes?</source>
+        <translation>字串「%1」已被修改。保存變更？</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::StringsModel</name>
     <message>
@@ -6929,7 +7663,19 @@ Please select another tileset.</source>
         <source>String '%1' does not exist</source>
         <translation>字串'%1'不存在</translation>
     </message>
-<message><source>Invalid string Key: %1</source><translation>無效的字串鍵：%1</translation></message><message><source>String '%1' no exists</source><translation>字串「%1」不存在</translation></message><message><source>Invalid string key: %1</source><translation>無效的字串鍵：%1</translation></message></context>
+    <message>
+        <source>Invalid string Key: %1</source>
+        <translation>無效的字串鍵：%1</translation>
+    </message>
+    <message>
+        <source>String '%1' no exists</source>
+        <translation>字串「%1」不存在</translation>
+    </message>
+    <message>
+        <source>Invalid string key: %1</source>
+        <translation>無效的字串鍵：%1</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::StringsTreeView</name>
     <message>
@@ -7359,7 +8105,51 @@ Do you want to refresh the tileset?</source>
         <translation type="vanished">L'image du tileset a été modifée.
 Voulez-vous recharger l'image ?</translation>
     </message>
-<message><source>Tileset properties</source><translation>磚塊組屬性</translation></message><message><source>Layer to initially apply to tiles using this pattern on maps</source><translation>在地圖上套用此圖案的磚塊的初始圖層</translation></message><message><source>Number of existing tile patterns in the tileset</source><translation>磚塊組中現有磚塊圖案的數量</translation></message><message><source>Countours</source><translation>邊框</translation></message><message><source>Borders</source><translation>邊框</translation></message><message><source>Create border set</source><translation>建立邊框組</translation></message><message><source>Border set properties</source><translation>邊框組屬性</translation></message><message><source>Please close all maps before updating tile pattern references.</source><translation>更新磚塊圖案參考之前，請關閉所有地圖。</translation></message><message><source>Delete border set</source><translation>刪除邊框組</translation></message><message><source>Delete border set pattern</source><translation>刪除邊框組圖案</translation></message><message><source>Image was modified externally</source><translation>圖像已在外部修改</translation></message></context>
+    <message>
+        <source>Tileset properties</source>
+        <translation>磚塊組屬性</translation>
+    </message>
+    <message>
+        <source>Layer to initially apply to tiles using this pattern on maps</source>
+        <translation>在地圖上套用此圖案的磚塊的初始圖層</translation>
+    </message>
+    <message>
+        <source>Number of existing tile patterns in the tileset</source>
+        <translation>磚塊組中現有磚塊圖案的數量</translation>
+    </message>
+    <message>
+        <source>Countours</source>
+        <translation>邊框</translation>
+    </message>
+    <message>
+        <source>Borders</source>
+        <translation>邊框</translation>
+    </message>
+    <message>
+        <source>Create border set</source>
+        <translation>建立邊框組</translation>
+    </message>
+    <message>
+        <source>Border set properties</source>
+        <translation>邊框組屬性</translation>
+    </message>
+    <message>
+        <source>Please close all maps before updating tile pattern references.</source>
+        <translation>更新磚塊圖案參考之前，請關閉所有地圖。</translation>
+    </message>
+    <message>
+        <source>Delete border set</source>
+        <translation>刪除邊框組</translation>
+    </message>
+    <message>
+        <source>Delete border set pattern</source>
+        <translation>刪除邊框組圖案</translation>
+    </message>
+    <message>
+        <source>Image was modified externally</source>
+        <translation>圖像已在外部修改</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::TilesetModel</name>
     <message>
@@ -7445,7 +8235,47 @@ Voulez-vous recharger l'image ?</translation>
         <source>Tile pattern '%1' already exists</source>
         <translation>圖塊圖案'%1'已存在</translation>
     </message>
-<message><source>Countour already exists: '%1'</source><translation>邊框已存在：「%1」</translation></message><message><source>No such tile pattern: %1</source><translation>沒有這樣的磚塊圖案：%1</translation></message><message><source>Cannot divide the pattern in 3 frames : the size of each frame must be a multiple of 8 pixels</source><translation>無法將圖案分成 3 幀：每幀的大小必須是 8 像素的倍數</translation></message><message><source>Border set already exists: '%1'</source><translation>邊框組已存在：「%1」</translation></message><message><source>Invalid border set id: '%1'</source><translation>無效的邊框組識別碼：「%1」</translation></message><message><source>Failed to create border set '%1'</source><translation>建立邊框組「%1」失敗</translation></message><message><source>No such border set: '%1'</source><translation>沒有這樣的邊框組：「%1」</translation></message><message><source>Failed to delete border set '%1'</source><translation>刪除邊框組「%1」失敗</translation></message><message><source>Border set id already in use: '%1'</source><translation>邊框組識別碼已在使用中：「%1」</translation></message><message><source>Failed to rename border set '%1'</source><translation>重新命名邊框組「%1」失敗</translation></message></context>
+    <message>
+        <source>Countour already exists: '%1'</source>
+        <translation>邊框已存在：「%1」</translation>
+    </message>
+    <message>
+        <source>No such tile pattern: %1</source>
+        <translation>沒有這樣的磚塊圖案：%1</translation>
+    </message>
+    <message>
+        <source>Cannot divide the pattern in 3 frames : the size of each frame must be a multiple of 8 pixels</source>
+        <translation>無法將圖案分成 3 幀：每幀的大小必須是 8 像素的倍數</translation>
+    </message>
+    <message>
+        <source>Border set already exists: '%1'</source>
+        <translation>邊框組已存在：「%1」</translation>
+    </message>
+    <message>
+        <source>Invalid border set id: '%1'</source>
+        <translation>無效的邊框組識別碼：「%1」</translation>
+    </message>
+    <message>
+        <source>Failed to create border set '%1'</source>
+        <translation>建立邊框組「%1」失敗</translation>
+    </message>
+    <message>
+        <source>No such border set: '%1'</source>
+        <translation>沒有這樣的邊框組：「%1」</translation>
+    </message>
+    <message>
+        <source>Failed to delete border set '%1'</source>
+        <translation>刪除邊框組「%1」失敗</translation>
+    </message>
+    <message>
+        <source>Border set id already in use: '%1'</source>
+        <translation>邊框組識別碼已在使用中：「%1」</translation>
+    </message>
+    <message>
+        <source>Failed to rename border set '%1'</source>
+        <translation>重新命名邊框組「%1」失敗</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::TilesetScene</name>
     <message>
@@ -7567,7 +8397,15 @@ Voulez-vous recharger l'image ?</translation>
         <source>Duplicate here</source>
         <translation>複製到這</translation>
     </message>
-<message><source>Create border set...</source><translation>建立邊框組...</translation></message><message><source>Animation</source><translation>動畫</translation></message></context>
+    <message>
+        <source>Create border set...</source>
+        <translation>建立邊框組...</translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation>動畫</translation>
+    </message>
+</context>
 <context>
     <name>SolarusEditor::WelcomeEditor</name>
     <message>
