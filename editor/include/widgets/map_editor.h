@@ -56,6 +56,8 @@ public:
   void group() override;
   bool can_ungroup() const override;
   void ungroup() override;
+  bool can_select_similar_tiles() const override;
+  void select_similar_tiles() override;
   void select_all() override;
   void unselect_all() override;
   void run_map() override;

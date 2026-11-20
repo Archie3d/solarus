@@ -3468,6 +3468,11 @@ Please save it or close it before renaming.</source>
         <source>Ctrl+Q</source>
         <translation>Ctrl+Q</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="446"/>
+        <source>Select all similar tiles</source>
+        <translation>选择所有相似图块</translation>
+    </message>
     </context>
 <context>
     <name>SolarusEditor::MapEditor</name>

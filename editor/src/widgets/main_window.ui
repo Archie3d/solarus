@@ -139,6 +139,7 @@
     <addaction name="separator"/>
     <addaction name="action_select_all"/>
     <addaction name="action_unselect_all"/>
+    <addaction name="action_select_similar_tiles"/>
     <addaction name="separator"/>
     <addaction name="action_find"/>
    </widget>
@@ -435,6 +436,18 @@
    </property>
    <property name="text">
     <string>Select all</string>
+   </property>
+  </action>
+  <action name="action_select_similar_tiles">
+   <property name="icon">
+    <iconset resource="../../resources/images.qrc">
+     <normaloff>:/images/icon_tile.svg</normaloff>:/images/icon_tile.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Select all similar tiles</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Alt+A</string>
    </property>
   </action>
   <action name="action_save_all">

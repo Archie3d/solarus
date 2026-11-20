@@ -145,6 +145,7 @@ public slots:
                          const QVariant& value, bool allow_merge_to_previous);
   void convert_selected_tiles();
   void change_pattern_of_similar_tiles();
+  void select_similar_tiles();
   void flip_selected_tiles_horizontally();
   void flip_selected_tiles_vertically();
   void rotate_selected_tiles_90();

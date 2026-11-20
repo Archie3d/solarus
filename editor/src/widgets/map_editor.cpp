@@ -1940,6 +1940,22 @@ void MapEditor::select_all() {
 }
 
 /**
+ * @copydoc Editor::can_select_similar_tiles
+ */
+bool MapEditor::can_select_similar_tiles() const {
+
+  return map != nullptr && map->are_tiles(ui.map_view->get_selected_entities());
+}
+
+/**
+ * @copydoc Editor::select_similar_tiles
+ */
+void MapEditor::select_similar_tiles() {
+
+  ui.map_view->select_similar_tiles();
+}
+
+/**
  * @copydoc Editor::unselect_all
  */
 void MapEditor::unselect_all() {
@@ -2456,7 +2472,7 @@ void MapEditor::map_selection_changed() {
   const EntityIndexes& entity_indexes = ui.map_view->get_selected_entities();
   MapModel& map = get_map();
 
-  // Update whether group/ungroup are available.
+  // Update whether group/ungroup and select similar tiles are available.
   emit can_group_ungroup_changed();
 
   // Update the tileset view with the selected tile patterns.

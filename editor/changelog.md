@@ -14,6 +14,7 @@
 * Custom properties can be dialogs (#2081).
 * Custom properties can be an enum of string values (#2044).
 * Move selection with arrows in map editor (#1884).
+* Add "Select all similar tiles" action (Ctrl+Alt+A) in map editor (#1833).
 * Default destination entity icon has a star to distinguish it (#1830).
 * Display treasure sprite above chests, destructibles and enemies when hovering them (#1877).
 * Display the sprite and price of a shop treasure's treasure instead of the generic icon (#1449).

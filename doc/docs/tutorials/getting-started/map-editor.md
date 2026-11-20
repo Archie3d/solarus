@@ -107,11 +107,12 @@ Tiles also have a **Z-order within their layer**. Generally, this is only import
 
 ### Keyboard Shortcuts
 
-| Action                                     | Shortcut     |
-| ------------------------------------------ | ------------ |
-| Resizing                                   | <kbd>R</kbd> |
-| Moving to the front (Z-order in the layer) | <kbd>T</kbd> |
-| Moving to the back (Z-order in the layer)  | <kbd>B</kbd> |
+| Action                                     | Shortcut                                |
+| ------------------------------------------ | --------------------------------------- |
+| Resizing                                   | <kbd>R</kbd>                            |
+| Moving to the front (Z-order in the layer) | <kbd>T</kbd>                            |
+| Moving to the back (Z-order in the layer)  | <kbd>B</kbd>                            |
+| Selecting all tiles with the same pattern  | <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>A</kbd> |
 
 ### Doors: A Concrete Use of Tiles and Layers
 

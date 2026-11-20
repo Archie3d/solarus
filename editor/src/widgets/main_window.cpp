@@ -348,6 +348,7 @@ MainWindow::MainWindow(QWidget* parent) :
   show_layers_action = ui.tool_bar->insertWidget(ui.action_show_traversables, show_layers_button);
   lock_layers_menu = new QMenu(tr("Lock/unlock layers"));
   update_grouping_actions();
+  update_select_similar_tiles_action();
   ui.tool_bar->insertSeparator(ui.action_show_traversables);
   ui.menu_view->insertMenu(ui.action_show_traversables, show_layers_menu);
   ui.menu_view->insertMenu(ui.action_show_traversables, lock_layers_menu);
@@ -389,6 +390,7 @@ MainWindow::MainWindow(QWidget* parent) :
   common_actions["redo"] = redo_action;
   common_actions["group"] = ui.action_group;
   common_actions["ungroup"] = ui.action_ungroup;
+  common_actions["select_similar_tiles"] = ui.action_select_similar_tiles;
 
   // Set standard keyboard shortcuts.
   ui.action_new_quest->setShortcut(QKeySequence::New);
@@ -427,6 +429,7 @@ MainWindow::MainWindow(QWidget* parent) :
   addAction(ui.action_paste);
   addAction(ui.action_select_all);
   addAction(ui.action_unselect_all);
+  addAction(ui.action_select_similar_tiles);
   addAction(ui.action_find);
   addAction(ui.action_save_all);
   addAction(ui.action_close_all);
@@ -1020,6 +1023,7 @@ void MainWindow::connect_pane(EditorTabs* tabs) {
           this, [this, tabs]() {
     if (tabs == get_active_tabs()) {
       update_grouping_actions();
+      update_select_similar_tiles_action();
     }
   });
   connect(tabs, &EditorTabs::refactoring_requested,
@@ -1942,6 +1946,17 @@ void MainWindow::on_action_unselect_all_triggered() {
 }
 
 /**
+ * @brief Slot called when the user triggers the "Select all similar tiles" action.
+ */
+void MainWindow::on_action_select_similar_tiles_triggered() {
+
+  Editor* editor = get_current_editor();
+  if (editor != nullptr) {
+    editor->select_similar_tiles();
+  }
+}
+
+/**
  * @brief Slot called when the user triggers the "Find" action.
  */
 void MainWindow::on_action_find_triggered() {
@@ -2357,6 +2372,7 @@ void MainWindow::current_editor_changed(int index) {
 
   const bool select_all_supported = has_editor && editor->is_select_all_supported();
   ui.action_select_all->setEnabled(select_all_supported);
+  update_select_similar_tiles_action();
 
   update_run_quest();
 
@@ -2731,6 +2747,15 @@ void MainWindow::update_grouping_actions() {
   ui.action_ungroup->setVisible(true);
   ui.action_group->setEnabled(editor->can_group());
   ui.action_ungroup->setEnabled(editor->can_ungroup());
+}
+
+/**
+ * @brief Updates the state of the "Select all similar tiles" action.
+ */
+void MainWindow::update_select_similar_tiles_action() {
+
+  Editor* editor = get_current_editor();
+  ui.action_select_similar_tiles->setEnabled(editor != nullptr && editor->can_select_similar_tiles());
 }
 
 /**

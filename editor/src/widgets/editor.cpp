@@ -784,6 +784,23 @@ void Editor::unselect_all() {
 }
 
 /**
+ * @brief Returns whether selecting all tiles similar to the selection is currently possible.
+ * @return @c true if selecting similar tiles is currently possible.
+ */
+bool Editor::can_select_similar_tiles() const {
+  return false;
+}
+
+/**
+ * @brief Selects all tiles that have the same pattern as the selected tiles.
+ *
+ * The default implementation does nothing.
+ * Subclasses that support it should reimplement this function.
+ */
+void Editor::select_similar_tiles() {
+}
+
+/**
  * @brief Returns whether this editor supports running a map.
  * @return @c true if selecting all is supported.
  */

@@ -906,6 +906,12 @@ QMenu* MapView::create_context_menu() {
         }
       }
 
+      // Select all similar tiles.
+      if (common_actions != nullptr && common_actions->contains("select_similar_tiles")) {
+        menu->addAction(common_actions->value("select_similar_tiles"));
+        tile_action_added = true;
+      }
+
       // Flip/rotate.
       QMenu* transform_menu = new QMenu(tr("Transform"), menu);
       EditorStyle::setAutoIconColor(transform_menu, EditorStyle::AutoIconColor::ForegroundColor);
@@ -1863,6 +1869,56 @@ void MapView::change_pattern_of_similar_tiles() {
   }
 
   emit change_tiles_pattern_requested(similar_tiles);
+}
+
+/**
+ * @brief Selects all tiles and dynamic tiles that have the same pattern
+ * as the selected tiles.
+ *
+ * Tiles on locked layers and locked tiles are ignored.
+ * The current selection is kept.
+ */
+void MapView::select_similar_tiles() {
+
+  if (scene == nullptr || get_map() == nullptr || view_settings == nullptr) {
+    return;
+  }
+
+  MapModel& map = *get_map();
+  const EntityIndexes& selection = get_selected_entities();
+  if (!map.are_tiles(selection)) {
+    return;
+  }
+
+  // An empty tileset id means the tileset of the map.
+  const auto get_tile_key = [&map](const EntityIndex& index) {
+    QString tileset_id = map.get_entity_field(index, "tileset").toString();
+    if (tileset_id.isEmpty()) {
+      tileset_id = map.get_tileset_id();
+    }
+    return std::make_pair(tileset_id, map.get_entity_field(index, "pattern").toString());
+  };
+
+  std::set<std::pair<QString, QString>> keys;
+  for (const EntityIndex& index : selection) {
+    keys.insert(get_tile_key(index));
+  }
+
+  EntityIndexes result = selection;
+  std::set<EntityIndex> in_result{ selection.begin(), selection.end() };
+  for (EntityType type : { EntityType::TILE, EntityType::DYNAMIC_TILE }) {
+    for (const EntityIndex& index : map.find_entities_of_type(type)) {
+      if (view_settings->is_layer_locked(index.layer) || map.is_entity_locked(index)) {
+        continue;
+      }
+      if (keys.count(get_tile_key(index)) > 0 && in_result.count(index) == 0) {
+        in_result.insert(index);
+        result << index;
+      }
+    }
+  }
+
+  set_selected_entities(result);
 }
 
 /**

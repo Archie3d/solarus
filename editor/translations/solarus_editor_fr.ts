@@ -3505,6 +3505,11 @@ Please save it or close it before renaming.</source>
         <source>Quest</source>
         <translation type="vanished">Quête</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="446"/>
+        <source>Select all similar tiles</source>
+        <translation>Sélectionner toutes les tuiles similaires</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapEditor</name>

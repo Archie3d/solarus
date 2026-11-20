@@ -3496,6 +3496,11 @@ El siguiente paso es editar manualmente las propiedades de tu proyecto en quest.
         <source>Quest</source>
         <translation>Proyecto</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="446"/>
+        <source>Select all similar tiles</source>
+        <translation>Seleccionar todos los tiles similares</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapEditor</name>

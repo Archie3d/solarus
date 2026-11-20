@@ -82,6 +82,7 @@ private slots:
   void on_action_paste_triggered();
   void on_action_group_triggered();
   void on_action_ungroup_triggered();
+  void on_action_select_similar_tiles_triggered();
   void on_action_select_all_triggered();
   void on_action_unselect_all_triggered();
   void on_action_find_triggered();
@@ -122,6 +123,7 @@ private slots:
   void update_entity_type_visibility(EntityType entity_type);
   void update_entity_types_visibility();
   void update_grouping_actions();
+  void update_select_similar_tiles_action();
 
   void update_run_quest();
   void quest_running();

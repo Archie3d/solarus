@@ -3508,6 +3508,11 @@ Bitte speichern oder schließen Sie sie, bevor Sie sie umbenennen.</translation>
         <source>2×2 grid</source>
         <translation>2×2-Raster</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="446"/>
+        <source>Select all similar tiles</source>
+        <translation>Alle ähnlichen Kacheln auswählen</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapEditor</name>

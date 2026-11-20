@@ -98,6 +98,8 @@ public:
   virtual void ungroup();
   virtual void select_all();
   virtual void unselect_all();
+  virtual bool can_select_similar_tiles() const;
+  virtual void select_similar_tiles();
   virtual void run_map();
   virtual void find();
   virtual void export_to_image();

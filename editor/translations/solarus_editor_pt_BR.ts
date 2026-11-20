@@ -3507,6 +3507,11 @@ Please save it or close it before renaming.</source>
         <source>2×2 grid</source>
         <translation>Grade 2×2</translation>
     </message>
+    <message>
+        <location filename="../src/widgets/main_window.ui" line="446"/>
+        <source>Select all similar tiles</source>
+        <translation>Selecionar todos os tiles semelhantes</translation>
+    </message>
 </context>
 <context>
     <name>SolarusEditor::MapEditor</name>
