@@ -45,9 +45,8 @@ void LuaContext::push_video(lua_State* l) {
  * \return Name of the current mode.
  */
 static const std::string& get_mode(LuaContext& context) {
-  context.warning_deprecated_removal(
+  context.warning_deprecated(
       { 1, 6 },
-      { 2, 4 },
       "sol.video.get_mode()",
       "Use sol.video.get_shader() instead."
   );
@@ -62,9 +61,8 @@ static const std::string& get_mode(LuaContext& context) {
  * \param mode_name The name of the new mode.
  */
 static void set_mode(LuaContext& context, const std::string& mode_name) {
-  context.warning_deprecated_removal(
+  context.warning_deprecated(
       { 1, 6 },
-      { 2, 4 },
       "sol.video.set_mode()",
       "Use sol.video.set_shader() instead."
   );
@@ -81,9 +79,8 @@ static void set_mode(LuaContext& context, const std::string& mode_name) {
  * \param context The Lua context that is calling this function.
  */
 static void switch_mode(LuaContext& context) {
-  context.warning_deprecated_removal(
+  context.warning_deprecated(
       { 1, 6 },
-      { 2, 4 },
       "sol.video.switch_mode()",
       "Use sol.video.set_shader() instead."
   );
@@ -97,9 +94,8 @@ static void switch_mode(LuaContext& context) {
  * \return The number of values to return to Lua.
  */
 static LuaBind::OnStack get_modes(LuaContext& context) {
-  context.warning_deprecated_removal(
+  context.warning_deprecated(
       { 1, 6 },
-      { 2, 4 },
       "sol.video.get_modes()",
       "Use sol.main.get_resource_ids(\"shader\") instead."
   );
@@ -127,9 +123,8 @@ static LuaBind::OnStack get_modes(LuaContext& context) {
  */
 static bool is_mode_supported(LuaContext& context,
     const std::string& mode_name) {
-  context.warning_deprecated_removal(
+  context.warning_deprecated(
       { 1, 6 },
-      { 2, 4 },
       "sol.video.is_mode_supported()",
       "Use sol.shader.create() instead."
   );
