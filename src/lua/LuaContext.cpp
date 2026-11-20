@@ -2157,6 +2157,11 @@ bool LuaContext::on_joypad_hat_moved(const InputEvent& event) {
   check_callback_thread();
   bool handled = false;
   if (find_method("on_joypad_hat_moved")) {
+    warning_deprecated_removal(
+        { 2, 0 },
+        { 2, 4 },
+        "on_joypad_hat_moved()",
+        "Hat directions are reported as buttons: use on_joypad_button_pressed() and on_joypad_button_released() instead.");
     int hat = 0;
     int direction8 = event.get_direction();
 

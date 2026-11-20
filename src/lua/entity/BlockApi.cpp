@@ -170,7 +170,7 @@ static void set_required_push_ability(Block& block, int required_push_ability) {
  */
 static std::optional<int> get_maximum_moves(LuaContext& context, Block& block) {
   context.warning_deprecated_removal(
-      { 1, 5 },
+      { 1, 6 },
       { 2, 4 },
       "block:get_maximum_moves()",
       "Use block:get_max_moves() instead.");
@@ -184,7 +184,7 @@ static std::optional<int> get_maximum_moves(LuaContext& context, Block& block) {
  */
 static void set_maximum_moves(LuaContext& context, Block& block) {
   context.warning_deprecated_removal(
-      { 1, 5 },
+      { 1, 6 },
       { 2, 4 },
       "block:set_maximum_moves()",
       "Use block:set_max_moves() instead.");

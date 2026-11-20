@@ -1402,6 +1402,11 @@ int LuaContext::l_create_block(lua_State* l) {
     // Deprecated version.
     int maximum_moves = data.get_integer("maximum_moves");
     if (maximum_moves != -1) {
+      get().warning_deprecated_removal(
+          { 1, 6 },
+          { 2, 4 },
+          "map:create_block({ maximum_moves = ... })",
+          "Use the max_moves property instead (nil means unlimited).");
       if (maximum_moves < 0 || maximum_moves > 2) {
         std::ostringstream oss;
         oss << "Invalid maximum_moves (should be 0, 1 or 2): " << maximum_moves;
@@ -1509,6 +1514,14 @@ int LuaContext::l_create_switch(lua_State* l) {
       LuaTools::arg_error(l, 1, "Cannot create switch: this map is not loaded");
     }
     EntityData& data = *(static_cast<EntityData*>(lua_touserdata(l, 2)));
+
+    if (data.get_boolean("inactivate_when_leaving")) {
+      get().warning_deprecated_removal(
+          { 2, 2 },
+          { 2, 4 },
+          "map:create_switch({ inactivate_when_leaving = ... })",
+          "Use the deactivate_when_leaving property instead.");
+    }
 
     EntityPtr entity = std::make_shared<Switch>(
         data.get_name(),
