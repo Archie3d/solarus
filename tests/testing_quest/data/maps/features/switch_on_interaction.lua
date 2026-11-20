@@ -11,14 +11,14 @@ function map:on_opening_transition_finished()
   local interaction_count = 0
   local interaction_hero = nil
   local activated_count = 0
-  local inactivated_count = 0
+  local deactivated_count = 0
 
   function solid_switch:on_activated()
     activated_count = activated_count + 1
   end
 
-  function solid_switch:on_inactivated()
-    inactivated_count = inactivated_count + 1
+  function solid_switch:on_deactivated()
+    deactivated_count = deactivated_count + 1
   end
 
   local function press_action()
@@ -67,7 +67,7 @@ function map:on_opening_transition_finished()
         assert_equal(interaction_hero, hero)
         assert_equal(solid_switch:is_activated(), true)
         assert_equal(activated_count, 1)
-        assert_equal(inactivated_count, 0)
+        assert_equal(deactivated_count, 0)
 
         -- It also works on a locked switch: the script decides.
         solid_switch:set_locked(true)
@@ -75,7 +75,7 @@ function map:on_opening_transition_finished()
         assert_equal(interaction_count, 2)
         assert_equal(solid_switch:is_activated(), false)
         assert_equal(activated_count, 1)
-        assert_equal(inactivated_count, 1)
+        assert_equal(deactivated_count, 1)
 
         sol.main.exit()
       end)

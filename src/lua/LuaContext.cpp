@@ -2631,7 +2631,7 @@ void LuaContext::on_activated(int direction) {
 }
 
 /**
- * \brief Calls the on_inactivated_repeat() method of the object on top of the stack.
+ * \brief Calls the on_activated_repeat() method of the object on top of the stack.
  */
 void LuaContext::on_activated_repeat(Entity& entity) {
   check_callback_thread();
@@ -2642,18 +2642,32 @@ void LuaContext::on_activated_repeat(Entity& entity) {
 }
 
 /**
- * \brief Calls the on_inactivated() method of the object on top of the stack.
+ * \brief Calls the on_deactivated() method of the object on top of the stack.
+ *
+ * The deprecated name on_inactivated() is still called if on_deactivated()
+ * is not defined.
  */
-void LuaContext::on_inactivated(Entity* opt_entity) {
+void LuaContext::on_deactivated(Entity* opt_entity) {
   check_callback_thread();
-  if (find_method("on_inactivated")) {
-    if(opt_entity) {
-        push_entity(current_l, *opt_entity);
-    } else {
-        lua_pushnil(current_l);
+  const char* event_name = "on_deactivated";
+  if (!find_method(event_name)) {
+    event_name = "on_inactivated";
+    if (!find_method(event_name)) {
+      return;
     }
-    call_function(2, 0, "on_inactivated");
+    warning_deprecated_removal(
+        { 2, 2 },
+        { 2, 4 },
+        "switch:on_inactivated()",
+        "Use switch:on_deactivated() instead.");
   }
+  if (opt_entity) {
+    push_entity(current_l, *opt_entity);
+  }
+  else {
+    lua_pushnil(current_l);
+  }
+  call_function(2, 0, event_name);
 }
 
 /**

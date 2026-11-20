@@ -791,7 +791,7 @@ void EditEntityDialog::initialize_simple_booleans() {
     SimpleBooleanField("pushable", tr("Interactions"), tr("Can be pushed"), ui.max_moves_layout) <<
     SimpleBooleanField("pullable", "", tr("Can be pulled"), ui.max_moves_layout) <<
     SimpleBooleanField("needs_block", tr("Activation"), tr("Requires a block to be activated"), ui.breed_label) <<
-    SimpleBooleanField("inactivate_when_leaving", tr("Leaving the switch"), tr("Deactivate when leaving"), ui.breed_label) <<
+    SimpleBooleanField("deactivate_when_leaving", tr("Leaving the switch"), tr("Deactivate when leaving"), ui.breed_label) <<
     SimpleBooleanField("can_be_deactivated", tr("Deactivation"), tr("Can be deactivated"), ui.breed_label) <<
     SimpleBooleanField("stops_hero", tr("Hero"), tr("Obstacle for the hero")) <<
     SimpleBooleanField("stops_enemies", tr("Enemies"), tr("Obstacle for enemies")) <<
@@ -2084,7 +2084,7 @@ void EditEntityDialog::update_switch_subtype_dependent_fields() {
       continue;
     }
     if (field.field_name == "needs_block" ||
-        field.field_name == "inactivate_when_leaving") {
+        field.field_name == "deactivate_when_leaving") {
       field.check_box->setEnabled(walkable);
     }
     else if (field.field_name == "can_be_deactivated") {

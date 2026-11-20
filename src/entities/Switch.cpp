@@ -30,6 +30,23 @@
 
 namespace Solarus {
 
+namespace {
+
+/**
+ * \brief Returns the name of the animation of a switch sprite for the
+ * deactivated state.
+ *
+ * Quests older than Solarus 2.2 call this animation "inactivated".
+ *
+ * \param sprite A switch sprite.
+ * \return The name of the animation to use.
+ */
+const char* get_deactivated_animation_name(const Sprite& sprite) {
+  return sprite.has_animation("deactivated") ? "deactivated" : "inactivated";
+}
+
+}
+
 const std::map<Switch::Subtype, std::string> Switch::subtype_names = {
     { Subtype::WALKABLE, "walkable" },
     { Subtype::ARROW_TARGET, "arrow_target" },
@@ -46,10 +63,10 @@ const std::map<Switch::Subtype, std::string> Switch::subtype_names = {
  * \param sound_id Sound to play when activating the switch,
  * or an empty string.
  * \param needs_block \c true if a block is required to activate this switch.
- * \param inactivate_when_leaving \c true to inactivate the switch when the
+ * \param deactivate_when_leaving \c true to deactivate the switch when the
  * hero or the block leaves it.
  * \param can_be_deactivated \c true to allow an arrow_target or solid switch
- * to be triggered again to inactivate it.
+ * to be triggered again to deactivate it.
  */
 Switch::Switch(
     const std::string& name,
@@ -59,7 +76,7 @@ Switch::Switch(
     const std::string& sprite_name,
     const std::string& sound_id,
     bool needs_block,
-    bool inactivate_when_leaving,
+    bool deactivate_when_leaving,
     bool can_be_deactivated):
   Entity(name, 0, layer, xy, Size(16, 16)),
   subtype(subtype),
@@ -67,7 +84,7 @@ Switch::Switch(
   activated(false),
   locked(false),
   needs_block(needs_block),
-  inactivate_when_leaving(inactivate_when_leaving),
+  deactivate_when_leaving(deactivate_when_leaving),
   entity_overlapping(nullptr),
   entity_overlapping_still_present(false),
   can_be_deactivated(can_be_deactivated),
@@ -76,7 +93,7 @@ Switch::Switch(
   // Sprite.
   if (!sprite_name.empty()) {
     const SpritePtr& sprite = create_sprite(sprite_name);
-    sprite->set_current_animation("inactivated");
+    sprite->set_current_animation(get_deactivated_animation_name(*sprite));
   }
 
   // Collisions.
@@ -203,13 +220,13 @@ void Switch::activate(Entity* opt_entity) {
 }
 
 /**
- * \brief Inactivates the switch, playing a sound and notifying the map script.
+ * \brief Deactivates the switch, playing a sound and notifying the map script.
  *
- * This function does nothing if the switch is already inactivated.
+ * This function does nothing if the switch is already deactivated.
  * It works even if the switch is locked: callers that represent other
  * entities are responsible for checking is_locked() beforehand.
  *
- * \param opt_entity The entity that inactivates the switch, or nullptr.
+ * \param opt_entity The entity that deactivates the switch, or nullptr.
  */
 void Switch::deactivate(Entity* opt_entity) {
 
@@ -221,12 +238,12 @@ void Switch::deactivate(Entity* opt_entity) {
       Sound::play_on_map(sound_id);
     }
 
-    get_lua_context()->switch_on_inactivated(*this, opt_entity);
+    get_lua_context()->switch_on_deactivated(*this, opt_entity);
   }
 }
 
 /**
- * \brief Activates or inactivates the switch, not playing any sound.
+ * \brief Activates or deactivates the switch, not playing any sound.
  *
  * This function can change the switch state even if the switch is locked.
  *
@@ -243,7 +260,7 @@ void Switch::set_activated(bool activated) {
         sprite->set_current_animation("activated");
       }
       else {
-        sprite->set_current_animation("inactivated");
+        sprite->set_current_animation(get_deactivated_animation_name(*sprite));
       }
     }
   }
@@ -279,26 +296,26 @@ void Switch::set_locked(bool locked) {
 }
 
 /** 
- * \brief Returns whether this walkable switch becomes inactivated when the hero or the block leaves it.
- * \return \c true if inactivated when leaving
+ * \brief Returns whether this walkable switch becomes deactivated when the hero or the block leaves it.
+ * \return \c true if deactivated when leaving
  */
 
-bool Switch::is_inactivate_when_leaving() const{
-  return inactivate_when_leaving;
+bool Switch::is_deactivate_when_leaving() const{
+  return deactivate_when_leaving;
 }
 
 /** 
- * \brief Sets whether this walkable switch becomes inactivated when the hero or the block leaves it.
- * \return \c true if inactivated when leaving
+ * \brief Sets whether this walkable switch becomes deactivated when the hero or the block leaves it.
+ * \return \c true if deactivated when leaving
  */
 
-void Switch::set_inactivate_when_leaving(bool inactivate_when_leaving){
-   this->inactivate_when_leaving = inactivate_when_leaving;
+void Switch::set_deactivate_when_leaving(bool deactivate_when_leaving){
+   this->deactivate_when_leaving = deactivate_when_leaving;
 }
 
 /**
  * \brief Returns whether this arrow_target or solid switch can be triggered
- * again to inactivate it.
+ * again to deactivate it.
  * \return \c true if it can be deactivated.
  */
 bool Switch::get_can_be_deactivated() const {
@@ -307,7 +324,7 @@ bool Switch::get_can_be_deactivated() const {
 
 /**
  * \brief Sets whether this arrow_target or solid switch can be triggered
- * again to inactivate it.
+ * again to deactivate it.
  * \param can_be_deactivated \c true to allow it to be deactivated.
  */
 void Switch::set_can_be_deactivated(bool can_be_deactivated) {
@@ -334,9 +351,9 @@ void Switch::update() {
       // (it may even have been freed)
       Entity* old_overlap = entity_overlapping;
       entity_overlapping = nullptr;
-      if (is_activated() && inactivate_when_leaving && !locked) {
+      if (is_activated() && deactivate_when_leaving && !locked) {
         set_activated(false);
-        get_lua_context()->switch_on_inactivated(*this, old_overlap);
+        get_lua_context()->switch_on_deactivated(*this, old_overlap);
       }
       get_lua_context()->switch_on_left(*this, *old_overlap);
     }

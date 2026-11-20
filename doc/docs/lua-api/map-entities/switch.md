@@ -16,7 +16,7 @@ When a switch is activated, the event [`switch:on_activated()`](#switchon_activa
 
 Arrow target and solid switches can also react to the action command: when the [hero](./hero.md) faces such a switch and the player presses the [action command](../game.md#game-commands), the event [`switch:on_interaction()`](#switchon_interactionhero) is called, if you defined it. This is how to implement a lever that the hero pulls.
 
-Some switches get inactivated when the hero (or the entity that activated them) leaves them. In this case, when the switch is inactivated, the event [`switch:on_inactivated()`](#switchon_inactivatedentity) is called.
+Some switches get deactivated when the hero (or the entity that activated them) leaves them. In this case, when the switch is deactivated, the event [`switch:on_deactivated()`](#switchon_deactivatedentity) is called.
 
 The size of a switch is always 16×16 pixels. Its [sprite](../drawable-objects/sprite.md) can be defined at creation time, as well as the sound played when it gets activated.
 
@@ -73,7 +73,7 @@ Sets whether this switch is activated or not.
 The change is quiet and immediate: no sound is played and no event is triggered. To change the state with the sound and the event, use [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate) instead.
 
 `activated` (boolean, optional, default: `true`)
-: `true` to make the switch activated, `false` to make is inactivated.
+: `true` to make the switch activated, `false` to make it deactivated.
 
 ### `switch:activate()`
 
@@ -85,9 +85,9 @@ This works even if the switch is [locked](#switchis_locked).
 
 ### `switch:deactivate()`
 
-Inactivates this switch, as if an entity had triggered it: the sound of the switch (if any) is played and the event [`switch:on_inactivated()`](#switchon_inactivatedentity) is called (with `nil` as entity).
+Deactivates this switch, as if an entity had triggered it: the sound of the switch (if any) is played and the event [`switch:on_deactivated()`](#switchon_deactivatedentity) is called (with `nil` as entity).
 
-Nothing happens if the switch is already inactivated.
+Nothing happens if the switch is already deactivated.
 
 This works even if the switch is [locked](#switchis_locked).
 
@@ -95,7 +95,7 @@ This works even if the switch is [locked](#switchis_locked).
 
 Returns whether this switch is current locked.
 
-When a switch is locked, its state cannot change anymore: it can no longer be activated or inactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated), [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate).
+When a switch is locked, its state cannot change anymore: it can no longer be activated or deactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated), [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate).
 
 Return value (boolean)
 : `true` if this switch is currently activated.
@@ -104,7 +104,7 @@ Return value (boolean)
 
 Locks this switch in its current state or unlocks it.
 
-When a switch is locked, its state cannot change anymore: it can no longer be activated or inactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated), [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate).
+When a switch is locked, its state cannot change anymore: it can no longer be activated or deactivated by other entities. However, it can still changed programmatically by calling [`switch:set_activated()`](#switchset_activatedactivated), [`switch:activate()`](#switchactivate) or [`switch:deactivate()`](#switchdeactivate).
 
 `locked` (boolean, optional, default: `true`)
 : `true` to lock the switch, `false` to unlock it.
@@ -113,33 +113,49 @@ When a switch is locked, its state cannot change anymore: it can no longer be ac
 
     The method [`switch:set_activated()`](#switchset_activatedactivated) works even on a locked switch.
 
-### `switch:get_inactivate_when_leaving()`
+### `switch:get_deactivate_when_leaving()`
 
-Returns whether the switch becomes inactivated when the [hero](./hero.md) or the [block](./block.md) leaves it (only for a walkable switch).
+Returns whether the switch becomes deactivated when the [hero](./hero.md) or the [block](./block.md) leaves it (only for a walkable switch).
 
 Return value (boolean)
-: `true` if the switch becomes inactivated when left, `false` if it stays activated.
+: `true` if the switch becomes deactivated when left, `false` if it stays activated.
+
+### `switch:set_deactivate_when_leaving([deactivate_when_leaving])`
+
+Sets whether the switch becomes deactivated when the [hero](./hero.md) or the [block](./block.md) leaves it (only for a walkable switch).
+
+`deactivate_when_leaving` (boolean, optional, default: `true`)
+: `true` to deactivate the switch when it is left, `false` to make it stay activated.
+
+### `switch:get_inactivate_when_leaving()`
+
+Deprecated alias of [`switch:get_deactivate_when_leaving()`](#switchget_deactivate_when_leaving).
+
+!!! warning "Deprecated"
+
+    This method is deprecated since Solarus 2.2. Use [`switch:get_deactivate_when_leaving()`](#switchget_deactivate_when_leaving) instead.
 
 ### `switch:set_inactivate_when_leaving([inactivate_when_leaving])`
 
-Sets whether the switch becomes inactivated when the [hero](./hero.md) or the [block](./block.md) leaves it (only for a walkable switch).
+Deprecated alias of [`switch:set_deactivate_when_leaving()`](#switchset_deactivate_when_leavingdeactivate_when_leaving).
 
-`inactivate_when_leaving` (boolean, optional, default: `true`)
-: `true` to inactivate the switch when it is left, `false` to make it stay activated.
+!!! warning "Deprecated"
+
+    This method is deprecated since Solarus 2.2. Use [`switch:set_deactivate_when_leaving()`](#switchset_deactivate_when_leavingdeactivate_when_leaving) instead.
 
 ### `switch:get_can_be_deactivated()`
 
-Returns whether the switch can be triggered again to inactivate it, once activated (only for an arrow target or a solid switch).
+Returns whether the switch can be triggered again to deactivate it, once activated (only for an arrow target or a solid switch).
 
 Return value (boolean)
-: `true` if triggering the switch again inactivates it, `false` if its activated state is final.
+: `true` if triggering the switch again deactivates it, `false` if its activated state is final.
 
 ### `switch:set_can_be_deactivated([can_be_deactivated])`
 
-Sets whether the switch can be triggered again to inactivate it, once activated (only for an arrow target or a solid switch).
+Sets whether the switch can be triggered again to deactivate it, once activated (only for an arrow target or a solid switch).
 
 `can_be_deactivated` (boolean, optional, default: `true`)
-: `true` to allow triggering the switch again to inactivate it, `false` to make its activated state final.
+: `true` to allow triggering the switch again to deactivate it, `false` to make its activated state final.
 
 ## Events Inherited from `entity`
 
@@ -162,12 +178,20 @@ Called when this switch has just been turned on.
 
 This is the right place to define the action that you want your switch to perform.
 
-### `switch:on_inactivated([entity])`
+### `switch:on_deactivated([entity])`
 
 Called when a switch has just been turned off.
 
 `entity` ([entity](./index.md) or `nil`)
-: The entity that inactivated the switch, or `nil`.
+: The entity that deactivated the switch, or `nil`.
+
+### `switch:on_inactivated([entity])`
+
+Deprecated alias of [`switch:on_deactivated()`](#switchon_deactivatedentity). It is only called if `switch:on_deactivated()` is not defined.
+
+!!! warning "Deprecated"
+
+    This event is deprecated since Solarus 2.2. Use [`switch:on_deactivated()`](#switchon_deactivatedentity) instead.
 
 ### `switch:on_left([entity])`
 

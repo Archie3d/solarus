@@ -33,6 +33,5 @@ switch{
   subtype = "solid",
   sprite = "entities/switch_toggle",
   needs_block = false,
-  inactivate_when_leaving = false,
 }
 

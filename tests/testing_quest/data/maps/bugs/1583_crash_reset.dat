@@ -25,7 +25,6 @@ switch{
   subtype = "walkable",
   sprite = "doors/door",
   needs_block = false,
-  inactivate_when_leaving = false,
 }
 
 destination{

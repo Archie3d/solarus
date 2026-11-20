@@ -41,6 +41,5 @@ switch{
   y = 16,
   subtype = "walkable",
   needs_block = true,
-  inactivate_when_leaving = false,
 }
 

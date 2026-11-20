@@ -289,6 +289,7 @@ list(APPEND LUA_TEST_MAPS
   "features/stream_resize"
   "features/switch_activate_deactivate"
   "features/switch_can_be_deactivated"
+  "features/switch_deprecated_inactivate"
   "features/switch_on_interaction"
   "features/teletransporter/scrolling_speed"
   "features/tile_flip"

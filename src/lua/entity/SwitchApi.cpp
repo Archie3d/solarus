@@ -117,27 +117,59 @@ static bool is_walkable(Switch& sw) {
 }
 
 /**
- * \brief Implementation of switch:get_inactivate_when_leaving().
+ * \brief Implementation of switch:get_deactivate_when_leaving().
  * \param sw The switch to query.
  * \return \c true if the switch deactivates when the entity leaves it.
  */
-static bool get_inactivate_when_leaving(Switch& sw) {
-  return sw.is_inactivate_when_leaving();
+static bool get_deactivate_when_leaving(Switch& sw) {
+  return sw.is_deactivate_when_leaving();
+}
+
+/**
+ * \brief Implementation of switch:set_deactivate_when_leaving().
+ * \param sw The switch to update.
+ * \param dwl_arg Whether the switch deactivates when left, or nullopt which becomes true.
+ */
+static void set_deactivate_when_leaving(Switch& sw, std::optional<bool> dwl_arg) {
+  sw.set_deactivate_when_leaving(dwl_arg.value_or(true));
+}
+
+/**
+ * \brief Implementation of switch:get_inactivate_when_leaving().
+ * \param context The Lua context.
+ * \param sw The switch to query.
+ * \return \c true if the switch deactivates when the entity leaves it.
+ * \deprecated Since Solarus 2.2. Use switch:get_deactivate_when_leaving() instead.
+ */
+static bool get_inactivate_when_leaving(LuaContext& context, Switch& sw) {
+  context.warning_deprecated_removal(
+      { 2, 2 },
+      { 2, 4 },
+      "switch:get_inactivate_when_leaving()",
+      "Use switch:get_deactivate_when_leaving() instead.");
+  return sw.is_deactivate_when_leaving();
 }
 
 /**
  * \brief Implementation of switch:set_inactivate_when_leaving().
+ * \param context The Lua context.
  * \param sw The switch to update.
  * \param iwl_arg Whether the switch deactivates when left, or nullopt which becomes true.
+ * \deprecated Since Solarus 2.2. Use switch:set_deactivate_when_leaving() instead.
  */
-static void set_inactivate_when_leaving(Switch& sw, std::optional<bool> iwl_arg) {
-  sw.set_inactivate_when_leaving(iwl_arg.value_or(true));
+static void set_inactivate_when_leaving(LuaContext& context, Switch& sw, std::optional<bool> iwl_arg) {
+  context.warning_deprecated_removal(
+      { 2, 2 },
+      { 2, 4 },
+      "switch:set_inactivate_when_leaving()",
+      "Use switch:set_deactivate_when_leaving() instead.");
+  sw.set_deactivate_when_leaving(iwl_arg.value_or(true));
 }
 
 /**
  * \brief Implementation of switch:get_can_be_deactivated().
  * \param sw The switch to query.
- * \return \c true if the switch can be triggered again to inactivate it.
+ * \return \c true if the switch can be triggered again to deactivate it.
  */
 static bool get_can_be_deactivated(Switch& sw) {
   return sw.get_can_be_deactivated();
@@ -235,6 +267,8 @@ void LuaContext::register_switch_entity(
       { "set_can_be_deactivated", LUA_TO_C_BIND(set_can_be_deactivated) },
       { "activate", LUA_TO_C_BIND(activate) },
       { "deactivate", LUA_TO_C_BIND(deactivate) },
+      { "get_deactivate_when_leaving", LUA_TO_C_BIND(get_deactivate_when_leaving) },
+      { "set_deactivate_when_leaving", LUA_TO_C_BIND(set_deactivate_when_leaving) },
     });
   }
 
