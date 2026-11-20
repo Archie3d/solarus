@@ -26,6 +26,11 @@ Sets the speed of this movement.
 `speed` (number)
 : The new speed in pixels per second.
 
+!!! note "Note"
+
+    The speed can be a non-integer value. Since entities always move by whole pixels, a low speed simply means a longer delay between two steps.
+    For example, a speed of `0.5` moves the object by 1 pixel every two seconds.
+
 ### `straight_movement:get_angle()`
 
 Returns the angle of the trajectory in radians.
