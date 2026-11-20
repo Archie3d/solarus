@@ -196,7 +196,8 @@ const std::map<EntityType, const EntityTypeDescription> entity_type_descriptions
             { "sprite", OptionalFlag::OPTIONAL, FieldValue("") },
             { "sound", OptionalFlag::OPTIONAL, FieldValue("") },
             { "needs_block", OptionalFlag::MANDATORY, FieldValue(false) },
-            { "inactivate_when_leaving", OptionalFlag::MANDATORY, FieldValue(false) },
+            { "deactivate_when_leaving", OptionalFlag::OPTIONAL, FieldValue(false) },
+            { "inactivate_when_leaving", OptionalFlag::OPTIONAL, FieldValue(false) },  // Deprecated name of deactivate_when_leaving.
             { "can_be_deactivated", OptionalFlag::OPTIONAL, FieldValue(false) },
         }
     },

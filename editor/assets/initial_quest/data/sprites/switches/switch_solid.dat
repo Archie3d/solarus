@@ -6,7 +6,7 @@ animation{
   },
 }
 animation{
-  name = "inactivated",
+  name = "deactivated",
   src_image = "switches/switch.png",
   directions = {
     { x = 48, y = 32, frame_width = 16, frame_height = 16, origin_x = 0, origin_y = 0 },

@@ -32,6 +32,13 @@ See the migration guide for more detailed instructions.
 * Add `hero:get/set_walking_on_grass_sprite_id()` methods (#2076).
 * Add `hero:get/set_walking_on_water_sprite_id()` methods (#2076).
 * Add `switch:get/set_sound()` methods (#1981).
+* Add `switch:activate()` and `switch:deactivate()` methods (#1489).
+* Add `switch:on_interaction()` event (#1489).
+* Add `switch:get_deactivate_when_leaving()` and `switch:set_deactivate_when_leaving()` methods. Deprecated `switch:get_inactivate_when_leaving()` and `switch:set_inactivate_when_leaving()` are kept as aliases.
+* Add `switch:on_deactivated()` event. Deprecated `switch:on_inactivated()` is still called if `switch:on_deactivated()` is not defined.
+* Rename the switch map data property `inactivate_when_leaving` to `deactivate_when_leaving` (also in `map:create_switch()`). The old name is deprecated but still accepted.
+* Rename the `"inactivated"` animation of switch sprites to `"deactivated"`. Sprites that only have the old animation still work.
+* The quest upgrade tool of the editor converts both changes when upgrading a quest to the 2.2 format.
 * Add `enemy:set_can_traverse_ground()` and `enemy:can_traverse_ground()` methods (#1978).
 * Add `pickable:set_pickable_by()` and. `pickable:is_pickable_by()` methods (#1197).
 * Add `custom_entity:save_solid_ground()` method (#1473).

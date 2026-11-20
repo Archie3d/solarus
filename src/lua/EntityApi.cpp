@@ -2241,21 +2241,24 @@ void LuaContext::switch_on_activated(Switch& sw, Entity* opt_entity) {
 }
 
 /**
- * \brief Calls the on_inactivated() method of a Lua switch.
+ * \brief Calls the on_deactivated() method of a Lua switch.
  *
- * Does nothing if the method is not defined.
+ * Falls back to the deprecated on_inactivated() method if on_deactivated()
+ * is not defined. Does nothing if neither method is defined.
  *
  * \param sw A switch.
+ * \param opt_entity The entity that deactivated the switch, or nullptr.
  */
-void LuaContext::switch_on_inactivated(Switch& sw, Entity* opt_entity) {
+void LuaContext::switch_on_deactivated(Switch& sw, Entity* opt_entity) {
 
-  if (!userdata_has_field(sw, "on_inactivated")) {
+  if (!userdata_has_field(sw, "on_deactivated") &&
+      !userdata_has_field(sw, "on_inactivated")) {
     return;
   }
 
   run_on_main([this, &sw, opt_entity](lua_State* l){
     push_switch(l, sw);
-    on_inactivated(opt_entity);
+    on_deactivated(opt_entity);
     lua_pop(l, 1);
   });
 }

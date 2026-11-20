@@ -61,7 +61,7 @@ class Switch: public Entity {
         const std::string& sprite_name,
         const std::string& sound_id,
         bool needs_block,
-        bool inactivate_when_leaving,
+        bool deactivate_when_leaving,
         bool can_be_deactivated
     );
 
@@ -77,8 +77,8 @@ class Switch: public Entity {
     void set_activated(bool enabled);
     bool is_locked() const;
     void set_locked(bool locked);
-    bool is_inactivate_when_leaving() const;
-    void set_inactivate_when_leaving(bool inactivate_when_leaving);
+    bool is_deactivate_when_leaving() const;
+    void set_deactivate_when_leaving(bool deactivate_when_leaving);
     bool get_can_be_deactivated() const;
     void set_can_be_deactivated(bool can_be_deactivated);
     Subtype get_subtype() const;
@@ -102,6 +102,7 @@ class Switch: public Entity {
         Sprite& this_sprite,
         Sprite& other_sprite
     ) override;
+    virtual bool notify_action_command_pressed(Hero& hero) override;
 
     static const std::map<Subtype, std::string> subtype_names;  /**< Lua names of the Subtype enum. */
 
@@ -110,16 +111,16 @@ class Switch: public Entity {
     Subtype subtype;                           /**< Subtype of switch. */
     std::string sound_id;                      /**< Sound to play when activating this switch. */
     bool activated;                            /**< Whether this switch is currently on. */
-    bool locked;                               /**< Whether this switch cannot be activated or inactivated by other entities for now. */
+    bool locked;                               /**< Whether this switch cannot be activated or deactivated by other entities for now. */
 
     // the following fields are used only for walkable switches
     bool needs_block;                          /**< Whether a block or a statue is required to activate this walkable switch. */
-    bool inactivate_when_leaving;              /**< Whether this walkable switch becomes inactivated when the hero or the block leaves it. */
+    bool deactivate_when_leaving;              /**< Whether this walkable switch becomes deactivated when the hero or the block leaves it. */
     Entity* entity_overlapping;             /**< The entity currently on this walkable switch (as arrows may be destroyed at any moment). */
     bool entity_overlapping_still_present;     /**< To detect when the entity overlapping leaves the switch. */
 
     // the following fields are used only for arrow_target and solid switches
-    bool can_be_deactivated;                   /**< Whether this arrow_target or solid switch can be triggered again to inactivate it. */
+    bool can_be_deactivated;                   /**< Whether this arrow_target or solid switch can be triggered again to deactivate it. */
     uint32_t next_possible_toggle_date;        /**< While can_be_deactivated is true, date after which a new hit can toggle the state again
                                                  * (avoids flickering on/off during a single, sustained hit). */
 

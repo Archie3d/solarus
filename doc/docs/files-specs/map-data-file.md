@@ -754,7 +754,7 @@ Additional properties:
     - `"arrow_target"` A switch that can be only activated by shooting an arrow on it.
 
 `sprite` (string)
-: Name of the animation set of a [sprite](./sprite-data-file.md) to create for the switch. The animation set must at least contain animations `"activated"` and `"inactivated"` No value means no sprite.
+: Name of the animation set of a [sprite](./sprite-data-file.md) to create for the switch. The animation set must at least contain animations `"activated"` and `"deactivated"` (called `"inactivated"` in quests before format 2.2). No value means no sprite.
 
 `sound` (string, optional)
 : Sound to play when the switch is activated. No value means no sound.
@@ -762,11 +762,14 @@ Additional properties:
 `needs_block` (boolean)
 : If `true,` the switch can only be activated by a [block](./map-data-file.md#block) (only for a walkable switch).
 
-`inactivate_when_leaving` (boolean)
-: If `true,` the switch becomes inactivated when the hero or the block leaves it (only for a walkable switch).
+`deactivate_when_leaving` (boolean, optional, default: `false`)
+: If `true,` the switch becomes deactivated when the hero or the block leaves it (only for a walkable switch).
+
+`inactivate_when_leaving` (boolean, optional, deprecated)
+: Old name of `deactivate_when_leaving`. New map files should only use `deactivate_when_leaving`. The switch becomes deactivated when leaving if either of them is `true`.
 
 `can_be_deactivated` (boolean, optional, default: `false`)
-: If `true`, the switch can be triggered again to inactivate it, once activated (only for an arrow target or a solid switch).
+: If `true`, the switch can be triggered again to deactivate it, once activated (only for an arrow target or a solid switch).
 
 Example of switch:
 
@@ -780,7 +783,7 @@ switch {
   sprite = "entities/switch",
   sound = "switch_pressed",
   needs_block = false,
-  inactivate_when_leaving = true,
+  deactivate_when_leaving = true,
 }
 ```
 

@@ -556,7 +556,7 @@ class LuaContext {
     void carried_object_on_thrown(CarriedObject& carried_object);
     void carried_object_on_breaking(CarriedObject& carried_object);
     void switch_on_activated(Switch& sw, Entity* opt_entity);
-    void switch_on_inactivated(Switch& s, Entity* opt_entity);
+    void switch_on_deactivated(Switch& s, Entity* opt_entity);
     void switch_on_left(Switch& sw, Entity& entity);
     void sensor_on_activated(Sensor& sensor, Hero &hero);
     void sensor_on_activated_repeat(Sensor& sensor, Entity &entity);
@@ -1123,7 +1123,7 @@ private:
     void on_activated(Entity* opt_entity);
     void on_activated(int direction4);
     void on_activated_repeat(Entity& entity);
-    void on_inactivated(Entity *opt_entity);
+    void on_deactivated(Entity *opt_entity);
     void on_left(Entity* opt_entity);
     bool on_interaction(Hero& hero);
     bool on_interaction_item(EquipmentItem& item_used);
