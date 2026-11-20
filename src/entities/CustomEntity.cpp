@@ -38,10 +38,48 @@
 #include "solarus/entities/Teletransporter.h"
 #include "solarus/graphics/Sprite.h"
 #include "solarus/lua/LuaContext.h"
+#include "solarus/lua/LuaTools.h"
 #include "solarus/core/Map.h"
 #include <lua.hpp>
 
 namespace Solarus {
+
+namespace {
+
+/**
+ * \brief Implementation of the callback returning the position of a custom
+ * entity as the solid ground position of a hero.
+ *
+ * Upvalue 1 is the custom entity and upvalue 2 is the hero.
+ * If the entity is no longer on the map, the last solid ground position of
+ * the hero is returned instead.
+ *
+ * \param l A Lua state.
+ * \return Number of values to return to Lua.
+ */
+int l_custom_entity_solid_ground_callback(lua_State* l) {
+
+  const std::shared_ptr<CustomEntity> entity = LuaContext::check_custom_entity(l, lua_upvalueindex(1));
+  const HeroPtr hero = LuaContext::check_hero(l, lua_upvalueindex(2));
+
+  Point xy;
+  int layer = 0;
+  if (entity->is_on_map() && !entity->is_being_removed()) {
+    xy = entity->get_xy();
+    layer = entity->get_layer();
+  }
+  else {
+    xy = hero->get_last_solid_ground_coords();
+    layer = hero->get_last_solid_ground_layer();
+  }
+
+  lua_pushinteger(l, xy.x);
+  lua_pushinteger(l, xy.y);
+  lua_pushinteger(l, layer);
+  return 3;
+}
+
+}
 
 /**
  * \brief Creates a custom entity.
@@ -1298,6 +1336,35 @@ void CustomEntity::set_modified_ground(Ground modified_ground) {
   // The ground changes, notify observers even if it changes to Ground::EMPTY.
   this->modified_ground = modified_ground;
   update_ground_observers();
+}
+
+/**
+ * \brief Creates a Lua function that returns the current position of this
+ * entity as a solid ground position for a hero.
+ *
+ * This function can be used as callback for specifying the solid ground
+ * position of the hero. It follows this entity if it moves.
+ * If this entity is removed, it returns the last solid ground position
+ * of the hero.
+ *
+ * \param hero The hero that will go back to this entity.
+ * \return Lua ref to the function.
+ */
+ScopedLuaRef CustomEntity::make_solid_ground_callback(Hero& hero) {
+
+  LuaContext* lua_context = get_lua_context();
+  if (lua_context == nullptr) {
+    return ScopedLuaRef();
+  }
+  lua_State* l = lua_context->get_internal_state();
+
+  LuaContext::push_custom_entity(l, *this);
+  LuaContext::push_hero(l, hero);
+  lua_pushcclosure(l, l_custom_entity_solid_ground_callback, 2);
+
+  ScopedLuaRef callback_ref = LuaTools::create_ref(l, -1);
+  lua_pop(l, 1);
+  return callback_ref;
 }
 
 /**

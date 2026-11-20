@@ -332,6 +332,8 @@ To set a function that indicates the position to go back to:
 
     You can instead pass a callback function to be called whenever the hero falls into bad ground. The function should return 2 or 3 values: x, y and optionally the layer (no layer value means keeping the layer unchanged). A `nil` value unsets any position or function that was previously set.
 
+To make the hero go back to a custom entity that moves or disappears, see [`custom_entity:save_solid_ground()`](./custom-entity.md#custom_entitysave_solid_groundhero).
+
 ### `hero:reset_solid_ground()`
 
 Forgets a position that was previously memorized by [`hero:save_solid_ground()`](#herosave_solid_groundx-y-layer) (if any).

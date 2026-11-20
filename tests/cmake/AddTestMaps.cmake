@@ -193,6 +193,7 @@ list(APPEND LUA_TEST_MAPS
   "bugs/1461_tileset_sprite"
   "bugs/1463_max_distance_resets_on_speed_change"
   "bugs/1471_pickable_wrong_layer"
+  "bugs/1473_custom_entity_save_solid_ground"
   "bugs/1476_crash_command_binding"
   "bugs/1480_destructible_regeneration_pickup"
   "bugs/1494_no_error_nonexistant_model"
