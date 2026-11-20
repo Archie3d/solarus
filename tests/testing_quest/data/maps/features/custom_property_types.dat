@@ -76,6 +76,11 @@ sensor{
       type = "sprite",
     },
     {
+      key = "dialog_prop",
+      value = "npc.old_man.hello",
+      type = "dialog",
+    },
+    {
       key = "enum_prop",
       value = "red",
       type = "enum",

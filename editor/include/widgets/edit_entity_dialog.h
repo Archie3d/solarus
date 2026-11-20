@@ -175,6 +175,8 @@ private:
   void user_property_key_committed(QTreeWidgetItem* item);
   void migrate_user_property_enum_key(QTreeWidgetItem* item, const QString& old_key);
   bool validate_user_properties();
+  const QStringList& get_dialog_ids();
+  void update_user_property_dialog_selector_widths();
 
   Ui::EditEntityDialog ui;             /**< The widgets. */
   EntityModel& entity_before;          /**< The entity to edit (remains unchanged). */
@@ -282,6 +284,9 @@ private:
   QCheckBox* openable_from_left_check_box = nullptr;
   QCheckBox* openable_from_right_check_box = nullptr;
 
+  QStringList dialog_ids;                       /**< Ids of all dialogs of the quest,
+                                                  * loaded on demand. */
+  bool dialog_ids_loaded = false;               /**< Whether dialog_ids is loaded. */
   QList<QPair<QString, QString>>
       user_property_enum_key_renames_to_propagate;  /**< (old_key, new_key) pairs the
                                                       * user confirmed to also rename in

@@ -1135,6 +1135,14 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
     </message>
 </context>
 <context>
+    <name>SolarusEditor::DialogSelector</name>
+    <message>
+        <location filename="../src/widgets/dialog_selector.cpp" line="86"/>
+        <source>(select a dialog)</source>
+        <translation>(Dialog auswählen)</translation>
+    </message>
+</context>
+<context>
     <name>SolarusEditor::DialogsEditor</name>
     <message>
         <source>Dialogss editor</source>
@@ -1520,6 +1528,7 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
     </message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2881"/>
         <source>%1 (missing)</source>
         <translation>%1 (fehlt)</translation>
     </message>
@@ -2395,6 +2404,16 @@ Stellen Sie sicher, dass Solarus Editor korrekt installiert ist.</translation>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2463"/>
         <source>Item</source>
         <translation>Gegenstand</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2503"/>
+        <source>Dialog</source>
+        <translation>Dialog</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="3229"/>
+        <source>The property '%1' must have a dialog</source>
+        <translation>Die Eigenschaft '%1' muss einen Dialog haben</translation>
     </message>
 </context>
 <context>
