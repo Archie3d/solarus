@@ -515,6 +515,20 @@ Makes the hero grab the obstacle he is facing.
 
 This function does the same as what happens when the player presses the `"action"` game [command](../game.md#game-commands) while facing an obstacle. You can use it to start the grabbing state from your script instead of from a game command.
 
+### `hero:start_lifting([entity])`
+
+Makes the hero lift an entity.
+
+This function does the same as what happens when the player presses the `"action"` game [command](../game.md#game-commands) while facing a liftable entity. You can use it to start the lifting state from your script instead of from a game command, or to make the hero lift an entity that he is not facing.
+
+The entity is removed from the map and replaced by a [carried object](./carried-object.md), and its [`entity:on_lifting()`](./index.md#entityon_liftingcarrier-carried_object) event is called. Once the lifting animation is finished, the hero carries the object.
+
+`entity` ([entity](./index.md), optional)
+: The entity to lift. It must be on the same map as the hero. If not specified, the hero lifts the entity he is currently facing, if any.
+
+Return value (boolean)
+: `true` if the hero started lifting the entity. Nothing happens and `false` is returned if there is no entity to lift, if the entity cannot be lifted (its [weight](./index.md#entityget_weight) is `-1` or higher than the hero's `"lift"` [ability](../game.md#gameget_abilityability_name)), or if the hero is already carrying an object.
+
 ### `hero:start_treasure(treasure_name, [treasure_variant, [treasure_savegame_variable]], [callback])`
 
 Gives a treasure to the player. The hero will brandish the treasure as follows.
