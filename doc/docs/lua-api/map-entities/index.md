@@ -726,7 +726,7 @@ Returns the value of a user-defined property of this entity.
 
 User-defined properties are arbitrary key-value pairs that you can set to any entity. The engine does nothing special with them, but you can use them in your scripts to store extra information.
 
-A property can have one of the following types: string, boolean, number, `direction4` (an integer between `0` and `3`), `direction8` (an integer between `0` and `7`), `enemy` (the breed of an enemy), `item` (the name of an equipment item), `sprite` (the id of a sprite) or `enum` (a string chosen among a quest-defined list of values for this property's key). See [`entity:set_property()`](#entityset_propertykey-value-type) for how the type of a property is defined. Whatever its type, `direction4` and `direction8` properties are always returned as plain numbers, just like a `number` property, and `enemy`, `item`, `sprite` and `enum` properties are always returned as plain strings, just like a `string` property.
+A property can have one of the following types: string, boolean, number, `direction4` (an integer between `0` and `3`), `direction8` (an integer between `0` and `7`), `enemy` (the breed of an enemy), `item` (the name of an equipment item), `sprite` (the id of a sprite), `dialog` (the id of a dialog) or `enum` (a string chosen among a quest-defined list of values for this property's key). See [`entity:set_property()`](#entityset_propertykey-value-type) for how the type of a property is defined. Whatever its type, `direction4` and `direction8` properties are always returned as plain numbers, just like a `number` property, and `enemy`, `item`, `sprite`, `dialog` and `enum` properties are always returned as plain strings, just like a `string` property.
 
 `key` (string)
 : Name of the property to get.
@@ -746,12 +746,12 @@ User-defined properties are arbitrary key-value pairs that you can set to any en
 : Name of the property to set. It must be a valid identifier (only alphanumeric ASCII characters or `'_'`).
 
 `value` (string, boolean, number or `nil`)
-: The value to set, or `nil` to remove the property. When `type` is `"direction4"` or `"direction8"`, this must be a plain integer in the corresponding range (`0` to `3`, or `0` to `7`). When `type` is `"enemy"`, this must be the breed of an existing enemy resource. When `type` is `"item"`, this must be the name of an existing equipment item resource. When `type` is `"sprite"`, this must be the id of an existing sprite resource. When `type` is `"enum"`, this must be one of the values declared for this property's `key` in the quest editor.
+: The value to set, or `nil` to remove the property. When `type` is `"direction4"` or `"direction8"`, this must be a plain integer in the corresponding range (`0` to `3`, or `0` to `7`). When `type` is `"enemy"`, this must be the breed of an existing enemy resource. When `type` is `"item"`, this must be the name of an existing equipment item resource. When `type` is `"sprite"`, this must be the id of an existing sprite resource. When `type` is `"dialog"`, this must be a dialog id: it cannot be empty, nor start or end with a dot. The existence of the dialog is not checked, since dialogs belong to a language. When `type` is `"enum"`, this must be one of the values declared for this property's `key` in the quest editor.
 
 `type` (string, optional)
-: When present, must be `"direction4"`, `"direction8"`, `"enemy"`, `"item"`, `"sprite"` or `"enum"`: this tags `value` as a direction, an enemy breed, an item name, a sprite id or an enum value rather than a plain number or string (there is no way to tell them apart from the Lua value alone). There is no need to pass `type` for a string, a boolean or a plain number: their Lua type is always unambiguous.
+: When present, must be `"direction4"`, `"direction8"`, `"enemy"`, `"item"`, `"sprite"`, `"dialog"` or `"enum"`: this tags `value` as a direction, an enemy breed, an item name, a sprite id, a dialog id or an enum value rather than a plain number or string (there is no way to tell them apart from the Lua value alone). There is no need to pass `type` for a string, a boolean or a plain number: their Lua type is always unambiguous.
 
-    If `type` is omitted and this property already exists as a `direction4` or `direction8`, setting it to a plain number keeps its existing direction type instead of turning it into a plain `number` property. Similarly, if `type` is omitted and this property already exists as an `enemy`, an `item`, a `sprite` or an `enum`, setting it to a plain string keeps its existing `enemy`/`item`/`sprite`/`enum` type instead of turning it into a plain `string` property. Passing a value of another Lua type (or an explicit `type`) still changes the property's type as usual.
+    If `type` is omitted and this property already exists as a `direction4` or `direction8`, setting it to a plain number keeps its existing direction type instead of turning it into a plain `number` property. Similarly, if `type` is omitted and this property already exists as an `enemy`, an `item`, a `sprite`, a `dialog` or an `enum`, setting it to a plain string keeps its existing `enemy`/`item`/`sprite`/`dialog`/`enum` type instead of turning it into a plain `string` property. Passing a value of another Lua type (or an explicit `type`) still changes the property's type as usual.
 
 ### `entity:get_properties()`
 
@@ -764,10 +764,10 @@ Return value (table)
 : Name of the property.
 
 `value` (string, boolean or number)
-: Value of the property. `direction4` and `direction8` properties are returned as plain numbers, and `enemy`, `item`, `sprite` and `enum` properties are returned as plain strings.
+: Value of the property. `direction4` and `direction8` properties are returned as plain numbers, and `enemy`, `item`, `sprite`, `dialog` and `enum` properties are returned as plain strings.
 
 `type` (string)
-: Type of the property: `"string"`, `"boolean"`, `"number"`, `"direction4"`, `"direction8"`, `"enemy"`, `"item"`, `"sprite"` or `"enum"`.
+: Type of the property: `"string"`, `"boolean"`, `"number"`, `"direction4"`, `"direction8"`, `"enemy"`, `"item"`, `"sprite"`, `"dialog"` or `"enum"`.
 
 ### `entity:set_properties(properties)`
 
@@ -782,10 +782,10 @@ Existing properties if any are removed.
 : Name of the property. It must be a valid identifier (only alphanumeric ASCII characters or `'_'`).
 
 `value` (string, boolean or number)
-: Value of the property. When `type` is `"direction4"` or `"direction8"`, this must be a plain integer in the corresponding range (`0` to `3`, or `0` to `7`). When `type` is `"enemy"`, this must be the breed of an existing enemy resource. When `type` is `"item"`, this must be the name of an existing equipment item resource. When `type` is `"sprite"`, this must be the id of an existing sprite resource. When `type` is `"enum"`, this must be one of the values declared for this property's `key` in the quest editor.
+: Value of the property. When `type` is `"direction4"` or `"direction8"`, this must be a plain integer in the corresponding range (`0` to `3`, or `0` to `7`). When `type` is `"enemy"`, this must be the breed of an existing enemy resource. When `type` is `"item"`, this must be the name of an existing equipment item resource. When `type` is `"sprite"`, this must be the id of an existing sprite resource. When `type` is `"dialog"`, this must be a dialog id: it cannot be empty, nor start or end with a dot. The existence of the dialog is not checked, since dialogs belong to a language. When `type` is `"enum"`, this must be one of the values declared for this property's `key` in the quest editor.
 
 `type` (string, optional)
-: Type of the property: `"string"`, `"boolean"`, `"number"`, `"direction4"`, `"direction8"`, `"enemy"`, `"item"`, `"sprite"` or `"enum"`. May be omitted for a string, a boolean or a plain number, whose type is inferred from `value`. Required to set a `direction4`, `direction8`, `enemy`, `item`, `sprite` or `enum` property, since a plain integer or string would otherwise be treated as a `number` or `string`.
+: Type of the property: `"string"`, `"boolean"`, `"number"`, `"direction4"`, `"direction8"`, `"enemy"`, `"item"`, `"sprite"`, `"dialog"` or `"enum"`. May be omitted for a string, a boolean or a plain number, whose type is inferred from `value`. Required to set a `direction4`, `direction8`, `enemy`, `item`, `sprite`, `dialog` or `enum` property, since a plain integer or string would otherwise be treated as a `number` or `string`.
 
 ## Events of all entity types
 

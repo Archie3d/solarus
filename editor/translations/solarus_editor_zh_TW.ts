@@ -1020,6 +1020,14 @@ Make sure that Solarus Editor is properly installed.</source>
     </message>
 </context>
 <context>
+    <name>SolarusEditor::DialogSelector</name>
+    <message>
+        <location filename="../src/widgets/dialog_selector.cpp" line="86"/>
+        <source>(select a dialog)</source>
+        <translation>(選擇對話)</translation>
+    </message>
+</context>
+<context>
     <name>SolarusEditor::DialogsEditor</name>
     <message>
         <location filename="../src/widgets/dialogs_editor.ui" line="14"/>
@@ -2105,7 +2113,7 @@ Make sure that Solarus Editor is properly installed.</source>
         <source>Vertically</source>
         <translation>垂直的</translation>
     </message>
-<message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/><source>Enemy</source><translation>敵人</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/><source>%1 (missing)</source><translation>%1 (缺少)</translation></message><message><source>,</source><translation>,</translation></message><message><source>x</source><translation>x</translation></message><message><source>Damage on enemies</source><translation>對敵人造成傷害</translation></message><message><source>Rank</source><translation>等級</translation></message><message><source>Call a custom entity script</source><translation>呼叫自訂實體腳本</translation></message><message><source>Savegame variable</source><translation>遊戲存檔變數</translation></message><message><source>Stay on switch</source><translation>停留在開關上</translation></message><message><source>Inactivate the switch when leaving</source><translation>離開時停用開關</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Playback</source><translation>播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Play in a loop</source><translation>迴圈播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/><source>Inner radius</source><translation>內半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/><source>Outer radius</source><translation>外半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/><source>Gain (%)</source><translation>增益 (%)</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/><source>Required push ability</source><translation>需要推動能力</translation></message><message><source>Cannot move</source><translation>無法移動</translation></message><message><source>1 move only</source><translation>只能移動1次</translation></message><message><source>Unlimited</source><translation>無限</translation></message><message><source>Unlimited moves</source><translation>無限移動</translation></message><message><source>One move only</source><translation>只能移動1次</translation></message><message><source>Infinite moves</source><translation>無限移動</translation></message><message><source>Normal</source><translation>正常</translation></message><message><source>Miniboss</source><translation>小首領</translation></message><message><source>Boss</source><translation>首領</translation></message>
+<message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2320"/><source>Enemy</source><translation>敵人</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="2444"/><location filename="../src/widgets/edit_entity_dialog.cpp" line="2881"/><source>%1 (missing)</source><translation>%1 (缺少)</translation></message><message><source>,</source><translation>,</translation></message><message><source>x</source><translation>x</translation></message><message><source>Damage on enemies</source><translation>對敵人造成傷害</translation></message><message><source>Rank</source><translation>等級</translation></message><message><source>Call a custom entity script</source><translation>呼叫自訂實體腳本</translation></message><message><source>Savegame variable</source><translation>遊戲存檔變數</translation></message><message><source>Stay on switch</source><translation>停留在開關上</translation></message><message><source>Inactivate the switch when leaving</source><translation>離開時停用開關</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Playback</source><translation>播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="760"/><source>Play in a loop</source><translation>迴圈播放</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="808"/><source>Inner radius</source><translation>內半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="809"/><source>Outer radius</source><translation>外半徑</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="810"/><source>Gain (%)</source><translation>增益 (%)</translation></message><message><location filename="../src/widgets/edit_entity_dialog.cpp" line="811"/><source>Required push ability</source><translation>需要推動能力</translation></message><message><source>Cannot move</source><translation>無法移動</translation></message><message><source>1 move only</source><translation>只能移動1次</translation></message><message><source>Unlimited</source><translation>無限</translation></message><message><source>Unlimited moves</source><translation>無限移動</translation></message><message><source>One move only</source><translation>只能移動1次</translation></message><message><source>Infinite moves</source><translation>無限移動</translation></message><message><source>Normal</source><translation>正常</translation></message><message><source>Miniboss</source><translation>小首領</translation></message><message><source>Boss</source><translation>首領</translation></message>
     <message>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2395"/>
         <source>Enum</source>
@@ -2150,6 +2158,16 @@ Make sure that Solarus Editor is properly installed.</source>
         <location filename="../src/widgets/edit_entity_dialog.cpp" line="2463"/>
         <source>Item</source>
         <translation>物品</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="2503"/>
+        <source>Dialog</source>
+        <translation>對話</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/edit_entity_dialog.cpp" line="3229"/>
+        <source>The property '%1' must have a dialog</source>
+        <translation>屬性「%1」必須指定一個對話</translation>
     </message>
 </context>
 <context>

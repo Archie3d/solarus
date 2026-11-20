@@ -87,9 +87,9 @@ UserPropertyValue::UserPropertyValue(Type type, int direction):
 }
 
 /**
- * \brief Creates a value of type enemy, item, sprite or enum.
- * \param type Type::ENEMY, Type::ITEM, Type::SPRITE or Type::ENUM.
- * \param value The enemy breed, item name, sprite id or enum value.
+ * \brief Creates a value of type enemy, item, sprite, dialog or enum.
+ * \param type Type::ENEMY, Type::ITEM, Type::SPRITE, Type::DIALOG or Type::ENUM.
+ * \param value The enemy breed, item name, sprite id, dialog id or enum value.
  */
 UserPropertyValue::UserPropertyValue(Type type, const std::string& value):
     type(type),
@@ -151,6 +151,16 @@ UserPropertyValue UserPropertyValue::make_sprite(const std::string& sprite_id) {
 }
 
 /**
+ * \brief Creates a value of type dialog.
+ * \param dialog_id The dialog id.
+ * \return The corresponding value.
+ */
+UserPropertyValue UserPropertyValue::make_dialog(const std::string& dialog_id) {
+
+  return UserPropertyValue(Type::DIALOG, dialog_id);
+}
+
+/**
  * \brief Creates a value of type enum.
  * \param value The enum value.
  * \return The corresponding value.
@@ -176,6 +186,19 @@ bool UserPropertyValue::is_valid_direction4(int direction) {
  */
 bool UserPropertyValue::is_valid_direction8(int direction) {
   return direction >= 0 && direction <= 7;
+}
+
+/**
+ * \brief Returns whether a string is syntactically a valid dialog id.
+ *
+ * This only checks the syntax: the dialog is not required to exist, because
+ * dialogs are specific to a language.
+ *
+ * \param dialog_id The string to check.
+ * \return \c true if it is not empty and neither starts nor ends with a dot.
+ */
+bool UserPropertyValue::is_valid_dialog_id(const std::string& dialog_id) {
+  return !dialog_id.empty() && dialog_id.front() != '.' && dialog_id.back() != '.';
 }
 
 /**
@@ -355,6 +378,27 @@ const std::string& UserPropertyValue::get_sprite() const {
 }
 
 /**
+ * \brief Returns whether this value is a dialog id.
+ * \return \c true if this value is a dialog id.
+ */
+bool UserPropertyValue::is_dialog() const {
+  return type == Type::DIALOG;
+}
+
+/**
+ * \brief Returns the dialog id value.
+ *
+ * This value must be a dialog id.
+ *
+ * \return The dialog id.
+ */
+const std::string& UserPropertyValue::get_dialog() const {
+
+  SOLARUS_REQUIRE(is_dialog(), "This user property value is not a dialog id");
+  return string_value;
+}
+
+/**
  * \brief Returns whether this value is an enum value.
  * \return \c true if this value is an enum value.
  */
@@ -391,6 +435,7 @@ bool UserPropertyValue::operator==(const UserPropertyValue& other) const {
     case Type::ENEMY:
     case Type::ITEM:
     case Type::SPRITE:
+    case Type::DIALOG:
     case Type::ENUM:
       return string_value == other.string_value;
     case Type::BOOLEAN:

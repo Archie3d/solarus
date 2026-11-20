@@ -163,6 +163,31 @@ local function check_sprite_type()
   assert_equal(sensor_1:get_property("sprite_prop"), "entities/bomb")
 end
 
+local function check_dialog_type()
+
+  -- Properties with an explicit dialog type are plain Lua strings.
+  assert_equal(sensor_1:get_property("dialog_prop"), "npc.old_man.hello")
+
+  -- Updating an existing dialog property with a bare string keeps it
+  -- a dialog (sticky typing): no cast argument needed.
+  -- The existence of the dialog is not checked since it depends on the
+  -- language.
+  sensor_1:set_property("dialog_prop", "npc.old_man.bye")
+  assert_equal(sensor_1:get_property("dialog_prop"), "npc.old_man.bye")
+  sensor_1:set_property("dialog_prop", "npc.old_man.hello")
+  assert_equal(sensor_1:get_property("dialog_prop"), "npc.old_man.hello")
+
+  -- A syntactically invalid dialog id is rejected and the property is
+  -- left unchanged.
+  for _, invalid_id in ipairs({ "", ".starts_with_dot", "ends_with_dot." }) do
+    local success = pcall(function()
+      sensor_1:set_property("dialog_prop", invalid_id)
+    end)
+    assert_equal(success, false)
+    assert_equal(sensor_1:get_property("dialog_prop"), "npc.old_man.hello")
+  end
+end
+
 local function check_enum_type()
 
   -- Properties with an explicit enum type are plain Lua strings.
@@ -348,6 +373,47 @@ local function check_new_sprite_properties()
   assert_equal(sensor_1:get_property("brand_new_string_not_sprite"), nil)
 end
 
+local function check_new_dialog_properties()
+
+  -- A new property can be created as a dialog by passing the explicit
+  -- type as a third argument.
+  assert_equal(sensor_1:get_property("brand_new_dialog"), nil)
+  sensor_1:set_property("brand_new_dialog", "npc.old_man.hello", "dialog")
+  assert_equal(sensor_1:get_property("brand_new_dialog"), "npc.old_man.hello")
+
+  -- Without the cast argument, a brand new property is a plain string.
+  sensor_1:set_property("brand_new_string_not_dialog", "npc.old_man.hello")
+  assert_equal(sensor_1:get_property("brand_new_string_not_dialog"), "npc.old_man.hello")
+  -- It stays a plain string afterwards too (no sticky typing without
+  -- an existing dialog property): it is not validated as a dialog id.
+  sensor_1:set_property("brand_new_string_not_dialog", "")
+  assert_equal(sensor_1:get_property("brand_new_string_not_dialog"), "")
+
+  -- An invalid type name is rejected.
+  local success = pcall(function()
+    sensor_1:set_property("brand_new_dialog", "npc.old_man.hello", "not_a_type")
+  end)
+  assert_equal(success, false)
+
+  -- An invalid dialog id with an explicit type is rejected.
+  success = pcall(function()
+    sensor_1:set_property("brand_new_dialog_invalid", ".invalid", "dialog")
+  end)
+  assert_equal(success, false)
+  assert_equal(sensor_1:get_property("brand_new_dialog_invalid"), nil)
+
+  -- A dialog property can be explicitly retyped back to a plain
+  -- number by passing a non-string value (no cast needed).
+  sensor_1:set_property("brand_new_dialog", 42)
+  assert_equal(sensor_1:get_property("brand_new_dialog"), 42)
+
+  -- Clean up so later checks see a stable set of properties.
+  sensor_1:set_property("brand_new_dialog", nil)
+  sensor_1:set_property("brand_new_string_not_dialog", nil)
+  assert_equal(sensor_1:get_property("brand_new_dialog"), nil)
+  assert_equal(sensor_1:get_property("brand_new_string_not_dialog"), nil)
+end
+
 local function check_new_direction_properties()
 
   -- A new property can be created as a direction4/direction8 by passing
@@ -436,9 +502,9 @@ local function check_get_properties()
 
   -- get_properties() reports each value with its own type, including a
   -- "type" field that also distinguishes direction4/direction8 from a
-  -- plain number, and enemy/item/sprite/enum from a plain string.
+  -- plain number, and enemy/item/sprite/dialog/enum from a plain string.
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 10)
+  assert_equal(#properties, 11)
   check_typed_property(properties[1], "default_type_prop", "a string", "string")
   check_typed_property(properties[2], "true_prop", true, "boolean")
   check_typed_property(properties[3], "false_prop", false, "boolean")
@@ -448,14 +514,15 @@ local function check_get_properties()
   check_typed_property(properties[7], "enemy_prop", "slime_green", "enemy")
   check_typed_property(properties[8], "item_prop", "sword", "item")
   check_typed_property(properties[9], "sprite_prop", "entities/bomb", "sprite")
-  check_typed_property(properties[10], "enum_prop", "red", "enum")
+  check_typed_property(properties[10], "dialog_prop", "npc.old_man.hello", "dialog")
+  check_typed_property(properties[11], "enum_prop", "red", "enum")
 end
 
 local function check_set_properties()
 
   -- set_properties() accepts a mix of string, boolean, number,
-  -- direction4/direction8, enemy, item, sprite and enum values (the latter
-  -- six need an explicit "type" field since a bare number or string is
+  -- direction4/direction8, enemy, item, sprite, dialog and enum values (the
+  -- latter seven need an explicit "type" field since a bare number or string is
   -- ambiguous).
   sensor_1:set_properties({
     { key = "prop_a", value = "some text" },
@@ -468,9 +535,10 @@ local function check_set_properties()
     { key = "prop_h", value = "x", type = "enum" },
     { key = "prop_i", value = "sword", type = "item" },
     { key = "prop_j", value = "entities/bomb", type = "sprite" },
+    { key = "prop_k", value = "npc.old_man.hello", type = "dialog" },
   })
   local properties = sensor_1:get_properties()
-  assert_equal(#properties, 10)
+  assert_equal(#properties, 11)
   check_typed_property(properties[1], "prop_a", "some text", "string")
   check_typed_property(properties[2], "prop_b", true, "boolean")
   check_typed_property(properties[3], "prop_c", false, "boolean")
@@ -481,6 +549,7 @@ local function check_set_properties()
   check_typed_property(properties[8], "prop_h", "x", "enum")
   check_typed_property(properties[9], "prop_i", "sword", "item")
   check_typed_property(properties[10], "prop_j", "entities/bomb", "sprite")
+  check_typed_property(properties[11], "prop_k", "npc.old_man.hello", "dialog")
 
   -- An out-of-range direction value in set_properties() is rejected.
   local success = pcall(function()
@@ -514,6 +583,14 @@ local function check_set_properties()
   end)
   assert_equal(success, false)
 
+  -- An invalid dialog id in set_properties() is rejected.
+  success = pcall(function()
+    sensor_1:set_properties({
+      { key = "prop_bad", value = "", type = "dialog" },
+    })
+  end)
+  assert_equal(success, false)
+
   -- A value not declared for the property's key in set_properties() is
   -- rejected.
   success = pcall(function()
@@ -534,6 +611,7 @@ local function check_set_properties()
     { key = "enemy_prop", value = "slime_green", type = "enemy" },
     { key = "item_prop", value = "sword", type = "item" },
     { key = "sprite_prop", value = "entities/bomb", type = "sprite" },
+    { key = "dialog_prop", value = "npc.old_man.hello", type = "dialog" },
     { key = "enum_prop", value = "red", type = "enum" },
   })
 end
@@ -548,11 +626,13 @@ function map:on_started()
   check_enemy_type()
   check_item_type()
   check_sprite_type()
+  check_dialog_type()
   check_enum_type()
   check_new_direction_properties()
   check_new_enemy_properties()
   check_new_item_properties()
   check_new_sprite_properties()
+  check_new_dialog_properties()
   check_new_enum_properties()
   check_new_properties()
   check_invalid_types()

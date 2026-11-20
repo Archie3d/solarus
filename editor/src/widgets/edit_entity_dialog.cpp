@@ -16,6 +16,7 @@
  */
 #include "entities/destination.h"
 #include "entities/entity_model.h"
+#include "widgets/dialog_selector.h"
 #include "widgets/edit_entity_dialog.h"
 #include "widgets/enum_values_dialog.h"
 #include "widgets/gui_tools.h"
@@ -92,7 +93,8 @@ constexpr int USER_PROPERTY_TYPE_INDEX_DIRECTION8 = 4;
 constexpr int USER_PROPERTY_TYPE_INDEX_ENEMY = 5;
 constexpr int USER_PROPERTY_TYPE_INDEX_ITEM = 6;
 constexpr int USER_PROPERTY_TYPE_INDEX_SPRITE = 7;
-constexpr int USER_PROPERTY_TYPE_INDEX_ENUM = 8;
+constexpr int USER_PROPERTY_TYPE_INDEX_DIALOG = 8;
+constexpr int USER_PROPERTY_TYPE_INDEX_ENUM = 9;
 
 // Width of the type column, just enough for its combo box
 // ("Direction8" plus the dropdown arrow) and the "..." button shown next
@@ -2418,6 +2420,12 @@ void EditEntityDialog::initialize_user_properties() {
         USER_PROPERTY_TYPE_COLUMN, QHeaderView::Fixed);
   ui.user_properties_table->setColumnWidth(USER_PROPERTY_TYPE_COLUMN, type_column_width);
 
+  // Dialog selectors only take half of the value column.
+  connect(ui.user_properties_table->header(), &QHeaderView::sectionResized,
+          this, &EditEntityDialog::update_user_property_dialog_selector_widths);
+  connect(ui.user_properties_table->header(), &QHeaderView::geometriesChanged,
+          this, &EditEntityDialog::update_user_property_dialog_selector_widths);
+
   // Some entity types have few enough other fields that this dialog would
   // otherwise shrink narrower than the three columns above, forcing a
   // horizontal scrollbar on the table.
@@ -2498,6 +2506,7 @@ void EditEntityDialog::setup_user_property_type_combo_box(
   type_combo_box->addItem(tr("Enemy"));
   type_combo_box->addItem(tr("Item"));
   type_combo_box->addItem(tr("Sprite"));
+  type_combo_box->addItem(tr("Dialog"));
   type_combo_box->addItem(tr("Enum"));
   // Never let the combo box ask for more than the (fixed-width) type column:
   // its natural size hint can otherwise overflow into the value column.
@@ -2518,6 +2527,8 @@ void EditEntityDialog::setup_user_property_type_combo_box(
     type_index = USER_PROPERTY_TYPE_INDEX_ITEM;
   } else if (value.canConvert<UserPropertySpriteValue>()) {
     type_index = USER_PROPERTY_TYPE_INDEX_SPRITE;
+  } else if (value.canConvert<UserPropertyDialogValue>()) {
+    type_index = USER_PROPERTY_TYPE_INDEX_DIALOG;
   } else if (value.canConvert<UserPropertyEnumValue>()) {
     type_index = USER_PROPERTY_TYPE_INDEX_ENUM;
   }
@@ -2736,6 +2747,8 @@ void EditEntityDialog::user_property_type_changed(QTreeWidgetItem* item, int typ
     value = QVariant::fromValue(UserPropertyItemValue());
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_SPRITE) {
     value = QVariant::fromValue(UserPropertySpriteValue());
+  } else if (type_index == USER_PROPERTY_TYPE_INDEX_DIALOG) {
+    value = QVariant::fromValue(UserPropertyDialogValue());
   } else if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {
     value = QVariant::fromValue(UserPropertyEnumValue());
   } else {
@@ -2862,6 +2875,21 @@ void EditEntityDialog::set_user_property_value_widget(
     }
     ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
     item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+  } else if (value.canConvert<UserPropertyDialogValue>()) {
+    const QString& dialog_id = value.value<UserPropertyDialogValue>().value;
+    DialogSelector* combo_box = new DialogSelector();
+    combo_box->set_dialog_ids(get_dialog_ids());
+    combo_box->set_selected_id(dialog_id);
+    if (!dialog_id.isEmpty() && combo_box->get_selected_id() != dialog_id) {
+      // The stored dialog id does not exist in any language (renamed or
+      // deleted): show it as a placeholder instead of silently dropping it
+      // when the dialog is accepted.
+      combo_box->add_missing_value(dialog_id, tr("%1 (missing)").arg(dialog_id));
+      combo_box->set_selected_id(dialog_id);
+    }
+    ui.user_properties_table->setItemWidget(item, USER_PROPERTY_VALUE_COLUMN, combo_box);
+    item->setData(USER_PROPERTY_VALUE_COLUMN, Qt::DisplayRole, QVariant());
+    update_user_property_dialog_selector_widths();
   } else if (value.canConvert<UserPropertyEnumValue>()) {
     const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
     const QString& current_value = value.value<UserPropertyEnumValue>().value;
@@ -2959,8 +2987,8 @@ void EditEntityDialog::update_user_property_direction_icon_colors() {
  * @param item The row to read.
  * @return The corresponding value (a QString, a bool, a double, a
  * UserPropertyDirection4Value, a UserPropertyDirection8Value, a
- * UserPropertyEnemyValue, a UserPropertyItemValue, a UserPropertySpriteValue
- * or a UserPropertyEnumValue).
+ * UserPropertyEnemyValue, a UserPropertyItemValue, a UserPropertySpriteValue,
+ * a UserPropertyDialogValue or a UserPropertyEnumValue).
  */
 QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const {
 
@@ -3004,6 +3032,13 @@ QVariant EditEntityDialog::get_user_property_value(QTreeWidgetItem* item) const 
           ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
     const QString sprite_id = value_widget != nullptr ? value_widget->get_selected_id() : QString();
     return QVariant::fromValue(UserPropertySpriteValue{ sprite_id });
+  }
+
+  if (type_index == USER_PROPERTY_TYPE_INDEX_DIALOG) {
+    const DialogSelector* value_widget = qobject_cast<const DialogSelector*>(
+          ui.user_properties_table->itemWidget(item, USER_PROPERTY_VALUE_COLUMN));
+    const QString dialog_id = value_widget != nullptr ? value_widget->get_selected_id() : QString();
+    return QVariant::fromValue(UserPropertyDialogValue{ dialog_id });
   }
 
   if (type_index == USER_PROPERTY_TYPE_INDEX_ENUM) {
@@ -3175,11 +3210,11 @@ void EditEntityDialog::edit_user_property_key(QTreeWidgetItem* item) {
 
 /**
  * @brief Checks that every user property in the table has a valid,
- * unique key.
+ * unique key, and that dialog properties have a dialog.
  *
  * The offending row is selected and an error dialog is shown if not.
  *
- * @return @c true if all user properties have a valid, unique key.
+ * @return @c true if all user properties are valid.
  */
 bool EditEntityDialog::validate_user_properties() {
 
@@ -3192,9 +3227,58 @@ bool EditEntityDialog::validate_user_properties() {
       edit_user_property_key(item);
       return false;
     }
+
+    const QVariant value = get_user_property_value(item);
+    if (value.canConvert<UserPropertyDialogValue>() &&
+        value.value<UserPropertyDialogValue>().value.isEmpty()) {
+      const QString key = item->data(USER_PROPERTY_KEY_COLUMN, Qt::DisplayRole).toString();
+      ui.user_properties_table->setCurrentItem(item);
+      GuiTools::error_dialog(tr("The property '%1' must have a dialog").arg(key));
+      return false;
+    }
   }
 
   return true;
+}
+
+/**
+ * @brief Limits the width of the dialog selectors of the user properties.
+ *
+ * A dialog selector fills its cell by default, which is much wider than
+ * what is needed to read a dialog id. It takes half of the value column
+ * (but never less than the minimum width of this column, unless the column
+ * itself is narrower).
+ */
+void EditEntityDialog::update_user_property_dialog_selector_widths() {
+
+  const int column_width = ui.user_properties_table->header()->sectionSize(USER_PROPERTY_VALUE_COLUMN);
+  const int max_width = qMin(column_width, qMax(column_width / 2, USER_PROPERTY_VALUE_COLUMN_MIN_WIDTH));
+
+  const int count = ui.user_properties_table->topLevelItemCount();
+  for (int i = 0; i < count; i++) {
+    QWidget* widget = ui.user_properties_table->itemWidget(
+          ui.user_properties_table->topLevelItem(i), USER_PROPERTY_VALUE_COLUMN);
+    if (qobject_cast<DialogSelector*>(widget) != nullptr) {
+      widget->setMaximumWidth(max_width);
+    }
+  }
+}
+
+/**
+ * @brief Returns the ids of all dialogs of the quest, in all languages.
+ *
+ * The dialog files are read only the first time this function is called, so
+ * dialogs created but not saved yet in a dialogs editor are not included.
+ *
+ * @return The dialog ids.
+ */
+const QStringList& EditEntityDialog::get_dialog_ids() {
+
+  if (!dialog_ids_loaded) {
+    dialog_ids = DialogSelector::load_dialog_ids(get_quest());
+    dialog_ids_loaded = true;
+  }
+  return dialog_ids;
 }
 
 }

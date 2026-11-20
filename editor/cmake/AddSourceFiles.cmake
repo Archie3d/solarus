@@ -37,6 +37,7 @@ set(SOLARUSEDITOR_SOURCES
   include/widgets/console_line_edit.h
   include/widgets/console.h
   include/widgets/dialog_properties_table.h
+  include/widgets/dialog_selector.h
   include/widgets/dialogs_editor.h
   include/widgets/dialogs_tree_view.h
   include/widgets/edit_entity_dialog.h
@@ -180,6 +181,7 @@ set(SOLARUSEDITOR_SOURCES
   src/widgets/console_line_edit.cpp
   src/widgets/console.cpp
   src/widgets/dialog_properties_table.cpp
+  src/widgets/dialog_selector.cpp
   src/widgets/dialogs_editor.cpp
   src/widgets/dialogs_tree_view.cpp
   src/widgets/edit_entity_dialog.cpp

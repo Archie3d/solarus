@@ -1128,6 +1128,10 @@ static void push_user_property_value(lua_State* l, const UserPropertyValue& valu
       LuaContext::push_string(l, value.get_sprite());
       break;
 
+    case UserPropertyValue::Type::DIALOG:
+      LuaContext::push_string(l, value.get_dialog());
+      break;
+
     case UserPropertyValue::Type::ENUM:
       LuaContext::push_string(l, value.get_enum());
       break;
@@ -1137,7 +1141,7 @@ static void push_user_property_value(lua_State* l, const UserPropertyValue& valu
 /**
  * \brief Returns the name of a user property value type, as used by the
  * Lua API (\c "string", \c "boolean", \c "number", \c "direction4",
- * \c "direction8", \c "enemy", \c "item", \c "sprite" or \c "enum").
+ * \c "direction8", \c "enemy", \c "item", \c "sprite", \c "dialog" or \c "enum").
  * \param type The type.
  * \return Its Lua-facing name.
  */
@@ -1160,6 +1164,8 @@ static std::string get_user_property_type_name(UserPropertyValue::Type type) {
       return "item";
     case UserPropertyValue::Type::SPRITE:
       return "sprite";
+    case UserPropertyValue::Type::DIALOG:
+      return "dialog";
     case UserPropertyValue::Type::ENUM:
       return "enum";
   }
@@ -1260,6 +1266,24 @@ static UserPropertyValue check_user_property_value(lua_State* l, int index) {
 }
 
 /**
+ * \brief Checks that a string is a syntactically valid dialog id.
+ *
+ * The existence of the dialog is not checked, because dialogs are specific
+ * to a language that may not be set yet.
+ *
+ * \param l The Lua state.
+ * \param arg_index Index of the Lua argument this dialog id comes from,
+ * for the error message.
+ * \param dialog_id The dialog id to check.
+ */
+static void check_dialog_id(lua_State* l, int arg_index, const std::string& dialog_id) {
+
+  if (!UserPropertyValue::is_valid_dialog_id(dialog_id)) {
+    LuaTools::arg_error(l, arg_index, "Invalid dialog id: '" + dialog_id + "'");
+  }
+}
+
+/**
  * \brief Reads a user property value from the Lua stack for
  * entity:set_property().
  *
@@ -1268,16 +1292,17 @@ static UserPropertyValue check_user_property_value(lua_State* l, int index) {
  *
  * If the optional \c type_index argument is present, it must be the
  * string \c "direction4", \c "direction8", \c "enemy", \c "item",
- * \c "sprite" or \c "enum": in this case, the value at \c value_index must
- * respectively be a plain integer in the corresponding range (0 to 3, or
- * 0 to 7), the breed of an existing enemy resource, the name of an existing
- * equipment item resource, the id of an existing sprite resource, or a
- * value declared for the \c enum property \c key.
+ * \c "sprite", \c "dialog" or \c "enum": in this case, the value at
+ * \c value_index must respectively be a plain integer in the corresponding
+ * range (0 to 3, or 0 to 7), the breed of an existing enemy resource, the
+ * name of an existing equipment item resource, the id of an existing sprite
+ * resource, a syntactically valid dialog id, or a value declared for the
+ * \c enum property \c key.
  *
  * Otherwise, if \c entity already has a property \c key of type
- * direction4, direction8, enemy, item, sprite or enum, and the value at
- * \c value_index has a matching Lua type (a plain number for
- * direction4/direction8, a string for enemy/item/sprite/enum), then the
+ * direction4, direction8, enemy, item, sprite, dialog or enum, and the value
+ * at \c value_index has a matching Lua type (a plain number for
+ * direction4/direction8, a string for enemy/item/sprite/dialog/enum), then the
  * existing type is preserved ("sticky" typing) instead of downgrading the
  * property to a plain number or string.
  *
@@ -1332,6 +1357,12 @@ static UserPropertyValue check_property_value_for_set(
       return UserPropertyValue::make_sprite(sprite_id);
     }
 
+    if (type_name == "dialog") {
+      const std::string& dialog_id = LuaTools::check_string(l, value_index);
+      check_dialog_id(l, value_index, dialog_id);
+      return UserPropertyValue::make_dialog(dialog_id);
+    }
+
     if (type_name == "enum") {
       const std::string& value = LuaTools::check_string(l, value_index);
       check_enum_value(l, value_index, key, value);
@@ -1339,7 +1370,7 @@ static UserPropertyValue check_property_value_for_set(
     }
 
     LuaTools::arg_error(l, type_index,
-        "Invalid property type: '" + type_name + "' (should be 'direction4', 'direction8', 'enemy', 'item', 'sprite' or 'enum')");
+        "Invalid property type: '" + type_name + "' (should be 'direction4', 'direction8', 'enemy', 'item', 'sprite', 'dialog' or 'enum')");
   }
 
   if (lua_type(l, value_index) == LUA_TNUMBER && entity.has_user_property(key)) {
@@ -1362,8 +1393,8 @@ static UserPropertyValue check_property_value_for_set(
   }
 
   if (lua_type(l, value_index) == LUA_TSTRING && entity.has_user_property(key)) {
-    // No explicit type given: preserve an existing enemy, item, sprite or
-    // enum type instead of silently turning the property into a plain string.
+    // No explicit type given: preserve an existing enemy, item, sprite,
+    // dialog or enum type instead of silently turning the property into a plain string.
     const UserPropertyValue& existing = entity.get_user_property_value(key);
     if (existing.is_enemy()) {
       const std::string& breed = LuaTools::check_string(l, value_index);
@@ -1379,6 +1410,11 @@ static UserPropertyValue check_property_value_for_set(
       const std::string& sprite_id = LuaTools::check_string(l, value_index);
       check_sprite_id(l, value_index, sprite_id);
       return UserPropertyValue::make_sprite(sprite_id);
+    }
+    if (existing.is_dialog()) {
+      const std::string& dialog_id = LuaTools::check_string(l, value_index);
+      check_dialog_id(l, value_index, dialog_id);
+      return UserPropertyValue::make_dialog(dialog_id);
     }
     if (existing.is_enum()) {
       const std::string& value = LuaTools::check_string(l, value_index);
@@ -1404,6 +1440,8 @@ static UserPropertyValue check_property_value_for_set(
  * equipment item resource.
  * If \c type is \c "sprite", \c value must be the id of an existing
  * sprite resource.
+ * If \c type is \c "dialog", \c value must be a syntactically valid
+ * dialog id.
  * If \c type is \c "enum", \c value must be a value declared for the
  * property \c key. An explicit \c type of \c "string", \c "boolean" or
  * \c "number" is also accepted and simply matches the inferred type.
@@ -1458,6 +1496,14 @@ static UserPropertyValue check_user_properties_table_value(lua_State* l, int tab
       LuaTools::field_error(l, table_index, "value", "No such sprite: '" + sprite_id + "'");
     }
     return UserPropertyValue::make_sprite(sprite_id);
+  }
+
+  if (type_name == "dialog") {
+    const std::string& dialog_id = LuaTools::check_string_field(l, table_index, "value");
+    if (!UserPropertyValue::is_valid_dialog_id(dialog_id)) {
+      LuaTools::field_error(l, table_index, "value", "Invalid dialog id: '" + dialog_id + "'");
+    }
+    return UserPropertyValue::make_dialog(dialog_id);
   }
 
   if (type_name == "enum") {
