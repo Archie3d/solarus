@@ -85,6 +85,10 @@ SOLARUS_API bool data_file_save(
 );
 SOLARUS_API bool data_file_delete(const std::string& file_name);
 SOLARUS_API bool data_file_mkdir(const std::string& dir_name);
+SOLARUS_API bool data_file_rename(
+    const std::string& old_name,
+    const std::string& new_name
+);
 SOLARUS_API bool data_file_is_dir(
     const std::string& file_name
 );

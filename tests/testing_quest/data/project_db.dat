@@ -281,6 +281,7 @@ map{ id = "features/1516_chest_on_open_failed", description = "chest:on_open_fai
 map{ id = "features/1544_enemy_set_invincible", description = "enemy:set_invincible() and enemy:is_invincible()" }
 map{ id = "features/1603_capture_bindings_callback", description = "#1603: controls:capture_bindings() callback receives the captured input and its type" }
 map{ id = "features/1952_hero_damage_hitbox", description = "#1952: hero:get/set_hitbox_size() and hero:get/set_hitbox_offset()" }
+map{ id = "features/1971_sol_file_rename", description = "#1971: sol.file.rename()" }
 map{ id = "features/1978_enemy_can_traverse_ground", description = "enemy:can_traverse_ground() and enemy:set_can_traverse_ground()" }
 map{ id = "features/2045_item_slots/getter_setter", description = "#2045: game/hero get/set_item_assigned() with 8 item slots" }
 map{ id = "features/2045_item_slots/press_behavior", description = "#2045: pressing item_3..item_8 commands uses the assigned item" }
@@ -1148,6 +1149,8 @@ file{ path = "maps/features/1603_capture_bindings_callback.dat", author = "Metal
 file{ path = "maps/features/1603_capture_bindings_callback.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/1952_hero_damage_hitbox.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1952_hero_damage_hitbox.lua", author = "Metallizer", license = "GPL v3" }
+file{ path = "maps/features/1971_sol_file_rename.dat", author = "Christopho", license = "CC BY-SA 4.0" }
+file{ path = "maps/features/1971_sol_file_rename.lua", author = "Christopho", license = "GPL v3" }
 file{ path = "maps/features/1978_enemy_can_traverse_ground.dat", author = "Metallizer", license = "CC BY-SA 4.0" }
 file{ path = "maps/features/1978_enemy_can_traverse_ground.lua", author = "Metallizer", license = "GPL v3" }
 file{ path = "maps/features/2045_item_slots/getter_setter.dat", author = "Metallizer", license = "CC BY-SA 4.0" }

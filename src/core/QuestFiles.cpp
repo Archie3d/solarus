@@ -24,6 +24,7 @@
 #include <fstream>
 #include <cstdlib>  // exit(), mkstemp(), tmpnam()
 #include <cstdio>   // remove()
+#include <filesystem>
 #ifdef SOLARUS_HAVE_UNISTD_H
 #  include <unistd.h>  // close()
 #endif
@@ -567,6 +568,51 @@ SOLARUS_API bool data_file_mkdir(const std::string& dir_name) {
   }
 
   return true;
+}
+
+/**
+ * \brief Renames or moves a file or directory in the write directory.
+ *
+ * If a file already exists at the new location, it is replaced.
+ *
+ * \param old_name Current name of the file, relative to the Solarus
+ * write directory.
+ * \param new_name New name of the file, relative to the Solarus
+ * write directory.
+ * \return \c true in case of success.
+ */
+SOLARUS_API bool data_file_rename(
+    const std::string& old_name,
+    const std::string& new_name
+) {
+  if (resolved_quest_write_dir_.empty()) {
+    return false;
+  }
+
+  // Paths must stay inside the write directory.
+  const auto is_valid = [](const std::filesystem::path& path) {
+    if (path.empty() || path.has_root_name() || path.has_root_directory()) {
+      return false;
+    }
+    for (const auto& component : path) {
+      if (component == "..") {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const std::filesystem::path old_path = std::filesystem::u8path(old_name);
+  const std::filesystem::path new_path = std::filesystem::u8path(new_name);
+  if (!is_valid(old_path) || !is_valid(new_path)) {
+    return false;
+  }
+
+  const std::filesystem::path write_dir =
+      std::filesystem::u8path(get_full_quest_write_dir());
+  std::error_code error;
+  std::filesystem::rename(write_dir / old_path, write_dir / new_path, error);
+  return !error;
 }
 
 /**
