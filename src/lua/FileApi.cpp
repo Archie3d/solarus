@@ -200,6 +200,35 @@ static LuaBind::OnStack mkdir(lua_State* l, const std::string& dir_name) {
 }
 
 /**
+ * \brief Implementation of sol.file.rename().
+ * \param l The Lua context that is calling this function.
+ * \param old_name Current name of the file or directory,
+ *     relative to the quest write directory.
+ * \param new_name New name of the file or directory,
+ *     relative to the quest write directory.
+ * \return Number of values to return to Lua.
+ */
+static LuaBind::OnStack rename(lua_State* l,
+    const std::string& old_name, const std::string& new_name) {
+  if (QuestFiles::get_quest_write_dir().empty()) {
+    LuaTools::error(l,
+        "Cannot rename file: no write directory was specified in quest.dat");
+  }
+
+  bool success = QuestFiles::data_file_rename(old_name, new_name);
+  if (success) {
+    lua_pushboolean(l, true);
+    return {1};
+  }
+
+  lua_pushnil(l);
+  const std::string& message = "Failed to rename file '" + old_name
+      + "' to '" + new_name + "'";
+  LuaContext::push_string(l, message);
+  return {2};
+}
+
+/**
  * \brief Implementation of sol.file.is_dir().
  * \param file_name Name of the file to test,
  *     relative to the quest write directory or to the data directory.
@@ -377,6 +406,11 @@ void LuaContext::register_file_module() {
     { "remove", LUA_TO_C_BIND(remove) },
     { "mkdir", LUA_TO_C_BIND(mkdir) },
   };
+  if (CurrentQuest::is_format_at_least({ 2, 2 })) {
+    functions.insert(functions.end(), {
+      { "rename", LUA_TO_C_BIND(rename) },
+    });
+  }
   if (CurrentQuest::is_format_at_least({ 1, 6 })) {
     functions.insert(functions.end(), {
       { "is_dir", LUA_TO_C_BIND(is_dir) },

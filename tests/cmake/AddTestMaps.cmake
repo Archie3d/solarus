@@ -277,6 +277,7 @@ list(APPEND LUA_TEST_MAPS
   "features/destructible_resize"
   "features/npc_resize"
   "features/1544_enemy_set_invincible"
+  "features/1971_sol_file_rename"
   "features/1978_enemy_can_traverse_ground"
   "features/1603_capture_bindings_callback"
   "features/1952_hero_damage_hitbox"
