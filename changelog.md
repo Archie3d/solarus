@@ -8,6 +8,7 @@ Solarus 2.2 can still run quests in 1.5, 1.6, 2.0 and 2.1 format.
 See the migration guide for more detailed instructions.
 
 * Add `sol.main.get_os_language()` function (#2019).
+* Add `sol.file.rename()` function (#1750).
 * Add `sol.video.set_vsync_enabled()` and `sol.video.is_vsync_enabled()` functions (#2047).
 * Add `letter_spacing` property to text surfaces (bitmap fonts only).
 * Add `surface:draw_line()` method.
