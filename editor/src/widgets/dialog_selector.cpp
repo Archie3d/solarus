@@ -387,7 +387,8 @@ void DialogSelector::add_children(QStandardItem& parent, const Node& node) {
   std::sort(names.begin(), names.end(), comparator);
 
   for (const QString& name : names) {
-    const Node& child = node.children.constFind(name).value();
+    const auto child_it = node.children.constFind(name);
+    const Node& child = child_it.value();
     QStandardItem* item = new QStandardItem(name);
     if (child.is_dialog) {
       item->setData(child.id, DIALOG_ID_ROLE);
