@@ -355,21 +355,7 @@ void AudioContext::play_sound(SoundPtr sound) {
   current_sounds.remove(sound);  // To avoid duplicates.
   current_sounds.push_back(sound);
 
-  std::vector<ALuint> slots;
-  for (const auto& effect : effects) {
-    slots.push_back(effect.second->get_auxiliary_slot());
-  }
-  if (!slots.empty()) {
-    sound->set_auxiliary_effect_slots(slots);
-  }
-
-  std::vector<ALuint> filter_handles;
-  for (const auto& f : filters) {
-    filter_handles.push_back(f.second->get_filter());
-  }
-  if (!filter_handles.empty()) {
-    sound->set_direct_filter(filter_handles[0]);
-  }
+  apply_effects_to(*sound);
 
   sound->start();
 }
@@ -426,21 +412,7 @@ void AudioContext::play_common_music(MusicPtr music) {
     current_common_music = nullptr;
   }
 
-  std::vector<ALuint> slots;
-  for (const auto& effect : effects) {
-    slots.push_back(effect.second->get_auxiliary_slot());
-  }
-  if (!slots.empty()) {
-    music->set_auxiliary_effect_slots(slots);
-  }
-
-  std::vector<ALuint> filter_handles;
-  for (const auto& f : filters) {
-    filter_handles.push_back(f.second->get_filter());
-  }
-  if (!filter_handles.empty()) {
-    music->set_direct_filter(filter_handles[0]);
-  }
+  apply_effects_to(*music);
 
   current_common_music = music;
   current_common_music->start();
@@ -453,21 +425,7 @@ void AudioContext::play_common_music(MusicPtr music) {
 void AudioContext::play_music(MusicPtr music) {
   current_musics.push_back(music);
 
-  std::vector<ALuint> slots;
-  for (const auto& effect : effects) {
-    slots.push_back(effect.second->get_auxiliary_slot());
-  }
-  if (!slots.empty()) {
-    music->set_auxiliary_effect_slots(slots);
-  }
-
-  std::vector<ALuint> filter_handles;
-  for (const auto& f : filters) {
-    filter_handles.push_back(f.second->get_filter());
-  }
-  if (!filter_handles.empty()) {
-    music->set_direct_filter(filter_handles[0]);
-  }
+  apply_effects_to(*music);
 
   music->start();
 }
@@ -605,14 +563,84 @@ void AudioContext::set_high_pass_params(float gain, float gainlf) {
   }
 }
 
-void AudioContext::remove_effect(AudioEffectId id) {
-  effects.erase(id);
-  filters.erase(id);
+/**
+ * \brief Binds the effects and filter currently enabled in this context to a
+ * sound or music.
+ *
+ * Always overwrites the previous bindings, even when there is no effect
+ * anymore, so that the source never keeps a handle to a destroyed slot.
+ * \tparam T Sound or Music.
+ * \param source_object The sound or music to update.
+ */
+template <typename T>
+void AudioContext::apply_effects_to(T& source_object) const {
+  std::vector<ALuint> slots;
+  for (const auto& effect : effects) {
+    slots.push_back(effect.second->get_auxiliary_slot());
+  }
+  source_object.set_auxiliary_effect_slots(std::move(slots));
+
+  ALuint direct_filter = AL_FILTER_NULL;
+  if (!filters.empty()) {
+    direct_filter = filters.begin()->second->get_filter();
+  }
+  source_object.set_direct_filter(direct_filter);
 }
 
+/**
+ * \brief Re-applies the current effects to everything playing in this context.
+ *
+ * Needed before destroying effects: OpenAL refuses to delete an auxiliary
+ * slot that is still used by a source.
+ */
+void AudioContext::refresh_playing_effects() {
+  for (const auto& sound : current_sounds) {
+    apply_effects_to(*sound);
+  }
+  if (current_common_music != nullptr) {
+    apply_effects_to(*current_common_music);
+  }
+  for (const auto& music : current_musics) {
+    apply_effects_to(*music);
+  }
+}
+
+/**
+ * \brief Removes an effect or filter from this context and frees its
+ * OpenAL resources.
+ * \param id Type of the effect to remove.
+ */
+void AudioContext::remove_effect(AudioEffectId id) {
+  // Keep the effect alive until the sources no longer use it.
+  auto effect_it = effects.find(id);
+  auto filter_it = filters.find(id);
+  std::shared_ptr<AudioEffect> removed_effect;
+  std::shared_ptr<AudioFilter> removed_filter;
+  if (effect_it != effects.end()) {
+    removed_effect = effect_it->second;
+    effects.erase(effect_it);
+  }
+  if (filter_it != filters.end()) {
+    removed_filter = filter_it->second;
+    filters.erase(filter_it);
+  }
+
+  refresh_playing_effects();
+  // removed_effect and removed_filter are destroyed here, freeing AL objects.
+}
+
+/**
+ * \brief Removes all effects and filters from this context and frees their
+ * OpenAL resources.
+ */
 void AudioContext::remove_all_effects() {
+  auto removed_effects = std::move(effects);
+  auto removed_filters = std::move(filters);
   effects.clear();
   filters.clear();
+
+  refresh_playing_effects();
+  // removed_effects and removed_filters are destroyed here, freeing AL objects.
 }
 
 /**

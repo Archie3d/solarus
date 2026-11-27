@@ -54,13 +54,16 @@ class ALWrapper {
 
     // Effects
     static ALenum generate_effect(ALsizei n, ALuint *effects, const std::string& context_name);
+    static ALenum delete_effect(ALsizei n, const ALuint *effects, const std::string& context_name);
     static ALenum generate_effect_slots(ALsizei n, ALuint *slots, const std::string& context_name);
+    static ALenum delete_effect_slots(ALsizei n, const ALuint *slots, const std::string& context_name);
     static ALenum set_effect_int(ALuint effect, ALenum param, ALint value, const std::string& context_name);
     static ALenum set_effect_float(ALuint effect, ALenum param, ALfloat value, const std::string& context_name);
     static ALenum set_effect_slot_int(ALuint slot, ALenum param, ALint value, const std::string& context_name);
 
     // Filters
     static ALenum generate_filter(ALsizei n, ALuint *filters, const std::string& context_name);
+    static ALenum delete_filter(ALsizei n, const ALuint *filters, const std::string& context_name);
     static ALenum set_filter_int(ALuint filter, ALenum param, ALint value, const std::string& context_name);
     static ALenum set_filter_float(ALuint filter, ALenum param, ALfloat value, const std::string& context_name);
 

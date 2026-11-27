@@ -24,6 +24,15 @@ AudioFilter::AudioFilter(AudioEffectId id)
     filter(0) {
 }
 
+/**
+ * \brief Destructor. Releases the AL filter.
+ */
+AudioFilter::~AudioFilter() {
+  if (filter != 0) {
+    ALWrapper::delete_filter(1, &filter, "destroy_filter");
+  }
+}
+
 ALuint AudioFilter::get_filter() const {
   return filter;
 }

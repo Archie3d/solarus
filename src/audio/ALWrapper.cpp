@@ -30,12 +30,14 @@ static LPALDELETEEFFECTS alDeleteEffects;
 static LPALEFFECTI alEffecti;
 static LPALEFFECTF alEffectf;
 static LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
+static LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots;
 static LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti;
 
 /**
  * EFX filter procedure pointers
  */
 static LPALGENFILTERS alGenFilters;
+static LPALDELETEFILTERS alDeleteFilters;
 static LPALFILTERI alFilteri;
 static LPALFILTERF alFilterf;
 
@@ -55,9 +57,11 @@ void ALWrapper::init_efx_system() {
   alEffecti = (LPALEFFECTI)alGetProcAddress("alEffecti");
   alEffectf = (LPALEFFECTF)alGetProcAddress("alEffectf");
   alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
+  alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alGetProcAddress("alDeleteAuxiliaryEffectSlots");
   alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alGetProcAddress("alAuxiliaryEffectSloti");
 
   alGenFilters = (LPALGENFILTERS)alGetProcAddress("alGenFilters");
+  alDeleteFilters = (LPALDELETEFILTERS)alGetProcAddress("alDeleteFilters");
   alFilteri    = (LPALFILTERI)alGetProcAddress("alFilteri");
   alFilterf    = (LPALFILTERF)alGetProcAddress("alFilterf");
 
@@ -204,6 +208,15 @@ ALenum ALWrapper::generate_effect(ALsizei n, ALuint *effects, const std::string&
   return check_for_errors("Generating " + std::to_string(n) + " effect for " + context_name);
 }
 
+ALenum ALWrapper::delete_effect(ALsizei n, const ALuint *effects, const std::string& context_name) {
+  if (!efx_available) {
+    return AL_NO_ERROR;
+  }
+  clean_errors();
+  alDeleteEffects(n, effects);
+  return check_for_errors("Deleting " + std::to_string(n) + " effect for " + context_name);
+}
+
 ALenum ALWrapper::generate_effect_slots(ALsizei n, ALuint *slots, const std::string& context_name) {
   if (!efx_available) {
     std::fill(slots, slots + n, 0);
@@ -212,6 +225,15 @@ ALenum ALWrapper::generate_effect_slots(ALsizei n, ALuint *slots, const std::str
   clean_errors();
   alGenAuxiliaryEffectSlots(n, slots);
   return check_for_errors("Generating " + std::to_string(n) + " effect slots for " + context_name);
+}
+
+ALenum ALWrapper::delete_effect_slots(ALsizei n, const ALuint *slots, const std::string& context_name) {
+  if (!efx_available) {
+    return AL_NO_ERROR;
+  }
+  clean_errors();
+  alDeleteAuxiliaryEffectSlots(n, slots);
+  return check_for_errors("Deleting " + std::to_string(n) + " effect slots for " + context_name);
 }
 
 ALenum ALWrapper::set_effect_int(ALuint effect, ALenum param, ALint value, const std::string& context_name) {
@@ -249,6 +271,15 @@ ALenum ALWrapper::generate_filter(ALsizei n, ALuint *filters, const std::string&
   clean_errors();
   alGenFilters(n, filters);
   return check_for_errors("Generating " + std::to_string(n) + " filter for " + context_name);
+}
+
+ALenum ALWrapper::delete_filter(ALsizei n, const ALuint *filters, const std::string& context_name) {
+  if (!efx_available) {
+    return AL_NO_ERROR;
+  }
+  clean_errors();
+  alDeleteFilters(n, filters);
+  return check_for_errors("Deleting " + std::to_string(n) + " filter for " + context_name);
 }
 
 ALenum ALWrapper::set_filter_int(ALuint filter, ALenum param, ALint value, const std::string& context_name) {

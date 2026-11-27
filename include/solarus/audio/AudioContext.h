@@ -128,6 +128,9 @@ class SOLARUS_API AudioContext: public ExportableToLua {
   private:
     void update_sounds();
     void update_musics();
+    template <typename T>
+    void apply_effects_to(T& source_object) const;
+    void refresh_playing_effects();
 
     static std::map<AudioContext::Identifier, std::shared_ptr<AudioContext>> audio_contexts;
 
