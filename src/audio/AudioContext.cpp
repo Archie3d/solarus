@@ -499,10 +499,12 @@ bool AudioContext::can_add_new_effect(AudioEffectId id) const {
 
 void AudioContext::add_reverb_effect(ReverbPreset preset) {
   effects.insert({ AudioEffectId::REVERB, std::make_shared<ReverbAudioEffect>(preset) });
+  warn_if_too_many_effects();
 }
 
 void AudioContext::add_chorus_effect(ChorusPreset preset) {
   effects.insert({ AudioEffectId::CHORUS, std::make_shared<ChorusAudioEffect>(preset) });
+  warn_if_too_many_effects();
 }
 
 void AudioContext::set_reverb_preset(ReverbPreset preset) {
@@ -521,6 +523,7 @@ void AudioContext::set_chorus_preset(ChorusPreset preset) {
 
 void AudioContext::add_echo_effect(EchoPreset preset) {
   effects.insert({ AudioEffectId::ECHO, std::make_shared<EchoAudioEffect>(preset) });
+  warn_if_too_many_effects();
 }
 
 void AudioContext::set_echo_preset(EchoPreset preset) {
@@ -532,6 +535,7 @@ void AudioContext::set_echo_preset(EchoPreset preset) {
 
 void AudioContext::add_flanger_effect(FlangerPreset preset) {
   effects.insert({ AudioEffectId::FLANGER, std::make_shared<FlangerAudioEffect>(preset) });
+  warn_if_too_many_effects();
 }
 
 void AudioContext::set_flanger_preset(FlangerPreset preset) {
@@ -539,6 +543,26 @@ void AudioContext::set_flanger_preset(FlangerPreset preset) {
   if (it != effects.end()) {
     static_cast<FlangerAudioEffect*>(it->second.get())->set_preset(preset);
   }
+}
+
+/**
+ * \brief Warns the quest author if this context has more effects than the
+ * audio device can play at once.
+ *
+ * Each effect uses one auxiliary send of the sources. When the device grants
+ * fewer sends than there are effects, the extra ones are not audible.
+ * Only reported once per context.
+ */
+void AudioContext::warn_if_too_many_effects() {
+  if (send_limit_warned || effects.size() <= static_cast<std::size_t>(Sound::max_send_count)) {
+    return;
+  }
+  send_limit_warned = true;
+  Logger::warning(
+      "Audio context '" + name + "' has " + std::to_string(effects.size()) +
+      " effects, but the audio device does not accept more than " +
+      std::to_string(Sound::max_send_count) + " effects per audio context: " +
+      "only the first " + std::to_string(Sound::max_send_count) + " will be audible.");
 }
 
 void AudioContext::add_low_pass_filter(float gain, float gainhf) {

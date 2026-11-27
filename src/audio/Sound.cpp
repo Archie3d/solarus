@@ -35,7 +35,14 @@
 
 namespace Solarus {
 
-ALint Sound::max_send_count = 8; // default value for Solarus, will be updated at system init
+/**
+ * Number of auxiliary sends per source requested when creating the OpenAL
+ * context. OpenAL Soft only provides 2 by default, which is not enough to use
+ * all the effects allowed in an audio context.
+ */
+const ALint Sound::requested_send_count = static_cast<ALint>(AudioContext::MAX_EFFECTS_PER_CONTEXT);
+
+ALint Sound::max_send_count = 8; // default value for Solarus, will be updated when connecting to a device
 bool Sound::audio_enabled = false;
 ALCdevice* Sound::device = nullptr;
 ALCcontext* Sound::context = nullptr;
@@ -103,9 +110,6 @@ void Sound::initialize(const Arguments& args, ResourceProvider* resource_provide
   if (device == nullptr) {
     return;
   }
-
-  // Retrive max auxiliary sends value from device
-  alcGetIntegerv(device, ALC_MAX_AUXILIARY_SENDS, 1, &Sound::max_send_count);
 
   // Initialize OpenAL EAX effects system
   ALWrapper::init_efx_system();
@@ -211,7 +215,11 @@ void Sound::update_device_connection() {
       if (device == nullptr) {
         Debug::error("Cannot open audio device");
       } else {
-        context = alcCreateContext(device, nullptr);
+        const ALCint context_attributes[] = {
+          ALC_MAX_AUXILIARY_SENDS, requested_send_count,
+          0
+        };
+        context = alcCreateContext(device, context_attributes);
         if (context == nullptr) {
           Debug::error("Cannot create audio context");
           alcCloseDevice(device);
@@ -225,6 +233,16 @@ void Sound::update_device_connection() {
         } else {
           const ALchar* current_device_name = alcGetString(device, SOLARUS_OPENAL_DEVICE_SPECIFIER);
           Logger::info(std::string("Connected to audio device '") + (current_device_name ? current_device_name : "") + "'");
+
+          // Retrieve the number of auxiliary sends actually granted by the device.
+          alcGetIntegerv(device, ALC_MAX_AUXILIARY_SENDS, 1, &Sound::max_send_count);
+          if (Sound::max_send_count < requested_send_count) {
+            Logger::warning(
+                "The audio device only supports " + std::to_string(Sound::max_send_count) +
+                " auxiliary sends per source (" + std::to_string(requested_send_count) +
+                " requested): only the first " + std::to_string(Sound::max_send_count) +
+                " audio effects of an audio context will be audible.");
+          }
           if (AudioContext::is_initialized()) {
             AudioContext::notify_device_reconnected_to_all_contexts();
           }
@@ -538,8 +556,12 @@ void Sound::apply_auxiliary_effect_slots() {
     );
   }
 
+  // Slots beyond the number of sends supported by the device are ignored.
   int send = 0;
   for (const ALuint slot : auxiliary_effect_slots) {
+    if (send >= Sound::max_send_count) {
+      break;
+    }
     ALWrapper::set_source_3ints(
       source,
       AL_AUXILIARY_SEND_FILTER,

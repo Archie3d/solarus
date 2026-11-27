@@ -131,6 +131,7 @@ class SOLARUS_API AudioContext: public ExportableToLua {
     template <typename T>
     void apply_effects_to(T& source_object) const;
     void refresh_playing_effects();
+    void warn_if_too_many_effects();
 
     static std::map<AudioContext::Identifier, std::shared_ptr<AudioContext>> audio_contexts;
 
@@ -147,6 +148,8 @@ class SOLARUS_API AudioContext: public ExportableToLua {
     MusicPtr current_common_music;                  /**< Music currently playing from sol.audio api */
     std::list<MusicPtr> current_musics;             /**< The musics currently playing from sol.music.api */
 
+    bool send_limit_warned = false;                 /**< Whether the audio device send limit was already
+                                                      * reported for this context. */
     std::map<AudioEffectId, std::shared_ptr<AudioEffect>> effects;  /**< Effects currently bound to the context. */
     std::map<AudioEffectId, std::shared_ptr<AudioFilter>> filters;  /**< Filters currently bound to the context. */
 };
