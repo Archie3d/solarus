@@ -26,6 +26,10 @@ namespace Solarus {
 class AudioFilter {
   public:
     explicit AudioFilter(AudioEffectId id);
+    virtual ~AudioFilter();
+
+    AudioFilter(const AudioFilter&) = delete;
+    AudioFilter& operator=(const AudioFilter&) = delete;
 
     ALuint get_filter() const;
 

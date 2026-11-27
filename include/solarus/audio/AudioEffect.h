@@ -46,6 +46,10 @@ class AudioEffect {
   public:
     AudioEffect();
     AudioEffect(AudioEffectId id);
+    virtual ~AudioEffect();
+
+    AudioEffect(const AudioEffect&) = delete;
+    AudioEffect& operator=(const AudioEffect&) = delete;
 
     const ALuint& get_auxiliary_slot() const;
 
@@ -53,8 +57,8 @@ class AudioEffect {
     void create_slot();
 
     AudioEffectId id;                   /**< Identifier for this effect. */
-    ALuint effect;                      /**< AL effect */
-    ALuint auxiliary_slot;              /**< AL auxiliary slot */
+    ALuint effect = 0;                  /**< AL effect (0 if none). */
+    ALuint auxiliary_slot = 0;          /**< AL auxiliary slot (0 if none). */
 
 };
     

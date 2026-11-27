@@ -39,7 +39,6 @@ const EnumInfo<AudioEffectId>::names_type EnumInfoTraits<AudioEffectId>::names =
  * \brief Default constructor.
  */
 AudioEffect::AudioEffect() {
-  effect = 0;
 }
 
 /**
@@ -48,6 +47,21 @@ AudioEffect::AudioEffect() {
  */
 AudioEffect::AudioEffect(AudioEffectId id)
   : id(id) {
+}
+
+/**
+ * \brief Destructor.
+ *
+ * Releases the AL auxiliary slot and effect. The slot must no longer be used
+ * by any source at this point, otherwise OpenAL refuses to delete it.
+ */
+AudioEffect::~AudioEffect() {
+  if (auxiliary_slot != 0) {
+    ALWrapper::delete_effect_slots(1, &auxiliary_slot, "destroy_slot");
+  }
+  if (effect != 0) {
+    ALWrapper::delete_effect(1, &effect, "destroy_effect");
+  }
 }
 
 void AudioEffect::create_slot() {
