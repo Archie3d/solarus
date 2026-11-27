@@ -2,9 +2,9 @@ cmake_minimum_required(VERSION 3.19.0)
 
 project("solarus-launcher"
   LANGUAGES CXX
-  VERSION 2.2.0
+  VERSION 2.3.0
   HOMEPAGE_URL "https://www.solarus-games.org"
-  DESCRIPTION "Game Launcher for Solarus Quests"
+  DESCRIPTION "Game Launcher for Solarus games"
 )
 
 if(NOT PROJECT_VERSION_TWEAK)

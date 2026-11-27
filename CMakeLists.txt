@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(solarus-engine VERSION 2.2.0)
+project("solarus-engine"
+  VERSION 2.3.0
+  HOMEPAGE_URL "https://www.solarus-games.org"
+  DESCRIPTION "Solarus engine"
+)
 
 # Generate compile_commands.json for clangd / IDE LSP support (Ninja/Makefile only).
 if(NOT CMAKE_GENERATOR MATCHES "Xcode|Visual Studio")

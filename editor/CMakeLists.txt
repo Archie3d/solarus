@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(solarus-editor VERSION 2.2.0)
+project("solarus-editor"
+  VERSION 2.3.0
+  HOMEPAGE_URL "https://www.solarus-games.org"
+  DESCRIPTION "Official IDE to make Solarus games"
+)
 
 set(COMPONENT_NAME "${PROJECT_NAME}")
 
