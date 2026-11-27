@@ -84,6 +84,7 @@ See the migration guide for more detailed instructions.
 * Fix unable to use side teletransporter while on ice grounds (#2063).
 * Fix hero can be stuck against separator while on ice grounds (#2078).
 * Fix audio effects, effect slots and filters never being freed (#2091).
+* Fix OpenAL Soft 4 auxiliary sends limit by requesting on context creation.
 
 ## Solarus 2.1.4 (2026-09-08)
 

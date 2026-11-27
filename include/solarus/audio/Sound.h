@@ -43,6 +43,7 @@ class SoundBuffer;
 class SOLARUS_API Sound: public ExportableToLua {
 
   public:
+    static const ALint requested_send_count;
     static ALint max_send_count;
     static SoundPtr create(SoundBuffer& data);
     ~Sound();

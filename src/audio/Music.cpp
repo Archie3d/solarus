@@ -700,8 +700,12 @@ void Music::apply_auxiliary_effect_slots() {
     );
   }
 
+  // Slots beyond the number of sends supported by the device are ignored.
   int send = 0;
   for (const ALuint slot : auxiliary_effect_slots) {
+    if (send >= Sound::max_send_count) {
+      break;
+    }
     ALWrapper::set_source_3ints(
       source,
       AL_AUXILIARY_SEND_FILTER,
