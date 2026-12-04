@@ -39,6 +39,7 @@ CMakeLists.txt.user
 mkdocs_material.egg-info
 
 # Caches and logs
+.clickable/
 *.cpuprofile
 *.log
 *.tsbuildinfo

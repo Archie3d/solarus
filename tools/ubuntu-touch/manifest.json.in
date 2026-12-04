@@ -1,0 +1,15 @@
+{
+  "name": "@APP_ID@",
+  "title": "@APP_NAME@",
+  "description": "A short Solarus puzzle for testing touch, sound and saves.",
+  "version": "@APP_VERSION@",
+  "maintainer": "Solarus Games <contact@solarus-games.org>",
+  "architecture": "$ENV{ARCH}",
+  "framework": "$ENV{CLICK_FRAMEWORK}",
+  "hooks": {
+    "solarus": {
+      "desktop": "solarus.desktop",
+      "apparmor": "solarus.apparmor"
+    }
+  }
+}

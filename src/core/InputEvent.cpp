@@ -450,6 +450,25 @@ bool InputEvent::is_mouse_button_down(MouseButton button) {
   return (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON(static_cast<int>(button))) != 0;
 }
 
+namespace {
+
+const SDL_Finger* find_pressed_finger(int finger_id) {
+
+  for (int device_index = 0; device_index < SDL_GetNumTouchDevices(); ++device_index) {
+    const SDL_TouchID device = SDL_GetTouchDevice(device_index);
+    for (int finger_index = 0; finger_index < SDL_GetNumTouchFingers(device); ++finger_index) {
+      const SDL_Finger* finger = SDL_GetTouchFinger(device, finger_index);
+      if (finger != nullptr && static_cast<int>(finger->id) == finger_id) {
+        return finger;
+      }
+    }
+  }
+
+  return nullptr;
+}
+
+}  // namespace
+
 /**
  * \brief Returns whether a finger is currently pressing the screen.
  * \param finger_id A finger ID.
@@ -457,13 +476,7 @@ bool InputEvent::is_mouse_button_down(MouseButton button) {
  */
 bool InputEvent::is_finger_down(int finger_id) {
 
-  for (int i = 0; i < SDL_GetNumTouchDevices(); ++i) {
-    if (SDL_GetTouchFinger(SDL_GetTouchDevice(i), finger_id) != NULL) {
-      return true;
-    }
-  }
-
-  return false;
+  return find_pressed_finger(finger_id) != nullptr;
 }
 
 /**
@@ -556,22 +569,17 @@ Point InputEvent::get_global_mouse_position() {
  */
 bool InputEvent::get_global_finger_position(int finger_id, Point& finger_xy) {
 
-  SDL_Finger* finger;
-
-  for (int i = 0; i < SDL_GetNumTouchDevices(); ++i) {
-    finger = SDL_GetTouchFinger(SDL_GetTouchDevice(i), finger_id);
-
-    if (finger != NULL) {
-      const Size output_size = Video::get_output_size();
-      const int x = finger->x * static_cast<float>(output_size.width);
-      const int y = finger->y * static_cast<float>(output_size.height);
-
-      finger_xy = Video::output_to_quest_coordinates(Point(x, y));
-      return true;
-    }
+  const SDL_Finger* finger = find_pressed_finger(finger_id);
+  if (finger == nullptr) {
+    return false;
   }
 
-  return false;
+  const Size output_size = Video::get_output_size();
+  const int x = finger->x * static_cast<float>(output_size.width);
+  const int y = finger->y * static_cast<float>(output_size.height);
+
+  finger_xy = Video::output_to_quest_coordinates(Point(x, y));
+  return true;
 }
 
 /**
@@ -582,18 +590,13 @@ bool InputEvent::get_global_finger_position(int finger_id, Point& finger_xy) {
  */
 bool InputEvent::get_global_finger_pressure(int finger_id, float& finger_pressure) {
 
-  SDL_Finger* finger;
-
-  for (int i = 0; i < SDL_GetNumTouchDevices(); ++i) {
-    finger = SDL_GetTouchFinger(SDL_GetTouchDevice(i), finger_id);
-
-    if (finger != NULL) {
-      finger_pressure = finger->pressure;
-      return true;
-    }
+  const SDL_Finger* finger = find_pressed_finger(finger_id);
+  if (finger == nullptr) {
+    return false;
   }
 
-  return false;
+  finger_pressure = finger->pressure;
+  return true;
 }
 
 

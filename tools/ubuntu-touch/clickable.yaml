@@ -1,0 +1,31 @@
+clickable_minimum_required: 8.9.0
+framework: ubuntu-touch-24.04-1.x
+builder: cmake
+src_dir: ${ROOT}/tools/ubuntu-touch
+kill: solarus-run
+make_jobs: 4
+
+dependencies_host:
+  - fonts-dejavu-core
+  - sox
+  - libsox-fmt-base
+
+dependencies_target:
+  - libgl1-mesa-dev
+  - libglm-dev
+  - liblua5.1-0-dev
+  - libmodplug-dev
+  - libogg-dev
+  - libopenal-dev
+  - libphysfs-dev
+  - libsdl2-dev
+  - libsdl2-image-dev
+  - libsdl2-ttf-dev
+  - libvorbis-dev
+
+install_lib:
+  - /usr/lib/${ARCH_TRIPLET}/liblua5.1.so.0*
+  - /usr/lib/${ARCH_TRIPLET}/libphysfs.so.1*
+  - /usr/lib/${ARCH_TRIPLET}/libphysfs.so.3*
+  - /usr/lib/${ARCH_TRIPLET}/libSDL2_image-2.0.so.0*
+  - /usr/lib/${ARCH_TRIPLET}/libSDL2_ttf-2.0.so.0*

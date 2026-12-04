@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=@APP_NAME@
+Exec=./launch-solarus
+Icon=icon.svg
+Terminal=false
+Type=Application
+X-Lomiri-Touch=true
+X-Ubuntu-Touch=true
+X-Ubuntu-Supported-Orientations=landscape

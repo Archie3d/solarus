@@ -1,0 +1,8 @@
+quest{
+  solarus_version = "2.3",
+  write_dir = "signal_room",
+  title = "Signal Room",
+  normal_quest_size = "320x180",
+  min_quest_size = "320x180",
+  max_quest_size = "320x180",
+}

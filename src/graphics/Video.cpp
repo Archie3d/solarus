@@ -134,6 +134,12 @@ void create_window(const Arguments& args) {
   std::string title = std::string("Solarus ") + SOLARUS_VERSION;
 #ifdef SOLARUS_GL_ES
   SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
+  if (!force_software) {
+    // Wayland chooses the EGL window configuration in SDL_CreateWindow().
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+  }
 #endif // SOLARUS_GL_ES
 
   // The quest size range is not known yet at this point (quest.dat has not

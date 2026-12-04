@@ -1,0 +1,2 @@
+font{ id = "DejaVuSans", description = "DejaVu Sans" }
+sound{ id = "signal", description = "Beacon signal" }
