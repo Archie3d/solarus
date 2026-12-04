@@ -86,6 +86,8 @@ struct VideoContext {
 
   bool disable_window = false;              /**< Indicates that no window is displayed (used for unit tests). */
   bool fullscreen_window = false;           /**< True if the window is in fullscreen. */
+  bool waiting_for_wayland_startup = false;
+  bool startup_fullscreen = false;
   bool visible_cursor = true;               /**< True if the mouse cursor is visible. */
   bool pc_render = false;                   /**< Whether rendering performance counter is used. */
   bool vsync_enabled = true;               /**< Whether vsync is currently enabled. */
@@ -160,6 +162,9 @@ void create_window(const Arguments& args) {
 
   SOLARUS_REQUIRE(context.main_window != nullptr,
       std::string("Cannot create the window: ") + SDL_GetError());
+
+  const char* video_driver = SDL_GetCurrentVideoDriver();
+  context.waiting_for_wayland_startup = video_driver != nullptr && std::string(video_driver) == "wayland";
 
   context.renderer = create_chain<GlRenderer,SDLRenderer>(context.main_window, force_software);
 
@@ -469,6 +474,16 @@ void render(const SurfacePtr& quest_surface) {
 void finish() {
   SOL_PBLOCK("Wait for vsync");
   context.renderer->present(context.main_window);
+
+  // Wait until the Wayland compositor has mapped and focused the first frame.
+  // Lomiri can restore its saved window state while the window is being mapped.
+  if (context.waiting_for_wayland_startup &&
+      (SDL_GetWindowFlags(context.main_window) & SDL_WINDOW_INPUT_FOCUS)) {
+    context.waiting_for_wayland_startup = false;
+    if (context.startup_fullscreen) {
+      set_fullscreen(true);
+    }
+  }
 }
 
 void invalidate(const SurfaceImpl& texture) {
@@ -611,6 +626,11 @@ void set_fullscreen(bool fullscreen) {
     return;
   }
 
+  if (context.waiting_for_wayland_startup) {
+    context.startup_fullscreen = fullscreen;
+    return;
+  }
+
   if (context.fullscreen_window != fullscreen) {
     Uint32 fullscreen_flag;
     if (fullscreen) {
@@ -620,9 +640,11 @@ void set_fullscreen(bool fullscreen) {
     else {
       fullscreen_flag = 0;
     }
+    if (SDL_SetWindowFullscreen(context.main_window, fullscreen_flag) != 0) {
+      Debug::warning(std::string("Cannot change fullscreen mode: ") + SDL_GetError());
+      return;
+    }
     context.fullscreen_window = fullscreen;
-
-    SDL_SetWindowFullscreen(context.main_window, fullscreen_flag);
     if (not fullscreen && not context.geometry.window_size.is_flat()) {
       // Do window resized event after coming back from fullscreen
       on_window_resized(context.geometry.window_size);

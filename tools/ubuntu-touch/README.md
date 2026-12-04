@@ -21,10 +21,12 @@ architecture arguments.
 
 ## Verify on the phone
 
-Open **Signal Room** in the app grid. Hold the right arrow until the blue
-square reaches the gold beacon, then tap **Signal**. You should hear a
-short tone and see the saved count increase. Tap **Quit**, reopen the app,
-and check that the count is still there.
+Open **Signal Room** in the app grid and check that the Lomiri status bar
+hides. The demo renders at 1920×1080 with antialiased text and keeps its
+16:9 aspect ratio. Hold the right arrow until the blue square reaches the
+gold beacon, then tap **Signal**. You should hear a short tone and see the
+saved count increase. Tap **Quit**, reopen the app, and check that the count
+is still there.
 
 ## Bundle another quest
 

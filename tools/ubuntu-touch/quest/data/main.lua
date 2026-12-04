@@ -1,4 +1,6 @@
 local room = {}
+-- Keep the room layout in 320x180 units and rasterize each unit at 6 pixels.
+local pixels_per_unit = 6
 local progress = sol.game.load("progress.dat")
 local signals = progress:get_value("signals") or 0
 local x, y = 95, 100
@@ -13,21 +15,25 @@ local directions = {
 local signal_button = { x = 256, y = 108, width = 58, height = 36 }
 local quit_button = { x = 269, y = 148, width = 45, height = 26 }
 
-local function text(size)
+local function text(size, contents)
   return sol.text_surface.create({
     font = "DejaVuSans",
-    font_size = size,
+    font_size = size * pixels_per_unit,
+    rendering_mode = "antialiasing",
+    text = contents,
     color = { 240, 239, 223 },
     vertical_alignment = "top",
   })
 end
 
-local title = text(17)
-title:set_text("Signal Room")
+local title = text(17, "Signal Room")
 local status = text(10)
-local label = text(12)
-local hint = text(10)
-hint:set_text("Move to the beacon and tap Signal.")
+local hint = text(10, "Move to the beacon and tap Signal.")
+local signal_label = text(12, "Signal")
+local quit_label = text(12, "Quit")
+for _, direction in pairs(directions) do
+  direction.label = text(12, direction.label)
+end
 
 local function show_progress()
   status:set_text("Signals saved: " .. signals)
@@ -54,6 +60,7 @@ local function inside(px, py, button)
 end
 
 function room:on_finger_pressed(finger, px, py)
+  px, py = px / pixels_per_unit, py / pixels_per_unit
   if inside(px, py, signal_button) then
     signal()
   elseif inside(px, py, quit_button) then
@@ -109,28 +116,34 @@ function room:on_started()
   end)
 end
 
+local function fill(screen, color, x, y, width, height)
+  screen:fill_color(color, x * pixels_per_unit, y * pixels_per_unit,
+    width * pixels_per_unit, height * pixels_per_unit)
+end
+
+local function draw_text(screen, label, x, y)
+  label:draw(screen, x * pixels_per_unit, y * pixels_per_unit)
+end
+
 function room:on_draw(screen)
   screen:fill_color({ 17, 28, 43 })
-  screen:fill_color({ 82, 113, 138 }, 88, 49, 162, 99)
-  screen:fill_color({ 37, 60, 81 }, 90, 51, 158, 95)
-  screen:fill_color({ 237, 202, 112 }, beacon_x - 5, beacon_y - 5, 11, 11)
-  screen:fill_color({ 124, 218, 226 }, x - 4, y - 4, 9, 9)
-  title:draw(screen, 9, 8)
-  status:draw(screen, 10, 31)
-  hint:draw(screen, 10, 158)
+  fill(screen, { 82, 113, 138 }, 88, 49, 162, 99)
+  fill(screen, { 37, 60, 81 }, 90, 51, 158, 95)
+  fill(screen, { 237, 202, 112 }, beacon_x - 5, beacon_y - 5, 11, 11)
+  fill(screen, { 124, 218, 226 }, x - 4, y - 4, 9, 9)
+  draw_text(screen, title, 9, 8)
+  draw_text(screen, status, 10, 31)
+  draw_text(screen, hint, 10, 158)
   for _, direction in pairs(directions) do
-    screen:fill_color({ 53, 83, 106 }, direction.x, direction.y, 25, 25)
-    label:set_text(direction.label)
-    label:draw(screen, direction.x + 8, direction.y + 4)
+    fill(screen, { 53, 83, 106 }, direction.x, direction.y, 25, 25)
+    draw_text(screen, direction.label, direction.x + 8, direction.y + 4)
   end
-  screen:fill_color({ 74, 93, 81 }, signal_button.x, signal_button.y,
+  fill(screen, { 74, 93, 81 }, signal_button.x, signal_button.y,
     signal_button.width, signal_button.height)
-  label:set_text("Signal")
-  label:draw(screen, 266, 118)
-  screen:fill_color({ 53, 83, 106 }, quit_button.x, quit_button.y,
+  draw_text(screen, signal_label, 266, 118)
+  fill(screen, { 53, 83, 106 }, quit_button.x, quit_button.y,
     quit_button.width, quit_button.height)
-  label:set_text("Quit")
-  label:draw(screen, 278, 153)
+  draw_text(screen, quit_label, 278, 153)
 end
 
 sol.menu.start(sol.main, room)

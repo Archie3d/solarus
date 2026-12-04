@@ -13,7 +13,7 @@ add_subdirectory(../.. solarus)
 
 set(APP_NAME "Signal Room")
 set(APP_ID "signal-room.solarus-games")
-set(APP_VERSION "0.1.3")
+set(APP_VERSION "0.1.5")
 set(QUEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/quest" CACHE PATH
     "Quest directory containing data/")
 
